@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-08-11T11:04:05",
+  "anchor_commit": "ed76dea9ece1afcf7c64f5e1724eefb908e3c76e",
+  "file_shas": {
+    "all_rules.json": "be6c01562f7f47d337715801a64d4161ab24e4f9dbe6692e03222b6623230a43",
+    "all_mcq.jsonl": "e5ba00bd28129fba0a2b5fa5dbbed9aae67354ef4fe9a0eddf3cd850d952c779",
+    "quarantine_rules.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quarantine_mcq.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "remediation_meta.json": "771897c5b085604013cabd79763534ea81e82f0707f23816187ef9993f94f0e3"
+  },
+  "code_shas": {
+    "remediate_classic_distillation.py": "6eceebd6643b3cf16dc62b722fdf2c5ed8c9199df9a07d930cd680f220ad83d3",
+    "validate_classic_distillation.py": "ac40ab38d14246c2bd56d55f6d7bd7a84d1b5bdf20b6d4bcabb59c88f7b17cf4",
+    "distill_lib.py": "87d0e499da243b53c2d120122fdff08101d8093e92b336e71530829420a57263",
+    "classic_artifacts.py": "95b7f34b82ad166556e5db3528f406fce6cdb654f9620772da60367a2f1ac314"
+  },
+  "raw_text_shas": {
+    "raw_01.txt": "60c3f553c9fed7190a325cc320f6d1c5a056e060ce7abe46653c07b65407c620",
+    "raw_02.txt": "6e8b8bedecebaf9e2229f8d870f401650bbdea9ba44a5139c7d34a45c9126a04",
+    "raw_03.txt": "5f8664c07996047ac38135562cb99669062f4e3c77ee309fe5ebf7e16f7dd4c6",
+    "raw_04.txt": "172f917a3c2699e5976e79f48740af1bc026dbcb5ddb0ab098ae4d6a9257ca73",
+    "raw_05.txt": "1e2efef461ebdc5ae5e60118d4eff3c06e85933a6f0e73ec1ac76460100da070",
+    "raw_06.txt": "d7a098acfadae96ce13d51aa350070b4125d99922e06462c1d269fc906985275",
+    "raw_07.txt": "61e8085a4de86a478262ed8a28167b1c14d702f6c3712650104a47c7d234006d",
+    "raw_08.txt": "017a5ed22a8177b5f74ab43237359bd8e9faab17b833880cdf4a80443d59a42c",
+    "raw_09.txt": "2bb65d50e52f6afc427484b2942195da2842713f2112bfde89ac15325277c1c7",
+    "raw_10.txt": "d6824abdfa07f8de72673927bd14931bbb7443400386cbc9b333a9293f07289a",
+    "raw_11.txt": "558c70c947212e785e5e6760bddc6868f74e04ba28e3bee8ea1f9b45f6081eb4",
+    "raw_12.txt": "781c9827e6952e034d04c97cbc060c7a622377c012d93f741bf5d6a1ff1778c6",
+    "raw_13.txt": "a75bc5f7bd5d3eb05042d69a3ae3bd22c4e6882935c7e605fa5f3595dcf0f574",
+    "raw_14.txt": "d0e1503145279f06150ec2b9cd282f19744d2cee87c356abfe39044d5bf60706",
+    "raw_15.txt": "befff2ccf90c890fc44ffe93a335b189eb9b084a90caa8c7a003a692bf9bed62",
+    "raw_16.txt": "d6b4c585a7d4b5c832e9af1c188f2df2f67d5b81b3495d923f225c0f69ed3c95",
+    "raw_17.txt": "fe593824e2ba851aa6e5360ea78b763fa6a67c92f71c1ea4e9bd22643e4eef7f",
+    "raw_18.txt": "f648835a02bd28732a209d5b3b2755a8b8e19bd86690209815d9aa08db47cf62",
+    "raw_19.txt": "b03343e4096f8b88ceb4b5333e274fddd1cda0c8e801bafe8ea835d484dcc082",
+    "raw_20.txt": "a2b2e72601877e68cf0e5014d08842e332ce83e5d90ba37f92881960c8ae3657",
+    "raw_21.txt": "41a86c36791887092884e9a4d304f336eb49d6f62b41183bf070e47651eb2b5c",
+    "raw_22.txt": "980f96bccc655c97b59133680ca9548f0320df53873e0112044851393d7c1290",
+    "raw_23.txt": "75fa494f1ef02ae76773af615abda4f935b1cb9e3a6d036585dd7273dbfeec52",
+    "raw_24.txt": "6063e2cfa85822e6dc89fceb5e59aa4853495b9a27bbef1e7818d04d67fd18f4",
+    "raw_25.txt": "5303dd6c02d050d9d256722985b104448b0c21c0764ecdec62ca30154932c1c8",
+    "raw_26.txt": "b18251ba8090b98fbba9e67a5f18142e71f9ca00852d9ad53e73eab04b1fd11e",
+    "raw_27.txt": "daf89f8667435c75257760ea1471c598eae466a60a54b01a18f00df4807381d4",
+    "raw_28.txt": "fe5d0833d50f6ac1483d704ce2d6ed0ad7a5c3f1398c73ab7f0754d269008f1e",
+    "raw_29.txt": "ebf156f3bc44da609c46b93e03d5ad89edd94a81c1891213b382efde6f78a7cb",
+    "raw_30.txt": "71d4a19b0bc0f89c84a7860e2562bfc6630a12a69f8c58c4721a8f70555db8b0",
+    "raw_31.txt": "23a0204b0ee5713a453c917dfb7d7023127eecfaa9a8cd5f3ff2b441a27a6d58",
+    "raw_32.txt": "b56ed14107fc1a7f42b2eb564b6a2b17c271c4695b52dfe9fbdcc04725b9d258",
+    "raw_33.txt": "3d9dd3b4bf6466525850568d9285d7197dd82cab349ce2d3051f241ea4b7c0b7",
+    "raw_34.txt": "008f91e20f90966e6ecbf53620abf6be497ff6d3575119c5b7547270e4eb4f17",
+    "raw_35.txt": "9a20db6ed0d7ca1005ee104f7376fbd743fe11b9db71ad583b19ef3859c4b324",
+    "raw_36.txt": "93f14129a75bc6863d21e0ee8927f95528e57cd82683224e3a82a9a8dfaa3ccc",
+    "raw_37.txt": "fa0bf336e1bbd3c60e2ea06f0d6ca75bf958c90bf19e416f7aa0d7f2dc64ea1c",
+    "raw_38.txt": "e4b684bbef16cb892068a47dfa6de6930a14d5cffd9e88d5f73b4e48834d36d7",
+    "raw_39.txt": "c61857cc16922d6bebce3b1e6f6108b89e58e1d22ee62de0e2db072aeacdc1a6",
+    "raw_40.txt": "be96ef5f5eda17fa6dfedb4ba5f102713f063a5f81e9a724713fb1ac53edb18e",
+    "raw_41.txt": "cdecadeaf74e91f211059ba9d0ff446e3e718c4e71e234b77201b74bb29d95a4",
+    "raw_42.txt": "82e4a4f4e044a87f4c7656367eb14682b96beae090185ba19c1a14d64d49699a",
+    "raw_43.txt": "ebfb7ad272aeccbd1f135cc139dac41d4f72296c2ba5256cb778555a8837244a",
+    "raw_44.txt": "5fbae0b651365e8b86473cc465aeeebd36a0c208efe7dbc5b66bf0d463a4bc84",
+    "raw_45.txt": "d5c6d9479b092d704be45851852ad6e1c6f0365e7a4d4e9627186a7aaf98c7d7",
+    "raw_74.txt": "b27f7753315aefdcdddcd798295808ca3d51bc9c44e7269e140ec268de3e3b32",
+    "raw_75.txt": "88a92e232bbf076440b782003f5acf7ccbbaee4462e0f02eeb2d1ec596319da9",
+    "raw_77.txt": "cd327e21d2b5bdb7db75fe330e2d960b68c01fc766a1f79a233be3eed76fbcbe",
+    "raw_78.txt": "60d1fe89ed7e979089cf1c211c20c0cc8323aa8a350dd458d08257b1693d1451",
+    "raw_79.txt": "6efe1dec76f99a6e6f5ad0b44142658a5120a8157426876efdd9090342d6eaf2",
+    "raw_80.txt": "c50c37287b4e06437631d7466d0b7b7c9a564aad7789c10fc58e94d0b80e8331",
+    "raw_81.txt": "0cb46b5b10ca591e0465d478eba209e2721fe3f32a4ed1480ee35933da6ff414",
+    "raw_83.txt": "c996f9e998ea18d40985e096cec287478ea963c55b54a2547683531de9cad350",
+    "raw_84.txt": "c612b5923e1dc704f85f4d6d251dadcc97558465f668b353f09113650b129156",
+    "raw_85.txt": "cf9d084b95f45279ad59fe9a04ff7fdbd3e37e40bf9a3db188838825150954fe",
+    "raw_87.txt": "f5b9d3ec3069f66f1514774f05932e202340f993a93de34df30ad8aeca504d4c",
+    "raw_89.txt": "b5783ddd3cee3a8db5a5f808b325ed711b157163e7bb34c63557587edb6afcf0",
+    "raw_92.txt": "b839a1f8b72a75629afe88ee66c66f402713793e364184c3c00b8744808ba4a8",
+    "raw_full.txt": "d410ed8c480ac14f89580235b36c2414c2028385801c6b1bb96173bccfaaf6bf"
+  },
+  "remediation_actions": {
+    "R1_reID_rules": {
+      "before": 156,
+      "clean": 156,
+      "quarantine_new": 0,
+      "quarantine_existing": 0
+    },
+    "R7_cross_chapter_merge": {
+      "merged": 0
+    },
+    "R4_mcq_remap": {
+      "needs_regen": true,
+      "reason": "colliding rule IDs + no MCQ chapter field"
+    }
+  }
+}

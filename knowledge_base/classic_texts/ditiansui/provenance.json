@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-08-11T11:04:05",
+  "anchor_commit": "ed76dea9ece1afcf7c64f5e1724eefb908e3c76e",
+  "file_shas": {
+    "all_rules.json": "45b30b5023e8fbbb41d5eb0459b3108008fb51d75f2ea56ecb0b48074ae73ced",
+    "all_mcq.jsonl": "0f31c2644d72a5b359b06aefbb4cdd94740327ca3818745d3758351e6673a90a",
+    "quarantine_rules.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quarantine_mcq.jsonl": "6796d318c3745b2421db6737037473e428eb177016799c8499291476ca21909a",
+    "remediation_meta.json": "0a53f6e560fca57eab15329c5fb15f96a0fe1419e99a81a6836128ccb7642e13"
+  },
+  "code_shas": {
+    "remediate_classic_distillation.py": "6eceebd6643b3cf16dc62b722fdf2c5ed8c9199df9a07d930cd680f220ad83d3",
+    "validate_classic_distillation.py": "ac40ab38d14246c2bd56d55f6d7bd7a84d1b5bdf20b6d4bcabb59c88f7b17cf4",
+    "distill_lib.py": "87d0e499da243b53c2d120122fdff08101d8093e92b336e71530829420a57263",
+    "classic_artifacts.py": "95b7f34b82ad166556e5db3528f406fce6cdb654f9620772da60367a2f1ac314"
+  },
+  "raw_text_shas": {
+    "raw_中和.txt": "8c81f7813b93eaeac2cdca4b3cc014b8e610927745120ccdd7d01d54999403ab",
+    "raw_人道.txt": "d575a735c02c0e0494f38bbf5a3db3d29339886424887a4760dd8b20e32b68db",
+    "raw_从象.txt": "afdb2c3150b131d36ab1531ded0fa92db5c5c6271ffd8f05e39586ffe9a781ec",
+    "raw_众寡.txt": "8b785b9bbbc3cf263e3f48a2de73b663084d78ad9c4b55264f5df6817d00de04",
+    "raw_伤官.txt": "282d4785097f4c95f15df3a49efa9832f9b4879d9ad4c92716abb65341dd9846",
+    "raw_体用.txt": "a092754acfd7418beb4785548aff286afe45d62c54d3c1de997ae66bf171f4bb",
+    "raw_何知.txt": "6cc474f4936889685bcf94347845c8d36c604b6ce08ec6525455bbcf104ae2d1",
+    "raw_假从.txt": "436e13350aa09cd7a89c373bcacdbeef3ea04dde46c321eb865ba81c6454c241",
+    "raw_假化.txt": "feb23fd11cad9a2ca8295355b7371cb983a4dc0e64f662cea790cc6982b61df3",
+    "raw_假神.txt": "a0b37e25c1fe046720e45f863f259434b6ae7113419aa7e007a0296b00e5a5dc",
+    "raw_兄弟.txt": "4de46a66027f16c4ac34c161ac95bdadd24e0299a574b7a3785a5419f538e758",
+    "raw_八格.txt": "57d54c6db4d633413b1b4531b44cf86104da6b769048ef062a37c5b48dde12a8",
+    "raw_出身.txt": "d57b16bb8c401f6e0425fb7f237bcc37636da3dffd45b0bcad8c58e7a7c68e04",
+    "raw_刚柔.txt": "619a311fbfb0960536a92eb737a0628e2290444d094efc14313908ff3fb1fb43",
+    "raw_化象.txt": "346366b5a1bbcc52ebd30bfa5c94d7c02f3b1508f05257e835c6a357f436ceeb",
+    "raw_反局.txt": "a58cc3d6ac029b9d9d24522402120532f93f47ff9c805397f97b4f1b74b1cbe8",
+    "raw_合局.txt": "b340da70508f57d05fccab2cd799eb4457489700498c542c5bf3efd792b39854",
+    "raw_君象.txt": "30188a4a01cd6b58d2fb0c3ca8095699a2b779b444ff63cb2dc814848701a819",
+    "raw_地位.txt": "13e0029094dce18e50cbd0c588436cce7be18b1454dc2b6876dbf601723247b0",
+    "raw_地支.txt": "f9121b285bba5452a226137b1f76b5bb84aba7dae4901b47abe033a327e2c175",
+    "raw_坎离.txt": "06eeed5ebc169d86f787362d38d32122130281b6cfab6ddb15e1c0d9fd17c6ba",
+    "raw_坤道.txt": "b3d2cd2384066eac74fe65ba46ed8794172ca22f418f4b3a93892f636b1b6581",
+    "raw_天干.txt": "5907a0ad8a4327fe5719a1b605f168f71ae51f36a2cec29ee4356cd9a13af516",
+    "raw_天道.txt": "0ae9ce6cd7a2adc6fb8832210921cbf52849ba6d38d85329da698b1dbfc9a0f3",
+    "raw_夫妻.txt": "d7c5d4606b5ae62c370a2dc43fed6549685f6418c1bb00e1a864959a55824c31",
+    "raw_奋郁.txt": "969570c1a5d397d2469994b5bde3ce55992c41f1e4e2e647ba2d257927c6bc62",
+    "raw_女命.txt": "c0c1c5e1cd086a35b7ae2f0aa19afd984bae902618f9fc4aae08310550edc202",
+    "raw_子女.txt": "de57575ac6bdbcc111fbc76b3eda2747f0b75c12c81dc1beb37d291b1e92758e",
+    "raw_子象.txt": "c47f7a6e6fe744af6188390d3c89f768cdb340a3e194bc04459ca06a51d05790",
+    "raw_官杀.txt": "92a678fda2e94bd60676f01e7ecf99697a225c4f378d78aab4a941d66b259221",
+    "raw_寒暖.txt": "cfa8c1825fd1353f79688ca3f0ffc8f8c73d2de0e80cfd371a9a3d8670731b80",
+    "raw_小儿.txt": "cae4696e53abaa08643eaec033316f9fe6e3f031dd532a26b139313472489aef",
+    "raw_岁运.txt": "495cca349fddc958900b673b9b3e7cd3ca58dea73541566247735556e7237ce6",
+    "raw_干支总论.txt": "daa6d5a3e8bf98c15537bc4ad7e37491c61d167fa28783c0f3612a8cfeefe0a8",
+    "raw_序.txt": "3bec8e3a19cfc12edee4a87d0c274c3dba101be650e1cb34bfcc18e0473d84a9",
+    "raw_形象.txt": "3c7a6d0de9f75bc9e88ab321e531509589ccbbc567cf60f6c00551326437acd1",
+    "raw_性情.txt": "9b31adf6c3ea51db2d67963e215310933b9af7adf135c2645eb96d4f293c0592",
+    "raw_恩怨.txt": "026f53e91fe4acf08947717ce23b87f44e4cc680aa2fbb21a0f4843f4e5fda16",
+    "raw_战局.txt": "8727e3746d0cfd7251fce20618fb2674d30032026f529001e45355677111ebc5",
+    "raw_才德.txt": "6d710f0b4a6fefac1247d5520a96c019cd44ef93074770c639df8811bc987f48",
+    "raw_方局.txt": "058078e0833d418e9828d09f71e2171423c913dafa076d71ac8b0a96bf7a5f58",
+    "raw_月令.txt": "bb966d49a09bfcdb727643b1c94a5966ec2f73eb7005b6f4fba8dbfbf2d078df",
+    "raw_母象.txt": "534e2fdeebb08e7d9c183ea101bb477d7d55598617bd457fae34370b5fdbf303",
+    "raw_浊气.txt": "b74f14e75a66248edb733fa50793b93e93410010d9883383ab4ec714759d6401",
+    "raw_清气.txt": "34f75e67d1916e33d3b02ac7bddc08312e6ec070fa8eb8de872de70504010aed",
+    "raw_源流.txt": "66a090a4e0462ae1e942825882be9d897e028db19f8d43aef8707ab471b31ac9",
+    "raw_燥湿.txt": "c2d675f5058c8e4b33dae4a7937b5a26e47526ae1a4870496d9de5094b778302",
+    "raw_父母.txt": "4ca06eba0a0fb67449f646118fe8a7b4a2a1b54557c13765346792088218d8aa",
+    "raw_理气.txt": "e214ff13f844509346a49eb533e93e18363319b73634c5b1d9e29099c9065872",
+    "raw_生时.txt": "b3f41d025251fb6302276df2d7c57b3aaf9a61feda17631e6dcae9f44790148e",
+    "raw_疾病.txt": "791edc5c792ac70b6b3c0178a0e4d97d75d62146af07c3389ee6ba49182f72c6",
+    "raw_真神.txt": "6fe00749dec106738015355690a005e6dfb06a22fa66da51ba60ee1279c47d34",
+    "raw_知命.txt": "c3d3ab7e6f2694cafa1e05d96f77501e5f9d068dd1a7281a68b9157bd0fc9b14",
+    "raw_精神.txt": "f2336e6d93f63ac3c38cb290ee41e8b785009742f8a1db338a77d0827551322b",
+    "raw_臣象.txt": "c90664b9ada1ec3affb29209b84d88d162d9c1c3bba51b55f3d31a33990eedf5",
+    "raw_衰旺.txt": "50637599a1a05647728d680ed2dc378bd077ee7f39fd3742039f3858df835da0",
+    "raw_贞元.txt": "44720886577023a836c1df1f026a8f19a0cdd408f3434af1a47a5a206cec76ec",
+    "raw_通关.txt": "6b89a66e500414b9574f63516dd4ca6f5c1f52f9f3e6aa4e8a4ec5aa776dadd8",
+    "raw_配合.txt": "3b38a0d41a95442d61a0d98cd7c88e321e29a89bf8e0633516cced099ad730ad",
+    "raw_闲神.txt": "91e4ebe19d007ad636da536da2971576f67dfaac19b19cadc3199d49a3c506f1",
+    "raw_隐显.txt": "45a413ba8a3cd85732fac6b793861c7577174437f6d25970a8042eba937986ed",
+    "raw_震兑.txt": "9be12e375e1dd7792ee06ed83487fad122819390d850728c3d6d56eb59dc5403",
+    "raw_顺局.txt": "e6de5de15fd0294a3e9e6a4f3dfcf2066aaa3ad25fd56aed383160744c703466",
+    "raw_顺逆.txt": "c7075f70f22a255f5c4adb94ea78ad522b094ce703d7c591bc2920abdb19cca9"
+  },
+  "remediation_actions": {
+    "R1_reID_rules": {
+      "before": 799,
+      "clean": 799,
+      "quarantine_new": 0,
+      "quarantine_existing": 0
+    },
+    "R7_cross_chapter_merge": {
+      "merged": 0
+    },
+    "R3_reID_mcq": {
+      "kept": 646,
+      "quarantined_new": 0,
+      "quarantine_existing": 88
+    },
+    "R5_answer_balance": {
+      "dist": {
+        "C": 155,
+        "B": 149,
+        "A": 155,
+        "D": 187
+      }
+    }
+  }
+}

@@ -218,13 +218,23 @@ def _update_progress(staging: Path, *, run_id, batch_id, genesis_anchor, titles=
                                conflicts=recon["conflicts"], conflicts_sha256=recon["conflicts_sha256"],
                                unmappable=recon["unmappable"], unmappable_sha256=recon["unmappable_sha256"])
 
+def _meta_append(meta: dict, entry: dict) -> None:
+    """向 remediation_meta 的 actions 追加记录，兼容旧格式（actions 为 dict，键为 R1/R4/R7 命名）。"""
+    a = meta.get("actions")
+    if isinstance(a, dict):
+        meta["actions"] = [{"type": k, **v} if isinstance(v, dict) else {"type": k, "value": v} for k, v in a.items()]
+    elif not isinstance(a, list):
+        meta["actions"] = []
+    meta["actions"].append(entry)
+
+
 def _record_progress_reconcile(staging: Path, *, run_id, batch_id, genesis_anchor, input_sha, output_sha, old_counts, new_counts,
                                mapped=None, mapped_sha256=None, conflicts=None, conflicts_sha256=None,
                                unmappable=None, unmappable_sha256=None) -> None:
     """P0-3：把 progress 重建作为显式迁移记入 remediation_meta（输入/输出 SHA、数量差异、逐记录映射/冲突/不可映射清单）。"""
     p = staging / "remediation_meta.json"
     meta = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"actions": []}
-    meta.setdefault("actions", []).append({"type": "progress_reconcile", "batch_id": batch_id, "run_id": run_id, "genesis_commit": genesis_anchor,
+    _meta_append(meta, {"type": "progress_reconcile", "batch_id": batch_id, "run_id": run_id, "genesis_commit": genesis_anchor,
                                            "input_progress_sha256": input_sha, "output_progress_sha256": output_sha,
                                            "old_counts": old_counts, "new_counts": new_counts,
                                            "mapped": mapped or [], "mapped_sha256": mapped_sha256,
@@ -236,7 +246,7 @@ def _record_progress_reconcile(staging: Path, *, run_id, batch_id, genesis_ancho
 def _update_remediation_meta(staging: Path, *, run_id, batch_id, chapters, genesis_anchor):
     p = staging / "remediation_meta.json"
     meta = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"actions": []}
-    meta.setdefault("actions", []).append({"type": "distill_append", "batch_id": batch_id, "run_id": run_id, "chapters": chapters, "genesis_commit": genesis_anchor})
+    _meta_append(meta, {"type": "distill_append", "batch_id": batch_id, "run_id": run_id, "chapters": chapters, "genesis_commit": genesis_anchor})
     p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def _backfill_staging_keys(staging: Path, *, run_id, batch_id, genesis_anchor) -> None:
@@ -253,7 +263,7 @@ def _backfill_staging_keys(staging: Path, *, run_id, batch_id, genesis_anchor) -
             "input_sha256": input_sha, "output_sha256": output_sha, "rules_count": count, "id_set_sha256": id_set_sha}
     rem_p = staging / "remediation_meta.json"
     rem = json.loads(rem_p.read_text(encoding="utf-8")) if rem_p.exists() else {"actions": []}
-    rem.setdefault("actions", []).append(meta)
+    _meta_append(rem, meta)
     rem_p.write_text(json.dumps(rem, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def run_sanming_batch(manifest_path: Path, *, snapshot_dir: Path, out_dir: Path, formal_dir: Path, snapshot_sha: str, proj_ledger_path: Path, run_ledger_path: Path, run_id: str, project_total_cap: int, scripts_dir: Path, root: Path, git_root: Path, genesis_anchor: str, limits=None, generation_index_path: Path | None = None) -> dict:

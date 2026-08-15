@@ -4,20 +4,25 @@
   "prefix": "qtbj",
   "actions": {
     "R1_reID_rules": {
-      "before": 2499,
-      "clean": 2373,
-      "quarantine": 126
+      "before": 2373,
+      "clean": 2325,
+      "quarantine_new": 48,
+      "quarantine_existing": 126
+    },
+    "R7_cross_chapter_merge": {
+      "merged": 13
     },
     "R3_reID_mcq": {
-      "kept": 2176,
-      "quarantined": 123
+      "kept": 2120,
+      "quarantined_new": 56,
+      "quarantine_existing": 123
     },
     "R5_answer_balance": {
       "dist": {
-        "B": 544,
-        "C": 544,
-        "D": 544,
-        "A": 544
+        "B": 539,
+        "C": 517,
+        "D": 560,
+        "A": 504
       }
     }
   },

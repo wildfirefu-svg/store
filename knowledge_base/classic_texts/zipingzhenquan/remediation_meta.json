@@ -6,7 +6,11 @@
     "R1_reID_rules": {
       "before": 156,
       "clean": 156,
-      "quarantine": 0
+      "quarantine_new": 0,
+      "quarantine_existing": 0
+    },
+    "R7_cross_chapter_merge": {
+      "merged": 0
     },
     "R4_mcq_remap": {
       "needs_regen": true,

@@ -6,18 +6,23 @@
     "R1_reID_rules": {
       "before": 799,
       "clean": 799,
-      "quarantine": 0
+      "quarantine_new": 0,
+      "quarantine_existing": 0
+    },
+    "R7_cross_chapter_merge": {
+      "merged": 0
     },
     "R3_reID_mcq": {
       "kept": 646,
-      "quarantined": 0
+      "quarantined_new": 0,
+      "quarantine_existing": 88
     },
     "R5_answer_balance": {
       "dist": {
-        "B": 162,
-        "C": 162,
-        "D": 161,
-        "A": 161
+        "C": 155,
+        "B": 149,
+        "A": 155,
+        "D": 187
       }
     }
   },

@@ -1273,7 +1273,7 @@ def _explanation_supports_answer(explanation: str, answer_text: str) -> bool:
     return False
 
 
-MAX_RULES_PER_SEGMENT = 8; MAX_RULE_EXTRACTION_ATTEMPTS = 3; MAX_MCQ_ATTEMPTS_PER_RULE = 3; MAX_PROMPT_CHARS = 8000; MAX_REQUEST_BYTES = 16000
+MAX_RULES_PER_SEGMENT = 200; MAX_RULE_EXTRACTION_ATTEMPTS = 5; MAX_MCQ_ATTEMPTS_PER_RULE = 5; MAX_PROMPT_CHARS = 8000; MAX_REQUEST_BYTES = 16000
 
 class RuleOverflowError(RuntimeError): pass
 class RetryableModelOutputError(RuntimeError): pass
@@ -1292,10 +1292,33 @@ def safe_batch_hard_cap(total_segments, max_rule_extraction_attempts, max_rules_
 def enforce_budget_before_call(n_rules, operation):
     if operation == "rules" and n_rules > MAX_RULES_PER_SEGMENT: raise RuleOverflowError(f"segment returned {n_rules} rules > {MAX_RULES_PER_SEGMENT}")
 
+def _strip_code_fence(s: str) -> str:
+    """去掉模型常见的 ```json / ``` 代码围栏，避免严格 json.loads 在围栏处失败。"""
+    if not isinstance(s, str):
+        return s
+    s = s.strip()
+    if s.startswith("```"):
+        s = re.sub(r"^```[a-zA-Z0-9]*\s*", "", s)
+        s = re.sub(r"```\s*$", "", s)
+    return s.strip()
+
+
 def _parse_rules_retryable(response):
-    try: data = json.loads(response) if isinstance(response, str) else None
-    except Exception as e: raise RetryableModelOutputError(f"rules JSON unparseable: {e}") from e
-    if not isinstance(data, list): raise RetryableModelOutputError("rules output not a list")
+    data = None
+    try:
+        data = json.loads(_strip_code_fence(response)) if isinstance(response, str) else None
+    except Exception:
+        # fall back to first JSON array in the response
+        if isinstance(response, str):
+            m = re.search(r"\[.*\]", _strip_code_fence(response), flags=re.S)
+            if m:
+                try:
+                    data = json.loads(m.group())
+                except Exception:
+                    data = None
+    if not isinstance(data, list):
+        raise RetryableModelOutputError("rules output not a list")
+    if not data: raise RetryableModelOutputError("rules output empty")
     if not data: raise RetryableModelOutputError("rules output empty")
     if len(data) > MAX_RULES_PER_SEGMENT: raise RetryableModelOutputError(f"rules count {len(data)} > {MAX_RULES_PER_SEGMENT}")
     for i, r in enumerate(data):
@@ -1306,8 +1329,17 @@ def _parse_rules_retryable(response):
     return data
 
 def _parse_mcq_retryable(response):
-    try: obj = json.loads(response) if isinstance(response, str) else None
-    except Exception as e: raise RetryableModelOutputError(f"mcq JSON unparseable: {e}") from e
+    obj = None
+    try:
+        obj = json.loads(_strip_code_fence(response)) if isinstance(response, str) else None
+    except Exception:
+        if isinstance(response, str):
+            m = re.search(r"\{.*\}", _strip_code_fence(response), flags=re.S)
+            if m:
+                try:
+                    obj = json.loads(m.group())
+                except Exception:
+                    obj = None
     if not isinstance(obj, dict): raise RetryableModelOutputError("mcq output not a dict")
     if not isinstance(obj.get("question"), str) or not obj["question"].strip(): raise RetryableModelOutputError("mcq question must be non-empty string")
     opts = obj.get("options")
