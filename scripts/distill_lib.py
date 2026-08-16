@@ -1273,7 +1273,7 @@ def _explanation_supports_answer(explanation: str, answer_text: str) -> bool:
     return False
 
 
-MAX_RULES_PER_SEGMENT = 200; MAX_RULE_EXTRACTION_ATTEMPTS = 5; MAX_MCQ_ATTEMPTS_PER_RULE = 5; MAX_PROMPT_CHARS = 8000; MAX_REQUEST_BYTES = 16000
+MAX_RULES_PER_SEGMENT = 8; MAX_RULE_EXTRACTION_ATTEMPTS = 3; MAX_MCQ_ATTEMPTS_PER_RULE = 3; MAX_PROMPT_CHARS = 8000; MAX_REQUEST_BYTES = 16000
 
 class RuleOverflowError(RuntimeError): pass
 class RetryableModelOutputError(RuntimeError): pass

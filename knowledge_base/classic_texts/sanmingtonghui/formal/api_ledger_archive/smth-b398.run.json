@@ -1,0 +1,1724 @@
+{
+  "global_hard_cap": 220,
+  "calls_made": 114,
+  "accepted": 83,
+  "skipped": 23,
+  "exhausted": 0,
+  "run_id": "smth-b398",
+  "code_sha": "a5600408ee4592a5eacb81630834201c2eba545ae5ee14a56608d374da276a07",
+  "rules_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+  "legacy_calls": 0,
+  "attempts": {
+    "9475b6a6560fd5c7982674b7d8668ba57d0433a5e9e7a1036fd3a24ca580cb6f": {
+      "status": "success",
+      "base_id": "269ae090335c9d4b3db5009c5fa691ea96203551150b507524b8c5df3d58e4ca",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "rules",
+        "chapter_id": 381,
+        "segment_id": 0,
+        "rule_id": null,
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9e87cb5b125157d5d424b7833d1623a4c793fc963b13858a5002d717ae0ec9a0": {
+      "status": "success",
+      "base_id": "b310282266f26308c13d3d9e69180a3cd7539928fe41a2a726d92a11f97a9018",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_000",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "7a7bcbadb1f82059a3a56b2bf383d420e1b840c5d27c59aa72e08db656041396": {
+      "status": "success",
+      "base_id": "d791692f8608a51f6c90e9d053f41cb8877c9a81a753348582f95c380b5ca5c3",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_001",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c805797e7c85e362af5d7f343c025c47abf24cfca091c8f4a72c0a118b68b616": {
+      "status": "success",
+      "base_id": "2c11b38d3d2436c46e40bf82011d9ca4db6934df74d7ac3c1074428cd90a699c",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_002",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "71d14abb1b1ca7a5be9e7a7b42f0ef39bf0ae99ae0ebe386bc06885c0de5f63a": {
+      "status": "success",
+      "base_id": "49d3f803e2f920a3fc0e477875fab011124088cd7f12ede5ad6b87153a98c164",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_003",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c91fd09f3a6d05fb8155c8e8aa47fd7b65a2ed0082821d94a37b03a0d2e8a890": {
+      "status": "success",
+      "base_id": "e1eab296dce554f3dd8ae740a2117c72e4b681b1efcd34045236754787b95c4f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_004",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "fc8859dfba0070f63c29547e6c42e0e3d0fe67a9f85af6064ea798e827df7256": {
+      "status": "success",
+      "base_id": "f6cf244b62123df3cc640468a438bf4786f93c43ec85546c6f646084f6995cc7",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_005",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c86260fc3ce0632b6064a9b851fcc2d8ea7393a5c9c65a4b9465f7bbafe17eb3": {
+      "status": "success",
+      "base_id": "ed873190b4b9cd79e98d6d3e094279a03468b4fae5bf4a3af1fe8f7a369ebf68",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_006",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "407967308026e74025b0f5269a139d092f2248a1e8613269b0a3ec0e66c903bb": {
+      "status": "success",
+      "base_id": "3cad6bd1db8bb575ed49cc417a7911378b44431258feadbcb39d9824419fb88d",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_007",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "72cc542f682292e38fd2ddf097a4b9f73730cc84094c43dea3427321c86e0029": {
+      "status": "success",
+      "base_id": "fc71d5a519ab92d62b90655a1bceb83f7bd7d9af2df70b93fd9d768705ef1fc4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_008",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "4fc15b21ee6509f1c1129b91e7b854666819b11420710f88552ab27549cd794b": {
+      "status": "success",
+      "base_id": "18b98c8e7626413c68027d4bfb5722d0ed11c3682637b8503dba54a213d68273",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_009",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "aef5992887e07441a08cbd9d236af0be6e645c4bcf7f91138f2f845eff3aa8a4": {
+      "status": "success",
+      "base_id": "fbbd7328f0e68771f7da6663c8758c45fd7de0b54bbac22af6f91e7f66ee76e3",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_010",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "6904f04f3f0b6d712ea4985a1792a9794a16a53411363c28bc2f7c1ff2b213d6": {
+      "status": "success",
+      "base_id": "e553979121f2e828dfea25e136cc3fef6e2e990548cc51bfb954e91aa64a086f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_011",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "624284e2c87ae06297a786e28e7bfd4f70a16978ed35f8e4c0cf5b198ff92d24": {
+      "status": "success",
+      "base_id": "237770e938d86f74993fd1f471a02c6f91e6ce1bacf33abbc930b10112c4fc86",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_012",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "29b2086e7699fdc138fb7ec5544553cdf82e7cb527a6152da40c28ec0cb491e9": {
+      "status": "success",
+      "base_id": "c6b5419b6922581b99b6bc04c3d72d849e21b78423a58cf302949eaf25895482",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_013",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "a2b73405bf2a3582b75542eba2fa1fba67c5eb85603dd339e01aff97ed8f8866": {
+      "status": "success",
+      "base_id": "d6d5944275aeee248e7a968e4f00b276e97d382d01791519fe1d373a9b4e60dc",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_014",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d763f96c3f70c9c11e5251a427e4c9e06d021a3a9a9f441f808135473f96efe7": {
+      "status": "success",
+      "base_id": "283e6815aa3b8f771920cc0b06dad1cb3180b606cf951370cd9aa71ccc3c4a68",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_015",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "56b3fc11a2bf96b4ee843deb442d584cb41d65ea4fc33b2f629ee84b404e132a": {
+      "status": "success",
+      "base_id": "f94ab2ccd61c050cb99817e3adf9ac57b95ef28120fe9135f089d649c0fe4821",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_016",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5cf66da7bb1927adbfcf062f4592b27509f204ca227983b00ae1e514e003a90a": {
+      "status": "success",
+      "base_id": "98fb1f3774d807c337b4544ab25eedd6fb02963470724f4e112752582237aa79",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_017",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d878e990313fd617b82d310564a19d98cbb858fb8f69aec0ced2463ee94ad0a7": {
+      "status": "success",
+      "base_id": "55aa50746311430b2bdaaec5b3bc50e0f741df4ca9fa2e63914bd216f3a2a875",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_018",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "113ab8537176a62aad891d464513bfcb098f04248e5caa5851b4c62cfdcb9003": {
+      "status": "success",
+      "base_id": "4cd5b23e8bde66f9aa01f921ce8c4783bc1d3e5fdc62690aabfe96aaea9d637f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_019",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c7e45fd06523a095566769a247efe219df438e8e32e936f68e8ff7efb84ec0f6": {
+      "status": "success",
+      "base_id": "23b87993221271746e77840cb9f3f3f9987ecbcfe019378b84e0ebd0551028c5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_020",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e3b847f6f4c318443bb69101abc5c4501323716e64033e6cb8a7a7bee9c93736": {
+      "status": "success",
+      "base_id": "6676e4d9c976c544aaff557384fc6dec12355b32138d33b010db753c8a327fac",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_021",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e837e5ec46a3d71c9eab7cad7c47190081bd508a23b91139754c1bc4a9ad27ee": {
+      "status": "success",
+      "base_id": "d05c415c9deec697ce577062cf103ce6b587c4723c43240f3bfe35e13244d173",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_022",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "6119ec29c54a2e494a3496e0bf20ad6521047bb85a372f34e3149c09ba6bd8ef": {
+      "status": "success",
+      "base_id": "e08c350a61d48c81690802b7c549f58e49555444bfcd7ce2915342821504b24b",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_023",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "a8c458a7718a2e91536677000c10b5fccad1788cae0823eb58b74b2186fcc937": {
+      "status": "success",
+      "base_id": "ce5a3156a171c38bcac37be1bd8accdaa3f4ed5ae16222efac19f8e634a28d59",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_024",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "3db92ef4eeb22ffb53602c5a58e0c133e237b8dda26365e806eb329ff19fafb3": {
+      "status": "failed",
+      "base_id": "42d19cb5290a1e91df790daef208030af7895c9e3ed01bb236c10540b57255b5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_025",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "92755273e710f6705818962e8bc68a1b3122613e33a10d98d98a74722899f1ff": {
+      "status": "success",
+      "base_id": "42d19cb5290a1e91df790daef208030af7895c9e3ed01bb236c10540b57255b5",
+      "batch_id": "smth-b398",
+      "attempt_no": 2,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_025",
+        "attempt_no": 2,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e5c0529715cb5a738ad1dc8e2a934d8e801f644485e8c7f0c714e075479c26f7": {
+      "status": "success",
+      "base_id": "6a53d48c3ed0aef29cc832474979bcf257802215c332dd3ddecdec619d3d3921",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_026",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5ade7a0fd4e17ca3acaded2d9077c2568e84fe62afb497f388f58358cc837051": {
+      "status": "success",
+      "base_id": "dd1cdad4437532e1bea416bfb6a564e1b9b668cd130198871e1a1d0086787a93",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_027",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e8a4c9ca2537128ccb6eb6e8c2a74d887a3e9465e7d09e590dc7810c9bc59d6a": {
+      "status": "success",
+      "base_id": "da28ffc96b09e17a77adcbc407e08c68208fe0a383e32bf1a6280638cc07ba82",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_028",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c9bdba72fd595fb482dcc83a946b5837fac8d46078eb81026f756bdf878ac6d7": {
+      "status": "success",
+      "base_id": "549df3ebcd4000893482f67015113496a9ffc97c0d9e5703fd03a9738763febd",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_029",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c92a91882f59dae9da09627024806b0441fd0a10ed727e75f8042f3ef2b62ab7": {
+      "status": "success",
+      "base_id": "0369617d6922326e96f0e8d405782db5ee17ecd6435643f398371c1a3ec3cd6f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_030",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d1757829c6b0c4295925e3f95bfe0bc9096eed0759e3e79f2a1850c315249832": {
+      "status": "success",
+      "base_id": "0e21f3743db19d0284705ea67bf8db85995c41d58a202b3ce2d13ab8a8a7f13e",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_031",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "73fc525bac46cb1a84714a5665073061005e181e285b92ca449e54cd915b636b": {
+      "status": "success",
+      "base_id": "ab08a12aabdbc62516a71d7de2be72db54f040b684b7a61feea7e3cb196355bc",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_032",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "edc468ced6b4aa641cb1c86feefa318e2510c5a592d85c269027c723fd0ae697": {
+      "status": "success",
+      "base_id": "cd93828f8aa71161d593043d9f1a278955460302783ec8c1e09a88e4c581919d",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_033",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "65add89040608e844774dbaba6c5c24b40123bd3c7856b875b159221891f04ac": {
+      "status": "success",
+      "base_id": "f356c1cb6d04fb362cadddc85848007e6d149ca3e451dbfbf73d72044924b0d4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_034",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "2f4881f9af307db36dbba2b5eda82afd827ad8342d9f3caace6f6afcdf241520": {
+      "status": "success",
+      "base_id": "af0ebe936023f7722696986262d0da14c57a6f8790b42b595e7d79e4d8ca42d5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_035",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "32938bb42efb9d4eebca65376566af9bf798c8567fc522a10b769e180a765b87": {
+      "status": "success",
+      "base_id": "a17c06c6a22315a0018b2daef33de0e773911bdd068e990e691d8268ebcd96ea",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_036",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "cad00328d7dcfa68864812e74ed60be76d2df6212b550d8e98095e796c9a76bd": {
+      "status": "success",
+      "base_id": "beda6a7df399723cb947e414ceddb228061eaa72d2a58c8edd9e2e5daf4102da",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_037",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "ea3c752a1989557a5ba4d29ed0c62ecff9e1f257229a7ca66794f9c660c84ee2": {
+      "status": "success",
+      "base_id": "686a7eebe945cc84201cb83b3230686ea42ad40d13ab79eba5d1e1631f68412c",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_038",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "bba635ad1da13b1fc6486f4435b7ee7d8c308a96613a0871276489c0c7a1543f": {
+      "status": "success",
+      "base_id": "cc8f3f11be8eaa6bde3a8cdecc4a27f1fcdcb07376279e66b19856dfc49686fd",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_039",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "1efe7bcec1fff8e9c8359f805757e884a8b6699cc44f3e7939154479e05947f4": {
+      "status": "success",
+      "base_id": "1eca2a390dde0f3f3fd745eeff5931e6d5fbe0e926875283580940a7e9ed44d7",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_040",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "7662df6d4d0fb1d40926c964f55fcb2d45918bd0f9e545abeb0b88e64da5f5b3": {
+      "status": "success",
+      "base_id": "ef5c883cad2156aeec2861fe5e59e5d4fea3dd8a151542c868afbe17d21bf401",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_041",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "c88215b6b26ee14882caea3e103e4482d8fe694f78c210d96f83c77f4c937fab": {
+      "status": "success",
+      "base_id": "915daf6c2443e157419565cd469f40ab1f4855ea972ae53d29660e802da0d711",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_042",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "00a8084ff090bfb075b8ad01bd028bb84c83c3d79061dc306394c4646dcc51e3": {
+      "status": "success",
+      "base_id": "a09e58b39573952e984e8eedcbbd107328cf1391945d2bb1c1608ceb4e9953fd",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_043",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9702dc5f791429b77ac6c3195b330ec6feed2cf47c663488ba5c7dfab52bb483": {
+      "status": "success",
+      "base_id": "a51ec613b56e5b661c7cdeb9d37ebbdee307a5429e372be3deffcad213c762fa",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_044",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "ede431da89e82cd2d2cbeec5428f147a24d67537e4d0685cb19a6b840c018675": {
+      "status": "success",
+      "base_id": "973f3d71070b1a0c79511ee2c95b43331eb1fd884ac0262b22e400af40b1b286",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_045",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "b246790e405fa03a620566b201169c4b447de7eafeee91ae908ec590e3f95443": {
+      "status": "success",
+      "base_id": "65105eab30d18cf9877be6ac9bf43614b272f443d2ba33db3fc251c327691e36",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_046",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5c6b07e29e57851424aed4dc171c6ca4b8cd82daccd30bb0cc7ae542f29a3eb0": {
+      "status": "success",
+      "base_id": "fa4debffd2bd863721b866f89a0963015b1b6f8276f072d99da16c9fd8689e0f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_047",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "32eaa9ff6d33c1194d4c492edb465f120e71e2a406eb2b84da6ef89f6f43e881": {
+      "status": "success",
+      "base_id": "cdf2459e4d3676e04cffef2d62993f970c1a61ec65f5b63d0c9918061301b7b5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_048",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "6541faf003b6c075a2ca8e8ad9c06d342f02e4958e5844e23506a48b2ac5c929": {
+      "status": "success",
+      "base_id": "78d89a9ea46d4d235e774a270a99f533c08560c192a8cace85556f2b858ff164",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_049",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "ae4837f4e6229ad87d83f775aa19a40e5795f9cef71f3df84c938c0f50bf6965": {
+      "status": "failed",
+      "base_id": "4392db744b7758c1cd93c21ad727916317cfb1fbf0aedf5973d87c4ca25d9a15",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_050",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "df73e04e7d9310bae27c4c67846fcb9bc05e73a6820e81f982587082f69531ab": {
+      "status": "failed",
+      "base_id": "4392db744b7758c1cd93c21ad727916317cfb1fbf0aedf5973d87c4ca25d9a15",
+      "batch_id": "smth-b398",
+      "attempt_no": 2,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_050",
+        "attempt_no": 2,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "4810dcd2ab2582ef9b5827d56ee61e2db93f825f6ab292fccce6f8cb654256db": {
+      "status": "success",
+      "base_id": "4392db744b7758c1cd93c21ad727916317cfb1fbf0aedf5973d87c4ca25d9a15",
+      "batch_id": "smth-b398",
+      "attempt_no": 3,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_050",
+        "attempt_no": 3,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "557169881b0f98a0a7c818502cd61ee2bdd9c0456e7c675005fe9a80a4b3cd7c": {
+      "status": "success",
+      "base_id": "20d510a4d14a76d89be15a0c3b859f3010465f6371109dc1bfc15af9aeca3dd7",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_051",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "74d36568109ed491f9de6179d61105e9cd051679547956b8059b56d07b914ce8": {
+      "status": "success",
+      "base_id": "0d7c619202cda4092bffbf7fcb2d0d1a9aa531c7cf607f4ad80a45d38c50e872",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_052",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "f026b1c57e91cab6f9b12f03a23ae0a750626e6b916d7ab94f2540bf2f92eccf": {
+      "status": "success",
+      "base_id": "36d736f22abe83ce171f0b4e4207f2388a6b82deac1a9f86fe15bf2f159b8297",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_053",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "aaba2350209117e758e194aa1ac77a4679726fe7042edadbd265ab8a9ffdf049": {
+      "status": "failed",
+      "base_id": "d21fa3e2eadd19fbdfc05a3911f8fda4ba74d4b5aa344cb347986822c52cb8ef",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_054",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "2b3fce60db3acad969df491cd90b0b470312a543ff4fca3ee6fbbc640e1f63b7": {
+      "status": "failed",
+      "base_id": "d21fa3e2eadd19fbdfc05a3911f8fda4ba74d4b5aa344cb347986822c52cb8ef",
+      "batch_id": "smth-b398",
+      "attempt_no": 2,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_054",
+        "attempt_no": 2,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "870dbd769a36848363b5be77e2302cfae70593f807de910a4bd1633ba9c99187": {
+      "status": "success",
+      "base_id": "d21fa3e2eadd19fbdfc05a3911f8fda4ba74d4b5aa344cb347986822c52cb8ef",
+      "batch_id": "smth-b398",
+      "attempt_no": 3,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_054",
+        "attempt_no": 3,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "8020cbc339a567aa002e9cd3cea3329d53ac42c9eb3d30faf1c0a5117efc8bf5": {
+      "status": "success",
+      "base_id": "8aecee4148f4e2c32511106ac49f487a78a8ef6eb557b93d6061ffd1ebd7acf9",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_055",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "df51f1100c10ad9a96e000b173b5b9da4076a7ad58f601b6357b3ff291b34485": {
+      "status": "success",
+      "base_id": "20ec72d5d1ae3173edb73fd457d7c2e8d6cd7ee00f89b91008fedf26a52f4fcd",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_056",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d21cf65f896b6ed01e4559e5612d07c02dea5d0d4ed036642d6d54d4813a192a": {
+      "status": "success",
+      "base_id": "52ab77cfc78e093ab84ee2e138a341dd5651c1225b4e01c0591e9448d943a962",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_057",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "4132a4ac61e250540217e14d6fed8800c9ea35c8ef9939b14889ed2105b2132b": {
+      "status": "success",
+      "base_id": "0c1859bee4735194bbfc2c613d2a681fd4d6c566ea75ac95e656715c406bdd5c",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_058",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "21515f90a783031997949650054ca7df3dd3feae9715e730a9b737736c87d613": {
+      "status": "success",
+      "base_id": "3c149a509204c01ab82e046b3e957d789132f40adf9b302c4ce1871845b3cd51",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_059",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "cba9131a385217f59173c42e13556d7712655947e2108d321a71a10b073ef270": {
+      "status": "failed",
+      "base_id": "be85ee7e3ce42134f0e51d55996a77b2b576a9e5157efafb7a5165519aee2804",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_060",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9b19b55da9d5c576893f2b117b3ab0fc35f2c2348c95882dac305ea762a8a8a4": {
+      "status": "success",
+      "base_id": "be85ee7e3ce42134f0e51d55996a77b2b576a9e5157efafb7a5165519aee2804",
+      "batch_id": "smth-b398",
+      "attempt_no": 2,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_060",
+        "attempt_no": 2,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "02a6c93b337953126689826d634a8beb1a83981009c65c21e6e584c3c342ce95": {
+      "status": "success",
+      "base_id": "843faf5f8c3045d4d8485f814e18b509a3ad1667ea3abcd6c70be362bdd9908f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_061",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5eaf2662bc189f2dc01bc87edced7a46f27cd497f183f386b5cf9a4170420eb5": {
+      "status": "success",
+      "base_id": "53f3cf521a7e568fc3dac8a3fdf8a193979a54cace62f08aada4516d578c2823",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_062",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "8617e9e9d430dfcce9caf8979bf7747bfb9a6bf604ab31f7bcd329132ede2a39": {
+      "status": "failed",
+      "base_id": "ed44ad408301704a33a59e8712bbf8cad22e334c48994efc7a9f7966173f31d3",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_063",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "eb0edafe965728252b81e3a7d6405ef5e0f648df6b794bffd87c59c6c0f776c1": {
+      "status": "success",
+      "base_id": "ed44ad408301704a33a59e8712bbf8cad22e334c48994efc7a9f7966173f31d3",
+      "batch_id": "smth-b398",
+      "attempt_no": 2,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_063",
+        "attempt_no": 2,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d595b428bce6901b785007ccd608adc730d0bd2a3cfb056a64fcb2ea5bff5aff": {
+      "status": "success",
+      "base_id": "e31f137d77555b94e13e690f837f2d0ec7d39b863cbf32e49477bd4fa48b6167",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_064",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "94079b3fe9fb5c7992bef827aaac42c9c3b26352b9234b1e18a7d5bdd9e99f1e": {
+      "status": "success",
+      "base_id": "a6bed7193ecc981f6d23a75c086732fb400573b617be23fbb0214eb228166441",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_065",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "03ddf5ab7bf7d971ed0c73404d8f65c10fe4b3448b6061832a70dbfc1edc8716": {
+      "status": "success",
+      "base_id": "020188ceeec62aef37582723f591c536c7a239559642dc8926cb3e0155f24ce9",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_066",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d2b9495b83e6f694e912a085ec5171303a0a98b3f43361205321cbe2be338839": {
+      "status": "success",
+      "base_id": "6b9067b2e6cd0432768ae03ffdf02c931f238c4d99932801d884cf0fcece7915",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_067",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "b6dba61fc085b19edc8362c9f17a1eece0fe9eaec231cc297e1e7fee8ca2f6cb": {
+      "status": "success",
+      "base_id": "8e77ad9915fe6bbad18c2aefcca0b97cef92a554b012cfe26a4e3e3480d2d9e5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_068",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5cd7d4be71527911b650132b7c0127b071a052dbe5696361cf50d522852e3817": {
+      "status": "success",
+      "base_id": "5ad56b30e4f0cd7d4b860baedb81ca40bd3b84e95bd989d6295165fe330cebd4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_069",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "5a5c84cce9870e18ae1b4518a0dcf5120dda22da070f61b5c0859a1467830630": {
+      "status": "success",
+      "base_id": "86bc25fcf7c60a0dc8280e847979047bc06fc6892dadff66a8e001330b85061b",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_070",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "abc495bc9683747369c7086cc370effdfaa5ac27efed79ed8097597ab1fa38ff": {
+      "status": "success",
+      "base_id": "14708f26006d245fea72f8682406ecf5e4d41ca65cbd0e44c9ff7413d8ad05b4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_071",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "b356421f5044e2a38d864532f00e508a1f92867a1bf47b6eea8f9540441a7c5e": {
+      "status": "success",
+      "base_id": "ee3dc1b737a01b187e3f51507d0f49ff952b7884b1d49933ae82be7d6ade6138",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_072",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "88ec7383c7cc83bb06ab26a8808780e30249ef028db7de9ab7132c2e425b1682": {
+      "status": "success",
+      "base_id": "9ba47570256acdcc5dc1dd212ea6df3063b70fef24c843fa3970913ab2624e9d",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_073",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "920d2c116b43443adf64808a89e72502bb955e9c020a290d0e111821274c3090": {
+      "status": "success",
+      "base_id": "1788d0ae2cc0e110d50e4aeb1cc8b0be9ab190fbebc9c76a58e90f149614dcec",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_074",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9e702247515fb9f92ed679afd20eea5ddf80b3d78822f06a730102c332d3064b": {
+      "status": "success",
+      "base_id": "a86402d8c66b605ef0f25c70520c2b1c12047391310896c2fadb933b63dc70e5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_075",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "1bd37ef83cdbfeed14d548d217c25a2b4967fc002ebf618cb2a02601ac55286e": {
+      "status": "success",
+      "base_id": "b6fe3ac503441015f74e74c356503fb9b389a4ace69af5917f943bf5aaff4c50",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_076",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "fae3df75b33d4e4555b29d567f2ebd81ec677fef7d997e49787d205f1edf50e6": {
+      "status": "success",
+      "base_id": "88ab0c0fba3b706123bdfcfa7af543dd22f373f1bdc792a5c6fea3c703e902fb",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_077",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "ef8799ce41ee64fa1f9016032c8bd5aa1c0c43176d75253bbaa6d6577ea4d432": {
+      "status": "success",
+      "base_id": "d7d11c649e7e35e3dfbb36d3d1c2c55c8489311a03a27d83d7ad61ed5d1a6e8f",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_078",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "ee55ec1532aa1f21437a7d6d649c91a215d420563e789256bd983a954f3b9fee": {
+      "status": "success",
+      "base_id": "be3597a252601d827ebffa9af45011637384c023b90508f73e677f1370a2b281",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_079",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "41a37d982c7fd9b2cf7aef7d7a7743e1473c6bd5a8c9c6d622e453d6005c8934": {
+      "status": "success",
+      "base_id": "e4486f9c4bed03edfa4ee450fc705cb877a97c0510885045a7755bb498d64515",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_080",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "6b16acede2bd96869441bf91cf4e292004a4a299b57efc4e05cf3192be6937ed": {
+      "status": "success",
+      "base_id": "a23fc48fdcf8e99520f983e66d09a41896ae29cbb0b2ee33b606b81a1e6a235c",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_081",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "8c4856d35c83d0535348e8db26335ab47191c9a7f401a34d2ddb59af8e66d7ac": {
+      "status": "success",
+      "base_id": "335b8a814ed1e8b458954ee8ba92697023a8d03173b627196a12ab21e5fb0d47",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_082",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "fc41edc51e0b1f1cd8f395adc79d6bcde67b21034846815ff6326daefb1cad37": {
+      "status": "success",
+      "base_id": "16602c40712a27a7257b7a728829fc8810f15c86a00fe3072a0208e4efaf71db",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_083",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "b954117ed1a47ba86c74d04a9d66092dfbacfbba6c850f58eb0ebc21ff8be2d8": {
+      "status": "success",
+      "base_id": "35e6f057f9435783457ce6f869959dda1e1be6112d6e8f9ec4e02ed6f1698b3b",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_084",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "905604de22fb7ba4d9f1274f8dc374b87f00243db8434e4e57b07aa564783400": {
+      "status": "success",
+      "base_id": "bbd5bde55dadacb5f9a3100245d129a8139ff2713b2d4770d5e314cc35040ca7",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_085",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "7ccfe6ac112a9b324a54916f68c600787a5049fdc5d4d3b13eaa0d4a00b2fc8f": {
+      "status": "success",
+      "base_id": "2b8227b0746105a5931f467d86df00218226a580cb5fbd64178f7d0d00b2741b",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_086",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "a856ae3691a6998d6a46099dacdc00218f004a7bc8ab7f52c03e43194e653048": {
+      "status": "success",
+      "base_id": "e5032ef2943b390468724850e9ec6ae0edae1ae15c7b4af7548483208be24270",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_087",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "8b1b201bfe4f1a3a5628c1614fcaab6c398cbc617c68cb0ec4aeac53701a3dc6": {
+      "status": "success",
+      "base_id": "406e7b849fca0b3133c955d9dc345dfbd76f3912c686c1bdab3e3cc5fb6499b1",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_088",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "33964360adac03ab716e1f4f929cfd3f9c3ba778aa47be8d8cfdc90cbf9abab7": {
+      "status": "success",
+      "base_id": "2ba5f49dfdc78cd494bafd537c8467e22f1b8466d827cbbe5f4ae445ad8c35cc",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_089",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "b8dbb290195ddcc18645a5b50b169a48fbf451a3ffad7f4bc0a8c261cd48f61a": {
+      "status": "success",
+      "base_id": "c033adc7f7b07f254cd2c7430f7ca1eca001d2f3818ff6671f921c9a40bb59af",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_090",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "336812533e3f7780595933c434210e9d8a593362145f8824a8c8a74517125e5e": {
+      "status": "success",
+      "base_id": "d46162c0dca185a48d94b417e10f8ddfadf9370b2420a77daa180829072f34b9",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_091",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e5abfa5ca50327d9f02d90f30264970519741c89720db49715fcfcceeea1cc02": {
+      "status": "success",
+      "base_id": "2b8ad7f908c957bafb3d0ea41b95da36225800b8ee4fb33e81db9f12043068df",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_092",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "d3a9566a0eda8510d0770aa4612d0aff19f5d0764ea64474ce209d115ed46fad": {
+      "status": "success",
+      "base_id": "c1104b9a33930a989fc5220e4bc0163b2461074c80ff837ebe14eaf5ce728256",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_093",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "810318fc1e49eec58d4f4ac354d94891a819055c168823c06c8912e3a096f781": {
+      "status": "success",
+      "base_id": "d2671381fabf54d12c8e8f61fc1d17ede15f43ffac4ef794611d91f288e5e310",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_094",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "3ada311f7b902d644219639cfa4603ba65a2281b561b90291d2224d095132fa4": {
+      "status": "success",
+      "base_id": "8176ac9329b1c3ed35ed9e06e973659586096d4926ccd5bd3f781e606f4f6b3e",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_095",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "e2baa034329cb464195d6ddf6056e227b699f644c36b4f338a26024a9d4ed23e": {
+      "status": "success",
+      "base_id": "3d31623176c8b5e4137aa5310fb7c2729328ed36c2f73ea9ce494cfed11e9305",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_096",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "cf33ba705f3b63ac4352635454bdcb2a79b4469de5c1884e6940debdfc451188": {
+      "status": "success",
+      "base_id": "e07ff2f10642f49481b89752854fdbba48db34b810239234be42c599de1b2bc6",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_097",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "8dffc8cce5cc38b67f62d09ac061912c0fc1fb5ceffa3977896d2cdd0b8983f2": {
+      "status": "success",
+      "base_id": "e0276424000d282360d6c8bb66892aee169f046280a5f2feda382eda521d1cbb",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_098",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "230aa72d963a428b27e8bcdbb172d5326d9fc819eba8a42b80330d9f8a6daeda": {
+      "status": "success",
+      "base_id": "2013a0b00205021c211c5e418aa5e942c985d4af75df45e8d8fafe6395a8a372",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_099",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "fa26d0abb6c66e1644f711e00315166f05491c7715603b5bbfd0050116ebbfe5": {
+      "status": "success",
+      "base_id": "8f118da5eb83573fcaa03b922d62ff92e9d809344b9e27a641f0eb8c77f8add4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_100",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "2020fbf771ecdd7e0a7672b7f9bb2c636b7bdd7216e5ade5b700b5a96d6217bb": {
+      "status": "success",
+      "base_id": "be10bb78fc64dffd0a7255f8655a06ba0fee735c583ac6a122b00acaa6408ad2",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_101",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "bfc74bf770bfb41f327562c6492faee5cc03abdbd4e49230a94edc5cb4e7c2b3": {
+      "status": "success",
+      "base_id": "a5e577d8ace92cbf3c32b189605559af60cd248c33d39e71add429d3aa8a41e5",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_102",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9102b3f714b19948c9fca5a3d59ced06692c190ac1897e2156813f4c911117fa": {
+      "status": "success",
+      "base_id": "990567432a23efc8a00364c502721de2d28a4e75c41ba392e9abf5ae1929b4a4",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_103",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "fc0bba42c249a3d48a0036f27db70c24cdfa0cb0f8b8e4d2c5cdb6b836184abe": {
+      "status": "success",
+      "base_id": "add46638101d6167eb09f49ec384266aca9c2cba62729311e9e066a03f388341",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_104",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    },
+    "9916a2f1a8c1016857176b043cbf2f01dcbe35465c293538affd9c97a33b633a": {
+      "status": "success",
+      "base_id": "a2286f1abcd16425c61b6005a336417364aa7f734981daa482cb14fbabbb78ab",
+      "batch_id": "smth-b398",
+      "attempt_no": 1,
+      "metadata": {
+        "operation": "mcq",
+        "chapter_id": 381,
+        "segment_id": -1,
+        "rule_id": "smth_381_105",
+        "attempt_no": 1,
+        "run_id": "smth-b398",
+        "batch_id": "smth-b398"
+      }
+    }
+  },
+  "ledger_hash": "375379facd39d781de2f9853a13454d9b7963cdfdaf33843b5736ef415de5288"
+}

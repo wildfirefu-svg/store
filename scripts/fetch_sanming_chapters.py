@@ -102,7 +102,7 @@ def build_and_publish_snapshot(entries, formal_dir, records_factory, archive_roo
     archive_path = archive_root / f"{archive_sha}.tar"; archive_path.write_bytes(archive_bytes)
     if hashlib.sha256(archive_path.read_bytes()).hexdigest() != archive_sha: raise ManifestClosedLoopError("archive readback mismatch")
     snap_sha = snapshot_canonical_sha(records)
-    pointer = {"snapshot_sha256": snap_sha, "archive_format": "tar", "archive_sha256": archive_sha, "archive_size": len(archive_bytes), "archive_uri": f"{archive_root}/{archive_sha}.tar", "response_count": len(responses)}
+    pointer = {"snapshot_sha256": snap_sha, "archive_format": "tar", "archive_sha256": archive_sha, "archive_size": len(archive_bytes), "archive_uri": f"{archive_sha}.tar", "response_count": len(responses)}
     ptr_file = staging / "RESPONSE_ARCHIVE_POINTER.json"; ptr_file.write_text(json.dumps(pointer, ensure_ascii=False, indent=2), encoding="utf-8")
     pointer_sha = _file_sha256(ptr_file)
     manifest = {"snapshot_sha256": snap_sha, "response_archive_pointer_sha256": pointer_sha, "chapters": [{k: r[k] for k in ("chapter_index", "title", "url", "response_body_sha256", "response_body_status", "provenance_level", "encoding", "extracted_text_sha256", "extractor_sha256", "normalized_page_title")} for r in records]}
@@ -140,7 +140,13 @@ def restore_responses(formal_dir, snap_sha, archive_root):
     if _file_sha256(ptr_file) != man.get("response_archive_pointer_sha256"): raise ManifestClosedLoopError("pointer file bytes SHA mismatch with manifest")
     ptr = json.loads(ptr_file.read_text(encoding="utf-8"))
     if ptr["snapshot_sha256"] != snap_sha: raise ManifestClosedLoopError("pointer snapshot mismatch")
-    data = Path(ptr["archive_uri"]).read_bytes()
+    # archive_uri is stored relative to the deployment archive_root (e.g. the tar
+    # filename); resolve it against the passed archive_root for portability.
+    # Absolute URIs from legacy pointers are still accepted.
+    _uri = Path(ptr["archive_uri"])
+    if not _uri.is_absolute():
+        _uri = archive_root / _uri
+    data = _uri.read_bytes()
     if hashlib.sha256(data).hexdigest() != ptr["archive_sha256"]: raise ManifestClosedLoopError("archive sha mismatch")
     if len(data) != ptr["archive_size"]: raise ManifestClosedLoopError("archive size mismatch")
     # 幂等：已存在且与 manifest 一致则跳过；不一致则拒绝，避免 Windows 重复 os.replace 失败

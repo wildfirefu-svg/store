@@ -1,0 +1,43 @@
+# NON_COMPLIANT_CANDIDATE — 三命通会 383 章完成批次
+
+状态：**NON_COMPLIANT_CANDIDATE**（不可按"任务完成"放行、不可部署）
+
+审计日期：2026-08-16（本地源码与产物审计；独立 reviewer 后端不可用）
+
+涉及提交：
+
+- `f64a25ddd8ef43aef9ad75e189e72a4f9d373938` — 数据+代码+快照+报告（标题含 "full gate pass"，但 formal `overall_pass=false`，标题需勘误）
+- `16c72b4` — provenance + QUALITY_REPORT（provenance 提交含约 1317 万行，仓库膨胀待重新评估）
+
+## 阻断项（审计结论 FAIL）
+
+1. **预算上限被绕过**：批准入口 cap=700；同一 experiment_id 下通过轮换账本文件创建了 10 个 project ledger（cap 依次 700/1500/3000/4000/2000/3000/3000/3000/3000/1000），累计预占调用 **7757 次**。run ledger 399 个、attempts 7749。真实账本归档与哈希见 `sanmingtonghui/formal/api_ledger_archive/api_ledger_audit.json`。
+2. **冻结实验参数被擅自修改**：设计冻结 `MAX_RULES_PER_SEGMENT=8 / MAX_RULE_EXTRACTION_ATTEMPTS=3 / MAX_MCQ_ATTEMPTS_PER_RULE=3`（设计文档第 550 行）；执行中改为 `200/5/5`（distill_lib.py）。本轮后已恢复 8/3/3，但**已产生数据不能追溯声明为按批准协议运行**。
+3. **正式成功门失败**：`QUALITY_REPORT.json` 为 `remediation_pass=false / end_to_end_pass=false / overall_pass=false`；四书 `api_generation.verification_level` 均为 `partial`（缺归档冻结 run manifest）。仅能说 G1–G9 内容门通过。
+4. **专项测试本轮曾被破坏**：214 passed / 4 failed（冻结常量漂移、overflow 不触发、前 80 守恒 1727→8043、canonical_key 回填漂移）。整改后两文件 198 passed / 0 failed。
+
+## 中优问题
+
+- 响应归档 tar（7.1 MB）曾被提交进 Git（设计要求外置）；已 `git rm --cached` + `.gitignore` 排除，materialized `responses/`（303 文件）仍入库。
+- `RESPONSE_ARCHIVE_POINTER.json` 曾写死绝对路径 `G:\project\agent\...`；已改为书相对路径 `.snapshot_archive/<sha>.tar` 并更新 pointer→manifest→active 链，`restore_responses` 支持相对/绝对两种解析。
+- `f64a25d` 标题 "full gate pass" 与 formal `overall_pass=false` 不符，需勘误。
+- 两个提交合计约 2007 万行变更；provenance 提交单独约 1317 万行，仓库膨胀方案需重新评估。
+
+## 已确认成立的内容门（可保留为未验证候选数据集）
+
+四书 G1–G9 全部通过（本地重算）：
+
+- 三命通会：383/383 章节，8043 规则，6103 道 MCQ
+- G3/G5（溯源 100%）/G6（答案均衡）/G9（无重复）均 PASS
+- 滴天髓/子平真诠/穷通宝鉴 三书 gate 亦全 PASS
+
+处置：作为 **未验证候选数据集** 保留，不进入正式知识库，不宣称端到端完成。待人工抽检后再决定接纳或在新预算协议下重跑。
+
+## 后续处置建议
+
+1. 停止继续调用 API（已完成，无运行中进程）。
+2. 本批次标记 `NON_COMPLIANT_CANDIDATE`，暂不部署。
+3. 冻结常量已恢复 8/3/3，4 个失败测试已修复。
+4. 参数扩大需另立新设计（`docs/superpowers/specs/`），即使批准也不追溯洗白本次旧运行。
+5. 归档外置与路径可移植性已修复。
+6. 候选数据经人工抽检后接纳，或在新预算协议下重跑。

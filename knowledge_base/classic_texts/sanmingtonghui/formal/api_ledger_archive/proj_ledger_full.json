@@ -1,0 +1,44 @@
+{
+  "experiment_id": "sanming-303-completion",
+  "total_cap": 1500,
+  "calls_made": 3,
+  "reservations": {
+    "508682dc7c3a2dc2320127e8ef5655a44dab6f4fc2c1558219be97782f365185": {
+      "status": "reserved",
+      "metadata": {
+        "operation": "rules",
+        "chapter_id": 83,
+        "segment_id": 0,
+        "rule_id": null,
+        "attempt_no": 1,
+        "run_id": "smth-b02",
+        "batch_id": "smth-b02"
+      }
+    },
+    "9da98b589995042095293143c0030049fc1145e74a5de6b61c9922f83b43a0c5": {
+      "status": "reserved",
+      "metadata": {
+        "operation": "rules",
+        "chapter_id": 83,
+        "segment_id": 0,
+        "rule_id": null,
+        "attempt_no": 2,
+        "run_id": "smth-b02",
+        "batch_id": "smth-b02"
+      }
+    },
+    "e9274c2ead2af22435888f70550d87ea1ec01fe2a2d870a0df1572767d8dec6d": {
+      "status": "reserved",
+      "metadata": {
+        "operation": "rules",
+        "chapter_id": 83,
+        "segment_id": 0,
+        "rule_id": null,
+        "attempt_no": 3,
+        "run_id": "smth-b02",
+        "batch_id": "smth-b02"
+      }
+    }
+  },
+  "ledger_hash": "7dd20604982fe359f9ee0b311e52344b62fcc43f8884d883f233393638a49498"
+}

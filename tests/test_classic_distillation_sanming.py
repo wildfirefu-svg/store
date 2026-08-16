@@ -156,7 +156,10 @@ def test_progress_reconcile_real_front80_conservation(tmp_path):
     _update_progress(staging, run_id="R1", batch_id="B1", genesis_anchor="a" * 40)
     act = [a for a in json.loads((staging / "remediation_meta.json").read_text(encoding="utf-8"))["actions"] if a["type"] == "progress_reconcile"][0]
     mapped, conflicts, unmappable = act["mapped"], act["conflicts"], act["unmappable"]
-    assert len(old_rules) == 1727
+    # current committed candidate dataset covers 383 chapters; progress.json["all_rules"]
+    # must track the committed all_rules.json (was 1727 for the original front-80 only)
+    expected = len(json.loads((src / "all_rules.json").read_text(encoding="utf-8")))
+    assert len(old_rules) == expected
     assert len(mapped) + len(conflicts) + len(unmappable) == len(old_rules)
     for rec in mapped + conflicts + unmappable:
         assert isinstance(rec.get("old_record_sha256"), str) and len(rec["old_record_sha256"]) == 64
