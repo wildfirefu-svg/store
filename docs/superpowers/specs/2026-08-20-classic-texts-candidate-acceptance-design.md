@@ -1,9 +1,9 @@
-# 设计：经典文本候选数据人工验收（修订 v3）
+# 设计：经典文本候选数据人工验收（修订 v4）
 
-- 状态：**草案 v3（Draft，待终审）** — v2 的 5 个 P0 + 中优项全部修订
+- 状态：**草案 v4（Draft，待终审）** — v3 的 4 个 P0 + 次要项全部修订
 - 日期：2026-08-20
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定矩阵无歧义**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
+- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ## 0. 路线定位（不变）
 
@@ -21,15 +21,24 @@
 
 ### 1.2 身份 manifest（唯一机器可执行来源）
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `74c9734496d63b045538717c92254e9ac1fde1550999be39a469e958b270ed03`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `7e8ecc370742d9000c2db016e5e3e81f653c3182efb9de42fadafbb77bf50250`，提交内 LF 字节）。
 
 包含（全部为提交内 LF 字节身份）：
 - 8 个输出文件：`path` + 40 位 `blob_oid` + 64 位 `sha256_lf` + `size_bytes` + `candidate_commit`；
 - 3 个 Phase 8 漂移文件；
 - 快照身份 3 项（manifest/active/pointer）；
-- **权威原文 383 个** `extracted/raw_NNN.txt`（path→blob_oid→sha256_lf→size）。
+- **权威原文 383 个** `extracted/raw_NNN.txt` + **派生根目录 raw 303 个**（`derived_root_raw_303`，标注为派生副本）；
+- `generator` 元数据（路径、算法版本、生成器 LF SHA、candidate commit）。
 
 设计文档不再内嵌截断指纹；一切核对以 manifest 为准。任何 `…` 截断、文档表格与 manifest 不一致，以 manifest 为最终裁决。
+
+**独立复算/验证命令（冻结）**：
+
+```
+python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c243db6ed
+```
+
+重跑后两 manifest 的 LF SHA 必须等于本设计所引用值，否则判定生成器或提交数据被篡改。生成器 `scripts/generate_acceptance_manifests.py` 的 blob OID 与 LF SHA 见其自身 `generator` 元数据（`git rev-parse HEAD:<path>` 可复核）。
 
 ---
 
@@ -68,16 +77,18 @@
 
 ### 3.2 冻结 `chapter_identity_manifest.json`
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `a2d3066f53159551de6886b9b7c6b2c432b4850fb40908062b102538c93b06aa`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `bc656137d4281c2a6c8b856a0c0a57f8353f4eed008995c7f6cd155c7bfd8f4d`，提交内 LF 字节）。
 
 内容（对 sanmingtonghui 383 章）：
-- `chapter_index` 1–383、`title`、`is_legacy`；
+- `chapter_index` 1–383、`title`、`is_legacy`（**legacy 80 章 / 唯一标题 80 个**，分别记录于 `legacy_chapter_count` 与 `legacy_unique_title_count`）；
 - `raw_source_path`（extracted 权威路径，383/383 有值）；
-- `legacy_title_to_index`（`卷一·原造化之始`→1 … `卷五·金木间隔`→80，77 个 legacy 标题全解析）；
+- **`source_chapter_title_to_index`**（全 383 个标题→章映射，`source_chapter_title_map_count=383`；用于解析规则 `source_chapter` 的标题形式；非 legacy-only——字段语义已修正）；
 - 每章 `rule_ids` / `mcq_ids`（MCQ 经 `source_rule_id`→规则→章）；
 - `zero_rule` / `zero_mcq` 状态；
 - **恰好一次断言**：全部 8043 规则、6103 MCQ 各恰好映射到一章（已断言通过）；
-- 映射脚本 SHA 记录于 manifest。
+- `generator` 元数据（路径 `scripts/generate_acceptance_manifests.py`、算法版本、生成器 LF SHA、candidate commit）——**映射可复现**。
+
+**独立复算命令**同 §1.2：`python scripts/generate_acceptance_manifests.py 51eb92b…`，重跑后 LF SHA 必须等于 `bc6561…`。
 
 ### 3.3 零产出章（权威，来自 manifest）
 
@@ -155,50 +166,99 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
 
 ---
 
-## 6. 判定矩阵（修订 P0-4：优先级冻结，禁止跨书/跨类型均值）
+## 6. 判定状态机（修订 P0-2/P0-3：唯一、可编码、优先级冻结）
 
-按以下**优先级**逐条判定（满足即终止，不再合并统计）：
+以下为**唯一判定算法**，逐条按优先级执行（满足即终止；禁止跨书/跨类型均值，禁止并行口径并存）。每条可机械编码为伪代码。
 
-1. **`source_missing`（完整性）**：任一零产出章 `raw_source_path` 缺失，或任一拟重冻结 Phase 8 文件缺失 → **REJECT**。
-2. **单书 × 单类型拒绝门**：任一书 `rule_critical_fail_rate > 5%` 或 `mcq_critical_fail_rate > 5%`，或该书 `minor > 15%` → **REJECT**（小书错误不被大书稀释；不做跨书、跨类型总体均值）。
-3. **边界 critical**：边界集出现任何 critical（规则或 MCQ）→ 该书 **EXPAND_ONCE**（边界全量复审）→ 复审后仍有 critical → **REJECT**。
-4. **单卷段级联**：任一卷段 `rule_critical_fail_rate > 8%` → 该书 **REJECT**（全量复核卷段后仍 >8% 才成立；单一异常卷段不因全书均值达标而豁免）。
-5. **单书 × 单类型扩样门**：某书某类型 `critical ∈ (2%, 5%]` → 该书该类型 **EXPAND_ONCE**（§7）。
-6. **ACCEPT**：仅当**所有书 × 类型**门均 ≤2%（critical）且 ≤15%（minor）、无 `source_missing`、边界无 critical。
+### 6.1 指标（全部按"单书 × 单类型"分离）
 
-> `zero_output`（raw 存在但模型未产出）为诊断项，不直接触发接受/拒绝（记入包内 `zero_output_report`）；`source_missing` 例外（规则 1）。
+- `R_b = rule_critical_fail_rate_b`（书 b 规则）＝ critical 失败**规则数** / 已审规则数
+- `M_b = mcq_critical_fail_rate_b` ＝ critical 失败**MCQ 数** / 已审 MCQ 数
+- `rMinor_b / mMinnor_b` ＝ 该书该类型的 `PASS_WITH_MINOR` 占比（minor-only 项数 / 已审项数）
+- 边界：`B_R_b / B_M_b` ＝ 该书边界集 critical 项数（边界已全量审核，不设"扩样"）
 
-**指标定义（冻结）**：`*_critical_fail_rate = critical_failed_items / reviewed_items`（分子为失败项目数，非 finding 数）；规则与 MCQ 分母分离；边界单独出 `boundary_*` 诊断；是否按层加权推回总体在抽样前冻结于 `sample_manifest.json`（默认同时报告未加权与加权两套，gate 用未加权）。
+### 6.2 优先级判定（REJECT 优先）
+
+```
+1. INTEGRITY:
+   if any zero-output chapter's raw_source_path missing        -> REJECT
+   if any phase8 drift file missing (per identity manifest)    -> REJECT
+
+2. BOUNDARY:
+   if B_R_b > 0 or B_M_b > 0  (boundary critical)              -> 第二审核人复核该边界项；
+      复核后仍 critical                                       -> REJECT
+      （边界已全量审核，无新增样本；不再称"边界扩样"）
+
+3. STRATUM_CASCADE:
+   if any stratum rule_critical_fail_rate > 8%                 -> REJECT（直接，不"全量复核后"；fail-closed）
+
+4. REJECT_GATE:
+   if R_b > 5% or M_b > 5% or rMinor_b > 15% or mMinnor_b > 15%  -> REJECT
+
+5. EXPAND_GATE (单书 × 单类型，各可独立触发一次，合计最多一次扩样/书×类型):
+   if 5% >= R_b > 2%  -> EXPAND_ONCE(book=b, type=rule)
+   if 5% >= M_b > 2%  -> EXPAND_ONCE(book=b, type=mcq)
+   （minor 不触发扩样；minor 超标在规则 4 已 REJECT）
+
+6. ACCEPT:
+   only if no rule 1-5 fired, i.e. every book×type: critical <= 2% and minor <= 15%，
+   且边界无 critical，无 source_missing -> ACCEPT
+```
+
+`zero_output`（raw 存在但模型未产出）为诊断项，不进接受/拒绝（规则 1 只处理 `source_missing`）。
+
+### 6.3 扩样执行（P0-3 不相交性）
+
+对触发 `(book, type)`：
+
+```
+remaining_population =
+    full_population(book,type,stratum)
+    - initial_random_sample_ids(book,type,stratum)
+    - mandatory_boundary_ids(book,type,stratum)
+
+expand_score = sha256(
+    length_prefixed(SEED) ++ length_prefixed(EXPAND_TAG)
+    ++ length_prefixed(book) ++ length_prefixed(type)
+    ++ length_prefixed(stratum) ++ length_prefixed(item_id))
+```
+
+- 新样本 = 各触发层 `remaining_population` 内按 `expand_score` 升序取前 `k`（**与首轮保证不相交**，因从补集中取）。
+- `EXPAND_TAG` = `bytes([0x45,0x58,0x50])`（`"EXP"`）。
+- 扩样后**总样本 = 2k**（新增 k，非 3k）；**分母** = 去重后唯一已审项（首轮+扩样）。
+- **剩余不足**：`remaining_population` < k → 取全部剩余；若为 0 → 扩样无新样本，**重新执行完整 §6.2 矩阵**（非仅 critical 比例）判定。
+- 扩样仅作用于触发书 × 类型；不同书×类型各自至多一次；**无无限扩样**。
+- **禁止可选停止**：判定仅由 §6.2 驱动。
+
+### 6.4 状态汇总
+
+```
+INITIAL ──> ACCEPT | REJECT | EXPAND_ONCE(book,type)（可多个独立触发）
+EXPAND_ONCE ──> 重跑 §6.2 ──> ACCEPT | REJECT
+```
 
 ---
 
-## 7. 扩样状态机（修订 P0-5：无歧义）
+## 8. 审核包发布链（修订 P0-4：不可变 receipt 链，包内不内嵌复核/仲裁）
+
+**唯一发布路径（冻结）**：
 
 ```
-INITIAL ──> ACCEPT / REJECT / EXPAND_ONCE        （据 §6 判定矩阵）
-EXPAND_ONCE ──> ACCEPT / REJECT                  （扩样后按 §6 重判；最多 1 次）
+primary_review_package_v1.json         （审核人逐项填写；含逐项 verdict/findings + overall_stats + zero_output_report + reviewer_list；不含 second_review/arbitration）
+        ↓ 计算 SHA-256
+second_review_receipt_v1.json          （独立不可变：全部 critical 的第二审核人复核结果；绑定 primary 包 SHA）
+        ↓ 按需
+arbitration_receipt_v1.json            （独立不可变：第三审核人仲裁记录，绑定 primary+second 的 SHA）
+        ↓
+final_acceptance_package_v1.json       （组装：引用 primary/second/arbitration 各 SHA + sample_manifest SHA + final_verdict）
+        ↓ 计算 SHA-256
+annotated tag / receipt.json 绑定       （见 §8.3）
 ```
 
-- **扩样语义**：对触发书 × 触发类型，新增 `k` 条（同初始 k），**总样本 = 2k**（新增 k，非 3k）。
-- **不重复**：扩样键 = 原 key 前缀 + `EXPAND_TAG`（`bytes([0x45,0x58,0x50])` = `"EXP"`）长度前缀拼接；与首轮样本不相交。
-- **剩余不足**：剩余总体 < k → 取全部剩余；若剩余为 0 → 扩样无新信息，直接按现有证据以 §6 重判（不足 2% 即 ACCEPT，否则 REJECT）。
-- **范围**：仅触发书 × 触发类型，不扩展到其他书/类型。
-- **卷段级联**（§6 规则 4）：**不消耗**唯一一次扩样；触发后对该书 REJECT（fail-closed），不再有"全量卷段审核"与 REJECT 的二义。
-- **分母**：判定分母 = 去重后唯一已审项（首轮+扩样，不含被替换项）。
-- **禁止可选停止**：判定仅由 §6 状态机驱动。
+- **primary 包一经计算 SHA 即冻结**；second_review 与 arbitration 是**独立文件**（不写入 primary 包，避免字节漂移）。
+- 任一阶段发现需修正 → 生成**新版本文件**（如 `_v2`），不原地改动已冻结文件；`final_acceptance_package` 记录所用版本与各自 SHA。
 
----
-
-## 8. 审核包发布（无环 + 仲裁 + 强绑定）
-
-### 8.1 顺序
-
-1. 抽样脚本 → `sample_manifest.json`（含其 SHA）。
-2. 审核人逐项填 `acceptance_review_package_v1.json`（schema 见下）。
-3. 计算审核包 SHA-256（全量字节）。
-4. **独立绑定**：annotated tag（如 `ACCEPTED_LEGACY_CANDIDATE-<candidate-tree-sha>`）或独立 `receipt.json` 记录：candidate **tree SHA**（非仅 HEAD）、`sample_manifest` SHA、审核包完整 SHA、最终 verdict、审核人名单。**不用 `<book>-<sha8>`**；树/包指纹用完整哈希。
-
-### 8.2 schema
+### 8.1 primary 包 schema
 
 ```json
 { "item": { "book": "…", "type": "rule|mcq", "id": "…", "source_chapter": 193 },
@@ -206,20 +266,28 @@ EXPAND_ONCE ──> ACCEPT / REJECT                  （扩样后按 §6 重判�
   "findings": [ { "severity": "critical|minor", "category": "…", "evidence_text": "…", "note": "…", "reviewer": "…", "reviewed_at": "…" } ] }
 ```
 
-包内另含 `sample_manifest` 指纹、`overall_stats`（分对象/分书/分层/边界）、`zero_output_report`、`final_verdict`、`reviewer_list`、`critical_second_review`、`arbitration_log`。
+包级字段：`sample_manifest_sha256`、`overall_stats`（分对象/分书/分层/边界）、`zero_output_report`、`reviewer_list`。**不含** `critical_second_review` / `arbitration_log`（它们在独立 receipt）。
 
-### 8.3 复核与仲裁
+### 8.2 复核与仲裁
 
-- **全部 critical finding 第二审核人独立复核**（记录于 `critical_second_review[]`）。
-- **仲裁**：第二审核人不同意某 critical → 第三审核人（审核组长）仲裁，结果写入 `arbitration_log`（含裁决理由与三方签名）；复核/仲裁不改变已冻结的包，只追加记录。
+- **全部 critical finding 第二审核人独立复核** → `second_review_receipt_v1.json`（每项：原文 id、首审判定、二审判定、证据引用）。
+- **仲裁**：二审不同意某 critical → 第三审核人（审核组长）仲裁 → `arbitration_receipt_v1.json`（裁决理由 + 三方签名 + 绑定链 SHA）。
+- 复核/仲裁均以独立文件追加，**绝不改写 primary 包**。
+
+### 8.3 绑定（唯一路径）
+
+- **只用 annotated tag**（或独立 `receipt.json`，二选一——冻结选 annotated tag）：`ACCEPTED_LEGACY_CANDIDATE-<final-acceptance-package-SHA>`。
+- 绑定内容：candidate **tree SHA**（`git rev-parse 51eb92b^{tree}`）、`sample_manifest` SHA、`final_acceptance_package` 完整 SHA、最终 verdict、审核人名单。**不用 `<book>-<sha8>`**；全部指纹用完整哈希；tag 指向当前候选提交 `51eb92b…`。
 
 ---
 
 ## 9. 抽检覆盖项（同 v2，不变）
 
 - 383 章卷段 + 边界章（规则与 MCQ 均覆盖）。
-- 规则原文与出处一致性（以 extracted 权威原文 + §1.4 规范化规则）。
+- 规则原文与出处一致性（以 extracted 权威原文 + §2.3 规范化规则）。
 - 条件/主体/结论曲解、MCQ 唯一答案、explanation 支持、重复/答案泄露/幻觉、零产出完整性。
+
+> **统计口径警示**：zipingzhenquan 每类仅抽 5 项，ditiansui 部分层接近 min——这些门的判定只能解释为**项目级验收规则**（§6.2），**不声称具有总体统计保证**（尤其小样本下的置信度不成立）。总体推断仅对 sanmingtonghui 主分层（k≥5，多数层 ≥15）在 §5 报告加权估计时给出，且仅作诊断。
 
 ---
 
