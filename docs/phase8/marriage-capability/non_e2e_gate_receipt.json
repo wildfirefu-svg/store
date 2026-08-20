@@ -2,8 +2,38 @@
   "schema_version": "1.0",
   "gate": "non_e2e_full_suite",
   "run_at": "2026-08-20T15:00:53+08:00",
+  "cwd": "G:\\project\\agent",
   "tested_commit": "a6d5e0c44ca7c79d1b46273243c81b1533997871",
-  "tested_commit_note": "HEAD at test start (a6d5e0c, 2026-08-20 14:42 +0800); JUnit XML was committed later in b9745b3, so tested commit != commit containing the XML",
+  "tested_commit_note": "HEAD at test start (a6d5e0c, 2026-08-20 14:42 +0800). JUnit XML was committed later in b9745b3, so tested commit != commit containing the XML.",
+  "evidence_level": "observational",
+  "worktree_frozen": false,
+  "authoritative_merge_gate": false,
+  "evidence_level_note": "Test ran against a worktree that was NOT frozen: tracked files (.gitignore, NON_COMPLIANT_CANDIDATE.md) and the JUnit output were modified by the operator during the background run, and untracked files existed at start. This receipt is OBSERVATIONAL evidence that a failing run occurred; it is NOT authoritative reproducible merge-gate evidence.",
+  "worktree_state_at_start": {
+    "head": "a6d5e0c44ca7c79d1b46273243c81b1533997871",
+    "tracked_clean": true,
+    "tracked_diff_sha": "not_captured_at_start",
+    "untracked_files": [
+      "docs/phase6/6d/ablation_holdout_combined.jsonl",
+      "docs/phase9a/r1/qc_review_packet_v2.labeled.jsonl",
+      "knowledge-base/bazi_kb.db-shm",
+      "knowledge-base/bazi_kb.db-wal"
+    ],
+    "git_status_porcelain_at_start": "not_captured_at_start",
+    "reconstruction_note": "Startup git status --porcelain and tracked-diff SHA were not captured before launch; reconstructed from the session log (a6d5e0c was committed immediately before launch; tracked files were clean; 4 untracked files listed above existed from prior test runs). Exact porcelain bytes cannot be re-proven post-hoc."
+  },
+  "worktree_modifications_during_run": {
+    "allowed": false,
+    "actual": true,
+    "modified_tracked": [".gitignore", "knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md"],
+    "created": ["docs/phase8/marriage-capability/non_e2e_gate_junit.xml"],
+    "note": "Operator edited .gitignore and NON_COMPLIANT_CANDIDATE.md and the JUnit output was written while the run was in progress. This invalidates a frozen-worktree claim."
+  },
+  "worktree_state_at_end": {
+    "head": "a6d5e0c44ca7c79d1b46273243c81b1533997871 (unchanged during run; later advanced to b9745b3/c0011b4)",
+    "junit_written": true,
+    "later_committed_in": "b9745b3 (JUnit XML + .gitignore + NON_COMPLIANT_CANDIDATE.md), c0011b4 (receipt + doc wording)"
+  },
   "pytest_command": "G:\\project\\agent\\.venv\\Scripts\\python.exe -m pytest tests/ -q --tb=short --timeout=120 --ignore=tests/test_e2e.py --junitxml=G:\\project\\agent\\docs\\phase8\\marriage-capability\\non_e2e_gate_junit.xml",
   "python_path": "G:\\project\\agent\\.venv\\Scripts\\python.exe",
   "python_version": "3.14.6",
@@ -20,7 +50,14 @@
     "tests/test_report_to_pdf.py::TestGeneratePDF::test_generates_pdf_with_chinese_text (MemoryError)",
     "tests/test_report_to_pdf.py::TestGeneratePDF::test_generates_pdf_with_image (MemoryError)"
   ],
-  "root_cause_note": "6 PDF MemoryError failures are intermittent resource failures; isolated re-run of test_report_to_pdf.py in .venv: 19 passed. Specific root cause not confirmed. The deterministic gate blocker is the phase8 classic_texts freeze drift.",
+  "root_cause_note": "6 PDF MemoryError failures are intermittent: isolated re-run of test_report_to_pdf.py in .venv gives 19/19 passed, so the failure is not currently stably reproducible. Whether it correlates with full-suite ordering, process resource usage, or the large data-scale change of this work is not established by current evidence. The deterministic gate blocker is the phase8 classic_texts freeze drift.",
   "gate_status": "NOT_PASSING (exit != 0); merge gate not closed",
-  "formal_quality_status": "remediation_pass=false, end_to_end_pass=false, overall_pass=false"
+  "formal_quality_status": "remediation_pass=false, end_to_end_pass=false, overall_pass=false",
+  "next_formal_gate_requirements": [
+    "start from a clean worktree",
+    "atomically write a pre-run manifest before tests",
+    "prohibit worktree modifications during the test",
+    "after the test, verify HEAD, tracked diff, and input fingerprint did not drift",
+    "then publish JUnit XML + receipt"
+  ]
 }

@@ -57,12 +57,13 @@
 
 全量门 JUnit XML 证据：`docs/phase8/marriage-capability/non_e2e_gate_junit.xml`（SHA-256 `66e8d8325312e020e3473ab5daed8d3f7ab3eeacd86d18a9039807566ecb310a`）。
 门运行身份绑定：`docs/phase8/marriage-capability/non_e2e_gate_receipt.json`（tested commit `a6d5e0c…`、完整 pytest 命令、Python 3.14.6 路径、exit code、JUnit SHA、结果）。
+**该 receipt 为观察性证据**（`evidence_level=observational`、`worktree_frozen=false`、`authoritative_merge_gate=false`）：测试启动时未冻结工作区（运行中 `.gitignore`/`NON_COMPLIANT_CANDIDATE.md` 被修改、JUnit 输出写入、启动时存在未跟踪文件），且启动时 `git status --porcelain`/tracked diff SHA 未捕获、无法事后完整补证。**不能作为正式可复现合并门证据**；正式门禁须从干净工作区启动、测试前原子写 pre-run manifest、测试期间禁止修改工作区、测试后核对 HEAD/tracked diff/输入指纹无漂移后再发布 JUnit+receipt。
 
 门证据说明（2026-08-20 两次全量运行）：
 - 首次运行 `2411 passed / 1 failed / 8 skipped`：唯一失败为 phase8 冻结 `test_blob_sha_matches_head`（确定性）。
 - 二次运行（生成 JUnit XML）`2405 passed / 7 failed / 8 skipped`：除同一 phase8 冻结外，新增 6 个
-  `test_report_to_pdf.py` `MemoryError`。这些为**间歇性资源失败**（隔离复跑 `test_report_to_pdf.py` 于 `.venv`：19/19 通过），
-  具体根因未确认；与本次蒸馏改动无关。
+  `test_report_to_pdf.py` `MemoryError`。隔离复跑 `test_report_to_pdf.py` 于 `.venv`：19/19 通过，表明该失败
+  具有间歇性；是否与全量测试顺序、进程资源占用或本次数据规模变化相关，当前证据不足。
 - 因此全量门确定性阻塞项仍为 phase8 冻结契约漂移（P0-1），退出码 != 0。
 
 正式质量状态（诚实保持）：`remediation_pass=false` / `end_to_end_pass=false` / `overall_pass=false`。
