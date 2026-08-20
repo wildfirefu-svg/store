@@ -1,9 +1,9 @@
-# 设计：经典文本候选数据人工验收（修订 v4）
+# 设计：经典文本候选数据人工验收（修订 v4.1）
 
-- 状态：**草案 v4（Draft，待终审）** — v3 的 4 个 P0 + 次要项全部修订
+- 状态：**草案 v4.1（Draft，待终审）** — v4 的 5 个 P0 + 次要项全部修订
 - 日期：2026-08-20
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
+- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码、验证器 fail-closed、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ## 0. 路线定位（不变）
 
@@ -21,7 +21,7 @@
 
 ### 1.2 身份 manifest（唯一机器可执行来源）
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `4a625b9497dd8d558a56a17eb3e0e46b664d856a181183bb2ffd155ea2b918c1`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `159743f7422ba8645385b27dfa5c5d91442373fdfd3fa7d6d39a684c76f3d57c`，提交内 LF 字节）。
 
 包含（全部为提交内 LF 字节身份）：
 - 8 个输出文件：`path` + 40 位 `blob_oid` + 64 位 `sha256_lf` + `size_bytes` + `candidate_commit`；
@@ -35,10 +35,10 @@
 **独立复算/验证命令（冻结）**：
 
 ```
-python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c243db6ed
+python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c243db6ed --check
 ```
 
-重跑后两 manifest 的 LF SHA 必须等于本设计所引用值，否则判定生成器或提交数据被篡改。生成器 `scripts/generate_acceptance_manifests.py` 的 blob OID 与 LF SHA 见其自身 `generator` 元数据（`git rev-parse HEAD:<path>` 可复核）。
+`--check` 在内存生成、以 LF canonical 字节与提交内 manifest 比对、漂移非零退出（不改写文件）；正常生成仅写 LF 字节。重跑结果必须等于本设计 §1.2/§3.2 所引 LF SHA，否则判定生成器或提交数据被篡改。生成器 `scripts/generate_acceptance_manifests.py` 的 blob OID 与 LF SHA 见其自身 `generator` 元数据（内容派生，HEAD 无关）。
 
 ---
 
@@ -77,7 +77,7 @@ python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c
 
 ### 3.2 冻结 `chapter_identity_manifest.json`
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `f7793195c86b80fc56f6809b8d734e1a2b5d156382dd85726231993e2554b47d`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `780d15e1abab03e573fb744166773fdfc6b861c55b4801fc30236ebae4a63d6e`，提交内 LF 字节）。
 
 内容（对 sanmingtonghui 383 章）：
 - `chapter_index` 1–383、`title`、`is_legacy`（**legacy 80 章 / 唯一标题 80 个**，分别记录于 `legacy_chapter_count` 与 `legacy_unique_title_count`）；
@@ -88,7 +88,7 @@ python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c
 - **恰好一次断言**：全部 8043 规则、6103 MCQ 各恰好映射到一章（已断言通过）；
 - `generator` 元数据（路径 `scripts/generate_acceptance_manifests.py`、算法版本、生成器 LF SHA、candidate commit）——**映射可复现**。
 
-**独立复算命令**同 §1.2：`python scripts/generate_acceptance_manifests.py 51eb92b…`，重跑后 LF SHA 必须等于 `bc6561…`。
+**独立复算/验证命令（冻结）**：`python scripts/generate_acceptance_manifests.py 51eb92b5e332fd425e241c940ec4c45c243db6ed --check`——该命令在**内存中生成**（不改写文件），以 LF canonical 字节比对提交内两 manifest，漂移时非零退出。正常生成亦仅写 LF 字节（`newline="\n"`），无 CRLF 歧义。identity manifest 复算须等于 `159743f7…`（完整 `159743f7422ba8645385b27dfa5c5d91442373fdfd3fa7d6d39a684c76f3d57c`），chapter manifest 须等于 `780d15e1…`（完整 `780d15e1abab03e573fb744166773fdfc6b861c55b4801fc30236ebae4a63d6e`）；全文不再使用截断旧值。
 
 ### 3.3 零产出章（权威，来自 manifest）
 
@@ -195,10 +195,11 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
 4. REJECT_GATE:
    if R_b > 5% or M_b > 5% or rMinor_b > 15% or mMinnor_b > 15%  -> REJECT
 
-5. EXPAND_GATE (单书 × 单类型，各可独立触发一次，合计最多一次扩样/书×类型):
-   if 5% >= R_b > 2%  -> EXPAND_ONCE(book=b, type=rule)
-   if 5% >= M_b > 2%  -> EXPAND_ONCE(book=b, type=mcq)
+5. EXPAND_GATE (单书 × 单类型；状态机显式输入 `expanded_pairs` 集合，已扩样的对不再触发):
+   if (b, rule) not in expanded_pairs and 5% >= R_b > 2%  -> mark EXPAND(book=b, type=rule)
+   if (b, mcq) not in expanded_pairs and 5% >= M_b > 2%  -> mark EXPAND(book=b, type=mcq)
    （minor 不触发扩样；minor 超标在规则 4 已 REJECT）
+   若任一 (b,type) 已 ∈ expanded_pairs 且其 critical 仍 ∈ (2%, 5%]  -> REJECT（fail-closed，禁止二次扩样）
 
 6. ACCEPT:
    only if no rule 1-5 fired, i.e. every book×type: critical <= 2% and minor <= 15%，
@@ -207,12 +208,14 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
 
 `zero_output`（raw 存在但模型未产出）为诊断项，不进接受/拒绝（规则 1 只处理 `source_missing`）。
 
-### 6.3 扩样执行（P0-3 不相交性）
+### 6.3 扩样执行（P0-3 不相交 + P0-4 作用范围冻结）
 
-对触发 `(book, type)`：
+扩样作用于**触发书 × 触发类型的全部 strata**（门禁在书×类型层判定，不针对单个 stratum；不产生"某触发层"）。
+
+对每个触发 `(book, type)`，在其每个 stratum 上：
 
 ```
-remaining_population =
+remaining_population(stratum) =
     full_population(book,type,stratum)
     - initial_random_sample_ids(book,type,stratum)
     - mandatory_boundary_ids(book,type,stratum)
@@ -223,18 +226,23 @@ expand_score = sha256(
     ++ length_prefixed(stratum) ++ length_prefixed(item_id))
 ```
 
-- 新样本 = 各触发层 `remaining_population` 内按 `expand_score` 升序取前 `k`（**与首轮保证不相交**，因从补集中取）。
+- 新样本 = 该 stratum `remaining_population` 内按 `expand_score` 升序取前 `k`（**与首轮保证不相交**，因从补集中取）。
 - `EXPAND_TAG` = `bytes([0x45,0x58,0x50])`（`"EXP"`）。
-- 扩样后**总样本 = 2k**（新增 k，非 3k）；**分母** = 去重后唯一已审项（首轮+扩样）。
-- **剩余不足**：`remaining_population` < k → 取全部剩余；若为 0 → 扩样无新样本，**重新执行完整 §6.2 矩阵**（非仅 critical 比例）判定。
-- 扩样仅作用于触发书 × 类型；不同书×类型各自至多一次；**无无限扩样**。
-- **禁止可选停止**：判定仅由 §6.2 驱动。
+- 扩样后该类型**总样本 = 2k**（新增 k，非 3k）；**分母** = 去重后唯一已审项（首轮+扩样）。
+- **剩余不足**：某 stratum `remaining_population` < k → 取全部剩余；若某 stratum 为 0 → 该层无新增（不阻塞其他层）。
+- **多触发并行**：所有满足 EXPAND_GATE 的 `(book,type)` 在**同一轮**并行扩样（新增样本一次性确定），随后统一重判一次。
+- **禁止可选停止**：判定仅由 §6.2 驱动；扩样后 `expanded_pairs` 加入已扩对，再次处于 `(2%,5%]` 即 fail-closed REJECT。
 
-### 6.4 状态汇总
+### 6.4 状态汇总（`expanded_pairs` 为显式输入）
 
 ```
-INITIAL ──> ACCEPT | REJECT | EXPAND_ONCE(book,type)（可多个独立触发）
-EXPAND_ONCE ──> 重跑 §6.2 ──> ACCEPT | REJECT
+状态 = (pending_expands: set, expanded_pairs: set)
+INITIAL: expanded_pairs = {}
+  跑 §6.2（expanded_pairs=∅）
+  -> ACCEPT | REJECT | 收集 EXPAND 集 P（非空）
+EXPAND: 对 P 并行扩样（§6.3），expanded_pairs += P
+  重跑 §6.2（expanded_pairs 已含 P）
+  -> ACCEPT | REJECT（§6.2 规则 5 保证：已扩对仍 (2%,5%] -> REJECT；无二次扩样）
 ```
 
 ---
@@ -252,7 +260,7 @@ arbitration_receipt_v1.json            （独立不可变：第三审核人仲�
         ↓
 final_acceptance_package_v1.json       （组装：引用 primary/second/arbitration 各 SHA + sample_manifest SHA + final_verdict）
         ↓ 计算 SHA-256
-annotated tag / receipt.json 绑定       （见 §8.3）
+annotated tag 绑定（指向 audit commit，见 §8.3）
 ```
 
 - **primary 包一经计算 SHA 即冻结**；second_review 与 arbitration 是**独立文件**（不写入 primary 包，避免字节漂移）。
@@ -274,10 +282,15 @@ annotated tag / receipt.json 绑定       （见 §8.3）
 - **仲裁**：二审不同意某 critical → 第三审核人（审核组长）仲裁 → `arbitration_receipt_v1.json`（裁决理由 + 三方签名 + 绑定链 SHA）。
 - 复核/仲裁均以独立文件追加，**绝不改写 primary 包**。
 
-### 8.3 绑定（唯一路径）
+### 8.3 绑定（唯一路径：audit commit + annotated tag，无 receipt 二义）
 
-- **只用 annotated tag**（或独立 `receipt.json`，二选一——冻结选 annotated tag）：`ACCEPTED_LEGACY_CANDIDATE-<final-acceptance-package-SHA>`。
-- 绑定内容：candidate **tree SHA**（`git rev-parse 51eb92b^{tree}`）、`sample_manifest` SHA、`final_acceptance_package` 完整 SHA、最终 verdict、审核人名单。**不用 `<book>-<sha8>`**；全部指纹用完整哈希；tag 指向当前候选提交 `51eb92b…`。
+**唯一发布路径**：只使用 annotated tag，不再用独立 `receipt.json`（`receipt.json` 选项已废弃）。
+
+1. 将全部审核文件（`primary_review_package`、`second_review_receipt`、`arbitration_receipt`、`final_acceptance_package`、`sample_manifest`）提交到**独立 audit commit**（不并入候选提交）。
+2. annotated tag **指向该 audit commit**（而非候选提交 `51eb92b`——候选提交不可能包含后生成的审核文件）。
+3. tag message 记录闭环锚点：candidate **tree SHA**（`git rev-parse 51eb92b^{tree}`）、各审核文件完整 SHA、`sample_manifest` SHA、最终 verdict、审核人名单。
+4. tag 名：`ACCEPTED_LEGACY_CANDIDATE-<audit-commit-sha>`（完整哈希，不用 `<book>-<sha8>`）。
+5. **可恢复性**：审核文件随 audit commit 永久可取得；复算由 `--check`（§1.2）与 `sample_manifest` 生成器保证。外部 artifact store 归档（§10.3）作为补充，不替代 audit commit 锚点。
 
 ---
 
