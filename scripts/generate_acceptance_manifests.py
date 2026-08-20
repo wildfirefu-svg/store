@@ -45,6 +45,10 @@ def script_sha256():
     data = Path(__file__).resolve().read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()
 
+def script_blob_oid():
+    # blob OID of this generator at the current HEAD (its own committed identity)
+    return blob_oid("scripts/generate_acceptance_manifests.py", "HEAD")
+
 def main():
     commit = sys.argv[1] if len(sys.argv) > 1 else "51eb92b5e332fd425e241c940ec4c45c243db6ed"
     outputs = [
@@ -75,7 +79,7 @@ def main():
         "schema_version": "1.0",
         "candidate_commit": commit,
         "algorithm_version": ALGO_VERSION,
-        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "commit": commit},
+        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION},
         "generated_at": "2026-08-20",
         "identity_domain": "LF bytes at candidate commit (git show). Worktree CRLF SHAs are NOT identity.",
         "groups": {
@@ -161,7 +165,7 @@ def main():
         "schema_version": "1.0",
         "candidate_commit": commit,
         "algorithm_version": ALGO_VERSION,
-        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "commit": commit},
+        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION},
         "caliber": "source_chapter (NOT G7; G7 compares chapter_list vs progress.done)",
         "chapter_count": len(chapters),
         "legacy_chapter_count": len(legacy_ch),

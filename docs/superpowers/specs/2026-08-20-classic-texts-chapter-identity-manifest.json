@@ -4,8 +4,9 @@
   "algorithm_version": "1.0",
   "generator": {
     "path": "scripts/generate_acceptance_manifests.py",
-    "sha256_lf": "c8f0265fef05bd37370d1108168841ce5e4b9baed268d0a4d0e743ecf0cc2a58",
-    "commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+    "sha256_lf": "7300e19b00b9eb79ac238556266ada0f0d4219e889a79e29c7a411b779d45576",
+    "blob_oid": "6d6d87abbb8e0b72d4881304d78f7bdb5181d173",
+    "algorithm_version": "1.0"
   },
   "caliber": "source_chapter (NOT G7; G7 compares chapter_list vs progress.done)",
   "chapter_count": 383,
