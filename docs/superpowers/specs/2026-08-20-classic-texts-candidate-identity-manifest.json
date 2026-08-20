@@ -1,12 +1,13 @@
 {
   "schema_version": "1.0",
   "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed",
-  "algorithm_version": "1.0",
+  "algorithm_version": "1.1",
   "generator": {
     "path": "scripts/generate_acceptance_manifests.py",
-    "sha256_lf": "69f4bfa987aab53f782836e09e21c4996d75d45e4eab7d82c4d62f54b72de8d5",
-    "blob_oid": "f03b7d4f365d2e6f1df1b3e9bc8b23961a0584e8",
-    "algorithm_version": "1.0"
+    "sha256_lf": "52f2c2d976ab19605b792a8140683ebefdc153f886f4cb731e2713acc39d2f99",
+    "blob_oid": "888fb342dbd3d9bbf2a954ab1c26b1d0f7664ddf",
+    "algorithm_version": "1.1",
+    "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed"
   },
   "generated_at": "2026-08-20",
   "identity_domain": "LF bytes at candidate commit (git show). Worktree CRLF SHAs are NOT identity.",

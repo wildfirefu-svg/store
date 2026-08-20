@@ -2,11 +2,18 @@
 candidate commit. Committed so the manifests are independently reproducible.
 
 Usage:
-    python scripts/generate_acceptance_manifests.py [candidate_commit]
+    python scripts/generate_acceptance_manifests.py [candidate_commit] [--check]
 
-Reads the book data at <candidate_commit> via `git show` (LF bytes). Writes:
-  docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json
-  docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json
+Modes:
+  (default)  Write both manifests to docs/superpowers/specs/ with LF line
+             endings (newline="\\n"); print the LF-canonical SHA-256 of each.
+  --check    Generate in memory only (no writes); compare each manifest's LF
+             canonical SHA-256 against the committed version (git show HEAD:path).
+             Exit 0 if identical, non-zero on any drift.
+
+All Git reads are fail-closed: check=True everywhere, commit must resolve to a
+full 40-char commit, every path must be a blob, fixed counts must match exactly,
+and integrity failures raise (never a silent empty record).
 """
 import hashlib
 import json
@@ -21,16 +28,62 @@ GIT = ["git", "-C", str(ROOT)]
 BOOK = "knowledge_base/classic_texts/sanmingtonghui"
 SNAP_SHA = "b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2"
 SNAP = f"{BOOK}/formal/source_snapshots/{SNAP_SHA}"
-ALGO_VERSION = "1.0"
+ALGO_VERSION = "1.1"
+EXPECTED_COUNTS = {
+    "output_files": 8,
+    "phase8_drift_files": 3,
+    "snapshot_identity": 3,
+    "authoritative_raw_texts_extracted_383": 383,
+    "derived_root_raw_303": 303,
+    "chapters": 383,
+    "rules": 8043,
+    "mcq": 6103,
+    "legacy_chapters": 80,
+    "legacy_unique_titles": 80,
+    "title_map": 383,
+}
+OUT_NAMES = [
+    "2026-08-20-classic-texts-candidate-identity-manifest.json",
+    "2026-08-20-classic-texts-chapter-identity-manifest.json",
+]
 
-# scope used for both manifests; must be safe to commit in a detached worktree at candidate_commit
+
+def _git(args, *, check=True, input_bytes=None):
+    r = subprocess.run(GIT + args, capture_output=True, input=input_bytes, check=check)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {r.stderr.decode('utf-8', 'replace')[:300]}")
+    return r
+
+
+def resolve_commit(commit):
+    r = _git(["rev-parse", "--verify", f"{commit}^{{commit}}"])
+    full = r.stdout.decode("utf-8").strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", full):
+        raise RuntimeError(f"commit {commit!r} does not resolve to a 40-char commit")
+    return full
+
+
 def git_show(rel, commit):
-    return subprocess.run(GIT + ["show", f"{commit}:{rel}"], capture_output=True).stdout
+    r = _git(["show", f"{commit}:{rel}"])
+    return r.stdout  # LF bytes of the blob at candidate commit
+
+
+def assert_blob(rel, commit):
+    r = _git(["cat-file", "-t", f"{commit}:{rel}"])
+    if r.stdout.decode("utf-8").strip() != "blob":
+        raise RuntimeError(f"path is not a blob: {rel}")
+
 
 def blob_oid(rel, commit):
-    return subprocess.run(GIT + ["rev-parse", f"{commit}:{rel}"], capture_output=True, text=True).stdout.strip()
+    r = _git(["rev-parse", "--verify", f"{commit}:{rel}"])
+    oid = r.stdout.decode("utf-8").strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+        raise RuntimeError(f"path did not yield a 40-char blob oid: {rel}")
+    return oid
+
 
 def blob_info(rel, commit):
+    assert_blob(rel, commit)
     b = git_show(rel, commit)
     return {
         "path": rel,
@@ -40,33 +93,38 @@ def blob_info(rel, commit):
         "size_bytes": len(b),
     }
 
+
 def script_sha256():
-    # LF-canonical SHA of this generator, stable regardless of checkout EOL
     data = Path(__file__).resolve().read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()
 
+
 def script_blob_oid():
-    # Content-derived git blob OID of this generator (LF-normalized bytes via
-    # git hash-object --stdin). Stable regardless of HEAD or checkout EOL.
     lf = Path(__file__).resolve().read_bytes().replace(b"\r\n", b"\n")
-    r = subprocess.run(GIT + ["hash-object", "--stdin"], input=lf, capture_output=True, check=True)
+    r = _git(["hash-object", "--stdin"], input_bytes=lf)
     return r.stdout.decode("utf-8").strip()
 
-def main():
-    commit = sys.argv[1] if len(sys.argv) > 1 else "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+
+def require(cond, msg):
+    if not cond:
+        raise RuntimeError(msg)
+
+
+def build_manifests(commit):
+    commit = resolve_commit(commit)
     outputs = [
         f"{BOOK}/all_rules.json",
         f"{BOOK}/all_mcq.jsonl",
-        f"{BOOK.replace('sanmingtonghui','qiongtongbaojian')}/all_rules.json",
-        f"{BOOK.replace('sanmingtonghui','qiongtongbaojian')}/all_mcq.jsonl",
-        f"{BOOK.replace('sanmingtonghui','ditiansui')}/all_rules.json",
-        f"{BOOK.replace('sanmingtonghui','ditiansui')}/all_mcq.jsonl",
-        f"{BOOK.replace('sanmingtonghui','zipingzhenquan')}/all_rules.json",
-        f"{BOOK.replace('sanmingtonghui','zipingzhenquan')}/all_mcq.jsonl",
+        f"{BOOK.replace('sanmingtonghui', 'qiongtongbaojian')}/all_rules.json",
+        f"{BOOK.replace('sanmingtonghui', 'qiongtongbaojian')}/all_mcq.jsonl",
+        f"{BOOK.replace('sanmingtonghui', 'ditiansui')}/all_rules.json",
+        f"{BOOK.replace('sanmingtonghui', 'ditiansui')}/all_mcq.jsonl",
+        f"{BOOK.replace('sanmingtonghui', 'zipingzhenquan')}/all_rules.json",
+        f"{BOOK.replace('sanmingtonghui', 'zipingzhenquan')}/all_mcq.jsonl",
     ]
     drift = [
-        f"{BOOK.replace('sanmingtonghui','qiongtongbaojian')}/all_rules.json",
-        f"{BOOK.replace('sanmingtonghui','qiongtongbaojian')}/quarantine_rules.jsonl",
+        f"{BOOK.replace('sanmingtonghui', 'qiongtongbaojian')}/all_rules.json",
+        f"{BOOK.replace('sanmingtonghui', 'qiongtongbaojian')}/quarantine_rules.jsonl",
         f"{BOOK}/all_rules.json",
     ]
     snap_ids = [
@@ -74,15 +132,18 @@ def main():
         f"{SNAP}/source_manifest.json",
         f"{SNAP}/RESPONSE_ARCHIVE_POINTER.json",
     ]
-    tree = subprocess.run(GIT + ["ls-tree", "-r", "--name-only", commit, BOOK + "/"], capture_output=True, text=True).stdout.splitlines()
+    tree = _git(["ls-tree", "-r", "--name-only", commit, BOOK + "/"]).stdout.decode("utf-8").splitlines()
     root_raw = [t for t in tree if t.startswith(BOOK + "/raw_") and t.split("/")[-1].startswith("raw_") and t.endswith(".txt")]
     extracted = [t for t in tree if t.startswith(SNAP + "/extracted/") and t.endswith(".txt")]
+    require(len(root_raw) == EXPECTED_COUNTS["derived_root_raw_303"], f"root_raw count {len(root_raw)} != {EXPECTED_COUNTS['derived_root_raw_303']}")
+    require(len(extracted) == EXPECTED_COUNTS["authoritative_raw_texts_extracted_383"], f"extracted count {len(extracted)} != {EXPECTED_COUNTS['authoritative_raw_texts_extracted_383']}")
 
+    gen = {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION, "candidate_commit": commit}
     identity = {
         "schema_version": "1.0",
         "candidate_commit": commit,
         "algorithm_version": ALGO_VERSION,
-        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION},
+        "generator": gen,
         "generated_at": "2026-08-20",
         "identity_domain": "LF bytes at candidate commit (git show). Worktree CRLF SHAs are NOT identity.",
         "groups": {
@@ -107,9 +168,9 @@ def main():
     mcq_lines = git_show(f"{BOOK}/all_mcq.jsonl", commit).decode("utf-8").splitlines()
     mcqs = [json.loads(l) for l in mcq_lines if l.strip()]
     man = json.loads(git_show(f"{SNAP}/source_manifest.json", commit).decode("utf-8"))
-    # full title -> index (all 383 chapters have titles in manifest)
     title_to_index = {c["title"]: c["chapter_index"] for c in man["chapters"] if c.get("title")}
-    # legacy raw file names raw_NNN_卷X_title.txt reinforce legacy title mapping (ch1-80)
+    require(len(title_to_index) == EXPECTED_COUNTS["title_map"], f"title_map {len(title_to_index)} != {EXPECTED_COUNTS['title_map']}")
+    # legacy title map from raw file names raw_NNN_卷X_title.txt (ch1-80), used for cross-validation
     legacy_title = {}
     pat = re.compile(r"raw_(\d{3})_(.*?)\.txt")
     for p in sorted(root_raw):
@@ -117,6 +178,11 @@ def main():
         if m and "_" in m.group(2):
             juan, title = m.group(2).split("_", 1)
             legacy_title[f"{juan}·{title}"] = int(m.group(1))
+    # cross-validation: every legacy (ch<=80) manifest title must agree with raw-file-derived index
+    for c in man["chapters"]:
+        if c["chapter_index"] <= 80 and c.get("title") in legacy_title:
+            require(legacy_title[c["title"]] == c["chapter_index"],
+                    f"legacy title {c['title']!r} maps to {legacy_title[c['title']]} but manifest says {c['chapter_index']}")
 
     def ch_of_rule(r):
         sc = str(r.get("source_chapter", "")).strip()
@@ -124,21 +190,20 @@ def main():
 
     rule_ch = {r["id"]: ch_of_rule(r) for r in rules}
     bad = [rid for rid, c in rule_ch.items() if c is None]
-    if bad:
-        raise SystemExit(f"unmapped rules: {bad[:10]}")
+    require(not bad, f"unmapped rules: {bad[:10]}")
     rule_by_ch = defaultdict(list)
     for r in rules:
         rule_by_ch[rule_ch[r["id"]]].append(r["id"])
     mcq_by_ch = defaultdict(list)
     for m in mcqs:
         c = rule_ch.get(m.get("source_rule_id"))
-        if c is None:
-            raise SystemExit(f"unmapped mcq: {m.get('id')}")
+        require(c is not None, f"unmapped mcq: {m.get('id')}")
         mcq_by_ch[c].append(m["id"])
 
     ext_idx = {}
     for e in extracted:
         m = re.search(r"raw_(\d{3})\.txt$", e)
+        require(m, f"extracted path lacks raw_NNN.txt: {e}")
         ext_idx[int(m.group(1))] = e
 
     chapters = []
@@ -156,19 +221,22 @@ def main():
             "zero_rule": ci not in rule_by_ch,
             "zero_mcq": ci not in mcq_by_ch,
         })
-    assert len(chapters) == 383
+    require(len(chapters) == EXPECTED_COUNTS["chapters"], f"chapters {len(chapters)} != {EXPECTED_COUNTS['chapters']}")
+    require(ext_idx.keys() == set(range(1, 384)), "extracted raw indices must cover 1..383 exactly once")
     all_rules = [i for ch in chapters for i in ch["rule_ids"]]
     all_mcqs = [i for ch in chapters for i in ch["mcq_ids"]]
-    assert len(all_rules) == len(set(all_rules)) == len(rules)
-    assert len(all_mcqs) == len(set(all_mcqs)) == len(mcqs)
+    require(len(all_rules) == len(set(all_rules)) == len(rules), f"rules exactly-once violated: {len(all_rules)}/{len(set(all_rules))}/{len(rules)}")
+    require(len(all_mcqs) == len(set(all_mcqs)) == len(mcqs), f"mcq exactly-once violated: {len(all_mcqs)}/{len(set(all_mcqs))}/{len(mcqs)}")
     legacy_ch = [c for c in chapters if c["is_legacy"]]
     legacy_unique_titles = {c["title"] for c in legacy_ch if c.get("title")}
+    require(len(legacy_ch) == EXPECTED_COUNTS["legacy_chapters"], f"legacy chapters {len(legacy_ch)} != {EXPECTED_COUNTS['legacy_chapters']}")
+    require(len(legacy_unique_titles) == EXPECTED_COUNTS["legacy_unique_titles"], f"legacy titles {len(legacy_unique_titles)} != {EXPECTED_COUNTS['legacy_unique_titles']}")
 
     chman = {
         "schema_version": "1.0",
         "candidate_commit": commit,
         "algorithm_version": ALGO_VERSION,
-        "generator": {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION},
+        "generator": gen,
         "caliber": "source_chapter (NOT G7; G7 compares chapter_list vs progress.done)",
         "chapter_count": len(chapters),
         "legacy_chapter_count": len(legacy_ch),
@@ -180,15 +248,38 @@ def main():
         "zero_mcq_chapters": sorted(ci for ci in range(1, 384) if ci not in mcq_by_ch),
         "chapters": chapters,
     }
+    return identity, chman
+
+
+def _serialize(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--check"]
+    check = "--check" in sys.argv[1:]
+    commit = args[0] if args else "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+    identity, chman = build_manifests(commit)
+    blobs = [_serialize(identity), _serialize(chman)]
+    shas = [hashlib.sha256(b).hexdigest() for b in blobs]
+    if check:
+        ok = True
+        for name, b, sha in zip(OUT_NAMES, blobs, shas):
+            r = _git(["show", f"HEAD:docs/superpowers/specs/{name}"])
+            committed = r.stdout
+            match = hashlib.sha256(committed).hexdigest() == sha
+            print(f"{name}: committed==regenerated: {match} ({sha[:16]})")
+            ok = ok and match
+        sys.exit(0 if ok else 1)
     specs = ROOT / "docs/superpowers/specs"
-    out1 = specs / "2026-08-20-classic-texts-candidate-identity-manifest.json"
-    out2 = specs / "2026-08-20-classic-texts-chapter-identity-manifest.json"
-    out1.write_text(json.dumps(identity, ensure_ascii=False, indent=2), encoding="utf-8")
-    out2.write_text(json.dumps(chman, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("identity:", out1.name, hashlib.sha256(out1.read_bytes()).hexdigest())
-    print("chapter :", out2.name, hashlib.sha256(out2.read_bytes()).hexdigest())
-    print("root_raw:", len(root_raw), "extracted:", len(extracted), "legacy_ch:", len(legacy_ch), "legacy_titles:", len(legacy_unique_titles), "title_map:", len(title_to_index))
+    for name, b in zip(OUT_NAMES, blobs):
+        (specs / name).write_bytes(b)  # already LF bytes; no CRLF translation
+    print("identity:", OUT_NAMES[0], shas[0])
+    print("chapter :", OUT_NAMES[1], shas[1])
+    print("root_raw:", identity["counts"]["derived_root_raw_303"], "extracted:", identity["counts"]["authoritative_raw_texts_extracted_383"],
+          "legacy_ch:", chman["legacy_chapter_count"], "legacy_titles:", chman["legacy_unique_title_count"], "title_map:", chman["source_chapter_title_map_count"])
     print("zero_rule:", chman["zero_rule_chapters"], "zero_mcq:", chman["zero_mcq_chapters"])
+
 
 if __name__ == "__main__":
     main()
