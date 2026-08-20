@@ -42,3 +42,26 @@
 4. 参数扩大需另立新设计（`docs/superpowers/specs/`），即使批准也不追溯洗白本次旧运行。
 5. 归档外置与路径可移植性已修复。
 6. 候选数据经人工抽检后接纳，或在新预算协议下重跑。
+
+## 复审放行条件（2026-08-16 第三轮，NEEDS_FIX / 暂不可最终放行）
+
+以下两项合规阻断**尚未解决**，未经批准不得自行操作：
+
+1. **P0-1 Phase 8 冻结门**：`docs/phase8/marriage-capability/classic_texts_freeze.json` 有 3 处与当前 HEAD 漂移
+   （`qiongtongbaojian/all_rules.json`、`qiongtongbaojian/quarantine_rules.jsonl`、`sanmingtonghui/all_rules.json`）。
+   非 E2E 全量门实际结果 `2411 passed / 1 failed / 8 skipped`（exit != 0）。
+   **放行**：获得明确审批后更新冻结清单 3 个 blob SHA，或回退对应数据，再重跑全量门要求 exit 0。
+2. **P0-2 外部 tar 持久化**：归档 tar（SHA-256 `cf9845…d7cf9`，7,127,040 字节）仅为本机 gitignored 文件，
+   无独立 artifact store 存储回执或可验证外部地址。Git 内 303 响应体可重建 tar（仅证明可恢复），
+   不替代设计要求的独立持久归档。**放行**：复制到独立持久 artifact store，生成绑定 URI/SHA/大小的外部存储回执。
+
+全量门 JUnit XML 证据：`docs/phase8/marriage-capability/non_e2e_gate_junit.xml`（对应运行日志 `.tmp/non_e2e_full2.log`）。
+
+门证据说明（2026-08-16 两次全量运行）：
+- 首次运行 `2411 passed / 1 failed / 8 skipped`：唯一失败为 phase8 冻结 `test_blob_sha_matches_head`（确定性）。
+- 二次运行（生成 JUnit XML，并发 phase9a 会话进行中）`2405 passed / 7 failed / 8 skipped`：除同一 phase8 冻结外，
+  新增 6 个 `test_report_to_pdf.py` `MemoryError`（内存压力所致，环境性；首次运行 0 PDF 失败，与本次蒸馏改动无关）。
+- 因此全量门确定性阻塞项仍为 phase8 冻结契约漂移（P0-1），退出码 != 0。
+
+正式质量状态（诚实保持）：`remediation_pass=false` / `end_to_end_pass=false` / `overall_pass=false`。
+本数据为**非合规候选**，仅"审计记录已修好"，**不可部署、不可最终合并**。
