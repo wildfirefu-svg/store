@@ -21,7 +21,7 @@
 
 ### 1.2 身份 manifest（唯一机器可执行来源）
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（SHA-256 `aff2a27f960a9038d3af7226bc3527fe4a66047a1ad2caa6ec27623afbba81a9`）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `74c9734496d63b045538717c92254e9ac1fde1550999be39a469e958b270ed03`，提交内 LF 字节）。
 
 包含（全部为提交内 LF 字节身份）：
 - 8 个输出文件：`path` + 40 位 `blob_oid` + 64 位 `sha256_lf` + `size_bytes` + `candidate_commit`；
@@ -68,7 +68,7 @@
 
 ### 3.2 冻结 `chapter_identity_manifest.json`
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（SHA-256 `01f22aeb1adafbd2064b95f1ca996b9d06df8308f1074dc28ebd5f39e89e091d`）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `a2d3066f53159551de6886b9b7c6b2c432b4850fb40908062b102538c93b06aa`，提交内 LF 字节）。
 
 内容（对 sanmingtonghui 383 章）：
 - `chapter_index` 1–383、`title`、`is_legacy`；
