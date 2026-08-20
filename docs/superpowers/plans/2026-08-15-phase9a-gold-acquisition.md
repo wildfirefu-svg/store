@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v10）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v11）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -17,23 +17,20 @@
 
 ---
 
-## v10 revision notes
+## v11 revision notes
 
-本次 v10 局部修订针对 v9 审计发现的 7 个 P0 阻塞项与 3 个中等 issue：
+本次 v11 局部修订针对 v10 审计发现的 4 个 P0 阻塞项与 3 个中等 issue：
 
-- **P0-1** Task 11 独立脚本内定义 `_atomic_write_json`，消除跨代码块 `NameError`。
-- **P0-2** Task 2 config 阶段显式冻结 `retriever_py` 与 `p8_corpus_db`，供 finalize 动态输入预检使用。
-- **P0-3** `derive_final_items` 从 BV label dict 提取 `verification_label` 集合，修复 `TypeError`。
-- **P0-4** 统一 `blocked_reason` 机器枚举（`A_B_DISAGREEMENT_UNRESOLVED` / `HARD_NEGATIVE_REJECTED` / `NO_POSITIVE_VERIFICATION_FAILED` / `ACQUISITION_BLOCKED`）；validator 从冻结 proposal snapshot 与 unblind map 联合核验，不再依赖最终 item 字段。
-- **P0-5** staging acquisition log 只合并含 `step_id` 的结构化记录（A 日志、BV labels、C 裁决），不再合并原始 B labels（无 `step_id`）。
-- **P0-6** Task 12 r1 命令链先原子发布 PG labels，再基于 PG 文件生成并发布 `B_LABEL_RECEIPT`。
-- **P0-7** `verify_and_publish_bv_label_receipt` 落实 `evidence_quote` 条件门：`relevant`/`partially_relevant` 必须提供 `evidence_quote`。
+- **P0-1** finalizer 汇总记录使用独立 `step_id`（`{item_id}_finalizer_summary`）与 `step_type=finalizer_summary`，避免与 A 原始记录冲突；C 裁决按 `(item_id, canonical_key, c_label)` 去重，不套用搜索步骤主键。
+- **P0-2** Task 10 schema 显式冻结 `blocked_reason` 五个机器枚举；人工输入、`derive_final_items` 与 `validate_blocked_evidence` 共用同一常量集合。
+- **P0-3** `verify_and_publish_b_label_receipt` 改为：校验 packet/labels/schema → 原子发布 PG labels → 基于 PG labels 生成 receipt → 最后原子发布 receipt；workspace 精确集合检查放在最后。
+- **P0-4** `verify_and_publish_bv_label_receipt` 拒绝重复三元组；对 relevant/partial 逐行验证 `evidence_quote` 是 packet `document_text` 子串；READY 与 BLOCKED 路径共用同一个 BV 完整性 validator。
 
 中等 issue：
 
-- **M-1** staging→final acquisition log 使用 `_atomic_write_text` 原子发布。
-- **M-2** `C_MISSING` 按具体 `(item_id, canonical_key)` 检查，而非全局存在。
-- **M-3** `validate_reviewed_coverage` 显式拒绝重复 `(item_id, step_id)` 记录。
+- **M-1** `derive_final_items` 类型标注修正为 `dict[str, list[dict]]`。
+- **M-2** Task 2 测试断言 `retriever_py`/`p8_corpus_db` 已冻结。
+- **M-3** sealed 分支注释修正：动态输入 SHA 已在预检阶段验证，此处不再重复读取。
 
 ---
 
@@ -708,7 +705,7 @@ git commit -m "feat(phase9a-gold): human-edited config re-validated (roles + sea
 class TestGoldConfigFinal:
     def test_all_config_frozen(self):
         m = _load_json(PG / "gold_manifest.json")
-        for name in ("gold_item_definitions", "gold_roles", "gold_search_plans", "gold_b_verification_plans", "gold_hn_qc_config", "gold_guard_config"):
+        for name in ("gold_item_definitions", "gold_roles", "gold_search_plans", "gold_b_verification_plans", "gold_hn_qc_config", "gold_guard_config", "retriever_py", "p8_corpus_db"):
             assert name in m["entries"], f"{name} not frozen"
         assert m["stage"] == "config_frozen"
 
@@ -2290,10 +2287,30 @@ def validate_blocked_evidence(item: dict, acquisition_records: list[dict], resul
         if not found_rejected:
             sys.exit(f"BLOCKED_EVIDENCE_MISSING: {item_id} no rejected/uncertain HN in unblind map")
     elif reason == "NO_POSITIVE_VERIFICATION_FAILED":
-        # B verification labels 必须存在且不全为 irrelevant
+        # P0-4: 与 READY 路径共用同一个 BV 完整性 validator：拒绝重复三元组、quote 必须是 packet document_text 子串
         item_bv = [r for r in bv_labels if r["item_id"] == item_id]
         if not item_bv:
             sys.exit(f"BLOCKED_EVIDENCE_MISSING: {item_id} no BV labels")
+        # 重复三元组检查
+        seen_triples = set()
+        for r in item_bv:
+            key = (r["step_id"], r["item_id"], r["canonical_key"])
+            if key in seen_triples:
+                sys.exit(f"BV_LABEL_DUPLICATE_TRIPLE: {key}")
+            seen_triples.add(key)
+        # quote 子串检查
+        for r in item_bv:
+            if r["verification_label"] in {"relevant", "partially_relevant"}:
+                quote = r.get("evidence_quote")
+                if not quote:
+                    sys.exit(f"BV_LABEL_EVIDENCE_QUOTE_MISSING: {r.get('item_id')} {r.get('canonical_key')}")
+                # 从 results_by_step 找对应 document_text
+                step_row = results_by_step.get(r["step_id"])
+                if step_row is None:
+                    sys.exit(f"B_VERIFICATION_STEP_NOT_EXECUTED: {item_id} {r['step_id']}")
+                doc_text = doc_fn(r["canonical_key"])
+                if quote not in doc_text:
+                    sys.exit(f"BV_LABEL_EVIDENCE_QUOTE_NOT_IN_DOCUMENT: {r.get('item_id')} {r.get('canonical_key')}")
         if all(r["verification_label"] == "irrelevant" for r in item_bv):
             sys.exit(f"BLOCKED_EVIDENCE_CONFLICT: {item_id} BV labels all irrelevant but blocked as verification failed")
     elif reason == "C_MISSING":
@@ -2892,7 +2909,7 @@ def _artifact_set(rounds: list[int]) -> set[str]:
     return base
 
 
-def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification_labels: dict[str, list[str]], c_adjudication: dict[tuple[str, str], str], sampled_r1: dict[str, list[str]], hn_replacements: dict[str, dict] | None = None, zero_candidate_ids: set[str] | None = None) -> list[dict]:
+def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification_labels: dict[str, list[dict]], c_adjudication: dict[tuple[str, str], str], sampled_r1: dict[str, list[str]], hn_replacements: dict[str, dict] | None = None, zero_candidate_ids: set[str] | None = None) -> list[dict]:
     """A/B 结果机械合并（唯一裁决规则，不得改写）。含 not_sampled 语义：未抽中 HN 不阻塞。
     r3 拒绝 HN 可通过 gold_hn_replacement_map.json 中的替换候选重新走 B 审闭合。
     P0-5: zero_candidate_ids 来自 B verification receipt，用于接受零候选 no-positive 项。"""
@@ -2908,7 +2925,11 @@ def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification
         if item.get("status", "").startswith("BLOCKED"):
             out["status"] = item["status"]
             out["hard_negative_status"] = "not_applicable"
-            out["blocked_reason"] = item.get("blocked_reason", "acquisition blocked")
+            # P0-2: blocked_reason 必须使用冻结机器枚举，禁止自由文本
+            reason = item.get("blocked_reason", "ACQUISITION_BLOCKED")
+            if reason not in {"A_B_DISAGREEMENT_UNRESOLVED", "HARD_NEGATIVE_REJECTED", "NO_POSITIVE_VERIFICATION_FAILED", "C_MISSING", "ACQUISITION_BLOCKED"}:
+                sys.exit(f"BLOCKED_REASON_UNKNOWN: {item_id} {reason}")
+            out["blocked_reason"] = reason
             items.append(out)
             continue
         positives = []
@@ -3079,8 +3100,8 @@ def _build_staging_acquisition_log(gd: Path, final_items: list[dict], rounds: li
     Returns the staging path.
     """
     # P0-5: 只合并含 step_id 的结构化记录；原始 B labels 无 step_id，不能当搜索步骤日志
-    sources = [gd / "gold_acquisition_log_a.jsonl", gd / "gold_b_verification_labels.jsonl", gd / "gold_c_adjudication.jsonl"]
-    tags = ["curator_A", "curator_B_verification", "curator_C"]
+    sources = [gd / "gold_acquisition_log_a.jsonl", gd / "gold_b_verification_labels.jsonl"]
+    tags = ["curator_A", "curator_B_verification"]
     lines = []
     seen_pairs = set()
     for src, tag in zip(sources, tags):
@@ -3094,15 +3115,25 @@ def _build_staging_acquisition_log(gd: Path, final_items: list[dict], rounds: li
                         sys.exit(f"DUPLICATE_STEP_ID_IN_SOURCE: {pair}")
                     seen_pairs.add(pair)
                     lines.append(json.dumps(row, ensure_ascii=False, sort_keys=True))
+    # P0-1: C 裁决没有 step_id，按 (item_id, canonical_key, source) 去重
+    c_path = gd / "gold_c_adjudication.jsonl"
+    if c_path.exists():
+        seen_c = set()
+        for l in c_path.open(encoding="utf-8"):
+            if l.strip():
+                row = json.loads(l)
+                row["_source"] = "curator_C"
+                key = (row.get("item_id"), row.get("canonical_key"), row.get("c_label"))
+                if key in seen_c:
+                    sys.exit(f"DUPLICATE_C_ADJUDICATION: {key}")
+                seen_c.add(key)
+                lines.append(json.dumps(row, ensure_ascii=False, sort_keys=True))
     blocked_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    search_plans = json.loads((gd / "gold_search_plans.json").read_text(encoding="utf-8"))["plans"]
-    step_by_item = {p["item_id"]: next((s for s in p["steps"] if s["step_type"] == "positive_search"), None) for p in search_plans}
     for item in final_items:
         if not item["status"].startswith("BLOCKED"):
             continue
-        step = step_by_item.get(item["item_id"])
-        step_id = step["step_id"] if step else f"{item['item_id']}_finalizer"
-        step_type = step["step_type"] if step else "positive_search"
+        # P0-1: finalizer 汇总记录使用独立 step_id，避免与 A 原始记录冲突
+        step_id = f"{item['item_id']}_finalizer_summary"
         pair = (item["item_id"], step_id)
         if pair in seen_pairs:
             sys.exit(f"DUPLICATE_STEP_ID_IN_STAGING: {pair}")
@@ -3110,8 +3141,8 @@ def _build_staging_acquisition_log(gd: Path, final_items: list[dict], rounds: li
         rec = {
             "item_id": item["item_id"],
             "step_id": step_id,
-            "step_type": step_type,
-            "blocked_reason": item.get("blocked_reason", "acquisition blocked"),
+            "step_type": "finalizer_summary",
+            "blocked_reason": item.get("blocked_reason", "ACQUISITION_BLOCKED"),
             "blocked_at": blocked_at,
             "derived_by": "finalizer",
         }
@@ -3234,7 +3265,7 @@ def main(gold_dir: Path | None = None) -> None:
     # P0-2/P0-4: verify all dynamic inputs (including code files) frozen before any dynamic import
     _verify_dynamic_inputs_frozen(gd, manifest, manifest_rounds)
     import reconcile_gold as rc
-    # 恢复分支（spec §8 恢复协议）：sealed 阶段只验证/补发 receipt，绝不读取动态输入
+    # 恢复分支（spec §8 恢复协议）：sealed 阶段只验证/补发 receipt；动态输入 SHA 已在预检阶段验证，此处不再重复读取
     if manifest["stage"] == "sealed":
         if (gd / "GOLD_RECEIPT.json").exists():
             try:
@@ -3396,7 +3427,8 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
   "schema_version": "1.0",
   "items": {
     "mingli_ftb_0002#k4": {
-      "status": "anchored | no_relevant_document_found_under_frozen_plan | BLOCKED_*",
+      "status": "anchored | no_relevant_document_found_under_frozen_plan | BLOCKED_ACQUISITION | BLOCKED_HARD_NEGATIVE_ACQUISITION",
+      "blocked_reason": "A_B_DISAGREEMENT_UNRESOLVED | HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | ACQUISITION_BLOCKED",
       "positives": [{"canonical_key": "...", "evidence_quote": "...", "trace_step_refs": ["0002k4_s1@..."]}],
       "hard_negatives": [{"canonical_key": "...", "collision_terms": [...], "evidence_quote": "...", "why_negative": "...", "trace_step_refs": ["0002k4_hn_s1@..."]}],
       "no_positive_evidence": {"executed_step_ids": [...], "all_candidates_reviewed": true}
@@ -3404,6 +3436,8 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
   }
 }
 ```
+
+**P0-2 冻结契约：** `blocked_reason` 仅允许上述五个机器枚举；人工输入、`derive_final_items` 与 `validate_blocked_evidence` 共用同一常量集合。
 
 **⏸ 暂停点（人工主体）：** curator_A 使用冻结工具执行：
 1. 对每 item 执行搜索计划：`gold_search_exec.py --plan-file ... --step-id ... --results-file gold_search_results_a.jsonl`
@@ -3711,12 +3745,17 @@ def publish_to_bv_workspace(bv_packet_receipt_path: Path, bv_packet_path: Path, 
 def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: Path, packet_path: Path,
                                        packet_receipt_path: Path, round_num: int,
                                        receipt_path: Path, b_workspace: Path | None = None) -> dict:
-    """P0-5: blind round: B labels returned -> validate, atomically publish B_LABEL_RECEIPT, check workspace exact set."""
+    """P0-3: blind round: B labels returned -> validate, atomically publish PG labels, then atomically publish B_LABEL_RECEIPT, check workspace exact set last."""
     sys.path.insert(0, str(PG))
     import gold_blind_packet_builder as builder
     receipt = json.loads(packet_receipt_path.read_text(encoding="utf-8"))
+    # 1) 校验 packet/labels/schema
     label_receipt = builder.build_label_receipt(labels_path, packet_path, receipt["packet_sha256"], round_num=round_num)
+    # 2) 原子发布 PG labels
+    _atomic_write_json(labels_path, [json.loads(l) for l in labels_path.open(encoding="utf-8") if l.strip()])
+    # 3) 原子发布 receipt
     _atomic_write_json(receipt_path, label_receipt)
+    # 4) 最后检查 workspace 精确集合
     if b_workspace is not None:
         dest = b_workspace / receipt_path.name
         _atomic_write_json(dest, label_receipt)
@@ -3730,7 +3769,7 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
 
 def verify_and_publish_bv_label_receipt(bv_labels_path: Path, bv_packet_path: Path, bv_packet_receipt_path: Path,
                                         bv_workspace: Path | None = None) -> None:
-    """P0-5: B verification: labels returned -> validate coverage and workspace exact set; B_VERIFICATION_PACKET_RECEIPT already exists."""
+    """P0-4: B verification: labels returned -> validate coverage, reject duplicate triples, verify evidence_quote substring, check workspace exact set."""
     sys.path.insert(0, str(PG))
     import gold_blind_packet_builder as builder
     bv_receipt = json.loads(bv_packet_receipt_path.read_text(encoding="utf-8"))
@@ -3738,19 +3777,30 @@ def verify_and_publish_bv_label_receipt(bv_labels_path: Path, bv_packet_path: Pa
     packets = [json.loads(l) for l in bv_packet_path.open(encoding="utf-8") if l.strip()]
     if hashlib.sha256(bv_packet_path.read_bytes()).hexdigest() != bv_receipt["packet_sha256"]:
         sys.exit("BV_LABEL_RECEIPT_PACKET_MISMATCH")
-    # P0-2: 覆盖主键统一为 (step_id, item_id, canonical_key)
-    label_keys = {(r["step_id"], r["item_id"], r["canonical_key"]) for r in labels}
+    # P0-4: 拒绝重复三元组
+    label_keys = []
+    for r in labels:
+        key = (r["step_id"], r["item_id"], r["canonical_key"])
+        if key in label_keys:
+            sys.exit(f"BV_LABEL_DUPLICATE_TRIPLE: {key}")
+        label_keys.append(key)
     packet_keys = {(r["step_id"], r["item_id"], r["canonical_key"]) for r in packets}
-    if label_keys != packet_keys:
-        sys.exit(f"BV_LABEL_COVERAGE_INCOMPLETE: missing={sorted(packet_keys - label_keys)} extra={sorted(label_keys - packet_keys)}")
+    if set(label_keys) != packet_keys:
+        sys.exit(f"BV_LABEL_COVERAGE_INCOMPLETE: missing={sorted(packet_keys - set(label_keys))} extra={sorted(set(label_keys) - packet_keys)}")
+    # P0-4: 逐行验证 quote 是 packet document_text 子串
+    packet_by_key = {(r["step_id"], r["item_id"], r["canonical_key"]): r["document_text"] for r in packets}
     for r in labels:
         if r.get("verification_label") not in {"relevant", "partially_relevant", "irrelevant", "uncertain"}:
             sys.exit(f"BV_LABEL_NOT_FOUR_STATE: {r.get('verification_label')}")
         if not r.get("note"):
             sys.exit(f"BV_LABEL_NOTE_EMPTY: {r.get('item_id')} {r.get('canonical_key')}")
-        # P0-7: relevant/partially_relevant 必须提供 evidence_quote
-        if r["verification_label"] in {"relevant", "partially_relevant"} and not r.get("evidence_quote"):
-            sys.exit(f"BV_LABEL_EVIDENCE_QUOTE_MISSING: {r.get('item_id')} {r.get('canonical_key')}")
+        if r["verification_label"] in {"relevant", "partially_relevant"}:
+            quote = r.get("evidence_quote")
+            if not quote:
+                sys.exit(f"BV_LABEL_EVIDENCE_QUOTE_MISSING: {r.get('item_id')} {r.get('canonical_key')}")
+            key = (r["step_id"], r["item_id"], r["canonical_key"])
+            if quote not in packet_by_key[key]:
+                sys.exit(f"BV_LABEL_EVIDENCE_QUOTE_NOT_IN_DOCUMENT: {r.get('item_id')} {r.get('canonical_key')}")
     if bv_workspace is not None:
         actual = {p.name for p in bv_workspace.iterdir()}
         expected = _allowed_files(bv_packet_path.name, "gold_b_label_template.jsonl", labels_name=bv_labels_path.name,
