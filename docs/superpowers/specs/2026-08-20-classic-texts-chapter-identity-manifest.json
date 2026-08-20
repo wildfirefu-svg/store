@@ -1,9 +1,17 @@
 {
   "schema_version": "1.0",
   "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed",
+  "algorithm_version": "1.0",
+  "generator": {
+    "path": "scripts/generate_acceptance_manifests.py",
+    "sha256_lf": "c8f0265fef05bd37370d1108168841ce5e4b9baed268d0a4d0e743ecf0cc2a58",
+    "commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+  },
   "caliber": "source_chapter (NOT G7; G7 compares chapter_list vs progress.done)",
-  "legacy_title_map_count": 383,
-  "legacy_title_to_index": {
+  "chapter_count": 383,
+  "legacy_chapter_count": 80,
+  "legacy_unique_title_count": 80,
+  "source_chapter_title_to_index": {
     "卷一·原造化之始": 1,
     "卷一·总论纳音": 5,
     "卷一·论五行生克": 3,
@@ -388,6 +396,7 @@
     "卷四·论火": 44,
     "卷四·论金": 46
   },
+  "source_chapter_title_map_count": 383,
   "exactly_once_assertion": {
     "rules": 8043,
     "mcq": 6103,
