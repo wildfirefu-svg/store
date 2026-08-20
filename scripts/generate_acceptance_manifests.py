@@ -46,8 +46,11 @@ def script_sha256():
     return hashlib.sha256(data).hexdigest()
 
 def script_blob_oid():
-    # blob OID of this generator at the current HEAD (its own committed identity)
-    return blob_oid("scripts/generate_acceptance_manifests.py", "HEAD")
+    # Content-derived git blob OID of this generator (LF-normalized bytes via
+    # git hash-object --stdin). Stable regardless of HEAD or checkout EOL.
+    lf = Path(__file__).resolve().read_bytes().replace(b"\r\n", b"\n")
+    r = subprocess.run(GIT + ["hash-object", "--stdin"], input=lf, capture_output=True, check=True)
+    return r.stdout.decode("utf-8").strip()
 
 def main():
     commit = sys.argv[1] if len(sys.argv) > 1 else "51eb92b5e332fd425e241c940ec4c45c243db6ed"
