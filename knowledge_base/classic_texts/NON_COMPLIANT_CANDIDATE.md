@@ -43,7 +43,7 @@
 5. 归档外置与路径可移植性已修复。
 6. 候选数据经人工抽检后接纳，或在新预算协议下重跑。
 
-## 复审放行条件（2026-08-16 第三轮，NEEDS_FIX / 暂不可最终放行）
+## 复审放行条件（2026-08-20 第三轮，NEEDS_FIX / 暂不可最终放行）
 
 以下两项合规阻断**尚未解决**，未经批准不得自行操作：
 
@@ -55,12 +55,14 @@
    无独立 artifact store 存储回执或可验证外部地址。Git 内 303 响应体可重建 tar（仅证明可恢复），
    不替代设计要求的独立持久归档。**放行**：复制到独立持久 artifact store，生成绑定 URI/SHA/大小的外部存储回执。
 
-全量门 JUnit XML 证据：`docs/phase8/marriage-capability/non_e2e_gate_junit.xml`（对应运行日志 `.tmp/non_e2e_full2.log`）。
+全量门 JUnit XML 证据：`docs/phase8/marriage-capability/non_e2e_gate_junit.xml`（SHA-256 `66e8d8325312e020e3473ab5daed8d3f7ab3eeacd86d18a9039807566ecb310a`）。
+门运行身份绑定：`docs/phase8/marriage-capability/non_e2e_gate_receipt.json`（tested commit `a6d5e0c…`、完整 pytest 命令、Python 3.14.6 路径、exit code、JUnit SHA、结果）。
 
-门证据说明（2026-08-16 两次全量运行）：
+门证据说明（2026-08-20 两次全量运行）：
 - 首次运行 `2411 passed / 1 failed / 8 skipped`：唯一失败为 phase8 冻结 `test_blob_sha_matches_head`（确定性）。
-- 二次运行（生成 JUnit XML，并发 phase9a 会话进行中）`2405 passed / 7 failed / 8 skipped`：除同一 phase8 冻结外，
-  新增 6 个 `test_report_to_pdf.py` `MemoryError`（内存压力所致，环境性；首次运行 0 PDF 失败，与本次蒸馏改动无关）。
+- 二次运行（生成 JUnit XML）`2405 passed / 7 failed / 8 skipped`：除同一 phase8 冻结外，新增 6 个
+  `test_report_to_pdf.py` `MemoryError`。这些为**间歇性资源失败**（隔离复跑 `test_report_to_pdf.py` 于 `.venv`：19/19 通过），
+  具体根因未确认；与本次蒸馏改动无关。
 - 因此全量门确定性阻塞项仍为 phase8 冻结契约漂移（P0-1），退出码 != 0。
 
 正式质量状态（诚实保持）：`remediation_pass=false` / `end_to_end_pass=false` / `overall_pass=false`。
