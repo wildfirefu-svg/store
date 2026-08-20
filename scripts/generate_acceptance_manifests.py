@@ -49,7 +49,7 @@ OUT_NAMES = [
 
 
 def _git(args, *, check=True, input_bytes=None):
-    r = subprocess.run(GIT + args, capture_output=True, input=input_bytes, check=check)
+    r = subprocess.run(GIT + args, capture_output=True, input=input_bytes)
     if check and r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)} failed: {r.stderr.decode('utf-8', 'replace')[:300]}")
     return r

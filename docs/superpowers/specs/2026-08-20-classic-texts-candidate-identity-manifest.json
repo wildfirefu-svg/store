@@ -4,8 +4,8 @@
   "algorithm_version": "1.1",
   "generator": {
     "path": "scripts/generate_acceptance_manifests.py",
-    "sha256_lf": "52f2c2d976ab19605b792a8140683ebefdc153f886f4cb731e2713acc39d2f99",
-    "blob_oid": "888fb342dbd3d9bbf2a954ab1c26b1d0f7664ddf",
+    "sha256_lf": "0e93a729e1bc9d15e9d09f3464c1255a7b42bb8693bc657b851b71804d6d0dd9",
+    "blob_oid": "1bbef7056767ef507b8e8311e19a0bb4f672b703",
     "algorithm_version": "1.1",
     "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed"
   },
