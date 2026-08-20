@@ -19,7 +19,8 @@
 ## 中优问题
 
 - 响应归档 tar（7.1 MB）曾被提交进 Git（设计要求外置）；已 `git rm --cached` + `.gitignore` 排除，materialized `responses/`（303 文件）仍入库。
-- `RESPONSE_ARCHIVE_POINTER.json` 曾写死绝对路径 `G:\project\agent\...`；已改为书相对路径 `.snapshot_archive/<sha>.tar` 并更新 pointer→manifest→active 链，`restore_responses` 支持相对/绝对两种解析。
+- **tar 持久化（待办）**：tar 现为外部文件（SHA-256 `cf984581ea0a8e8028949733ed98c5bb85f54972723033c489b34e51b48d7cf9`，7,127,040 字节，位于 `sanmingtonghui/.snapshot_archive/`，已 gitignore）。其内容可由 Git 内 materialized `responses/raw_*.html`（303 文件）与 `source_manifest.json` 经 `build_canonical_tar` **重建**，故非单点故障；但仍建议在持久 artifact store 做独立备份（尚未配置，为开放项）。
+- `RESPONSE_ARCHIVE_POINTER.json` 曾写死绝对路径 `G:\project\agent\...`；已改为**相对于部署 archive_root 的纯文件名 `<sha>.tar`**（非目录路径），由 `restore_responses(formal_dir, snap_sha, archive_root)` 以 `archive_root / archive_uri` 解析（兼容遗留绝对 URI），并同步更新 pointer→manifest→active 链。
 - `f64a25d` 标题 "full gate pass" 与 formal `overall_pass=false` 不符，需勘误。
 - 两个提交合计约 2007 万行变更；provenance 提交单独约 1317 万行，仓库膨胀方案需重新评估。
 

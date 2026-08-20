@@ -1,6 +1,6 @@
 {
   "audit_type": "NON_COMPLIANT_RUNTIME_EVIDENCE",
-  "experiment_id": "sanmingtonghui-completion",
+  "experiment_id": "sanming-303-completion",
   "generated_at": "2026-08-16T09:40:51",
   "note": "10 project ledgers created by rotating ledger files under one experiment_id; cumulative reserved calls bypass the approved 700 cap. Recorded for audit; NOT compliance evidence.",
   "approved_project_cap": 700,
@@ -1259,5 +1259,10 @@
   },
   "total_reserved_calls": 7757,
   "approved_design": "docs/superpowers/specs/2026-08-13-classic-distillation-sanming-completion-design.md",
-  "disposition": "NON_COMPLIANT_CANDIDATE - do not deploy; awaiting manual sampling review"
+  "disposition": "NON_COMPLIANT_CANDIDATE - do not deploy; awaiting manual sampling review",
+  "ledger_experiment_id": "sanming-303-completion",
+  "candidate_dataset_id": "sanmingtonghui-completion",
+  "verified_file_count": 409,
+  "verified_file_sha_mismatch": 0,
+  "verification_note": "all archived ledger SHAs re-verified against on-disk files"
 }
