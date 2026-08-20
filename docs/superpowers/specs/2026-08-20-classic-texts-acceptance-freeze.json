@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed",
+  "tooling_commit": "PLACEHOLDER",
+  "manifests": {
+    "2026-08-20-classic-texts-candidate-identity-manifest.json": "13880951efc2408b0222bcb9534ff8cc94e39ba95834d502548c524acdfa8859",
+    "2026-08-20-classic-texts-chapter-identity-manifest.json": "d68d4b9f22dd3acac538b98a53f38f44b7c9cbec0e061252996843c0f4267a89"
+  },
+  "note": "Machine-readable freeze receipt. --check verifies regenerated==committed==frozen, and tooling_commit is an ancestor-or-equal of HEAD. Updated deliberately on re-freeze only."
+}

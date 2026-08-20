@@ -92,3 +92,18 @@ def test_serialize_drift_detects_any_byte_change(manifests):
     base = hashlib.sha256(bytes(b)).hexdigest()
     b[len(b) // 2] ^= 0x01
     assert hashlib.sha256(bytes(b)).hexdigest() != base
+
+
+def test_cli_check_does_not_modify_manifests():
+    """--check must exit 0 and leave both manifest files byte- and mtime-identical."""
+    specs = ROOT / "docs/superpowers/specs"
+    paths = [specs / n for n in gam.OUT_NAMES]
+    before = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in paths}
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "generate_acceptance_manifests.py"), "--check"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    after = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in paths}
+    for p in paths:
+        assert before[p][0] == after[p][0], f"{p.name} mtime changed by --check"
+        assert before[p][1] == after[p][1], f"{p.name} bytes changed by --check"
