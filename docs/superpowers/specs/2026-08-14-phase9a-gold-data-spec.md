@@ -1,7 +1,7 @@
 # Phase 9A-Gold 设计：item-centered 人工 Gold 数据规约（零 API 采集协议）
 
 **日期：** 2026-08-15
-**状态：** v1.7（APPROVED，可进入 writing-plans）
+**状态：** v1.8（DRAFT，PENDING_REVIEW——由实施计划 v13/v14 审计触发的增补：C 裁决四态状态机、blocked_reason 枚举、blocked_detail_code、阶段级 BLOCKED 边界；待设计审核后取代 v1.7）
 **裁决依据：** R1.5 关闭；路线为 **Gold 规约与采集 → Gold 密封 → R2 候选覆盖实验**（选项 2+3 组合）
 **前置冻结：** Phase 9A（manifest_v4 sealed，QC_FAIL）+ Phase 9A-R1（manifest_v5 sealed，SILVER_LABEL_NOT_CALIBRATED，25/61）
 
@@ -139,11 +139,29 @@ Phase 9A-R1 证明：词面 silver 规则与人类判断分歧 25/61（41%），
       "rationale": "复核结论（必填）"
     }
   },
-  "blocked_reason": "（仅 BLOCKED 状态）结构化阻塞原因"
+  "blocked_reason": "（仅 BLOCKED 状态）A_B_DISAGREEMENT_UNRESOLVED | HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | C_ADJUDICATED_REJECTED | C_ADJUDICATION_INCONCLUSIVE | ACQUISITION_BLOCKED",
+  "blocked_detail_code": "（仅 blocked_reason=ACQUISITION_BLOCKED 时必填）SEARCH_EXECUTED_NO_CANDIDATE | CANDIDATE_REVIEW_INCOMPLETE"
 }
 ```
 
 **组合约束**（中优修订）：`status` 为 BLOCKED_* 时 `hard_negative_status` 必须为 `not_applicable`，避免 blocked item 同时写成 `found` 的语义不清。`hard_negative_status` 完整枚举：`found | no_hard_negative_found | not_applicable`。
+
+**blocked_reason 机器枚举（v1.8 冻结，人工输入/derive/validator 共用）**：`A_B_DISAGREEMENT_UNRESOLVED / HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED`。`blocked_reason=ACQUISITION_BLOCKED` 时必须同时携带 `blocked_detail_code ∈ {SEARCH_EXECUTED_NO_CANDIDATE, CANDIDATE_REVIEW_INCOMPLETE}`；每个 code 的来源证据机械可核验：前者 = 冻结计划全部 positive 检索步骤均已执行（logged == planned）且候选清单均为空；后者 = 至少一个已执行步骤的 reviewed 集合与候选集合不相等且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
+
+**阶段级 BLOCKED 不进入 gold_v1.json（v1.8 明确）**：`BLOCKED_ROLE_ASSIGNMENT`、`BLOCKED_BLIND_PACKET_INPUT` 等阶段级阻塞只产生采集前拒绝或 fail-closed 退出（过程证据在 manifest 阶段状态与 acquisition log），不作为 item 级 blocked_reason 枚举出现。
+
+**C 裁决四态状态机（v1.8 冻结；取代“分歧 → C 裁决（third_party_adjudicated）或 BLOCKED”的单句口径）**：对每个 derived=disagreement 的 positive proposal pair，按 C 裁决标签机械映射：
+
+| C 裁决 | pair 级结果 | item 级终态（当无其他 confirmed positives 时） |
+|---|---|---|
+| 无裁决（C 缺失或未覆盖该 pair） | 未闭合 | `BLOCKED_ACQUISITION` + `C_MISSING` |
+| relevant | confirmed（resolution=third_party_adjudicated） | anchored（若还有其他 confirmed 则并入 positives） |
+| irrelevant | 已裁决拒绝（pair 闭合，不构成未解决分歧） | `BLOCKED_ACQUISITION` + `C_ADJUDICATED_REJECTED` |
+| partially_relevant / uncertain | 已裁决但不明确（pair 闭合，不构成未解决分歧） | `BLOCKED_ACQUISITION` + `C_ADJUDICATION_INCONCLUSIVE` |
+
+设计裁决（v1.8）：**C=irrelevant 不进入 no_positive 双审流程**——no_positive 是 A 声明“未找到正例”的采集路径（§4，含 B verification packet 复核）；C=irrelevant 是对 A 已提议正例的明确否决，证据来源不同，直接以 `C_ADJUDICATED_REJECTED` 闭合并保留完整过程证据。
+
+多 pair 优先级（v1.8 冻结，逐 pair 置位后按此序取 reason）：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`。`A_B_DISAGREEMENT_UNRESOLVED` 保留给人工在 proposal snapshot 中直接声明的 BLOCKED 项（validator 语义：存在 disagreement pair 且全部 pair 均无任何 C 裁决）；derive 不再产生该 reason（无裁决 pair 一律 C_MISSING）。已裁决 pair（任意 label）不得再标 C_MISSING / A_B_DISAGREEMENT_UNRESOLVED。
 
 **item 级轨迹**：每个 item 恰有一份 collection_trace（存于 gold_acquisition_log.jsonl，trace_id = `trace_{item_id}`）；positive/hard negative 只引用 `trace_step_refs`，不携带轨迹副本。
 
@@ -201,7 +219,7 @@ Phase 9A-R1 证明：词面 silver 规则与人类判断分歧 25/61（41%），
 - 解盲映射**只能在该轮 B_LABEL_RECEIPT 发布后生成**（生成器校验 label receipt 存在且 SHA 匹配，否则 fail-closed）
 - 全部进入 manifest（sealed）、最终 GOLD_RECEIPT（版本化 artifact 列表，见 §8）、reconcile 校验
 
-**双审分歧流程**：A proposal → B 盲审四态标签（混合包）→ 解盲比对（冻结映射）→ proposal confirmed 或分歧；HN confirmed/rejected/uncertain 按映射派生。分歧 → C 裁决（third_party_adjudicated）或该 item BLOCKED_ACQUISITION。gold_v1.json 只写 confirmed / third_party_adjudicated（final=relevant）的 positive 结果。
+**双审分歧流程**：A proposal → B 盲审四态标签（混合包）→ 解盲比对（冻结映射）→ proposal confirmed 或分歧；HN confirmed/rejected/uncertain 按映射派生。分歧 pair 按 **C 裁决四态状态机**（§5 表）闭合：C=relevant → third_party_adjudicated；C=irrelevant → `C_ADJUDICATED_REJECTED`；C=partially_relevant/uncertain → `C_ADJUDICATION_INCONCLUSIVE`；无 C 裁决 → `C_MISSING`。gold_v1.json 只写 confirmed / third_party_adjudicated 的 positive 结果。
 
 **no_positive 双审**：A 提交完整执行证据 → 冻结执行器运行 B verification 计划 → B 审核 verification packet（标签落盘）→ 聚合规则判定（§4）→ 一致则裁决；分歧 → C 裁决或 BLOCKED。
 
