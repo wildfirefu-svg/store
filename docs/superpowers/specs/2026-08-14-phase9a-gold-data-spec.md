@@ -139,29 +139,31 @@ Phase 9A-R1 证明：词面 silver 规则与人类判断分歧 25/61（41%），
       "rationale": "复核结论（必填）"
     }
   },
-  "blocked_reason": "（仅 BLOCKED 状态）A_B_DISAGREEMENT_UNRESOLVED | HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | C_ADJUDICATED_REJECTED | C_ADJUDICATION_INCONCLUSIVE | ACQUISITION_BLOCKED",
+  "blocked_reason": "（仅 BLOCKED 状态）HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | C_ADJUDICATED_REJECTED | C_ADJUDICATION_INCONCLUSIVE | ACQUISITION_BLOCKED",
   "blocked_detail_code": "（仅 blocked_reason=ACQUISITION_BLOCKED 时必填）SEARCH_EXECUTED_NO_CANDIDATE | CANDIDATE_REVIEW_INCOMPLETE"
 }
 ```
 
 **组合约束**（中优修订）：`status` 为 BLOCKED_* 时 `hard_negative_status` 必须为 `not_applicable`，避免 blocked item 同时写成 `found` 的语义不清。`hard_negative_status` 完整枚举：`found | no_hard_negative_found | not_applicable`。
 
-**blocked_reason 机器枚举（v1.8 冻结，人工输入/derive/validator 共用）**：`A_B_DISAGREEMENT_UNRESOLVED / HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED`。`blocked_reason=ACQUISITION_BLOCKED` 时必须同时携带 `blocked_detail_code ∈ {SEARCH_EXECUTED_NO_CANDIDATE, CANDIDATE_REVIEW_INCOMPLETE}`；每个 code 的来源证据机械可核验：前者 = 冻结计划全部 positive 检索步骤均已执行（logged == planned）且候选清单均为空；后者 = 至少一个已执行步骤的 reviewed 集合与候选集合不相等且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
+**blocked_reason 机器枚举（v1.8 冻结，人工输入/derive/validator 共用）：六枚举** `HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED`。`A_B_DISAGREEMENT_UNRESOLVED` 枚举删除（v1.8）：proposal snapshot 冻结先于 B 盲审，人工不可能预知 A/B 分歧；未裁决分歧一律 `C_MISSING`（无论 C 角色是否存在）。`blocked_reason=ACQUISITION_BLOCKED` 时必须同时携带 `blocked_detail_code ∈ {SEARCH_EXECUTED_NO_CANDIDATE, CANDIDATE_REVIEW_INCOMPLETE}`；每个 code 的来源证据机械可核验：前者 = 冻结计划全部 positive 检索步骤均已执行（logged == planned）且候选清单均为空；后者 = 至少一个已执行步骤的 reviewed 集合与候选集合不相等且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
+
+**positives 与 no_positive_evidence 互斥（v1.8 冻结）**：同一 item 不得同时提交 positive proposals 与 no_positive_evidence；违反 → derive fail-closed（`POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT`）。这保证 C=irrelevant 裁决拒绝的 item（必然携带 positive proposals）不可能进入 no_positive 双审分支。
 
 **阶段级 BLOCKED 不进入 gold_v1.json（v1.8 明确）**：`BLOCKED_ROLE_ASSIGNMENT`、`BLOCKED_BLIND_PACKET_INPUT` 等阶段级阻塞只产生采集前拒绝或 fail-closed 退出（过程证据在 manifest 阶段状态与 acquisition log），不作为 item 级 blocked_reason 枚举出现。
 
 **C 裁决四态状态机（v1.8 冻结；取代“分歧 → C 裁决（third_party_adjudicated）或 BLOCKED”的单句口径）**：对每个 derived=disagreement 的 positive proposal pair，按 C 裁决标签机械映射：
 
-| C 裁决 | pair 级结果 | item 级终态（当无其他 confirmed positives 时） |
+| C 裁决 | pair 级结果 | item 级终态 |
 |---|---|---|
-| 无裁决（C 缺失或未覆盖该 pair） | 未闭合 | `BLOCKED_ACQUISITION` + `C_MISSING` |
+| 无裁决（C 缺失或未覆盖该 pair） | 未闭合 | **无条件 BLOCKED** + `C_MISSING`（完整性优先：即使已有其他 confirmed positives，未闭合 pair 使双审闭合不完整；已确认 positives 仍记录在 item 内） |
 | relevant | confirmed（resolution=third_party_adjudicated） | anchored（若还有其他 confirmed 则并入 positives） |
-| irrelevant | 已裁决拒绝（pair 闭合，不构成未解决分歧） | `BLOCKED_ACQUISITION` + `C_ADJUDICATED_REJECTED` |
-| partially_relevant / uncertain | 已裁决但不明确（pair 闭合，不构成未解决分歧） | `BLOCKED_ACQUISITION` + `C_ADJUDICATION_INCONCLUSIVE` |
+| irrelevant | 已裁决拒绝（pair 闭合，不构成未解决分歧） | 锚定优先：有其他 confirmed positives → anchored；否则 `BLOCKED_ACQUISITION` + `C_ADJUDICATED_REJECTED` |
+| partially_relevant / uncertain | 已裁决但不明确（pair 闭合，不构成未解决分歧） | **无条件 BLOCKED** + `C_ADJUDICATION_INCONCLUSIVE`（完整性优先，同无裁决行） |
 
-设计裁决（v1.8）：**C=irrelevant 不进入 no_positive 双审流程**——no_positive 是 A 声明“未找到正例”的采集路径（§4，含 B verification packet 复核）；C=irrelevant 是对 A 已提议正例的明确否决，证据来源不同，直接以 `C_ADJUDICATED_REJECTED` 闭合并保留完整过程证据。
+**优先级冻结（v1.8）**：未闭合 pair（无裁决）与不明确裁决（partial/uncertain）遵循**完整性优先**——任一存在即 item BLOCKED，不受其他 confirmed positives 影响（否则违反双审闭合目标：每条 positive 必须有 resolution）；已闭合的拒绝裁决（irrelevant）遵循**锚定优先**——pair 已闭合，其他 confirmed positive 足以支撑 anchored。多 pair 优先级：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`（逐 pair 置位后按此序取 reason）。
 
-多 pair 优先级（v1.8 冻结，逐 pair 置位后按此序取 reason）：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`。`A_B_DISAGREEMENT_UNRESOLVED` 保留给人工在 proposal snapshot 中直接声明的 BLOCKED 项（validator 语义：存在 disagreement pair 且全部 pair 均无任何 C 裁决）；derive 不再产生该 reason（无裁决 pair 一律 C_MISSING）。已裁决 pair（任意 label）不得再标 C_MISSING / A_B_DISAGREEMENT_UNRESOLVED。
+设计裁决（v1.8）：**C=irrelevant 不进入 no_positive 双审流程**——no_positive 是 A 声明“未找到正例”的采集路径（§4，含 B verification packet 复核）；C=irrelevant 是对 A 已提议正例的明确否决，证据来源不同，直接以 `C_ADJUDICATED_REJECTED` 闭合并保留完整过程证据；positives 与 no_positive_evidence 互斥（见上）从 schema 层排除二者共存。
 
 **item 级轨迹**：每个 item 恰有一份 collection_trace（存于 gold_acquisition_log.jsonl，trace_id = `trace_{item_id}`）；positive/hard negative 只引用 `trace_step_refs`，不携带轨迹副本。
 
