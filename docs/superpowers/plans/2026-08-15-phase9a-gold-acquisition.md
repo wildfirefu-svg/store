@@ -1,14 +1,14 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v14）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v15）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 按 v1.7 规约建立 item-centered 人工 Gold（112 项，A 提议 + B 盲审 + C 裁决），产出 `GOLD_READY / GOLD_BLOCKED_ACQUISITION` 之一终态并密封。
+**Goal:** 按 v1.8 规约建立 item-centered 人工 Gold（112 项，A 提议 + B 盲审 + C 裁决），产出 `GOLD_READY / GOLD_BLOCKED_ACQUISITION` 之一终态并密封。
 
 **Architecture:** 纯本地零 LLM API；复用 Phase 9A 冻结语料。阶段机：`None → config_frozen → code_frozen → sealed`。关键顺序：**基线 → builder 生成草稿 config → validator 校验草稿 → 人工确认/修改 → validator 重校验 → Task 2 原子冻结最终 config → 7 个独立工具任务逐冻结 → code_frozen → A 采集 → HN sample/r1 packet/verification packet 冻结 → B/C 盲审 + r2/r3 → finalize 双终态 + reconcile + guard 验证**。
 
 **Tech Stack:** Python 3.11+、sqlite3（只读 URI）、git object 读取、pytest、ruff（E9/F821 基线）。
 
-**设计依据：** `docs/superpowers/specs/2026-08-14-phase9a-gold-data-spec.md` v1.8（commit `088e1c5`，DRAFT/PENDING_REVIEW：C 裁决四态状态机、七枚举 blocked_reason、blocked_detail_code、阶段级 BLOCKED 边界）。**本计划阻塞于 spec v1.8 设计审核通过；审核否决任何语义（尤其 C=irrelevant 归属）时须同步修订本计划。**
+**设计依据：** `docs/superpowers/specs/2026-08-14-phase9a-gold-data-spec.md` v1.8（commit `a83fc02`，DRAFT/PENDING_REVIEW：C 裁决四态状态机与优先级冻结、六枚举 blocked_reason、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界）。**本计划阻塞于 spec v1.8 设计审核通过；审核否决任何语义（尤其 C=irrelevant 归属与完整性/锚定优先级）时须同步修订本计划。**
 **前置冻结：** Phase 9A（manifest_v4 sealed）+ Phase 9A-R1（manifest_v5 sealed）。
 
 **命令约定：** PowerShell；路径基于 `__file__`；commit 用显式 pathspec；pre-commit stash 冲突可原样重试一次，禁止 `--no-verify`。
@@ -17,19 +17,19 @@
 
 ---
 
-## v14 revision notes
+## v15 revision notes
 
-本次 v14 局部修订针对 v13 审计发现的 4 个 P0 阻塞项与 2 个中等 issue：
+本次 v15 局部修订针对 spec v1.8 第一轮审计（第 14 轮）发现的 4 个 P0 阻塞项与 2 个中等 issue；spec 已同步增补（commit `a83fc02`）：
 
-- **P0-1** C 四态状态机内部自相矛盾修正（对齐 spec v1.8）：`c is None` 显式置位 `c_missing` → `C_MISSING`（不再落入 generic ACQUISITION_BLOCKED）；`partially_relevant/uncertain` 改用独立 reason `C_ADJUDICATION_INCONCLUSIVE`（不再与 validator“任意 C 裁决禁止 UNRESOLVED”冲突）；多 pair 优先级冻结 `C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`；validator `C_MISSING` 分支改为“至少一个 pair 无裁决”、新增 `C_ADJUDICATION_INCONCLUSIVE` 分支；derive 不再产生 `A_B_DISAGREEMENT_UNRESOLVED`（保留给人工声明）。
-- **P0-2** packet duplicate 测试修正：`validate_bv_labels(packets + packets, ok)`（labels 无重复、packet 重复 → `BV_PACKET_DUPLICATE_TRIPLE`），原 `ok + ok` 会先命中 label duplicate 使 TDD 无法转绿；label duplicate 测试保留。
-- **P0-3** 设计裁决回归 spec：spec 已增补为 v1.8（commit `088e1c5`，DRAFT/PENDING_REVIEW），冻结 C 四态状态机（含设计裁决：C=irrelevant 直接 `C_ADJUDICATED_REJECTED`，不进 no_positive 流程）、七枚举 blocked_reason、blocked_detail_code、阶段级 BLOCKED 不入 gold_v1；本计划引用该 commit，并阻塞于 spec v1.8 审核通过。
-- **P0-4** b_workspace_publisher 增加 freeze-before-use 门：生产入口先验证 manifest stage=code_frozen 且 `b_workspace_publisher_py`/`gold_blind_packet_builder_py` 条目 SHA 一致，先于 builder 导入执行；新增“builder 冻结后漂移 → B labels 尚未发布即拒绝”负向测试（monkeypatch PG 指向镜像 manifest，漂移 fail-closed 且 PG labels/receipt 不落盘）。
+- **P0-1** 混合 positive 的 item 终态优先级冻结（spec v1.8）：无裁决与 partial/uncertain 裁决遵循**完整性优先**——任一存在即 item 无条件 BLOCKED（已确认 positives 仍记录在 item 内，保证每条 positive 有 resolution 的双审闭合目标）；C=irrelevant 已闭合遵循**锚定优先**——有其他 confirmed positives → anchored。derive 现行顺序（c_inconclusive/c_missing 先于 positives 检查）与此一致；新增三个多 pair 测试向量（confirmed+missing、confirmed+irrelevant、confirmed+uncertain）。
+- **P0-2** positives 与 no_positive_evidence 互斥冻结（spec v1.8）：derive 入口 fail-closed（POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT），从 schema 层排除 C=irrelevant 裁决拒绝的 item 进入 no_positive 分支的可能；新增互斥拒绝测试。
+- **P0-3** 删除 `A_B_DISAGREEMENT_UNRESOLVED` 枚举：proposal snapshot 冻结先于 B 盲审，人工不可能预知 A/B 分歧，该 reason 生产路径不可达；未裁决分歧一律 `C_MISSING`。derive 枚举集合、Task 10 schema、validator 分支与相关测试同步清理（六枚举）。
+- **P0-4** `phase9a_manifest_py` 在 config 阶段（Task 1a manifest 初始化时）冻结进 Gold manifest；publisher `_freeze_gate` 与 finalize 动态输入预检均先校验该 helper 条目（helper 先于依赖方）；镜像测试补 helper 条目并新增 helper 漂移负向断言。
 
 中等 issue：
 
-- **M-1** crash 窗口真实性：publisher 增加 `_after_labels_published_hook`（仅测试注入）；hook 测试在真实函数路径中触发“labels 已 replace、receipt 未发布”现场并断言可恢复。
-- **M-2** 抽取 `gold_validate.load_c_adjudication(gd)`（finalizer 与 validator 共用）：拒绝重复 pair（CONFLICTING_C_ADJUDICATION）+ 校验四态枚举；validate_dir 与 _load_inputs 均改用，消除独立运行时的静默覆盖。
+- **M-1** Goal 与“完成定义”标题的规约版本号 v1.7 → v1.8 同步。
+- **M-2** 新增两个关键测试：混合 confirmed/C 状态多 pair item 终态；positives + no_positive_evidence 互斥拒绝（并入 P0-1/P0-2 测试向量）。
 
 ---
 
@@ -185,6 +185,8 @@ class TestGoldConfigBuilder:
         m = _load_json(PG / "gold_manifest.json")
         assert "build_gold_config_py" in m["entries"]
         assert "upstream_inputs_sha" in m["entries"]
+        # P15-P0-4: manifest helper 本体在 config 阶段冻结（publisher gate / finalize 预检的信任根）
+        assert "phase9a_manifest_py" in m["entries"]
 
     def test_builder_generates_all_draft_configs(self, tmp_path):
         builder = _load_module("build_gold_config", "docs/phase9a/gold/build_gold_config.py")
@@ -359,8 +361,10 @@ pm.freeze(m, {
     "upstream_manifest_v4": (Path("docs/phase9a/retrieval") / "manifest_v4.json", "json_canonical"),
     "upstream_inputs_sha": (PG / "upstream_inputs_sha.json", "json_canonical"),
     "build_gold_config_py": (PG / "build_gold_config.py", "git_canonical_lf"),
+    # P15-P0-4: manifest helper 本体在 config 阶段冻结；publisher freeze gate 与 finalize 预检依赖它解释 stage/SHA
+    "phase9a_manifest_py": (Path("docs/phase9a/retrieval") / "phase9a_manifest.py", "git_canonical_lf"),
 })
-print("gold_manifest initialized at config_frozen; builder frozen")
+print("gold_manifest initialized at config_frozen; builder + manifest helper frozen")
 ```
 
 Run: `.venv/Scripts/python.exe docs/phase9a/gold/build_gold_config.py`
@@ -2213,10 +2217,10 @@ class TestGoldValidateAndReconcile:
             validator.validate_blocked_evidence(item, recs, {}, [], lambda k: "t", [um], {}, planned_positive_step_ids=[])
         # C=irrelevant 裁决存在 → 通过
         validator.validate_blocked_evidence(item, recs, {}, [], lambda k: "t", [um], {("i1", "k1"): "irrelevant"}, planned_positive_step_ids=[])
-        # 已裁决 pair 不得标 A_B_DISAGREEMENT_UNRESOLVED（仅人工声明；全部 pair 均无裁决才合法）
+        # 已删除枚举 A_B_DISAGREEMENT_UNRESOLVED → BLOCKED_REASON_UNKNOWN（P15-P0-3：生产路径不可达，人工亦不可用）
         item2 = {"item_id": "i1", "blocked_reason": "A_B_DISAGREEMENT_UNRESOLVED"}
         blocked_mark2 = {"item_id": "i1", "step_id": "i1_block", "step_type": "no_positive_review", "blocked_reason": "A_B_DISAGREEMENT_UNRESOLVED", "blocked_at": "t"}
-        with pytest.raises(SystemExit, match="BLOCKED_EVIDENCE_CONFLICT"):
+        with pytest.raises(SystemExit, match="BLOCKED_REASON_UNKNOWN"):
             validator.validate_blocked_evidence(item2, [blocked_mark2], {}, [], lambda k: "t", [um], {("i1", "k1"): "irrelevant"}, planned_positive_step_ids=[])
         # P14-P0-1: C_ADJUDICATION_INCONCLUSIVE —— 至少一个 pair 裁决为 partial/uncertain
         item3 = {"item_id": "i1", "blocked_reason": "C_ADJUDICATION_INCONCLUSIVE"}
@@ -2417,18 +2421,9 @@ def validate_blocked_evidence(item: dict, acquisition_records: list[dict], resul
         sys.exit(f"BLOCKED_EVIDENCE_INCOMPLETE: {item_id}")
     # P0-1: 按 blocked_reason 分支核验真实来源证据；从冻结 proposal snapshot 与 unblind map 联合核验
     reason = item["blocked_reason"]
-    if reason == "A_B_DISAGREEMENT_UNRESOLVED":
-        # P14-P0-1: 仅人工声明使用（derive 已不产生）；语义 = 存在 disagreement pair 且全部 pair 均无任何 C 裁决
-        found_disagreement = False
-        for um in unblind_maps:
-            for e in um["map"].values():
-                if e["item_id"] == item_id and e["proposal_type"] == "positive_proposal" and e["derived"] == "disagreement":
-                    found_disagreement = True
-                    if (item_id, e["canonical_key"]) in c_adj:
-                        sys.exit(f"BLOCKED_EVIDENCE_CONFLICT: {item_id} disagreement already adjudicated by C ({c_adj[(item_id, e['canonical_key'])]})")
-        if not found_disagreement:
-            sys.exit(f"BLOCKED_EVIDENCE_MISSING: {item_id} no unadjudicated disagreement in unblind map")
-    elif reason == "HARD_NEGATIVE_REJECTED":
+    # P15-P0-3: A_B_DISAGREEMENT_UNRESOLVED 枚举已删除（snapshot 冻结先于 B 盲审，人工不可预知分歧）；
+    # 未裁决分歧一律 C_MISSING，残留旧枚举 → BLOCKED_REASON_UNKNOWN
+    if reason == "HARD_NEGATIVE_REJECTED":
         # P12-M-1: 必须存在至少一个 rejected/uncertain sampled HN，且该 HN 无成功 r3 replacement（按冻结 replacement map 与最终派生结果机械核验）
         repl_map = hn_repl_map or {}
         last_derived: dict[tuple[str, str], str] = {}
@@ -3004,6 +2999,38 @@ class TestGoldFinalizerAndGuard:
         items4 = fin.derive_final_items(proposals, maps, {}, {("i1", "p1"): "uncertain"}, sampled_r1={})
         assert items4[0]["status"] == "BLOCKED_ACQUISITION" and items4[0]["blocked_reason"] == "C_ADJUDICATION_INCONCLUSIVE"
 
+    def test_derive_multi_pair_precedence(self):
+        # P15-P0-1: 混合 confirmed/C 状态多 pair item 终态（spec v1.8 优先级冻结）
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        proposals = {"i1": {"positives": [
+            {"canonical_key": "p1", "evidence_quote": "e", "trace_step_refs": ["s1@p1"]},
+            {"canonical_key": "p2", "evidence_quote": "e", "trace_step_refs": ["s1@p2"]},
+        ], "hard_negatives": []}}
+        maps = [{"map": {
+            "b1": {"proposal_type": "positive_proposal", "item_id": "i1", "canonical_key": "p1", "label": "relevant", "derived": "confirmed"},
+            "b2": {"proposal_type": "positive_proposal", "item_id": "i1", "canonical_key": "p2", "label": "irrelevant", "derived": "disagreement"},
+        }}]
+        # confirmed + 无裁决 → 完整性优先：无条件 BLOCKED + C_MISSING，confirmed positive 仍记录
+        items = fin.derive_final_items(proposals, maps, {}, {}, sampled_r1={})
+        assert items[0]["status"] == "BLOCKED_ACQUISITION" and items[0]["blocked_reason"] == "C_MISSING"
+        assert items[0]["positives"][0]["resolution"] == "confirmed"
+        # confirmed + C=irrelevant → 锚定优先：pair 已闭合，anchored
+        items2 = fin.derive_final_items(proposals, maps, {}, {("i1", "p2"): "irrelevant"}, sampled_r1={})
+        assert items2[0]["status"] == "anchored" and len(items2[0]["positives"]) == 1
+        # confirmed + C=uncertain → 完整性优先：无条件 BLOCKED + C_ADJUDICATION_INCONCLUSIVE
+        items3 = fin.derive_final_items(proposals, maps, {}, {("i1", "p2"): "uncertain"}, sampled_r1={})
+        assert items3[0]["status"] == "BLOCKED_ACQUISITION" and items3[0]["blocked_reason"] == "C_ADJUDICATION_INCONCLUSIVE"
+
+    def test_derive_rejects_positives_with_no_positive_evidence(self):
+        # P15-P0-2: positives 与 no_positive_evidence 互斥（spec v1.8）→ derive fail-closed
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        proposals = {"i1": {
+            "positives": [{"canonical_key": "p1", "evidence_quote": "e", "trace_step_refs": ["s1@p1"]}],
+            "no_positive_evidence": {"executed_step_ids": ["i1_s1"], "all_candidates_reviewed": True},
+        }}
+        with pytest.raises(SystemExit, match="POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT"):
+            fin.derive_final_items(proposals, [{"map": {}}], {}, {}, sampled_r1={})
+
     def test_derive_sampled_but_unlabeled_fails(self):
         fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
         proposals = {"i1": {"positives": [{"canonical_key": "p1", "evidence_quote": "e", "trace_step_refs": ["s1@p1"]}], "hard_negatives": [{"canonical_key": "h1"}]}}
@@ -3061,7 +3088,7 @@ class TestGoldFinalizerAndGuard:
         mirror.mkdir()
         names = [
             "finalize_gold.py", "gold_validate.py", "gold_blind_packet_builder.py",
-            "gold_hn_sampler.py", "reconcile_gold.py",
+            "gold_hn_sampler.py", "reconcile_gold.py", "phase9a_manifest.py",
             "gold_proposals_snapshot.json", "gold_hn_qc_sample_list.json",
             "gold_search_plans.json", "gold_b_verification_plans.json",
             "gold_search_results_a.jsonl", "gold_search_results_bv.jsonl",
@@ -3076,6 +3103,7 @@ class TestGoldFinalizerAndGuard:
             "finalize_gold_py": "finalize_gold.py", "gold_validate_py": "gold_validate.py",
             "gold_blind_packet_builder_py": "gold_blind_packet_builder.py",
             "gold_hn_sampler_py": "gold_hn_sampler.py", "reconcile_gold_py": "reconcile_gold.py",
+            "phase9a_manifest_py": "phase9a_manifest.py",
             "gold_proposals_snapshot": "gold_proposals_snapshot.json",
             "gold_hn_qc_sample_list": "gold_hn_qc_sample_list.json",
             "gold_search_plans": "gold_search_plans.json",
@@ -3203,13 +3231,17 @@ def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification
     items = []
     for item_id in sorted(proposals):
         item = proposals[item_id]
+        # P15-P0-2: positives 与 no_positive_evidence 互斥（spec v1.8）；违反 fail-closed，
+        # 保证 C=irrelevant 裁决拒绝的 item（必然携带 positive proposals）不可能进入 no_positive 分支
+        if item.get("positives") and item.get("no_positive_evidence"):
+            sys.exit(f"POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT: {item_id}")
         out = {"item_id": item_id, "collection_trace_ref": f"trace_{item_id.replace('#', '_')}"}
         if item.get("status", "").startswith("BLOCKED"):
             out["status"] = item["status"]
             out["hard_negative_status"] = "not_applicable"
-            # P0-2: blocked_reason 必须使用冻结机器枚举，禁止自由文本
+            # P0-2: blocked_reason 必须使用冻结机器枚举，禁止自由文本（P15-P0-3：六枚举，A_B_DISAGREEMENT_UNRESOLVED 已删除）
             reason = item.get("blocked_reason", "ACQUISITION_BLOCKED")
-            if reason not in {"A_B_DISAGREEMENT_UNRESOLVED", "HARD_NEGATIVE_REJECTED", "NO_POSITIVE_VERIFICATION_FAILED", "C_MISSING", "C_ADJUDICATED_REJECTED", "C_ADJUDICATION_INCONCLUSIVE", "ACQUISITION_BLOCKED"}:
+            if reason not in {"HARD_NEGATIVE_REJECTED", "NO_POSITIVE_VERIFICATION_FAILED", "C_MISSING", "C_ADJUDICATED_REJECTED", "C_ADJUDICATION_INCONCLUSIVE", "ACQUISITION_BLOCKED"}:
                 sys.exit(f"BLOCKED_REASON_UNKNOWN: {item_id} {reason}")
             out["blocked_reason"] = reason
             # P12-P0-4: ACQUISITION_BLOCKED 必须携带冻结 blocked_detail_code，不再允许 generic reason 裸奔
@@ -3367,7 +3399,7 @@ def _verify_dynamic_inputs_frozen(gd: Path, manifest: dict, rounds: list[int]) -
         "B_VERIFICATION_PACKET_RECEIPT",
         "gold_access_log_a", "gold_access_log_publisher",
         "gold_acquisition_log_a",
-        "gold_hn_sampler_py", "reconcile_gold_py", "gold_validate_py", "gold_blind_packet_builder_py",
+        "gold_hn_sampler_py", "reconcile_gold_py", "gold_validate_py", "gold_blind_packet_builder_py", "phase9a_manifest_py",
     ]
     for r in rounds:
         required.extend([
@@ -3767,7 +3799,7 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
   "items": {
     "mingli_ftb_0002#k4": {
       "status": "anchored | no_relevant_document_found_under_frozen_plan | BLOCKED_ACQUISITION | BLOCKED_HARD_NEGATIVE_ACQUISITION",
-      "blocked_reason": "A_B_DISAGREEMENT_UNRESOLVED | HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | C_ADJUDICATED_REJECTED | C_ADJUDICATION_INCONCLUSIVE | ACQUISITION_BLOCKED",
+      "blocked_reason": "HARD_NEGATIVE_REJECTED | NO_POSITIVE_VERIFICATION_FAILED | C_MISSING | C_ADJUDICATED_REJECTED | C_ADJUDICATION_INCONCLUSIVE | ACQUISITION_BLOCKED",
       "blocked_detail_code": "SEARCH_EXECUTED_NO_CANDIDATE | CANDIDATE_REVIEW_INCOMPLETE（仅 blocked_reason=ACQUISITION_BLOCKED 时必填）",
       "positives": [{"canonical_key": "...", "evidence_quote": "...", "trace_step_refs": ["0002k4_s1@..."]}],
       "hard_negatives": [{"canonical_key": "...", "collision_terms": [...], "evidence_quote": "...", "why_negative": "...", "trace_step_refs": ["0002k4_hn_s1@..."]}],
@@ -3777,13 +3809,15 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
 }
 ```
 
-**P0-2 冻结契约：** `blocked_reason` 仅允许上述七个机器枚举（spec v1.8，commit `088e1c5`）；人工输入、`derive_final_items` 与 `validate_blocked_evidence` 共用同一常量集合。
+**P0-2 冻结契约：** `blocked_reason` 仅允许上述六个机器枚举（spec v1.8，commit `a83fc02`）；人工输入、`derive_final_items` 与 `validate_blocked_evidence` 共用同一常量集合。`A_B_DISAGREEMENT_UNRESOLVED` 已删除（P15-P0-3）：proposal snapshot 冻结先于 B 盲审，人工不可预知 A/B 分歧；未裁决分歧一律 `C_MISSING`。
 
-**P14-P0-1 C 裁决四态状态机（spec v1.8 冻结）：** 无裁决 → `C_MISSING`；relevant → third_party_adjudicated；irrelevant → pair 闭合拒绝，无其他 confirmed positives 时 `C_ADJUDICATED_REJECTED`（不进 no_positive 流程）；partial/uncertain → `C_ADJUDICATION_INCONCLUSIVE`。多 pair 优先级：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`。`A_B_DISAGREEMENT_UNRESOLVED` 仅限人工声明（全部 pair 均无任何裁决）；derive 不再产生该 reason。
+**P14-P0-1/P15-P0-1 C 裁决四态状态机与优先级（spec v1.8 冻结）：** 无裁决 → `C_MISSING`；relevant → third_party_adjudicated；irrelevant → pair 闭合拒绝，锚定优先（有其他 confirmed positives → anchored，否则 `C_ADJUDICATED_REJECTED`，不进 no_positive 流程）；partial/uncertain → `C_ADJUDICATION_INCONCLUSIVE`。**完整性优先**：无裁决与 partial/uncertain 任一存在即 item 无条件 BLOCKED（已确认 positives 仍记录在 item 内）；多 pair 优先级：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`。
+
+**P15-P0-2 互斥契约（spec v1.8 冻结）：** 同一 item 不得同时提交 positive proposals 与 no_positive_evidence；违反 → derive fail-closed（`POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT`）。
 
 **P12-P0-4 冻结契约：** `blocked_reason=ACQUISITION_BLOCKED` 时必须同时填写 `blocked_detail_code`，仅允许两个机器枚举（定义于 `gold_validate.BLOCKED_DETAIL_CODES`，人工输入/derive/validator 共用）；每个 code 的来源证据由 validator 机械核验：`SEARCH_EXECUTED_NO_CANDIDATE` = 冻结计划全部 positive_search step 均已执行（logged == planned）且候选清单均为空；`CANDIDATE_REVIEW_INCOMPLETE` = 至少一个已执行 positive_search step 的 reviewed 集合与候选集合不相等，且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
 
-**P13-M-2 spec 同步（P14-P0-3 已落地）：** 本计划依赖的 schema 变更已提交 spec v1.8（commit `088e1c5`，DRAFT/PENDING_REVIEW）：C 裁决四态状态机（含设计裁决：C=irrelevant 直接 `C_ADJUDICATED_REJECTED`，不进 no_positive 流程）、七枚举 blocked_reason、blocked_detail_code、阶段级 BLOCKED（`BLOCKED_BLIND_PACKET_INPUT`/`BLOCKED_ROLE_ASSIGNMENT`）只 fail-closed 退出不入 gold_v1。**本计划阻塞于 spec v1.8 审核通过；审核否决任何语义时须同步修订本计划。**
+**P13-M-2 spec 同步（P15-P0-3 已更新）：** 本计划依赖的 schema 变更已提交 spec v1.8（commit `a83fc02`，DRAFT/PENDING_REVIEW）：C 裁决四态状态机与完整性/锚定优先级（含设计裁决：C=irrelevant 直接 `C_ADJUDICATED_REJECTED`，不进 no_positive 流程）、六枚举 blocked_reason（`A_B_DISAGREEMENT_UNRESOLVED` 已删除）、positives/no_positive_evidence 互斥、blocked_detail_code、阶段级 BLOCKED（`BLOCKED_BLIND_PACKET_INPUT`/`BLOCKED_ROLE_ASSIGNMENT`）只 fail-closed 退出不入 gold_v1。**本计划阻塞于 spec v1.8 审核通过；审核否决任何语义时须同步修订本计划。**
 
 **⏸ 暂停点（人工主体）：** curator_A 使用冻结工具执行：
 1. 对每 item 执行搜索计划：`gold_search_exec.py --plan-file ... --step-id ... --results-file gold_search_results_a.jsonl`
@@ -4026,15 +4060,15 @@ _after_labels_published_hook = None
 
 def _freeze_gate() -> None:
     """P14-P0-4: freeze-before-use 门：manifest stage 必须已达 code_frozen（code_frozen 或 sealed；
-    sealed 下仅幂等恢复且 SHA 仍需一致），且 publisher/builder 条目 SHA 一致；
-    先于 gold_blind_packet_builder 导入执行（finalizer 发现漂移时人工 B 标注与 receipt 已生成，太晚）。"""
+    sealed 下仅幂等恢复且 SHA 仍需一致），且 manifest helper/publisher/builder 条目 SHA 一致
+    （P15-P0-4：helper 先于依赖方校验）；先于 gold_blind_packet_builder 导入执行。"""
     sys.path.insert(0, str(REPO / "docs" / "phase9a" / "retrieval"))
     sys.path.insert(0, str(REPO / "docs" / "phase8" / "marriage-capability"))
     import phase9a_manifest as pm
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest.get("stage") not in {"code_frozen", "sealed"}:
         sys.exit(f"B_PUBLISHER_STAGE_NOT_CODE_FROZEN: {manifest.get('stage')}")
-    for name in ("b_workspace_publisher_py", "gold_blind_packet_builder_py"):
+    for name in ("phase9a_manifest_py", "b_workspace_publisher_py", "gold_blind_packet_builder_py"):
         try:
             pm.verify_frozen(PG / "gold_manifest.json", [name], required_stage=None)
         except SystemExit as exc:
@@ -4356,6 +4390,8 @@ class TestGoldBlindReview:
         bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
         mirror = tmp_path / "gold"
         mirror.mkdir()
+        helper_stub = mirror / "phase9a_manifest.py"
+        helper_stub.write_text("# stub\n", encoding="utf-8")
         builder_stub = mirror / "gold_blind_packet_builder.py"
         builder_stub.write_text("# tampered on disk\n", encoding="utf-8")
         pub_stub = mirror / "b_workspace_publisher.py"
@@ -4364,6 +4400,7 @@ class TestGoldBlindReview:
             # manifest 登记冻结时（未篡改）的 SHA → 与磁盘字节漂移
             "gold_blind_packet_builder_py": {"path": str(builder_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(b"# frozen original\n").hexdigest()},
             "b_workspace_publisher_py": {"path": str(pub_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(pub_stub.read_bytes()).hexdigest()},
+            "phase9a_manifest_py": {"path": str(helper_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper_stub.read_bytes()).hexdigest()},
         }
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
         monkeypatch.setattr(bpub, "PG", mirror)
@@ -4376,6 +4413,12 @@ class TestGoldBlindReview:
         # stage 非 code_frozen → 同样拒绝
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "config_frozen", "entries": entries}), encoding="utf-8")
         with pytest.raises(SystemExit, match="B_PUBLISHER_STAGE_NOT_CODE_FROZEN"):
+            bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
+        # P15-P0-4: helper（phase9a_manifest.py）冻结后漂移 → 同样拒绝（先于依赖方校验）
+        (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
+        (mirror / "gold_blind_packet_builder.py").write_text("# frozen original\n", encoding="utf-8")
+        (mirror / "phase9a_manifest.py").write_text("# tampered helper\n", encoding="utf-8")
+        with pytest.raises(SystemExit, match="B_PUBLISHER_INPUT_NOT_FROZEN: phase9a_manifest_py"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
 
     def test_b_label_publish_crash_window_hook(self, tmp_path, monkeypatch):
@@ -4629,13 +4672,13 @@ pm.freeze(PG / "gold_manifest.json", {
 
 **A/B 结果机械合并规则（唯一实现 = Task 9 `derive_final_items`，含 not_sampled 语义）：**
 - 正例 confirmed：A proposal + B relevant → positives resolution=confirmed
-- 正例分歧：A proposal + B 非 relevant → 查 C adjudication（完整四态，spec v1.8 状态机）：C=relevant → third_party_adjudicated；C=irrelevant → proposal 被裁决拒绝，item 无其他 confirmed positives 时 BLOCKED_ACQUISITION + C_ADJUDICATED_REJECTED；C=partial/uncertain → BLOCKED_ACQUISITION + C_ADJUDICATION_INCONCLUSIVE；无 C 裁决 → BLOCKED + C_MISSING（多 pair 优先级 INCONCLUSIVE > MISSING > HN > REJECTED）
+- 正例分歧：A proposal + B 非 relevant → 查 C adjudication（完整四态，spec v1.8 状态机）：C=relevant → third_party_adjudicated；C=irrelevant → pair 闭合拒绝，锚定优先（有其他 confirmed positives → anchored，否则 BLOCKED_ACQUISITION + C_ADJUDICATED_REJECTED）；C=partial/uncertain → 完整性优先，无条件 BLOCKED_ACQUISITION + C_ADJUDICATION_INCONCLUSIVE；无 C 裁决 → 完整性优先，无条件 BLOCKED + C_MISSING（多 pair 优先级 INCONCLUSIVE > MISSING > HN > REJECTED）
 - HN confirmed：派生 confirmed → b_reviewed=true, b_review_result=confirmed
 - HN rejected/uncertain → BLOCKED_HARD_NEGATIVE_ACQUISITION（replacement 仅一次机会，走 r3；已被 confirmed replacement 闭合的 HN 不再构成阻塞证据）
 - HN 未抽中且无派生 → b_reviewed=false, b_review_result=not_sampled，**不阻塞 GOLD_READY**
 - no_positive：B verification 全 irrelevant → no_relevant_document_found_under_frozen_plan；否则 BLOCKED
 
-**最终 artifact 命名与 spec v1.7 一致：**
+**最终 artifact 命名与 spec v1.8 一致：**
 - `gold_v1.json`
 - `gold_acquisition_log.jsonl`
 - `gold_search_results.jsonl`
@@ -5104,15 +5147,15 @@ git commit -m "test(phase9a-gold): dual-terminal mirror E2E + recovery chain tes
 .venv/Scripts/python.exe scripts/verify_smoke.py
 ```
 
-## 完成定义（对齐规约 v1.7 §11）
+## 完成定义（对齐规约 v1.8 §11）
 
-1. 规约通过审核（spec v1.8 已提交：commit `088e1c5`，DRAFT/PENDING_REVIEW；**本计划阻塞于 spec v1.8 审核通过**——含 C 裁决四态状态机、blocked_detail_code 枚举、阶段级 BLOCKED 不入 gold_v1，见 Task 10 P14-P0-1/P13-M-2 契约）
+1. 规约通过审核（spec v1.8 已提交：commit `a83fc02`，DRAFT/PENDING_REVIEW；**本计划阻塞于 spec v1.8 审核通过**——含 C 裁决四态状态机与优先级、blocked_detail_code 枚举、positives/no_positive_evidence 互斥、阶段级 BLOCKED 不入 gold_v1，见 Task 10 P15 契约）
 2. gold_roles.json 指定 A、B 两名互不相同人类身份（C 可选但须采集前冻结；未冻结时首个分歧即 BLOCKED）
 3. config 冻结链正确：builder 草稿 → validator 校验 → 人工修改 → validator 重校验 → Task 2 原子冻结全部最终 config；code 阶段全部工具条目冻结（含各轮盲审包 SHA 与 B verification packet SHA 先于 B 查看；HN 抽样先于 r1 构造冻结）
 4. 采集完成或明确阻塞：112 项全部有终态状态记录
-5. 双审闭合：各轮盲审包四态标签冻结后解盲（receipt 绑定链完整，含 blind_id 集合 SHA）；每条 positive 有 resolution；每个分歧有 C 裁决或 BLOCKED；no_positive 有 B 结构化复核（聚合规则满足）
+5. 双审闭合：各轮盲审包四态标签冻结后解盲（receipt 绑定链完整，含 blind_id 集合 SHA）；每条 positive 有 resolution；每个分歧有 C 裁决（任意 label，按 spec v1.8 状态机闭合）或 BLOCKED；no_positive 有 B 结构化复核（聚合规则满足）
 6. 机器校验全过：canonical key 可解析、evidence_quote 子串真实、候选清单落盘可复算、reviewed == candidates 严格相等、trace_step_refs 引用完整、hard negative 分层抽样精确等于算法输出
-7. 终态 GOLD_READY 或 GOLD_BLOCKED_ACQUISITION；两分支都完整发布证据（RECEIPT 版本化集合；blocked 项过程记录存在）；最终 artifact 命名与 spec v1.7 一致
+7. 终态 GOLD_READY 或 GOLD_BLOCKED_ACQUISITION；两分支都完整发布证据（RECEIPT 版本化集合；blocked 项过程记录存在）；最终 artifact 命名与 spec v1.8 一致
 8. sealed + GOLD_RECEIPT 发布，reconcile_gold exit 0；禁改守护激活（guard 自行读取 receipt 并重算 manifest SHA 验证绑定，不依赖外部布尔）
 9. 全程零 LLM API；GOLD_CLOSURE 如实记录隔离等级（B=packet_only，A=access_attestation）与 filler/control 分布诊断
 
