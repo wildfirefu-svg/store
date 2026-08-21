@@ -1,7 +1,7 @@
 # Phase 9A-Gold 设计：item-centered 人工 Gold 数据规约（零 API 采集协议）
 
 **日期：** 2026-08-15
-**状态：** v1.8（DRAFT，PENDING_REVIEW——由实施计划 v13/v14 审计触发的增补：C 裁决四态状态机、blocked_reason 枚举、blocked_detail_code、阶段级 BLOCKED 边界；待设计审核后取代 v1.7）
+**状态：** v1.8（DRAFT，PENDING_REVIEW——由实施计划 v13–v16 审计触发的增补：C 裁决四态状态机与优先级、六枚举 blocked_reason 与生产者所有权、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界；待设计审核后取代 v1.7）
 **裁决依据：** R1.5 关闭；路线为 **Gold 规约与采集 → Gold 密封 → R2 候选覆盖实验**（选项 2+3 组合）
 **前置冻结：** Phase 9A（manifest_v4 sealed，QC_FAIL）+ Phase 9A-R1（manifest_v5 sealed，SILVER_LABEL_NOT_CALIBRATED，25/61）
 
@@ -146,9 +146,15 @@ Phase 9A-R1 证明：词面 silver 规则与人类判断分歧 25/61（41%），
 
 **组合约束**（中优修订）：`status` 为 BLOCKED_* 时 `hard_negative_status` 必须为 `not_applicable`，避免 blocked item 同时写成 `found` 的语义不清。`hard_negative_status` 完整枚举：`found | no_hard_negative_found | not_applicable`。
 
-**blocked_reason 机器枚举（v1.8 冻结，人工输入/derive/validator 共用）：六枚举** `HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED`。`A_B_DISAGREEMENT_UNRESOLVED` 枚举删除（v1.8）：proposal snapshot 冻结先于 B 盲审，人工不可能预知 A/B 分歧；未裁决分歧一律 `C_MISSING`（无论 C 角色是否存在）。`blocked_reason=ACQUISITION_BLOCKED` 时必须同时携带 `blocked_detail_code ∈ {SEARCH_EXECUTED_NO_CANDIDATE, CANDIDATE_REVIEW_INCOMPLETE}`；每个 code 的来源证据机械可核验：前者 = 冻结计划全部 positive 检索步骤均已执行（logged == planned）且候选清单均为空；后者 = 至少一个已执行步骤的 reviewed 集合与候选集合不相等且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
+**blocked_reason 机器枚举（v1.8 冻结，全集六枚举；生产者所有权见下）**：`HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED`。`A_B_DISAGREEMENT_UNRESOLVED` 枚举删除（v1.8）：proposal snapshot 冻结先于 B 盲审，人工不可能预知 A/B 分歧；未裁决分歧一律 `C_MISSING`（无论 C 角色是否存在）。`blocked_reason=ACQUISITION_BLOCKED` 时必须同时携带 `blocked_detail_code ∈ {SEARCH_EXECUTED_NO_CANDIDATE, CANDIDATE_REVIEW_INCOMPLETE}`；每个 code 的来源证据机械可核验：前者 = 冻结计划全部 positive 检索步骤均已执行（logged == planned）且候选清单均为空；后者 = 至少一个已执行步骤的 reviewed 集合与候选集合不相等且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
 
-**positives 与 no_positive_evidence 互斥（v1.8 冻结）**：同一 item 不得同时提交 positive proposals 与 no_positive_evidence；违反 → derive fail-closed（`POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT`）。这保证 C=irrelevant 裁决拒绝的 item（必然携带 positive proposals）不可能进入 no_positive 双审分支。
+**blocked_reason 生产者所有权（v1.8 冻结）**：
+- **A proposal snapshot**（B/C 审核前冻结）：仅允许 `ACQUISITION_BLOCKED + blocked_detail_code`（采集期可知的阻塞）；HN/BV/C 类 reason 依赖 B/C 结果，此时尚不可知，禁止填写——违反 → 冻结前 schema 校验与 derive 双重 fail-closed。
+- **finalizer（derive）**：唯一有权派生 `HARD_NEGATIVE_REJECTED / NO_POSITIVE_VERIFICATION_FAILED / C_MISSING / C_ADJUDICATED_REJECTED / C_ADJUDICATION_INCONCLUSIVE / ACQUISITION_BLOCKED(+detail)`；实现为 finalizer 与 validator 共用的单一纯函数。
+- **C 人工输入**：只写四态 `c_label`（gold_c_adjudication.jsonl），不直接写 blocked_reason；裁决经状态机映射为终态。
+- **validator**：不生产 reason；用同一派生实现重算唯一 `status + blocked_reason(+detail)` 并与产物精确相等比较（拒绝低优先级/错误 reason）。
+
+**positives 与 no_positive_evidence 互斥（v1.8 冻结）**：同一 item 不得同时提交 positive proposals 与 no_positive_evidence；违反 → 冻结前 schema 校验与 derive fail-closed（`POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT`）。这保证 C=irrelevant 裁决拒绝的 item（必然携带 positive proposals）不可能进入 no_positive 双审分支。
 
 **阶段级 BLOCKED 不进入 gold_v1.json（v1.8 明确）**：`BLOCKED_ROLE_ASSIGNMENT`、`BLOCKED_BLIND_PACKET_INPUT` 等阶段级阻塞只产生采集前拒绝或 fail-closed 退出（过程证据在 manifest 阶段状态与 acquisition log），不作为 item 级 blocked_reason 枚举出现。
 
