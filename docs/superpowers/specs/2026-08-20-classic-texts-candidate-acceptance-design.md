@@ -1,9 +1,9 @@
-# 设计：经典文本候选数据人工验收（修订 v4.3）
+# 设计：经典文本候选数据人工验收（修订 v4.4）
 
-- 状态：**草案 v4.3（Draft，待终审）** — v4.2 的 2 个 P0（tooling commit 自引用、`--check` 读 HEAD 可整体重冻结自洽）+ 3 项中优全部修订
+- 状态：**草案 v4.4（Draft，待终审）** — v4.3 的 3 个 P0（freeze tag 名仍可变引用未锚定 OID、payload 未自包含验证生成器、负向测试因 tag 名不匹配提前失败未命中目标层）+ 3 项中优全部修订
 - 日期：2026-08-20
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref 入口）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
+- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ## 0. 路线定位（不变）
 
@@ -18,18 +18,20 @@
 三个角色唯一、相互独立的提交对象（不再有"tooling_commit 自引用"）：
 
 - **`candidate_commit = 51eb92b5e332fd425e241c940ec4c45c243db6ed`**：仅作为**被读取的数据提交**（四书输出、快照、raw、Phase 8 文件均从它 `git show` 读取）。其中不存在生成器与两个 manifest，不在其上运行任何工具。
-- **`tooling_payload_commit`**：包含生成器、设计、manifests 的提交（由 freeze receipt 记录）。该提交内的 `acceptance-freeze.json` 是 **PENDING 占位**（`tooling_payload_commit: "PENDING"`）。**`--check` 从不从 payload/HEAD 读取 receipt**——占位是设计使然（v4.2 的 P0-1 正是把"receipt 已定稿的提交"与"receipt 指向的提交"混为一谈），不是缺陷。
-- **`freeze_commit`**：**annotated tag `CLASSIC_ACCEPTANCE_FREEZE_V1` 指向的提交**，其中持有**已定稿的 receipt**（记录 candidate_commit、tooling_payload_commit、manifests 期望 SHA、generator blob 与 LF SHA）。freeze receipt **不记录自身提交 SHA**（内容寻址提交无法自引用）；freeze_commit 身份由 tag 外部锚定，tag object OID 为不可变信任根（§8.3）。
+- **`tooling_payload_commit`**：包含生成器、设计、manifests 的提交（由 freeze receipt 记录）。该提交内的 `acceptance-freeze.json` 是 **PENDING 占位**。**`--check` 从不从 payload/HEAD 读取 receipt**——占位是设计使然（v4.2 的 P0-1 正是把"receipt 已定稿的提交"与"receipt 指向的提交"混为一谈），不是缺陷。**验证器机械校验 payload 自包含**：payload 内必须存在生成器 blob，且其 blob OID / LF SHA 与 receipt `generator` 记录一致（v4.3 P0-2 修订——此前只校验"当前运行脚本"，payload 本身可以不含生成器）。
+- **`freeze_commit`**：**annotated tag `CLASSIC_ACCEPTANCE_FREEZE_V1` 指向的提交**，持有**已定稿 receipt**，且**相对 payload 只允许修改 receipt 一个文件**、payload 必须是其祖先（两者均由验证器机械校验，v4.3 中优修订）。freeze receipt 不记录自身提交 SHA（内容寻址提交无法自引用）。
+
+**freeze tag 信任根（独立机制，v4.3 P0-1 修订；勿与 §8.3 混淆）**：§8.3 定义的是**验收结果 tag**（`ACCEPTED_LEGACY_CANDIDATE-*`，仅内容接受后存在），不是本冻结 tag 的信任根。冻结 tag 的唯一信任机制是**锚定值机械核对**：tag 名到 tag object 的绑定是**可变引用**（"tag object 本身不可变"不等于"tag 名到 object 的绑定不可变"），验证器强制要求 `--expected-freeze-tag-oid <40-hex>` 并与 `git rev-parse refs/tags/CLASSIC_ACCEPTANCE_FREEZE_V1` 的解析值比对，不一致即 fail-closed——本地把 tag 改指向新的自洽 annotated tag 会被立即拦截。锚定值来源：**独立复审/审批记录**（当前）与**受保护远端 tag 规则**（正式门禁阶段；届时须附远端规则/审批回执的**可验证证据**，仅设计声明不算证据）。当前锚定 tag object OID 见 §1.2 锚点行（重冻结时必须同步更新审批记录、§1.2 锚点行与测试常量 `EXPECTED_TAG_OID`，三处一致性由测试机械锁定；换锚定值本身即显式重冻结决策）。
 
 执行规则：**所有工具（生成器、`--check`、抽样脚本）在 `freeze_commit` 的干净 detached worktree 运行**（该提交同时含冻结生成器与已定稿 receipt）；所有候选数据只经 `git show candidate_commit:path` 读取。候选提交不因工具运行被污染。
 
 候选 tag 提交：`f64a25d…`、`16c72b4…`（已打 tag）；整改提交 `4d77062…`、`51eb92b…`（未打 tag）。
 
-抽检基准提交 = `51eb92b…`（数据）；工具基准提交 = `tooling_payload_commit`（工具内容）+ `freeze_commit`（已定稿 receipt，tag 锚定）。禁止在脏主工作区切换；核对/抽样一律用 detached worktree。
+抽检基准提交 = `51eb92b…`（数据）；工具基准提交 = `tooling_payload_commit`（工具内容）+ `freeze_commit`（已定稿 receipt，锚定 OID 的 tag 指向）。禁止在脏主工作区切换；核对/抽样一律用 detached worktree。
 
 ### 1.2 身份 manifest（唯一机器可执行来源）
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `99aaf352554a955f1ba8f71e5c63b94eee30d0b4caf0e3fec0bf86d8f7d12895`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca`，提交内 LF 字节）。
 
 包含（全部为提交内 LF 字节身份）：
 - 8 个输出文件：`path` + 40 位 `blob_oid` + 64 位 `sha256_lf` + `size_bytes` + `candidate_commit`；
@@ -40,21 +42,26 @@
 
 设计文档不再内嵌截断指纹；一切核对以 manifest 为准。任何 `…` 截断、文档表格与 manifest 不一致，以 manifest 为最终裁决。
 
-**独立复算/验证命令（冻结，P0-2 三层校验 + 固定 freeze ref 入口）**：
+**独立复算/验证命令（冻结，v4.3 P0-1/P0-2 修订：锚定 OID + payload 自包含）**：
 
 ```
-python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1
+python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <tag-object-oid>
 ```
 
-`--freeze-ref` 为**强制参数**（禁止默认 HEAD）。验证器 fail-closed（任一不符非零退出）：
-1. 解析 `refs/tags/CLASSIC_ACCEPTANCE_FREEZE_V1`（须为 annotated tag）→ 得到 `freeze_commit`；
-2. 从 freeze_commit 读取 `acceptance-freeze.json`（**唯一机器可裁决的冻结层**，来源固定为 tag 指向的提交，与 HEAD 无关）；
-3. 从 receipt 的 `tooling_payload_commit` 读取 committed manifests，校验其 LF canonical SHA == receipt `manifests` 期望值；
-4. 内存重生成（候选数据经 `git show candidate_commit:path`），校验 regenerated == committed-at-payload == frozen；
-5. 校验运行中生成器自身 blob/LF SHA == receipt `generator` 记录（运行者必须是冻结生成器）；
-6. 校验 receipt.freeze_tag == 传入 ref、receipt.candidate_commit == 常量。
+`--freeze-ref` 与 `--expected-freeze-tag-oid` 均为**强制参数**（禁止默认 HEAD；tag 名是可变引用，`<tag-object-oid>` 锚定值来自独立审批记录）。验证器 fail-closed（任一不符非零退出）：
+1. ref 存在且为 annotated tag；
+2. **解析出的 tag object OID == `--expected-freeze-tag-oid` 锚定值**（tag 改指新自洽冻结在此被拦截）；
+3. 从 tag 指向的 freeze_commit 读取 `acceptance-freeze.json`（**唯一机器可裁决冻结层**，与 HEAD 无关）；
+4. receipt 字段校验（freeze_tag / candidate_commit / payload / generator 记录 / manifests SHA 齐全且格式合法）；
+5. payload 是 freeze_commit 的祖先，且 freeze_commit 相对 payload **只改 receipt**（`git diff --name-only` 恰为 receipt 路径）；
+6. payload 的 committed manifests LF SHA == receipt 冻结值；
+7. **payload 内生成器存在且为 blob，blob OID / LF SHA == receipt generator 记录**（payload 自包含验证）；
+8. 内存重生成（候选数据经 `git show candidate_commit:path`）== 冻结值；
+9. 运行中生成器 blob/LF SHA == 冻结值（运行者必须是冻结生成器）。
 
-不依赖文档人工比对。**即使有人同时修改生成器 + manifests + HEAD 的 receipt（整体重冻结）**，只要 tag 仍指向原 freeze_commit，第 1/2 步仍读原冻结期望值，重生成结果与原值不符即被拦截。生成器 blob OID/LF SHA 见 manifest `generator` 元数据（内容派生，HEAD 无关）。
+不依赖文档人工比对。**整体重冻结攻击（新 payload + 新自洽 receipt + tag 改指）**被第 2 层（锚定 OID 不匹配）拦截；即使操作者误用攻击者提供的 OID，第 8/9 层仍以候选数据重生成与运行生成器比对兜底。生成器 blob OID/LF SHA 见 manifest `generator` 元数据（内容派生，HEAD 无关）。
+
+**当前冻结锚点**：`CLASSIC_ACCEPTANCE_FREEZE_V1` tag object OID = `<回填：冻结提交后写入>`（与独立审批记录、`tests/test_generate_acceptance_manifests.py::EXPECTED_TAG_OID` 一致；三处一致性由 `test_expected_tag_oid_matches_design_anchor` 机械锁定）。
 
 ---
 
@@ -93,7 +100,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 
 ### 3.2 冻结 `chapter_identity_manifest.json`
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `d01675a7f4e25a079d4ec482ce1d57d913666364198e74b807fbd7b8110f8eb3`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e`，提交内 LF 字节）。
 
 内容（对 sanmingtonghui 383 章）：
 - `chapter_index` 1–383、`title`、`is_legacy`（**legacy 80 章 / 唯一标题 80 个**，分别记录于 `legacy_chapter_count` 与 `legacy_unique_title_count`）；
@@ -104,7 +111,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 - **恰好一次断言**：全部 8043 规则、6103 MCQ 各恰好映射到一章（已断言通过）；
 - `generator` 元数据（路径 `scripts/generate_acceptance_manifests.py`、算法版本、生成器 LF SHA、candidate commit）——**映射可复现**。
 
-**独立复算/验证命令（冻结）**：`python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1`——见 §1.2（固定 freeze ref 入口、regenerated == committed-at-payload == `acceptance-freeze.json` 冻结期望值、运行生成器 blob 比对），漂移非零退出；全文不再内嵌截断/单值 SHA，冻结身份以 `acceptance-freeze.json` 为唯一机器裁决。本设计的 identity/chapter manifest LF SHA 与 freeze receipt 一致：identity `99aaf352…`、chapter `d01675a7…`。
+**独立复算/验证命令（冻结）**：`python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <tag-object-oid>`——见 §1.2（锚定 OID 比对、payload 自包含生成器校验、祖先 + 仅改 receipt 约束、regenerated == committed-at-payload == 冻结期望值、运行生成器比对），漂移非零退出；全文不再内嵌截断/单值 SHA，冻结身份以 `acceptance-freeze.json` 为唯一机器裁决。本设计的 identity/chapter manifest LF SHA 与 freeze receipt 一致：identity `7366d6a9…`、chapter `8687f681…`。
 
 ### 3.3 零产出章（权威，来自 manifest）
 
@@ -327,7 +334,7 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 2. annotated tag **指向该 audit commit**（而非候选提交 `51eb92b`——候选提交不可能包含后生成的审核文件）。
 3. tag message 记录闭环锚点：candidate **tree SHA**（`git rev-parse 51eb92b^{tree}`）、各审核文件完整 SHA、`sample_manifest` SHA、最终 verdict、审核人名单。
 4. tag 名：`ACCEPTED_LEGACY_CANDIDATE-<audit-commit-sha>`（完整哈希，不用 `<book>-<sha8>`）。
-5. **信任根（唯一机制，修订）**：冻结 **tag object OID**（`git rev-parse <tagname>^{tag}`，annotated tag 对象自身哈希）作为不可变信任根。保护机制**唯一选定为"受保护 tag 规则"**：audit commit + annotated tag 推送到配置了受保护 tag 规则的远端（禁止删除/改指/force-push 该 tag）；tag object OID 记录于 audit 包回执（tag 名、tag object OID、audit commit、时间、审批人），用于本地核验远端未改指。**不采用**签名 annotated tag（GPG 密钥管理超范围）或独立审批回执（无远端强制力）作为替代机制。
+5. **信任根（唯一机制，修订）**：冻结 **tag object OID**（`git rev-parse <tagname>^{tag}`，annotated tag 对象自身哈希）作为不可变信任根。保护机制**唯一选定为"受保护 tag 规则"**：audit commit + annotated tag 推送到配置了受保护 tag 规则的远端（禁止删除/改指/force-push 该 tag）；tag object OID 记录于 audit 包回执，用于本地核验远端未改指。**本条针对验收结果 tag（`ACCEPTED_LEGACY_CANDIDATE-*`）；冻结 tag（`CLASSIC_ACCEPTANCE_FREEZE_V1`）的信任机制独立定义于 §1.1/§1.2（`--expected-freeze-tag-oid` 锚定值机械核对），二者不可混用。** **正式门禁前置条件（v4.3 中优修订）**：远端受保护 tag 规则须有**可验证证据**（远端配置导出/规则 JSON/审批回执文件，随门禁产物归档）；仅有设计声明不满足门禁。**不采用**签名 annotated tag（GPG 密钥管理超范围）或独立审批回执（无远端强制力）作为替代机制。
 6. **可恢复性**：审核文件随 audit commit 永久可取得；复算由 `--check`（§1.2）与 `sample_manifest` 生成器保证。外部 artifact store 归档（§10.3）作为补充，不替代 audit commit 锚点。
 
 ---

@@ -3,20 +3,35 @@ candidate commit. Committed so the manifests are independently reproducible.
 
 Usage:
     python scripts/generate_acceptance_manifests.py [candidate_commit]
-    python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1
+    python scripts/generate_acceptance_manifests.py --check \
+        --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 \
+        --expected-freeze-tag-oid <40-hex-tag-object-oid>
 
 Modes:
   (default)  Write both manifests to docs/superpowers/specs/ with LF line
              endings (newline="\\n"); print the LF-canonical SHA-256 of each.
-  --check    Generate in memory only (no writes); verify the three-object freeze
-             against the machine-readable receipt. --freeze-ref <annotated-tag>
-             is MANDATORY (defaulting to HEAD is forbidden): the tag pins the
-             freeze_commit that holds the finalized acceptance-freeze.json, and
-             the receipt pins candidate_commit, tooling_payload_commit, the
-             frozen manifest SHA-256s and the generator blob. Verified layers:
-               1) committed manifests at tooling_payload_commit == frozen SHAs
-               2) regenerated manifests (from candidate data) == frozen SHAs
-               3) the running script's blob/sha256_lf == frozen generator
+  --check    Generate in memory only (no writes); verify the three-object
+             freeze. BOTH --freeze-ref <annotated-tag> and
+             --expected-freeze-tag-oid <40-hex> are MANDATORY: the tag NAME
+             alone is a mutable reference, so the verifier pins the expected
+             tag object OID (supplied from the independent approval record /
+             protected remote) and compares it with the resolved ref. Verified
+             layers, all fail-closed:
+               0a) the ref exists and is an annotated tag object
+               0b) resolved tag object OID == expected OID (re-pointing the
+                   tag name to a new self-consistent freeze is caught here)
+               0c) receipt read ONLY from the freeze commit the tag points at
+                   (never from HEAD, never from the payload commit)
+               0d) receipt.freeze_tag / candidate_commit / payload / generator
+                   record are present and well-formed
+               0e) tooling_payload_commit is an ancestor of the freeze commit
+               0f) the freeze commit differs from the payload ONLY in the
+                   receipt path (git diff --name-only)
+               1)  committed manifests at the payload commit == frozen SHAs
+               1b) the generator exists at the payload commit and its blob
+                   OID + LF SHA == the frozen generator record
+               2)  regenerated manifests (from candidate data) == frozen SHAs
+               3)  the running script's blob/sha256_lf == frozen generator
              Exit 0 only if every layer matches; any drift exits non-zero.
 
 Three-object model (v2.0 freeze):
@@ -25,7 +40,9 @@ Three-object model (v2.0 freeze):
                               (its own receipt is a PENDING placeholder; the
                               verifier NEVER reads the receipt from payload/HEAD)
   freeze_commit             = commit the annotated freeze tag points at, holding
-                              the finalized receipt (identity anchored by the tag)
+                              the finalized receipt; differs from the payload
+                              only in the receipt. Its identity is anchored
+                              externally by the pinned tag object OID.
 
 All Git reads are fail-closed: check=True everywhere, commit must resolve to a
 full 40-char commit, every path must be a blob, fixed counts must match exactly,
@@ -44,9 +61,10 @@ GIT = ["git", "-C", str(ROOT)]
 BOOK = "knowledge_base/classic_texts/sanmingtonghui"
 SNAP_SHA = "b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2"
 SNAP = f"{BOOK}/formal/source_snapshots/{SNAP_SHA}"
-ALGO_VERSION = "1.3"
+ALGO_VERSION = "1.4"
 COMMIT_DEFAULT = "51eb92b5e332fd425e241c940ec4c45c243db6ed"
 FREEZE_TAG = "CLASSIC_ACCEPTANCE_FREEZE_V1"
+GENERATOR_PATH = "scripts/generate_acceptance_manifests.py"
 EXPECTED_COUNTS = {
     "output_files": 8,
     "phase8_drift_files": 3,
@@ -157,7 +175,7 @@ def build_manifests(commit):
     require(len(root_raw) == EXPECTED_COUNTS["derived_root_raw_303"], f"root_raw count {len(root_raw)} != {EXPECTED_COUNTS['derived_root_raw_303']}")
     require(len(extracted) == EXPECTED_COUNTS["authoritative_raw_texts_extracted_383"], f"extracted count {len(extracted)} != {EXPECTED_COUNTS['authoritative_raw_texts_extracted_383']}")
 
-    gen = {"path": "scripts/generate_acceptance_manifests.py", "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION, "candidate_commit": commit}
+    gen = {"path": GENERATOR_PATH, "sha256_lf": script_sha256(), "blob_oid": script_blob_oid(), "algorithm_version": ALGO_VERSION, "candidate_commit": commit}
     identity = {
         "schema_version": "1.0",
         "candidate_commit": commit,
@@ -265,8 +283,10 @@ def _serialize(obj):
 
 
 def _parse_args(argv):
+    """Parse CLI flags. Never raises; validation happens in main()."""
     check = False
     freeze_ref = None
+    expected_tag_oid = None
     positional = []
     i = 0
     while i < len(argv):
@@ -275,79 +295,126 @@ def _parse_args(argv):
             check = True
             i += 1
         elif a == "--freeze-ref":
-            require(i + 1 < len(argv), "--freeze-ref requires a tag value")
-            freeze_ref = argv[i + 1]
+            freeze_ref = argv[i + 1] if i + 1 < len(argv) else None
+            i += 2
+        elif a == "--expected-freeze-tag-oid":
+            expected_tag_oid = argv[i + 1] if i + 1 < len(argv) else None
             i += 2
         else:
             positional.append(a)
             i += 1
-    require(len(positional) <= 1, f"unexpected positional args: {positional}")
-    commit = positional[0] if positional else COMMIT_DEFAULT
-    return check, freeze_ref, commit
+    return check, freeze_ref, expected_tag_oid, positional
 
 
-def verify_freeze(freeze_ref, candidate_commit):
-    """Fail-closed three-object freeze verification. Reads the finalized receipt
-    ONLY from the fixed annotated freeze tag (never from HEAD, never from the
-    payload commit). Raises RuntimeError on ANY drift."""
+def verify_freeze(freeze_ref, expected_tag_oid, candidate_commit):
+    """Fail-closed three-object freeze verification with a pinned tag anchor.
+
+    Reads the finalized receipt ONLY from the fixed annotated freeze tag
+    (never from HEAD, never from the payload commit) and requires the caller
+    to pin the expected tag object OID: the tag name alone is a mutable
+    reference. Raises RuntimeError on ANY drift."""
+    require(isinstance(expected_tag_oid, str) and re.fullmatch(r"[0-9a-f]{40}", expected_tag_oid),
+            "--expected-freeze-tag-oid must be a 40-hex tag object OID")
     tag = f"refs/tags/{freeze_ref}"
+    # Layer 0a: the ref must exist and be an annotated tag object.
     typ = _git(["cat-file", "-t", tag]).stdout.decode("utf-8").strip()
     require(typ == "tag", f"{freeze_ref!r} is not an annotated tag (type={typ!r}); freeze tag must exist")
+    # Layer 0b: the resolved tag object must be the pinned anchor. Re-pointing
+    # the tag name to a new self-consistent freeze is rejected here.
+    resolved_oid = _git(["rev-parse", "--verify", tag]).stdout.decode("utf-8").strip()
+    require(resolved_oid == expected_tag_oid,
+            f"tag object OID mismatch: refs/tags/{freeze_ref} resolved to {resolved_oid} but expected {expected_tag_oid}")
     freeze_commit = _git(["rev-parse", "--verify", f"{tag}^{{commit}}"]).stdout.decode("utf-8").strip()
     require(re.fullmatch(r"[0-9a-f]{40}", freeze_commit), f"{freeze_ref!r} does not resolve to a 40-char commit")
 
-    # Layer 0: the frozen expected values come ONLY from the freeze commit (via
-    # the tag). A re-freeze at HEAD cannot influence this read.
+    # Layer 0c: the frozen expected values come ONLY from the freeze commit
+    # (via the tag). A re-freeze at HEAD cannot influence this read.
     receipt = json.loads(git_show(FREEZE_RECEIPT, freeze_commit).decode("utf-8"))
     require(receipt.get("freeze_tag") == freeze_ref, f"receipt.freeze_tag {receipt.get('freeze_tag')!r} != {freeze_ref!r}")
     require(receipt.get("candidate_commit") == candidate_commit, "receipt.candidate_commit != requested candidate commit")
     payload = receipt.get("tooling_payload_commit")
     require(isinstance(payload, str) and re.fullmatch(r"[0-9a-f]{40}", payload), "receipt.tooling_payload_commit missing/not a 40-char commit")
     frozen_gen = receipt.get("generator") or {}
+    gen_path = frozen_gen.get("path")
+    require(gen_path == GENERATOR_PATH, f"receipt.generator.path {gen_path!r} != {GENERATOR_PATH!r}")
     req_gen_blob = frozen_gen.get("blob_oid")
     req_gen_sha = frozen_gen.get("sha256_lf")
     require(isinstance(req_gen_blob, str) and re.fullmatch(r"[0-9a-f]{40}", req_gen_blob), "receipt.generator.blob_oid missing/invalid")
     require(isinstance(req_gen_sha, str) and re.fullmatch(r"[0-9a-f]{64}", req_gen_sha), "receipt.generator.sha256_lf missing/invalid")
+    frozen_shas = {}
+    for name in OUT_NAMES:
+        v = receipt.get("manifests", {}).get(name)
+        require(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v), f"{name}: frozen SHA missing/invalid in receipt")
+        frozen_shas[name] = v
+
+    # Layer 0e: the payload must be an ancestor of the freeze commit.
+    anc = _git(["merge-base", "--is-ancestor", payload, freeze_commit], check=False)
+    require(anc.returncode == 0,
+            f"tooling_payload_commit {payload[:16]} is not an ancestor of freeze commit {freeze_commit[:16]}")
+    # Layer 0f: the freeze commit must differ from the payload ONLY in the receipt.
+    diff = _git(["diff", "--name-only", "--no-renames", payload, freeze_commit]).stdout.decode("utf-8")
+    changed = [l.strip() for l in diff.splitlines() if l.strip()]
+    require(changed == [FREEZE_RECEIPT],
+            f"freeze commit must change only the receipt ({FREEZE_RECEIPT}); changed: {changed}")
 
     # Layer 1: committed manifests at the payload commit must equal the frozen SHAs.
-    committed_shas = {}
     for name in OUT_NAMES:
-        b = git_show(f"docs/superpowers/specs/{name}", payload)
-        committed_shas[name] = hashlib.sha256(b).hexdigest()
+        try:
+            b = git_show(f"docs/superpowers/specs/{name}", payload)
+        except RuntimeError:
+            raise RuntimeError(f"payload commit {payload[:16]} is missing manifest {name}")
+        cs = hashlib.sha256(b).hexdigest()
+        require(cs == frozen_shas[name],
+                f"{name}: committed-at-payload {cs[:16]} != frozen {frozen_shas[name][:16]}")
 
-    # Layer 2: regenerated manifests (from candidate data, in memory) must equal
-    # the frozen SHAs.
+    # Layer 1b: the frozen generator must exist at the payload commit itself.
+    try:
+        assert_blob(gen_path, payload)
+        payload_gen_bytes = git_show(gen_path, payload)
+    except RuntimeError:
+        raise RuntimeError(f"payload commit {payload[:16]} is missing the generator blob at {gen_path}")
+    payload_gen_oid = blob_oid(gen_path, payload)
+    payload_gen_sha = hashlib.sha256(payload_gen_bytes).hexdigest()
+    require(payload_gen_oid == req_gen_blob,
+            f"generator at payload {payload_gen_oid[:16]} != frozen {req_gen_blob[:16]}")
+    require(payload_gen_sha == req_gen_sha,
+            f"generator sha256_lf at payload {payload_gen_sha[:16]} != frozen {req_gen_sha[:16]}")
+
+    # Layer 2: regenerated manifests (from candidate data) must equal the frozen SHAs.
     identity, chman = build_manifests(candidate_commit)
     regen_shas = {name: hashlib.sha256(_serialize(obj)).hexdigest() for name, obj in zip(OUT_NAMES, (identity, chman))}
+
+    print(f"freeze tag {freeze_ref} -> tag object {resolved_oid[:16]} -> {freeze_commit[:16]} (payload {payload[:16]}, candidate {candidate_commit[:16]})")
+    for name in OUT_NAMES:
+        require(regen_shas[name] == frozen_shas[name],
+                f"{name}: regenerated {regen_shas[name][:16]} != frozen {frozen_shas[name][:16]}")
+        print(f"{name}: regenerated==committed==frozen ({regen_shas[name][:16]})")
 
     # Layer 3: the running script must BE the frozen generator.
     cur_blob = script_blob_oid()
     cur_sha = script_sha256()
-    gen_ok = (cur_blob == req_gen_blob) and (cur_sha == req_gen_sha)
-
-    print(f"freeze tag {freeze_ref} -> {freeze_commit[:16]} (payload {payload[:16]}, candidate {candidate_commit[:16]})")
-    for name in OUT_NAMES:
-        frozen = receipt["manifests"].get(name)
-        regen, committed = regen_shas[name], committed_shas[name]
-        require(regen == committed == frozen,
-                f"{name}: regenerated {regen[:16]} != committed {committed[:16]} != frozen {frozen[:16]}")
-        print(f"{name}: regenerated==committed==frozen ({regen[:16]})")
-    require(gen_ok, f"running generator blob {cur_blob[:16]}/sha {cur_sha[:16]} != frozen {req_gen_blob[:16]}/{req_gen_sha[:16]}")
+    require(cur_blob == req_gen_blob and cur_sha == req_gen_sha,
+            f"running generator blob {cur_blob[:16]}/sha {cur_sha[:16]} != frozen {req_gen_blob[:16]}/{req_gen_sha[:16]}")
     print(f"generator blob==frozen ({cur_blob[:16]})")
     print("freeze check OK")
 
 
 def main():
-    check, freeze_ref, commit = _parse_args(sys.argv[1:])
+    check, freeze_ref, expected_tag_oid, positional = _parse_args(sys.argv[1:])
     if check:
         try:
-            require(freeze_ref is not None,
-                    "--check requires --freeze-ref <annotated-tag>; defaulting to HEAD is forbidden")
-            verify_freeze(freeze_ref, commit)
+            require(len(positional) <= 1, f"unexpected positional args: {positional}")
+            require(freeze_ref, "--check requires --freeze-ref <annotated-tag>; defaulting to HEAD is forbidden")
+            require(expected_tag_oid,
+                    "--check requires --expected-freeze-tag-oid <40-hex>; the tag name alone is a mutable reference")
+            commit = positional[0] if positional else COMMIT_DEFAULT
+            verify_freeze(freeze_ref, expected_tag_oid, commit)
         except RuntimeError as e:
             print(f"freeze check FAILED: {e}")
             sys.exit(1)
         sys.exit(0)
+    require(len(positional) <= 1, f"unexpected positional args: {positional}")
+    commit = positional[0] if positional else COMMIT_DEFAULT
     identity, chman = build_manifests(commit)
     blobs = [_serialize(identity), _serialize(chman)]
     shas = [hashlib.sha256(b).hexdigest() for b in blobs]
