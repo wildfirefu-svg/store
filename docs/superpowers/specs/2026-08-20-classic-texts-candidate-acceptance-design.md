@@ -61,7 +61,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 
 不依赖文档人工比对。**整体重冻结攻击（新 payload + 新自洽 receipt + tag 改指）**被第 2 层（锚定 OID 不匹配）拦截；即使操作者误用攻击者提供的 OID，第 8/9 层仍以候选数据重生成与运行生成器比对兜底。生成器 blob OID/LF SHA 见 manifest `generator` 元数据（内容派生，HEAD 无关）。
 
-**当前冻结锚点**：`CLASSIC_ACCEPTANCE_FREEZE_V1` tag object OID = `<回填：冻结提交后写入>`（与独立审批记录、`tests/test_generate_acceptance_manifests.py::EXPECTED_TAG_OID` 一致；三处一致性由 `test_expected_tag_oid_matches_design_anchor` 机械锁定）。
+**当前冻结锚点**：`CLASSIC_ACCEPTANCE_FREEZE_V1` tag object OID = `c3a1e37f261b086bd31cdb9deab6453587df7b3d`（指向 freeze_commit `b7c6273…`，payload `5b960b6…`；与独立审批记录、`tests/test_generate_acceptance_manifests.py::EXPECTED_TAG_OID` 一致；三处一致性由 `test_expected_tag_oid_matches_design_anchor` 机械锁定）。
 
 ---
 

@@ -1,11 +1,17 @@
 """Tests for scripts/generate_acceptance_manifests.py (fail-closed generator).
 
 Covers: invalid commit, missing path, non-blob path, LF-only output bytes,
-manifest invariants (counts, exactly-once, zero-output), and --check drift
-detection. build_manifests is cached once per module to keep git traffic low.
+manifest invariants (counts, exactly-once, zero-output), and the three-object
+freeze verification (--check --freeze-ref --expected-freeze-tag-oid): pinned
+tag anchor, payload self-containment (manifests + generator), ancestor and
+receipt-only constraints, and layer-specific negative tests. Scratch
+commits/tags are built with git plumbing inside an isolated --shared clone
+(sandbox), so the main repository's object database and refs are never
+written to. build_manifests is cached once per module to keep git traffic low.
 """
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import uuid
@@ -19,6 +25,25 @@ import generate_acceptance_manifests as gam
 ROOT = Path(__file__).resolve().parents[1]
 GIT = ["git", "-C", str(ROOT)]
 COMMIT = "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+
+SPECS = "docs/superpowers/specs"
+RECEIPT_NAME = "2026-08-20-classic-texts-acceptance-freeze.json"
+RECEIPT_PATH = f"{SPECS}/{RECEIPT_NAME}"
+GENERATOR_PATH = "scripts/generate_acceptance_manifests.py"
+DESIGN_PATH = f"{SPECS}/2026-08-20-classic-texts-candidate-acceptance-design.md"
+# Pinned anchor for CLASSIC_ACCEPTANCE_FREEZE_V1: must equal the tag object OID
+# recorded in the independent review/approval record and the design-doc anchor
+# line (SS1.2). Consistency is enforced by tests below. Update on re-freeze.
+EXPECTED_TAG_OID = "c3a1e37f261b086bd31cdb9deab6453587df7b3d"
+
+# Deterministic identity for scratch commits/tags created inside the sandbox.
+_SCRATCH_ENV = {
+    **os.environ,
+    "GIT_AUTHOR_NAME": "pytest-scratch",
+    "GIT_AUTHOR_EMAIL": "pytest-scratch@example.invalid",
+    "GIT_COMMITTER_NAME": "pytest-scratch",
+    "GIT_COMMITTER_EMAIL": "pytest-scratch@example.invalid",
+}
 
 
 def _git(args):
@@ -97,14 +122,15 @@ def test_serialize_drift_detects_any_byte_change(manifests):
 
 
 def test_cli_check_does_not_modify_manifests():
-    """--check --freeze-ref must exit 0 and leave both manifest files byte- and
-    mtime-identical."""
+    """--check with the pinned anchor must exit 0 and leave both manifest files
+    byte- and mtime-identical."""
     specs = ROOT / "docs/superpowers/specs"
     paths = [specs / n for n in gam.OUT_NAMES]
     before = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in paths}
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "generate_acceptance_manifests.py"),
-         "--check", "--freeze-ref", gam.FREEZE_TAG],
+        [sys.executable, str(ROOT / GENERATOR_PATH),
+         "--check", "--freeze-ref", gam.FREEZE_TAG,
+         "--expected-freeze-tag-oid", EXPECTED_TAG_OID],
         capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     after = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in paths}
@@ -113,211 +139,382 @@ def test_cli_check_does_not_modify_manifests():
         assert before[p][1] == after[p][1], f"{p.name} bytes changed by --check"
 
 
-# ---- three-object freeze: --freeze-ref negative tests ----
-#
-# Scratch commits/tags are built with git plumbing (hash-object -w, mktree,
-# commit-tree, update-ref) so the working tree and index are never touched.
-# Every scratch tag is dropped in a finally block.
+# ---- pinned anchor consistency (fast, main repo, read-only) ----
 
-SPECS = "docs/superpowers/specs"
-RECEIPT_NAME = "2026-08-20-classic-texts-acceptance-freeze.json"
-RECEIPT_PATH = f"{SPECS}/{RECEIPT_NAME}"
+def test_expected_tag_oid_matches_real_tag():
+    oid = _git(["rev-parse", f"refs/tags/{gam.FREEZE_TAG}"]).stdout.decode().strip()
+    assert oid == EXPECTED_TAG_OID
 
 
-def _git_bytes(args, input_bytes=None):
-    r = subprocess.run(GIT + args, capture_output=True, input=input_bytes)
+def test_expected_tag_oid_matches_design_anchor():
+    doc = (ROOT / DESIGN_PATH).read_text(encoding="utf-8")
+    assert EXPECTED_TAG_OID in doc, "design doc anchor line must pin the same tag object OID"
+
+
+# ---- CLI gating (fast, main repo, read-only) ----
+
+def _run_check_main(*extra):
+    return subprocess.run(
+        [sys.executable, str(ROOT / GENERATOR_PATH), "--check", *extra],
+        capture_output=True, text=True)
+
+
+def test_cli_check_requires_freeze_ref():
+    r = _run_check_main()
+    assert r.returncode != 0
+    assert "--freeze-ref" in r.stdout + r.stderr
+
+
+def test_cli_check_requires_expected_tag_oid():
+    r = _run_check_main("--freeze-ref", gam.FREEZE_TAG)
+    assert r.returncode != 0
+    assert "--expected-freeze-tag-oid" in r.stdout + r.stderr
+
+
+def test_cli_check_missing_tag():
+    r = _run_check_main("--freeze-ref", "__missing_freeze_tag__",
+                        "--expected-freeze-tag-oid", "0" * 40)
+    assert r.returncode != 0
+    assert "freeze check FAILED" in r.stdout + r.stderr
+
+
+def test_freeze_tag_oid_mismatch_rejected():
+    r = _run_check_main("--freeze-ref", gam.FREEZE_TAG,
+                        "--expected-freeze-tag-oid", "1" * 40)
+    assert r.returncode != 0
+    assert "tag object OID mismatch" in r.stdout + r.stderr
+
+
+# ---- sandbox: isolated clone for scratch freeze objects ----
+
+@pytest.fixture(scope="module")
+def sandbox(tmp_path_factory):
+    """An isolated --shared --no-checkout clone with only the generator script
+    checked out. Scratch commits/tags live here; the main repository's object
+    database and refs are never written to. core.longpaths is enabled because
+    the temp clone path plus the deep candidate paths exceed Windows MAX_PATH
+    (git show rev:path stats the literal string as a candidate filename)."""
+    clone = tmp_path_factory.mktemp("freeze_sandbox") / "wt"
+    r = subprocess.run(
+        ["git", "clone", "--quiet", "--shared", "--no-checkout", str(ROOT), str(clone)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    r = subprocess.run(
+        ["git", "-C", str(clone), "config", "core.longpaths", "true"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    r = subprocess.run(
+        ["git", "-C", str(clone), "checkout", "--quiet", "HEAD", "--", GENERATOR_PATH],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return clone
+
+
+def _sb(sandbox, args, input_bytes=None):
+    r = subprocess.run(["git", "-C", str(sandbox)] + args, capture_output=True,
+                       input=input_bytes, env=_SCRATCH_ENV)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace"))
     return r.stdout
 
 
-def _hash_blob(data):
-    return _git_bytes(["hash-object", "-w", "--stdin"], input_bytes=data).decode("utf-8").strip()
-
-
-def _mktree(entries):
-    text = "\n".join(f"{m} {t} {s}\t{n}" for m, t, s, n in entries) + "\n"
-    return _git_bytes(["mktree"], input_bytes=text.encode("utf-8")).decode("utf-8").strip()
-
-
-def _ls_tree_entries(base, path):
-    """Return [(mode, type, sha, basename)] of the tree at `path`. `path` must
-    have a trailing slash (or be '' for the root tree) so git lists the
-    directory's contents, not the directory entry itself. core.quotePath is
-    disabled so non-ASCII names stay raw UTF-8 (git mktree does not unquote)."""
-    args = ["-c", "core.quotePath=false", "ls-tree", base] + ([path] if path else [])
-    lines = _git_bytes(args).decode("utf-8").splitlines()
-    entries = []
-    for line in lines:
-        mode, typ, sha, name = line.split(maxsplit=3)
-        if path:
-            name = name[len(path):]
-        entries.append([mode, typ, sha, name])
-    return entries
-
-
-def _rebuild_tree(base, path, child, new_tree):
-    entries = _ls_tree_entries(base, path)
-    for e in entries:
-        if e[3] == child:
-            e[2] = new_tree
-    return _mktree(entries)
-
-
-def _scratch_freeze(receipt, manifest_overrides=None, base=None):
-    """Create a throwaway commit (child of base/HEAD) whose specs tree carries
-    the given receipt dict and optional manifest byte overrides. Returns the
-    commit sha. No working-tree/index changes."""
-    base = base or _git_bytes(["rev-parse", "HEAD"]).decode("utf-8").strip()
-    manifest_overrides = manifest_overrides or {}
-    entries = _ls_tree_entries(base, SPECS + "/")
-    receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    for e in entries:
-        if e[3] == RECEIPT_NAME:
-            e[2] = _hash_blob(receipt_bytes)
-        elif e[3] in manifest_overrides:
-            e[2] = _hash_blob(manifest_overrides[e[3]])
-    specs_tree = _mktree(entries)
-    sp = _rebuild_tree(base, "docs/superpowers/", "specs", specs_tree)
-    docs = _rebuild_tree(base, "docs/", "superpowers", sp)
-    root = _rebuild_tree(base, "", "docs", docs)
-    return _git_bytes(["commit-tree", root, "-p", base], input_bytes=b"test scratch freeze\n").decode("utf-8").strip()
-
-
-def _scratch_tag(commit, lightweight=False):
-    name = "__test_freeze_" + uuid.uuid4().hex[:8]
-    if lightweight:
-        _git_bytes(["update-ref", f"refs/tags/{name}", commit])
-    else:
-        _git_bytes(["tag", "-a", name, commit, "-m", "test scratch freeze"])
-    return name
-
-
-def _drop_tag(name):
-    _git_bytes(["update-ref", "-d", f"refs/tags/{name}"])
-
-
-def _real_receipt():
-    head = _git_bytes(["rev-parse", "HEAD"]).decode("utf-8").strip()
-    return json.loads(_git_bytes(["show", f"{head}:{RECEIPT_PATH}"]).decode("utf-8"))
-
-
-def _run_check(*extra):
+def _run_check_in(sandbox, *extra):
     return subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "generate_acceptance_manifests.py"),
-         "--check", *extra],
+        [sys.executable, str(Path(sandbox) / GENERATOR_PATH), "--check", *extra],
         capture_output=True, text=True)
 
 
-def test_cli_check_requires_freeze_ref():
-    """--check without --freeze-ref is forbidden (no HEAD default)."""
-    r = _run_check()
-    assert r.returncode != 0
-    assert "freeze-ref" in r.stdout + r.stderr
+def _out(r):
+    return r.stdout + r.stderr
 
 
-def test_cli_check_missing_tag():
-    r = _run_check("--freeze-ref", "__definitely_missing_freeze_tag__")
-    assert r.returncode != 0
+def _new_tag_name():
+    return "__test_freeze_" + uuid.uuid4().hex[:8]
 
 
-def test_cli_check_rejects_lightweight_tag():
-    head = _git_bytes(["rev-parse", "HEAD"]).decode("utf-8").strip()
-    name = _scratch_tag(head, lightweight=True)
+def _hash_blob(sandbox, data):
+    return _sb(sandbox, ["hash-object", "-w", "--stdin"], input_bytes=data).decode().strip()
+
+
+def _mktree(sandbox, entries):
+    text = "\n".join(f"{m} {t} {s}\t{n}" for m, t, s, n in entries) + "\n"
+    return _sb(sandbox, ["mktree"], input_bytes=text.encode("utf-8")).decode().strip()
+
+
+def _rebuild(sandbox, tree_sha, prefix, overrides, removes):
+    """New tree sha for `tree_sha` (entries under `prefix`, '' = root) after
+    applying overrides {full_path: bytes} / removes {full_path}. Only subtrees
+    on an affected path are rewritten; core.quotePath is disabled so non-ASCII
+    names stay raw UTF-8 (git mktree does not unquote)."""
+    affected = set(overrides) | set(removes)
+    lines = _sb(sandbox, ["-c", "core.quotePath=false", "ls-tree", tree_sha]).decode("utf-8").splitlines()
+    entries = []
+    for line in lines:
+        mode, typ, sha, name = line.split(maxsplit=3)
+        full = prefix + name
+        if full in removes:
+            continue
+        if full in overrides:
+            entries.append(("100644", "blob", _hash_blob(sandbox, overrides[full]), name))
+        elif typ == "tree" and any(p.startswith(full + "/") for p in affected):
+            entries.append((mode, "tree", _rebuild(sandbox, sha, full + "/", overrides, removes), name))
+        else:
+            entries.append((mode, typ, sha, name))
+    return _mktree(sandbox, entries)
+
+
+def _commit_tree(sandbox, tree, parents):
+    args = ["commit-tree", tree]
+    for p in parents:
+        args += ["-p", p]
+    return _sb(sandbox, args, input_bytes=b"test scratch freeze\n").decode().strip()
+
+
+def _real_receipt(sandbox):
+    head = _sb(sandbox, ["rev-parse", "HEAD"]).decode().strip()
+    return json.loads(_sb(sandbox, ["show", f"{head}:{RECEIPT_PATH}"]).decode("utf-8"))
+
+
+def _receipt_for(sandbox, name, payload=None):
+    """Copy of the real receipt with freeze_tag=name and (optionally)
+    tooling_payload_commit=payload; defaults to the real payload commit."""
+    real = _real_receipt(sandbox)
+    receipt = dict(real)
+    receipt["manifests"] = dict(real["manifests"])
+    receipt["generator"] = dict(real["generator"])
+    receipt["freeze_tag"] = name
+    if payload is not None:
+        receipt["tooling_payload_commit"] = payload
+    return receipt
+
+
+def _scratch_freeze(sandbox, receipt_fn, payload_overrides=None, payload_removes=None,
+                    freeze_overrides=None, freeze_parent=None):
+    """Build (payload, freeze) scratch commits. The payload is a child of the
+    sandbox HEAD with optional file overrides/removals; the freeze commit's
+    tree differs from the payload ONLY in the receipt (plus optional extra
+    freeze_overrides for negative tests) and its parent defaults to the
+    payload. receipt_fn(payload_sha) builds the receipt dict."""
+    head = _sb(sandbox, ["rev-parse", "HEAD"]).decode().strip()
+    root = _sb(sandbox, ["rev-parse", "HEAD^{tree}"]).decode().strip()
+    payload_tree = _rebuild(sandbox, root, "", payload_overrides or {}, set(payload_removes or ()))
+    payload = _commit_tree(sandbox, payload_tree, [head])
+    receipt_bytes = (json.dumps(receipt_fn(payload), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    fo = dict(freeze_overrides or {})
+    fo[RECEIPT_PATH] = receipt_bytes
+    freeze_tree = _rebuild(sandbox, payload_tree, "", fo, set())
+    freeze = _commit_tree(sandbox, freeze_tree, [freeze_parent or payload])
+    return payload, freeze
+
+
+def _tag(sandbox, commit, name):
+    _sb(sandbox, ["tag", "-a", name, commit, "-m", "test scratch freeze"])
+    return _sb(sandbox, ["rev-parse", f"refs/tags/{name}"]).decode().strip()
+
+
+def _drop_tag(sandbox, name):
+    _sb(sandbox, ["update-ref", "-d", f"refs/tags/{name}"])
+
+
+def test_cli_check_rejects_lightweight_tag(sandbox):
+    name = _new_tag_name()
+    head = _sb(sandbox, ["rev-parse", "HEAD"]).decode().strip()
+    _sb(sandbox, ["update-ref", f"refs/tags/{name}", head])
     try:
-        r = _run_check("--freeze-ref", name)
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", head)
         assert r.returncode != 0
-        assert "annotated" in r.stdout + r.stderr
+        assert "not an annotated tag" in _out(r)
     finally:
-        _drop_tag(name)
+        _drop_tag(sandbox, name)
 
 
-def test_freeze_tampered_receipt_rejected():
-    """A scratch freeze commit whose frozen manifest SHA is modified is rejected."""
-    real = _real_receipt()
-    tampered = dict(real)
-    tampered["manifests"] = dict(real["manifests"])
-    sha = real["manifests"][gam.OUT_NAMES[0]]
-    tampered["manifests"][gam.OUT_NAMES[0]] = ("0" if sha[0] != "0" else "1") + sha[1:]
-    commit = _scratch_freeze(tampered)
-    name = _scratch_tag(commit)
+def test_freeze_tampered_receipt_rejected(sandbox):
+    """Frozen manifest SHA modified in the scratch receipt -> the
+    committed-at-payload layer fails (not a tag-name mismatch)."""
+    name = _new_tag_name()
+    receipt = _receipt_for(sandbox, name)
+    sha = receipt["manifests"][gam.OUT_NAMES[0]]
+    receipt["manifests"][gam.OUT_NAMES[0]] = ("0" if sha[0] != "0" else "1") + sha[1:]
+    _, freeze = _scratch_freeze(sandbox, lambda p: receipt)
+    oid = _tag(sandbox, freeze, name)
     try:
-        r = _run_check("--freeze-ref", name)
-        assert r.returncode != 0, r.stdout + r.stderr
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "committed-at-payload" in _out(r)
     finally:
-        _drop_tag(name)
+        _drop_tag(sandbox, name)
 
 
-def test_freeze_payload_mismatch_rejected():
-    """A scratch receipt pointing tooling_payload_commit at a commit without the
-    manifests (the candidate commit) is rejected at the committed-manifest layer."""
-    real = _real_receipt()
-    tampered = dict(real)
-    tampered["tooling_payload_commit"] = gam.COMMIT_DEFAULT  # no manifests there
-    commit = _scratch_freeze(tampered)
-    name = _scratch_tag(commit)
+def test_freeze_payload_missing_manifest_rejected(sandbox):
+    name = _new_tag_name()
+    _, freeze = _scratch_freeze(
+        sandbox,
+        lambda p: _receipt_for(sandbox, name, payload=p),
+        payload_removes={f"{SPECS}/{n}" for n in gam.OUT_NAMES})
+    oid = _tag(sandbox, freeze, name)
     try:
-        r = _run_check("--freeze-ref", name)
-        assert r.returncode != 0, r.stdout + r.stderr
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "is missing manifest" in _out(r)
     finally:
-        _drop_tag(name)
+        _drop_tag(sandbox, name)
 
 
-def test_freeze_generator_blob_mismatch_rejected():
-    """A scratch receipt whose generator.blob_oid differs from the running script
-    is rejected even though the manifest layers match."""
-    real = _real_receipt()
-    tampered = dict(real)
-    tampered["generator"] = dict(real["generator"])
-    tampered["generator"]["blob_oid"] = "0" * 40
-    commit = _scratch_freeze(tampered)
-    name = _scratch_tag(commit)
+def test_freeze_generator_missing_at_payload_rejected(sandbox):
+    name = _new_tag_name()
+    _, freeze = _scratch_freeze(
+        sandbox,
+        lambda p: _receipt_for(sandbox, name, payload=p),
+        payload_removes={GENERATOR_PATH})
+    oid = _tag(sandbox, freeze, name)
     try:
-        r = _run_check("--freeze-ref", name)
-        assert r.returncode != 0, r.stdout + r.stderr
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "missing the generator blob" in _out(r)
     finally:
-        _drop_tag(name)
+        _drop_tag(sandbox, name)
 
 
-def test_freeze_simultaneous_tamper_rejected():
-    """generator-record + committed manifests + receipt all tampered at a scratch
-    re-freeze commit: the scratch freeze is rejected (real tag stays authoritative)."""
-    head = _git_bytes(["rev-parse", "HEAD"]).decode("utf-8").strip()
-    real = _real_receipt()
-    name0 = gam.OUT_NAMES[0]
-    orig = _git_bytes(["show", f"{head}:{SPECS}/{name0}"])
+def test_freeze_generator_replaced_at_payload_rejected(sandbox):
+    name = _new_tag_name()
+    _, freeze = _scratch_freeze(
+        sandbox,
+        lambda p: _receipt_for(sandbox, name, payload=p),
+        payload_overrides={GENERATOR_PATH: b"# tampered generator\n"})
+    oid = _tag(sandbox, freeze, name)
+    try:
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "generator at payload" in _out(r)
+    finally:
+        _drop_tag(sandbox, name)
+
+
+def test_freeze_receipt_only_violation_rejected(sandbox):
+    name = _new_tag_name()
+    _, freeze = _scratch_freeze(
+        sandbox,
+        lambda p: _receipt_for(sandbox, name),
+        freeze_overrides={DESIGN_PATH: b"tampered\n"})
+    oid = _tag(sandbox, freeze, name)
+    try:
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "must change only the receipt" in _out(r)
+    finally:
+        _drop_tag(sandbox, name)
+
+
+def test_freeze_ancestor_violation_rejected(sandbox):
+    name = _new_tag_name()
+    head = _sb(sandbox, ["rev-parse", "HEAD"]).decode().strip()
+    _, freeze = _scratch_freeze(
+        sandbox,
+        lambda p: _receipt_for(sandbox, name, payload=p),
+        freeze_parent=head)  # freeze's parent is HEAD, not the referenced payload
+    oid = _tag(sandbox, freeze, name)
+    try:
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "is not an ancestor" in _out(r)
+    finally:
+        _drop_tag(sandbox, name)
+
+
+def _tampered_manifest(sandbox):
+    head = _sb(sandbox, ["rev-parse", "HEAD"]).decode().strip()
+    orig = _sb(sandbox, ["show", f"{head}:{SPECS}/{gam.OUT_NAMES[0]}"])
     flipped = bytearray(orig)
     flipped[10] ^= 0x01
-    tampered_manifest = bytes(flipped)
-    tampered = dict(real)
-    tampered["manifests"] = dict(real["manifests"])
-    tampered["manifests"][name0] = hashlib.sha256(tampered_manifest).hexdigest()
-    tampered["generator"] = dict(real["generator"])
-    tampered["generator"]["blob_oid"] = "1" * 40
-    commit = _scratch_freeze(tampered, manifest_overrides={name0: tampered_manifest})
-    name = _scratch_tag(commit)
-    try:
-        r = _run_check("--freeze-ref", name)
-        assert r.returncode != 0, r.stdout + r.stderr
-    finally:
-        _drop_tag(name)
+    return bytes(flipped)
 
 
-def test_check_ignores_tampered_head_receipt():
-    """P0-2 regression: a self-consistent re-freeze attempt (tampered receipt in
-    a child-of-HEAD commit) must NOT change the verdict for the real freeze tag:
-    --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 still passes, while the
-    tampered ref itself is rejected."""
-    real = _real_receipt()
-    tampered = dict(real)
-    tampered["manifests"] = dict(real["manifests"])
-    tampered["manifests"][gam.OUT_NAMES[0]] = "0" * 64
-    commit = _scratch_freeze(tampered)  # child of HEAD, receipt tampered
-    r = _run_check("--freeze-ref", gam.FREEZE_TAG)
-    assert r.returncode == 0, r.stdout + r.stderr
-    name = _scratch_tag(commit)
+def test_freeze_simultaneous_tamper_rejected(sandbox):
+    """Self-consistent re-freeze (tampered manifest at the payload, receipt
+    freezes its SHA, attacker supplies the new tag OID): still rejected at the
+    regeneration layer."""
+    name = _new_tag_name()
+    tm = _tampered_manifest(sandbox)
+
+    def build(payload):
+        receipt = _receipt_for(sandbox, name, payload=payload)
+        receipt["manifests"][gam.OUT_NAMES[0]] = hashlib.sha256(tm).hexdigest()
+        return receipt
+
+    _, freeze = _scratch_freeze(sandbox, build, payload_overrides={f"{SPECS}/{gam.OUT_NAMES[0]}": tm})
+    oid = _tag(sandbox, freeze, name)
     try:
-        r2 = _run_check("--freeze-ref", name)
-        assert r2.returncode != 0, r2.stdout + r2.stderr
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "regenerated" in _out(r)
+        assert "!= frozen" in _out(r)
     finally:
-        _drop_tag(name)
+        _drop_tag(sandbox, name)
+
+
+def test_freeze_repointed_tag_rejected_by_pinned_oid(sandbox):
+    """The same self-consistent re-freeze, verified with the PINNED anchor: the
+    re-pointed tag is rejected at the tag-anchor layer."""
+    name = _new_tag_name()
+    tm = _tampered_manifest(sandbox)
+
+    def build(payload):
+        receipt = _receipt_for(sandbox, name, payload=payload)
+        receipt["manifests"][gam.OUT_NAMES[0]] = hashlib.sha256(tm).hexdigest()
+        return receipt
+
+    _, freeze = _scratch_freeze(sandbox, build, payload_overrides={f"{SPECS}/{gam.OUT_NAMES[0]}": tm})
+    _tag(sandbox, freeze, name)
+    try:
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", EXPECTED_TAG_OID)
+        assert r.returncode != 0
+        assert "tag object OID mismatch" in _out(r)
+    finally:
+        _drop_tag(sandbox, name)
+
+
+def test_freeze_running_generator_mismatch_rejected(sandbox):
+    """Attacker payload carries a modified generator and the receipt freezes
+    IT: manifests stay consistent, so only the running-generator layer catches
+    the attack."""
+    name = _new_tag_name()
+    evil = b"# tampered generator\n"
+    evil_oid = _hash_blob(sandbox, evil)
+
+    def build(payload):
+        receipt = _receipt_for(sandbox, name, payload=payload)
+        receipt["generator"]["blob_oid"] = evil_oid
+        receipt["generator"]["sha256_lf"] = hashlib.sha256(evil).hexdigest()
+        return receipt
+
+    _, freeze = _scratch_freeze(sandbox, build, payload_overrides={GENERATOR_PATH: evil})
+    oid = _tag(sandbox, freeze, name)
+    try:
+        r = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r.returncode != 0
+        assert "running generator" in _out(r)
+    finally:
+        _drop_tag(sandbox, name)
+
+
+def test_check_ignores_tampered_head_receipt(sandbox):
+    """P0-2(v4.2) regression: with sandbox HEAD detached at a scratch freeze
+    commit carrying a tampered receipt, the real freeze tag still verifies OK
+    (the verifier never reads HEAD), while the scratch ref itself is rejected
+    at the committed/frozen layer."""
+    name = _new_tag_name()
+    receipt = _receipt_for(sandbox, name)
+    receipt["manifests"][gam.OUT_NAMES[0]] = "0" * 64
+    _, freeze = _scratch_freeze(sandbox, lambda p: receipt)
+    oid = _tag(sandbox, freeze, name)
+    try:
+        _sb(sandbox, ["update-ref", "--no-deref", "HEAD", freeze])
+        r = _run_check_in(sandbox, "--freeze-ref", gam.FREEZE_TAG,
+                          "--expected-freeze-tag-oid", EXPECTED_TAG_OID)
+        assert r.returncode == 0, _out(r)
+        r2 = _run_check_in(sandbox, "--freeze-ref", name, "--expected-freeze-tag-oid", oid)
+        assert r2.returncode != 0
+        assert "committed-at-payload" in _out(r2)
+    finally:
+        _sb(sandbox, ["symbolic-ref", "HEAD", "refs/heads/main"])
+        _drop_tag(sandbox, name)
