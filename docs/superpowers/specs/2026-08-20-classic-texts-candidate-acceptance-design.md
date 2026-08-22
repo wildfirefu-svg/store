@@ -1,9 +1,9 @@
-# 设计：经典文本候选数据人工验收（修订 v4.4）
+# 设计：经典文本候选数据人工验收（修订 v4.5）
 
-- 状态：**草案 v4.4（Draft，待终审）** — v4.3 的 3 个 P0（freeze tag 名仍可变引用未锚定 OID、payload 未自包含验证生成器、负向测试因 tag 名不匹配提前失败未命中目标层）+ 3 项中优全部修订
+- 状态：**草案 v4.5（Draft，待终审）** — v4.4 的 3 项（scratch 测试 payload 绑定错误致未命中目标层、"独立审批记录"实际不存在、远端 tag 未发布）+ 复审环境问题（pytest 临时目录无权限）全部修订
 - 日期：2026-08-20
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
+- 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由独立审批记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ## 0. 路线定位（不变）
 
@@ -21,7 +21,12 @@
 - **`tooling_payload_commit`**：包含生成器、设计、manifests 的提交（由 freeze receipt 记录）。该提交内的 `acceptance-freeze.json` 是 **PENDING 占位**。**`--check` 从不从 payload/HEAD 读取 receipt**——占位是设计使然（v4.2 的 P0-1 正是把"receipt 已定稿的提交"与"receipt 指向的提交"混为一谈），不是缺陷。**验证器机械校验 payload 自包含**：payload 内必须存在生成器 blob，且其 blob OID / LF SHA 与 receipt `generator` 记录一致（v4.3 P0-2 修订——此前只校验"当前运行脚本"，payload 本身可以不含生成器）。
 - **`freeze_commit`**：**annotated tag `CLASSIC_ACCEPTANCE_FREEZE_V1` 指向的提交**，持有**已定稿 receipt**，且**相对 payload 只允许修改 receipt 一个文件**、payload 必须是其祖先（两者均由验证器机械校验，v4.3 中优修订）。freeze receipt 不记录自身提交 SHA（内容寻址提交无法自引用）。
 
-**freeze tag 信任根（独立机制，v4.3 P0-1 修订；勿与 §8.3 混淆）**：§8.3 定义的是**验收结果 tag**（`ACCEPTED_LEGACY_CANDIDATE-*`，仅内容接受后存在），不是本冻结 tag 的信任根。冻结 tag 的唯一信任机制是**锚定值机械核对**：tag 名到 tag object 的绑定是**可变引用**（"tag object 本身不可变"不等于"tag 名到 object 的绑定不可变"），验证器强制要求 `--expected-freeze-tag-oid <40-hex>` 并与 `git rev-parse refs/tags/CLASSIC_ACCEPTANCE_FREEZE_V1` 的解析值比对，不一致即 fail-closed——本地把 tag 改指向新的自洽 annotated tag 会被立即拦截。锚定值来源：**独立复审/审批记录**（当前）与**受保护远端 tag 规则**（正式门禁阶段；届时须附远端规则/审批回执的**可验证证据**，仅设计声明不算证据）。当前锚定 tag object OID 见 §1.2 锚点行（重冻结时必须同步更新审批记录、§1.2 锚点行与测试常量 `EXPECTED_TAG_OID`，三处一致性由测试机械锁定；换锚定值本身即显式重冻结决策）。
+**freeze tag 信任根（独立机制，v4.5 修订：审批记录落地为实体文件，远端发布状态如实记录；勿与 §8.3 混淆）**：§8.3 定义的是**验收结果 tag**（`ACCEPTED_LEGACY_CANDIDATE-*`，仅内容接受后存在），不是本冻结 tag 的信任根。冻结 tag 的唯一信任机制是**锚定值机械核对**：tag 名到 tag object 的绑定是**可变引用**（"tag object 本身不可变"不等于"tag 名到 object 的绑定不可变"），验证器强制要求 `--expected-freeze-tag-oid <40-hex>` 并与 `git rev-parse refs/tags/CLASSIC_ACCEPTANCE_FREEZE_V1` 的解析值比对，不一致即 fail-closed——本地把 tag 改指向新的自洽 annotated tag 会被立即拦截。
+
+锚定值的**承载与独立性（诚实声明）**：
+- 锚定值记录于**独立审批记录文件** `docs/superpowers/specs/2026-08-20-classic-texts-acceptance-freeze-approval.json`（v4.5 新增实体，此前 v4.4 只引用"审批记录"却无实体）。记录内容：tag 名、tag object OID、freeze_commit、payload、candidate、generator、manifests 全量值、审批依据（v4.4 复审轮已核验上述链值）、远端发布状态与证据。
+- **独立性边界（不夸大）**：审批记录文件与设计文档同仓库提交，本身不构成密码学独立；其约束力来自（a）角色分离——它是审批方对冻结链值的**记录性回执**，验证者从中取锚定值而非自行编造；（b）**一致性机械锁定**——`tests/test_generate_acceptance_manifests.py` 强制 审批记录 ↔ 本地 tag ↔ 设计锚点行 三方一致，任一被改即测试失败；（c）**远端发布**——**当前被结构性阻断，未完成**：冻结 tag 可达历史含三个超 GitHub 100 MiB 单文件硬上限的候选 provenance blob（354/314/312 MiB，由 `16c72b4` 引入），tag 永远无法按现状推送；且候选提交 `51eb92b` 不在远端 main 历史内，远端校验还额外需要候选对象。两次推送尝试的完整报错、阻断 blob 清单与三个解决方案（LFS 迁移 / 外部 artifact store / 维持本地锚点并把远端发布列为正式门禁前置条件）**如实记录于审批记录 `remote_publication` 字段**；远端发布与受保护 tag 规则（平台侧配置，git 客户端无法配置）在证据归档前**不宣称已满足**，记为正式门禁前置条件（§8.3/§10.4）。
+- 重冻结时必须同步更新：审批记录（含远端发布状态）、§1.2 锚点行、远端 tag（若已解除阻断）；三方一致性由测试机械锁定；换锚定值本身即显式重冻结决策。
 
 执行规则：**所有工具（生成器、`--check`、抽样脚本）在 `freeze_commit` 的干净 detached worktree 运行**（该提交同时含冻结生成器与已定稿 receipt）；所有候选数据只经 `git show candidate_commit:path` 读取。候选提交不因工具运行被污染。
 
@@ -48,7 +53,7 @@
 python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <tag-object-oid>
 ```
 
-`--freeze-ref` 与 `--expected-freeze-tag-oid` 均为**强制参数**（禁止默认 HEAD；tag 名是可变引用，`<tag-object-oid>` 锚定值来自独立审批记录）。验证器 fail-closed（任一不符非零退出）：
+`--freeze-ref` 与 `--expected-freeze-tag-oid` 均为**强制参数**（禁止默认 HEAD；tag 名是可变引用，`<tag-object-oid>` 锚定值从独立审批记录 `2026-08-20-classic-texts-acceptance-freeze-approval.json` 的 `expected_tag_oid` 字段读取，不得手工编造）。验证器 fail-closed（任一不符非零退出）：
 1. ref 存在且为 annotated tag；
 2. **解析出的 tag object OID == `--expected-freeze-tag-oid` 锚定值**（tag 改指新自洽冻结在此被拦截）；
 3. 从 tag 指向的 freeze_commit 读取 `acceptance-freeze.json`（**唯一机器可裁决冻结层**，与 HEAD 无关）；
@@ -61,7 +66,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 
 不依赖文档人工比对。**整体重冻结攻击（新 payload + 新自洽 receipt + tag 改指）**被第 2 层（锚定 OID 不匹配）拦截；即使操作者误用攻击者提供的 OID，第 8/9 层仍以候选数据重生成与运行生成器比对兜底。生成器 blob OID/LF SHA 见 manifest `generator` 元数据（内容派生，HEAD 无关）。
 
-**当前冻结锚点**：`CLASSIC_ACCEPTANCE_FREEZE_V1` tag object OID = `c3a1e37f261b086bd31cdb9deab6453587df7b3d`（指向 freeze_commit `b7c6273…`，payload `5b960b6…`；与独立审批记录、`tests/test_generate_acceptance_manifests.py::EXPECTED_TAG_OID` 一致；三处一致性由 `test_expected_tag_oid_matches_design_anchor` 机械锁定）。
+**当前冻结锚点**：`CLASSIC_ACCEPTANCE_FREEZE_V1` tag object OID = `c3a1e37f261b086bd31cdb9deab6453587df7b3d`（指向 freeze_commit `b7c6273…`，payload `5b960b6…`）。锚定值的唯一权威载体为独立审批记录 `2026-08-20-classic-texts-acceptance-freeze-approval.json`（含远端发布状态与证据：当前**被 GitHub 100 MiB 单文件上限结构性阻断**，详见其 `remote_publication` 字段）；本行与测试均从该记录核对，三方一致性由 `test_approval_anchor_matches_real_tag` / `test_approval_anchor_matches_design_doc` / `test_approval_record_matches_freeze_chain` 机械锁定。
 
 ---
 
