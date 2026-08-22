@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "freeze_tag": "CLASSIC_ACCEPTANCE_FREEZE_V1",
   "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed",
-  "tooling_payload_commit": "PENDING",
+  "tooling_payload_commit": "570bc37688e181ffc1e5251a7fe43bd14db62156",
   "generator": {
     "path": "scripts/generate_acceptance_manifests.py",
     "blob_oid": "95a41b7b1c3019f41ff4968eaff3fad0e05dc7f6",
