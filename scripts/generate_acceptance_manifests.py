@@ -340,9 +340,9 @@ def verify_freeze(freeze_ref, candidate_commit):
 def main():
     check, freeze_ref, commit = _parse_args(sys.argv[1:])
     if check:
-        require(freeze_ref is not None,
-                "--check requires --freeze-ref <annotated-tag>; defaulting to HEAD is forbidden")
         try:
+            require(freeze_ref is not None,
+                    "--check requires --freeze-ref <annotated-tag>; defaulting to HEAD is forbidden")
             verify_freeze(freeze_ref, commit)
         except RuntimeError as e:
             print(f"freeze check FAILED: {e}")

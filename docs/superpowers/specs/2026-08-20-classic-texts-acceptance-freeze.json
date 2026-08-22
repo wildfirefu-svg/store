@@ -2,16 +2,16 @@
   "schema_version": "2.0",
   "freeze_tag": "CLASSIC_ACCEPTANCE_FREEZE_V1",
   "candidate_commit": "51eb92b5e332fd425e241c940ec4c45c243db6ed",
-  "tooling_payload_commit": "570bc37688e181ffc1e5251a7fe43bd14db62156",
+  "tooling_payload_commit": "PENDING",
   "generator": {
     "path": "scripts/generate_acceptance_manifests.py",
-    "blob_oid": "95a41b7b1c3019f41ff4968eaff3fad0e05dc7f6",
-    "sha256_lf": "01aeecf6e639c9fed5e7258fac999948792e3f3c70be5cb0b1ee30d01fb4b619",
+    "blob_oid": "c3d7003f61f3a35654f5d328cb62268d0ca6865d",
+    "sha256_lf": "273455798ce0fbe4b215a5c9639eec9b644ea3a2db1b81c83e925ad1dca0dc9a",
     "algorithm_version": "1.3"
   },
   "manifests": {
-    "2026-08-20-classic-texts-candidate-identity-manifest.json": "26b27c9ddacc27cd2182c954219e4f061a1ac169f6c5fec15755723686ca51bd",
-    "2026-08-20-classic-texts-chapter-identity-manifest.json": "0b81e09df79c36dde6d24c43a17e7bca0b74b1b49782f00ca15864357c9464f2"
+    "2026-08-20-classic-texts-candidate-identity-manifest.json": "99aaf352554a955f1ba8f71e5c63b94eee30d0b4caf0e3fec0bf86d8f7d12895",
+    "2026-08-20-classic-texts-chapter-identity-manifest.json": "d01675a7f4e25a079d4ec482ce1d57d913666364198e74b807fbd7b8110f8eb3"
   },
   "note": "Three-object freeze receipt (v2.0): candidate_commit=data, tooling_payload_commit=tooling content (generator+manifests+design), freeze_commit=the commit the annotated CLASSIC_ACCEPTANCE_FREEZE_V1 tag points at (this receipt is finalized THERE only). --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 reads THIS receipt exclusively from the fixed freeze tag (never from HEAD or the payload commit, whose own copy is a PENDING placeholder by design) and verifies regenerated==committed-at-payload==frozen plus the running generator blob. Updated deliberately on re-freeze only."
 }

@@ -29,7 +29,7 @@
 
 ### 1.2 身份 manifest（唯一机器可执行来源）
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `26b27c9ddacc27cd2182c954219e4f061a1ac169f6c5fec15755723686ca51bd`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json`**（LF canonical SHA-256 `99aaf352554a955f1ba8f71e5c63b94eee30d0b4caf0e3fec0bf86d8f7d12895`，提交内 LF 字节）。
 
 包含（全部为提交内 LF 字节身份）：
 - 8 个输出文件：`path` + 40 位 `blob_oid` + 64 位 `sha256_lf` + `size_bytes` + `candidate_commit`；
@@ -93,7 +93,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 
 ### 3.2 冻结 `chapter_identity_manifest.json`
 
-已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `0b81e09df79c36dde6d24c43a17e7bca0b74b1b49782f00ca15864357c9464f2`，提交内 LF 字节）。
+已生成并冻结：**`docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json`**（LF canonical SHA-256 `d01675a7f4e25a079d4ec482ce1d57d913666364198e74b807fbd7b8110f8eb3`，提交内 LF 字节）。
 
 内容（对 sanmingtonghui 383 章）：
 - `chapter_index` 1–383、`title`、`is_legacy`（**legacy 80 章 / 唯一标题 80 个**，分别记录于 `legacy_chapter_count` 与 `legacy_unique_title_count`）；
@@ -104,7 +104,7 @@ python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACC
 - **恰好一次断言**：全部 8043 规则、6103 MCQ 各恰好映射到一章（已断言通过）；
 - `generator` 元数据（路径 `scripts/generate_acceptance_manifests.py`、算法版本、生成器 LF SHA、candidate commit）——**映射可复现**。
 
-**独立复算/验证命令（冻结）**：`python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1`——见 §1.2（固定 freeze ref 入口、regenerated == committed-at-payload == `acceptance-freeze.json` 冻结期望值、运行生成器 blob 比对），漂移非零退出；全文不再内嵌截断/单值 SHA，冻结身份以 `acceptance-freeze.json` 为唯一机器裁决。本设计的 identity/chapter manifest LF SHA 与 freeze receipt 一致：identity `26b27c9d…`、chapter `0b81e09d…`。
+**独立复算/验证命令（冻结）**：`python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1`——见 §1.2（固定 freeze ref 入口、regenerated == committed-at-payload == `acceptance-freeze.json` 冻结期望值、运行生成器 blob 比对），漂移非零退出；全文不再内嵌截断/单值 SHA，冻结身份以 `acceptance-freeze.json` 为唯一机器裁决。本设计的 identity/chapter manifest LF SHA 与 freeze receipt 一致：identity `99aaf352…`、chapter `d01675a7…`。
 
 ### 3.3 零产出章（权威，来自 manifest）
 
