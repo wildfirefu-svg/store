@@ -1,12 +1,21 @@
-# 设计：经典文本候选数据人工验收（修订 v4.6）
+# 设计：经典文本候选数据人工验收（修订 v4.6.1，草案待批）
 
-- 状态：**已批准 v4.6（Approved，LOCAL_ONLY）** — 批准范围仅限**本地人工验收设计与工具链**；正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
-- 日期：2026-08-20（v4.6 修订 2026-08-22；批准 2026-08-22）
+- 状态：**草案 v4.6.1（Draft，待批准；v4.6 已批准的本地冻结部分继续有效）** — v4.6.1 修订 §4.2/§4.4 抽样总量、§6 仲裁降级语义，并新增 §12 验收工具链硬契约；v4.6.1 批准前正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
+- 日期：2026-08-20（v4.6 修订/批准 2026-08-23；v4.6.1 草案 2026-08-23）
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 实施计划：`docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md`（TDD 任务分解；工具链 fake smoke 通过后再启动真实人工审核）
+- 实施计划：v4.6.1 批准后，由 `docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md` 升版为 v2 引用本设计；v4.6.1 未批准前**不得开始 Task 0 或任何代码实现**
 - 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由 LOCAL_ONLY 锚点记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
-### 批准记录（2026-08-22）
+### v4.6.1 修订草案（2026-08-23，待批准）
+
+v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本版逐项闭合：
+
+1. **抽样总量以冻结公式为准（§4.2/§4.4 勘误）**：卷十一层 MCQ `367×2%=7.34 → round_half_up → 7`（v4.6 表内误记 8），MCQ 随机合计 **128**、总量 **128+194=382**；规则总量 609 不变。本勘误由项目负责人 2026-08-23 会话裁定"公式为准"。
+2. **仲裁降级语义明确（§6）**：仲裁判 `ADJUDICATED_NON_CRITICAL` 后，该 finding **从 canonical 集删除**（不进入 critical，也不进入 minor），条目 verdict 按剩余 findings 重算。
+3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；fake 模式产物强制标记 `test_only=true` 且不得进入最终验收。
+4. **复核/仲裁身份契约（§8.2/§12）**：primary reviewer、second reviewer、arbitrator 三者必须互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执。
+
+### 批准记录（v4.6，2026-08-23）
 
 - **批准人**：项目负责人（复审者），以会话指示形式给出；原文与其 SHA-256 记录于此，供与会话记录比对核验。
 - **审批原文**（逐字）：
@@ -14,7 +23,8 @@
   > 批准 v4.6 作为 LOCAL_ONLY 人工验收设计；正式门禁继续 BLOCKED；暂不迁移 Git 历史、不发布远端 tag、不批准 Phase 8。
 
 - **原文 SHA-256**：`010b93566ffd79683a37da19d7ac40d1825337098968d64303eb0f98e5f95f8f`
-- **批准范围**：v4.6 设计（含三对象冻结链、`LOCAL_FREEZE_VERIFIED` 状态）作为 LOCAL_ONLY 人工验收依据；据此进入实施计划（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。
+- **批准记录提交**：`d8f6697`，author date 2026-08-23 10:39:51 +0800（v4.6 批准记录原写"2026-08-22"系笔误，本版据提交实况校正为 2026-08-23；审批原文与 SHA 不变）
+- **批准范围**：v4.6 设计（含三对象冻结链、`LOCAL_FREEZE_VERIFIED` 状态）作为 LOCAL_ONLY 人工验收依据；据此进入实施计划（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。v4.6.1 新增/修订条款（§4.2/§4.4 勘误、§6 仲裁语义、§12 工具链契约）**尚待批准**，不在 v4.6 批准范围内。
 - **不批准（维持封锁）**：Git 历史迁移（LFS/重写）、远端 tag 发布与保护规则、Phase 8 重冻结。仅当最终 verdict 为 `ACCEPT` 时才另立设计逐项审批。
 - 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。
 
@@ -174,9 +184,9 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
 | 5 | 卷九 | 185–244 | 1320 | 40 | 1226 | 25 |
 | 6 | 卷八 | 245–304 | 1274 | 38 | 1187 | 24 |
 | 7 | 卷十 | 305–346 | 1108 | 33 | 843 | 17 |
-| 8 | 卷十一 | 347–367 | 505 | 15 | 367 | 8 |
+| 8 | 卷十一 | 347–367 | 505 | 15 | 367 | 7 |
 | 9 | 卷十二 | 368–383 | 1221 | 37 | 840 | 17 |
-| 合计 | | | 8043 | **244** | 6103 | **129** |
+| 合计 | | | 8043 | **244** | 6103 | **128** |
 
 其余三书（精确 k，与比例一致，不再另列手工值）：
 
@@ -195,8 +205,8 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
 ### 4.4 工作量（修正实算）
 
 - 规则：随机 244+69+24+5 = **342** + 边界 267 = **609**；
-- MCQ：随机 129+42+13+5 = **189** + 边界 194 = **383**；
-- 合计 **609 规则 + 383 MCQ + 零产出/完整性项**，约 **3–5 人日**。（废弃 v2 的"约660=631"手工和。）
+- MCQ：随机 128+42+13+5 = **188** + 边界 194 = **382**；
+- 合计 **609 规则 + 382 MCQ + 零产出/完整性项**，约 **3–5 人日**。（废弃 v2 的"约660=631"手工和；MCQ 总量 382 系 v4.6.1 勘误，卷十一层 k_mcq 按冻结公式 `round_half_up(367×2%)=7`，原表值 8 系残留手工笔误，见 §4.2。）
 
 ---
 
@@ -233,7 +243,7 @@ sanmingtonghui（9 层，k 为 3% 规则 / 2% MCQ，min 5，`round_half_up`）�
      ├─ 二审同意（仍 critical）        -> ADJUDICATED_CRITICAL -> REJECT
      └─ 二审不同意（判非 critical）    -> ARBITRATION_PENDING -> 第三审核人仲裁（§8.2）
           ├─ 仲裁维持 critical          -> ADJUDICATED_CRITICAL -> REJECT
-          └─ 仲裁改判非 critical        -> ADJUDICATED_NON_CRITICAL（该边界项移出 critical 计数，继续后续门禁）
+          └─ 仲裁改判非 critical        -> ADJUDICATED_NON_CRITICAL（v4.6.1：该 finding 从 canonical 集**删除**，不进入 critical 也不进入 minor，条目 verdict 按剩余 findings 重算；继续后续门禁）
    （边界已全量审核，无新增样本；不再称"边界扩样"）
    最终指标、边界门与 verdict 一律基于 **ADJUDICATED canonical finding**（仲裁后定稿），不基于首轮原始判定。
 
@@ -293,10 +303,14 @@ final_book_type_total = Σ_s final_s                  # 书×类型最终总量 
 ### 6.4 状态汇总（`expanded_pairs` + 复核/仲裁状态为显式输入）
 
 ```
-ADJUDICATION 前置（P0-3）：所有 critical finding 进入
+ADJUDICATION 前置（P0-3；v4.6.1 明确 non_critical 语义）：所有 critical finding 进入
   SECOND_REVIEW_PENDING ->（二审同意）ADJUDICATED_CRITICAL
-                        ->（二审不同意）ARBITRATION_PENDING -> ADJUDICATED_CRITICAL | ADJUDICATED_NON_CRITICAL
-  指标 R_b / M_b / 边界 B_* 一律基于 ADJUDICATED canonical finding。
+                        ->（二审不同意）ARBITRATION_PENDING ->
+                             ADJUDICATED_CRITICAL     -> 保留为 canonical critical
+                             ADJUDICATED_NON_CRITICAL -> 该 finding 从 canonical 集删除
+                                                       （不进 critical、不进 minor；条目
+                                                        verdict 按剩余 findings 重算）
+  指标 R_b / M_b / 边界 B_* 一律基于 ADJUDICATED canonical finding（已删除的 non_critical 不计入任何分子/分母项）。
 
 判定：
 状态 = (pending_expands: set, expanded_pairs: set, adjudicated: set)
@@ -384,3 +398,52 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 - 卷段级联（>8%）采用 fail-closed REJECT，偏严；如需放宽须在终审中显式修改。
 - 审核人名单未预设；k/门槛/SEED 为提案值，终审确认后由脚本冻结。
 - 通过后 `overall_pass=false` 保持。
+
+---
+
+## 12. 验收工具链硬契约（v4.6.1 新增，实施计划必须满足）
+
+本节约束抽样/审核/判定/终局工具（`classic_acceptance_common.py` / `_sampling.py` / `_review.py`）的行为，是 LOCAL_ONLY 工具链的强制契约，不依赖测试自觉。
+
+### 12.1 生产模式 fail-closed 锁定冻结输入
+
+真实人工验收（`--candidate-commit <40-hex>` 模式）必须在任一读取前机械校验以下全部条件，任一不符即非零退出并打印具体失配项：
+
+1. `candidate_commit` 精确等于冻结值 `51eb92b5e332fd425e241c940ec4c45c243db6ed`（禁止"任意 40 位 commit 都能跑"）。
+2. 章节 manifest（`--chapter-manifest`）按 LF 规范化字节的 SHA-256 等于冻结锚点记录中 `manifests["2026-08-20-classic-texts-chapter-identity-manifest.json"]` = `8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e`。
+3. 身份 manifest（由冻结锚点记录 `manifests["2026-08-20-classic-texts-candidate-identity-manifest.json"]` = `7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca` 定位）存在且其 SHA 一致；工具据此校验 8 个输出文件的 `sha256_lf` 与候选提交实际字节一致。
+4. 冻结链可验证：运行 `python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <anchor.expected_tag_oid>`（锚定值从 `freeze-anchor-record.json` 读取，禁止硬编码或测试常量），子进程必须 exit 0；失败即阻断验收工具。
+5. 上述冻结值的来源唯一为 `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`（`record_type=freeze-anchor-record`、`status=LOCAL_ONLY`）；工具读取该记录并校验其 `overall_state == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"`、`independent_approval == "none"`（即工具不得在记录被擅自改为"已批准/已发布"时继续工作）。
+
+实现入口建议：`classic_acceptance_common.py` 提供 `verify_frozen_inputs(candidate_commit, chapter_manifest_path, identity_manifest_path)`，所有生产模式子命令在执行前调用一次。fake 模式（`--data-root`）不调用。
+
+### 12.2 fake 模式强制标记
+
+`--data-root <dir>` 模式仅用于单测/fake smoke/e2e：
+
+1. 所有产出文件（sample/expansion/packet/decision/final）顶层必须包含 `"test_only": true` 与 `"data_source": {"kind": "dir", "root": "<abs path>"}`。
+2. `finalize` 在 `test_only=true` 时必须非零退出并提示"fake 产物不得进入最终验收"；`decide` 在 fake 模式下允许输出报告，但报告必须带 `test_only=true`。
+3. 生产模式产物不得出现 `test_only` 字段（或必须为 `false`）。
+4. fake 数据不得写入 `knowledge_base/`、`docs/superpowers/specs/` 等跟踪目录；只写 `--out <dir>`（真实运行用 `.tmp/` 下运行目录）。
+
+### 12.3 复核/仲裁身份三方互异（设计 §8.2 闭合）
+
+1. primary 包 `reviewer_list` 必须非空；每项 finding 的 `reviewer` 必须属于该列表。
+2. second-review receipt 的顶层 `reviewer`（二审人）必须**不等于** primary 任一首审 finding 的 reviewer（即首审/二审不得同一人）；receipt 内每条目 `reviewer` 必须等于顶层 `reviewer`。
+3. arbitration receipt 必须显式包含三个互异身份：`reviewer_first`（首审）、`reviewer_second`（二审）、`arbitrator`（仲裁人），三者两两不等；`arbitrator` 不得出现在 primary `reviewer_list` 或二审 `reviewer` 中。
+4. 三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；arbitration 每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
+5. 设计 §8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份互异即本阶段的签名等价物。远端受保护 tag 与真正的密码学签名仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
+
+### 12.4 CLI 严格解析
+
+1. 未知 `--flag`、缺值的 `--flag`（位于行尾）、未声明的 positional 参数一律非零退出并打印 usage；禁止静默忽略。
+2. 每个子命令显式声明它接受的 flag 集合与是否允许 positional；`parse_flags` 升级为 `parse_flags(argv, allowed, repeatable=())`，对不在 `allowed`/`repeatable` 中的 `--name` 抛错。
+3. 必填 flag 缺失、路径不存在、SHA 长度非法（非 64 位十六进制）均 fail-closed。
+
+### 12.5 finalize 回执绑定闭环
+
+`finalize` 必须拒绝：
+
+1. 决策报告未绑定却通过 `--second`/`--arbitration` 传入的回执（即传入文件存在但报告对应 SHA 字段为 null/不同）——防止调用者误以为回执已纳入最终包。
+2. 决策报告绑定了 second/arbitration SHA 却未通过对应 `--second`/`--arbitration` 传入文件，或传入文件 SHA 与报告绑定值不一致。
+3. `final_acceptance_package_v1.json` 的每个 SHA 字段必须与磁盘实参字节一致；`final_verdict` 必须等于报告 `verdict` 且属于 `{ACCEPT, REJECT}`。
