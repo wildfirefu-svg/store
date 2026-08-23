@@ -3,6 +3,7 @@
 - 状态：**已批准 v4.6（Approved，LOCAL_ONLY）** — 批准范围仅限**本地人工验收设计与工具链**；正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
 - 日期：2026-08-20（v4.6 修订 2026-08-22；批准 2026-08-22）
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
+- 实施计划：`docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md`（TDD 任务分解；工具链 fake smoke 通过后再启动真实人工审核）
 - 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由 LOCAL_ONLY 锚点记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ### 批准记录（2026-08-22）
