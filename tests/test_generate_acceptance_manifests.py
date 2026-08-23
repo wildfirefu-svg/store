@@ -3,9 +3,11 @@
 Covers: invalid commit, missing path, non-blob path, LF-only output bytes,
 manifest invariants (counts, exactly-once, zero-output), and the three-object
 freeze verification (--check --freeze-ref --expected-freeze-tag-oid): pinned
-tag anchor from the approval record, payload self-containment (manifests +
-generator), ancestor and receipt-only constraints, and layer-specific
-negative tests.
+tag anchor from the LOCAL_ONLY anchor record, payload self-containment
+(manifests + generator), ancestor and receipt-only constraints, and
+layer-specific negative tests. The anchor record is an implementer-maintained
+artifact, NOT an approval (test_anchor_record_honest_about_local_only pins
+that status); consistency checks guard against accidental drift only.
 
 Scratch commits/tags are built with git plumbing inside an isolated --shared
 clone under .tmp/ (gitignored run-products dir, avoids pytest temp-dir
@@ -39,16 +41,16 @@ RECEIPT_NAME = "2026-08-20-classic-texts-acceptance-freeze.json"
 RECEIPT_PATH = f"{SPECS}/{RECEIPT_NAME}"
 GENERATOR_PATH = "scripts/generate_acceptance_manifests.py"
 DESIGN_PATH = f"{SPECS}/2026-08-20-classic-texts-candidate-acceptance-design.md"
-# Independent freeze-anchor approval record: the pinned tag object OID lives
-# HERE (not in a test constant), together with the recorded remote-publication
-# evidence. Tests below machine-check approval record <-> real tag <-> design
-# anchor consistency. Update the approval record on re-freeze.
-APPROVAL_PATH = f"{SPECS}/2026-08-20-classic-texts-acceptance-freeze-approval.json"
+# Freeze anchor record (LOCAL_ONLY, implementer-maintained — NOT an approval):
+# the pinned tag object OID lives here instead of a hidden test constant. Tests
+# below machine-check anchor record <-> real tag <-> design anchor consistency
+# (guards against accidental drift only, not collusion). Update on re-freeze.
+ANCHOR_RECORD_PATH = f"{SPECS}/2026-08-20-classic-texts-freeze-anchor-record.json"
 
 
 def _anchor():
-    """The pinned freeze anchor from the approval record."""
-    return json.loads((ROOT / APPROVAL_PATH).read_text(encoding="utf-8"))
+    """The pinned freeze anchor from the anchor record."""
+    return json.loads((ROOT / ANCHOR_RECORD_PATH).read_text(encoding="utf-8"))
 
 
 # Deterministic identity for scratch commits/tags created inside the sandbox.
@@ -154,25 +156,36 @@ def test_cli_check_does_not_modify_manifests():
         assert before[p][1] == after[p][1], f"{p.name} bytes changed by --check"
 
 
-# ---- approval-record anchor consistency (fast, main repo, read-only) ----
+# ---- anchor-record consistency (fast, main repo, read-only) ----
 
-def test_approval_anchor_matches_real_tag():
-    """The pinned OID in the approval record must equal the real tag object."""
+def test_anchor_record_honest_about_local_only():
+    """The record must not claim to be an approval: implementer-created,
+    LOCAL_ONLY, no independent approval, formal gate blocked."""
+    rec = _anchor()
+    assert rec["record_type"] == "freeze-anchor-record"
+    assert rec["status"] == "LOCAL_ONLY"
+    assert rec["provenance"]["record_created_by"] == "implementer"
+    assert rec["provenance"]["independent_approval"] == "none"
+    assert rec["overall_state"] == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"
+
+
+def test_anchor_record_matches_real_tag():
+    """The pinned OID in the anchor record must equal the real tag object."""
     anchor = _anchor()
     assert anchor["freeze_tag"] == gam.FREEZE_TAG
     oid = _git(["rev-parse", f"refs/tags/{gam.FREEZE_TAG}"]).stdout.decode().strip()
     assert oid == anchor["expected_tag_oid"]
 
 
-def test_approval_anchor_matches_design_doc():
+def test_anchor_record_matches_design_doc():
     """The design-doc anchor line must pin the same tag object OID."""
     doc = (ROOT / DESIGN_PATH).read_text(encoding="utf-8")
     assert _anchor()["expected_tag_oid"] in doc, \
-        "design doc anchor line must pin the approval record's tag object OID"
+        "design doc anchor line must pin the anchor record's tag object OID"
 
 
-def test_approval_record_matches_freeze_chain():
-    """Every frozen value in the approval record must equal the tag-pointed
+def test_anchor_record_matches_freeze_chain():
+    """Every frozen value in the anchor record must equal the tag-pointed
     receipt: freeze commit, payload, candidate, generator, manifest SHAs."""
     anchor = _anchor()
     tag_commit = _git(["rev-parse", f"refs/tags/{gam.FREEZE_TAG}^{{commit}}"]).stdout.decode().strip()
@@ -472,13 +485,14 @@ def test_freeze_receipt_only_violation_rejected(sandbox):
     oid = _tag(sandbox, freeze, name)
     try:
         # Sanity: without the injected design change the same construction
-        # must pass the receipt-only layer (proves the failure below is
-        # caused by the injected change, not by construction artifacts).
+        # must verify OK end-to-end (proves the failure below is caused by
+        # the injected change, not by construction artifacts).
         _, clean_freeze = _scratch_freeze(sandbox, lambda p: _receipt_for(sandbox, name + "b", p))
         clean_name = name + "b"
         clean_oid = _tag(sandbox, clean_freeze, clean_name)
         try:
             r0 = _run_check_in(sandbox, "--freeze-ref", clean_name, "--expected-freeze-tag-oid", clean_oid)
+            assert r0.returncode == 0, _out(r0)
             assert "must change only the receipt" not in _out(r0)
         finally:
             _drop_tag(sandbox, clean_name)
@@ -539,8 +553,8 @@ def test_freeze_simultaneous_tamper_rejected(sandbox):
 
 def test_freeze_repointed_tag_rejected_by_pinned_oid(sandbox):
     """The same self-consistent re-freeze, verified with the PINNED anchor from
-    the approval record: the re-pointed tag is rejected at the tag-anchor
-    layer."""
+    the LOCAL_ONLY anchor record: the re-pointed tag is rejected at the
+    tag-anchor layer."""
     name = _new_tag_name()
     tm = _tampered_manifest(sandbox)
 

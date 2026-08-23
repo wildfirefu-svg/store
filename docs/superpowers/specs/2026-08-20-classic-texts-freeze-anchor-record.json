@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
-  "record_type": "freeze-anchor-approval",
+  "record_type": "freeze-anchor-record",
+  "status": "LOCAL_ONLY",
   "freeze_tag": "CLASSIC_ACCEPTANCE_FREEZE_V1",
   "expected_tag_oid": "c3a1e37f261b086bd31cdb9deab6453587df7b3d",
   "freeze_commit": "b7c62738005ed2babd1e577ee3b9dcdee382c8f9",
@@ -16,15 +17,19 @@
     "2026-08-20-classic-texts-candidate-identity-manifest.json": "7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca",
     "2026-08-20-classic-texts-chapter-identity-manifest.json": "8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e"
   },
-  "approval": {
-    "basis": "Chain values (tag object OID, freeze_commit, tooling_payload_commit, candidate_commit, manifests, generator) independently verified in the v4.4 review round ('已确认通过' section of the 2026-08-22 review conclusion); anchor pinned accordingly. This record approves the FREEZE ANCHOR only, not the acceptance design itself.",
+  "provenance": {
+    "record_created_by": "implementer",
+    "record_created_in_commit": "14fa45d (renamed/retitled in the follow-up v4.6 remediation commit)",
+    "independent_approval": "none",
+    "basis": "Chain values (tag object OID, freeze_commit, tooling_payload_commit, candidate_commit, manifests, generator) are locally reproducible via scripts/generate_acceptance_manifests.py --check --freeze-ref ... --expected-freeze-tag-oid ...; local chain values were also acknowledged as verified in past review rounds while those rounds still returned NEEDS_REVISION overall. This record is NOT an approval.",
     "recorded_at": "2026-08-22"
   },
+  "overall_state": "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED",
   "remote_publication": {
     "remote": "https://github.com/wildfirefu-svg/store.git",
     "published": false,
     "status": "blocked",
-    "blocked_reason": "GitHub 100 MiB per-file hard limit. The history reachable from the freeze tag contains three blobs far above the limit (candidate provenance data), so the tag can never be pushed as-is; this is a structural block, not a transient network failure.",
+    "blocked_reason": "GitHub 100 MiB per-file hard limit (https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github). The history reachable from the freeze tag contains three blobs far above the limit (candidate provenance data), so the tag can never be pushed as-is; this is a structural block, not a transient network failure.",
     "blocking_blobs": [
       {
         "path": "knowledge_base/classic_texts/QUALITY_REPORT.json",
@@ -42,9 +47,10 @@
         "path": "knowledge_base/classic_texts/sanmingtonghui/remediation_meta.json",
         "size_bytes": 312701489,
         "blob_oid": "f6649813f1e550afdd69428738ba7f71f869458a",
-        "introduced_by": "16c72b4 (tagged NON_COMPLIANT_CANDIDATE-16c72b4)"
+        "introduced_by": "f64a25d (tagged NON_COMPLIANT_CANDIDATE-f64a25d)"
       }
     ],
+    "introduced_by_verification": "git log --all --find-object=<blob-oid> (v4.6 remediation: corrected remediation_meta.json from the previously mis-stated 16c72b4 to f64a25d)",
     "attempts": [
       {
         "command": "git push origin CLASSIC_ACCEPTANCE_FREEZE_V1",
@@ -59,11 +65,11 @@
     ],
     "additional_constraint": "candidate_commit 51eb92b is NOT reachable from remote main (3d3b41c); remote-side verification would additionally require the candidate objects, which carry the same oversized provenance blobs. Remote publication of the tag alone would therefore still not enable remote verification.",
     "resolution_options": [
-      "Git LFS migration of the three oversized provenance files: requires history rewrite from 16c72b4 onward, which changes every SHA (candidate commit, freeze chain, tags) and forces a full re-freeze and re-review; GitHub LFS storage quotas apply (~1 GiB of data).",
-      "External artifact store for the bulky candidate artifacts (already the designated path in design SS10.3): keep a small git-side index; the remote tag then publishes only after oversized blobs are excluded from history.",
+      "Git LFS migration of the three oversized provenance files: requires history rewrite from the introducing commits onward, which changes every SHA (candidate commit, freeze chain, tags) and forces a full re-freeze and re-review; GitHub LFS storage quotas apply (~1 GiB of data). Requires a separate, explicitly approved design.",
+      "External artifact store for the bulky candidate artifacts (already the designated path in design SS10.3): keep a small git-side index; the remote tag then publishes only after oversized blobs are excluded from history. Requires a separate, explicitly approved design.",
       "Keep the freeze anchor local-only for now and treat remote publication + protected-tag rule as formal-gate preconditions (design SS8.3/SS10.4), explicitly recorded as NOT satisfied at freeze time."
     ],
     "protected_tag_rule": "pending: requires platform-side rule configuration AND a successful tag publication; no evidence exists yet."
   },
-  "note": "Independent freeze-anchor approval record (v4.5). The pinned anchor is the single authoritative carrier of expected_tag_oid; --check takes it from here (design SS1.2). Consistency between this record, the real tag, and the design-doc anchor line is machine-checked by tests/test_generate_acceptance_manifests.py. Honesty note: this file lives in the same repository as the design doc, so it is not cryptographically independent; its binding strength comes from role separation (approver's record of verified chain values), from the consistency checks, and -- once the structural block above is resolved by an owner decision -- from remote publication verifiable via git ls-remote."
+  "note": "Freeze anchor record (v4.6, retitled from 'approval'): pins the expected tag object OID and the frozen chain values for --check and consistency tests. Honesty statement: this record was created and is maintained by the implementer inside the same repository; it provides NO independent trust boundary (the record, the design doc, and the tests can all be modified together). Its only legitimate role is to make the anchor value an explicit, reviewable artifact instead of a hidden test constant. A genuine approval would require, recorded outside implementer control: the independent approver's original statement text, its SHA-256, approver identity, and timestamp. Until then the overall state remains LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED."
 }
