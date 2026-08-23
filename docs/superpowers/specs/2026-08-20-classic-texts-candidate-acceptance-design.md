@@ -1,9 +1,21 @@
 # 设计：经典文本候选数据人工验收（修订 v4.6）
 
-- 状态：**草案 v4.6（Draft，待终审；本地冻结已验证，正式门禁 BLOCKED）** — v4.5 的 3 项（"独立审批"实为实现者自建不成立、`remediation_meta.json` 引入提交误记为 16c72b4 实为 f64a25d、receipt-only 对照测试缺 returncode 断言）全部修订；锚点记录降级改名 freeze-anchor-record（LOCAL_ONLY）
-- 日期：2026-08-20
+- 状态：**已批准 v4.6（Approved，LOCAL_ONLY）** — 批准范围仅限**本地人工验收设计与工具链**；正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
+- 日期：2026-08-20（v4.6 修订 2026-08-22；批准 2026-08-22）
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
 - 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由 LOCAL_ONLY 锚点记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
+
+### 批准记录（2026-08-22）
+
+- **批准人**：项目负责人（复审者），以会话指示形式给出；原文与其 SHA-256 记录于此，供与会话记录比对核验。
+- **审批原文**（逐字）：
+
+  > 批准 v4.6 作为 LOCAL_ONLY 人工验收设计；正式门禁继续 BLOCKED；暂不迁移 Git 历史、不发布远端 tag、不批准 Phase 8。
+
+- **原文 SHA-256**：`010b93566ffd79683a37da19d7ac40d1825337098968d64303eb0f98e5f95f8f`
+- **批准范围**：v4.6 设计（含三对象冻结链、`LOCAL_FREEZE_VERIFIED` 状态）作为 LOCAL_ONLY 人工验收依据；据此进入实施计划（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。
+- **不批准（维持封锁）**：Git 历史迁移（LFS/重写）、远端 tag 发布与保护规则、Phase 8 重冻结。仅当最终 verdict 为 `ACCEPT` 时才另立设计逐项审批。
+- 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。
 
 ## 0. 路线定位（不变）
 
