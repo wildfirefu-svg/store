@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证**：每个子命令在使用 `--sample-manifest`/`--expansion-manifest` 前必须调用统一验证器，校验 `kind`/`algorithm_version`/`seed`/`k_table`（与冻结公式重算一致）/`data_source.kind`/`test_only`/`chapter_manifest_sha256`（等于冻结 SHA）/`generator.path`/`samples`/`boundary_samples` 结构；生产模式拒绝 `test_only=true` 的 manifest，fake 模式只接受 `test_only=true`。手工伪造或跨模式的 manifest 必须 fail-closed | 设计 §12.1/§12.2 |
+| F19 | **sample/expansion manifest 全量验证（重构比对，非形状检查）**：验证器位于 sampling 模块；凡解析数据源并使用 `--sample-manifest`/`--expansion-manifest` 的子命令（`sample`/`packet`/`expand`/`decide`）必须先验证再使用。验证方式为：以当前 chapter manifest/source 走**同一代码路径**重构期望 manifest，再做 canonical 序列化字节全等比较——由此覆盖 `k_table`（冻结公式重算）、样本 ID/数量、边界全集、去重、`totals`、data-file SHA、`data_source`、`generator`（等于当前代码身份）、`seed` 等全部字段。`chapter_manifest_sha256`：生产模式必须等于**冻结**章节 manifest SHA，fake 模式必须等于**本次 fake chapter manifest 的实际 LF SHA**（不得在两种模式下都要求冻结 SHA）。生产模式拒绝 `test_only=true` 的 manifest，fake 模式只接受 `test_only=true`。expansion 验证额外校验：`sample_manifest_sha256` 绑定**调用方当前的** `--sample-manifest`（packet/decide 传自身 raw SHA，拒绝为其它 sample 生成的 expansion）；`cmd_expand` 持有 decision report 时还校验 `round`、`expanded_pairs == pending_expands`、decision report 绑定。手工伪造或跨模式 manifest 一律 fail-closed | 设计 §12.1/§12.2 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -262,28 +262,6 @@ def test_verify_frozen_inputs_rejects_nonfrozen_chapter_manifest():
             c.verify_frozen_inputs(fixtures.COMMIT, tampered)
     finally:
         fixtures.rmtree_force(base)
-
-
-def test_validate_sample_manifest_cross_mode_rejected():
-    good = {"kind": "sample_manifest_v1", "algorithm_version": "1.0",
-            "seed": {"hex": c.SEED_BYTES.hex(), "decimal": c.SEED_DECIMAL},
-            "chapter_manifest_sha256": c.FROZEN_CHAPTER_MANIFEST_SHA,
-            "test_only": True,
-            "data_source": {"kind": "dir", "root": "/x"},
-            "generator": {"path": "scripts/classic_acceptance_sampling.py",
-                          "sha256_lf": "a" * 64, "blob_oid": "b" * 40},
-            "k_table": {}, "samples": {b: {} for b in c.BOOKS},
-            "boundary_samples": {b: {} for b in c.BOOKS}}
-    # fake manifest accepted in fake mode
-    c.validate_sample_manifest(good, expected_test_only=True)
-    # rejected in production mode (cross-mode)
-    with pytest.raises(RuntimeError, match="cross-mode"):
-        c.validate_sample_manifest(good, expected_test_only=False)
-    # a fake manifest with test_only=false but dir source is rejected in fake mode
-    bad = dict(good, test_only=False, data_source={"kind": "git",
-                "candidate_commit": c.FROZEN_CANDIDATE_COMMIT})
-    with pytest.raises(RuntimeError, match="cross-mode"):
-        c.validate_sample_manifest(bad, expected_test_only=True)
 
 
 def test_sha256_file_raw_distinguishes_crlf(tmp_path=None):
@@ -622,66 +600,6 @@ def _check_iso8601(value, what):
             f"{what} must be an ISO-8601 timestamp (got {value!r})")
 
 
-def validate_sample_manifest(sample, expected_test_only):
-    """F19: full validation of a sample_manifest_v1 before any use. Rejects
-    hand-crafted/cross-mode manifests. expected_test_only is True for fake
-    (--data-root) mode and False for production (--candidate-commit) mode."""
-    require(sample.get("kind") == "sample_manifest_v1", "sample manifest: wrong kind")
-    require(sample.get("algorithm_version") == "1.0",
-            "sample manifest: algorithm_version != 1.0")
-    seed = sample.get("seed") or {}
-    require(seed.get("hex") == SEED_BYTES.hex() and seed.get("decimal") == SEED_DECIMAL,
-            "sample manifest: seed mismatch")
-    require(sample.get("chapter_manifest_sha256") == FROZEN_CHAPTER_MANIFEST_SHA,
-            "sample manifest: chapter_manifest_sha256 does not match the frozen chapter manifest")
-    test_only = sample.get("test_only")
-    require(isinstance(test_only, bool), "sample manifest: test_only missing/not bool")
-    require(test_only is expected_test_only,
-            f"sample manifest test_only={test_only} not allowed in "
-            f"{'fake' if expected_test_only else 'production'} mode (cross-mode rejection)")
-    ds = sample.get("data_source") or {}
-    if expected_test_only:
-        require(ds.get("kind") == "dir", "fake-mode sample manifest data_source.kind must be 'dir'")
-    else:
-        require(ds.get("kind") == "git"
-                and ds.get("candidate_commit") == FROZEN_CANDIDATE_COMMIT,
-                "production sample manifest data_source must be the frozen git commit")
-    gen = sample.get("generator") or {}
-    require(gen.get("path") == "scripts/classic_acceptance_sampling.py"
-            and re.fullmatch(r"[0-9a-f]{64}", gen.get("sha256_lf") or "")
-            and re.fullmatch(r"[0-9a-f]{40}", gen.get("blob_oid") or ""),
-            "sample manifest: generator identity invalid")
-    require(isinstance(sample.get("k_table"), dict), "sample manifest: k_table missing")
-    samples = sample.get("samples") or {}
-    boundary = sample.get("boundary_samples") or {}
-    for book in BOOKS:
-        require(isinstance(samples.get(book), dict), f"sample manifest: missing samples.{book}")
-        require(isinstance(boundary.get(book), dict), f"sample manifest: missing boundary_samples.{book}")
-
-
-def validate_expansion_manifest(expansion, expected_test_only):
-    """F19: full validation of an expansion_manifest_v1 before use."""
-    require(expansion.get("kind") == "expansion_manifest_v1", "expansion manifest: wrong kind")
-    require(expansion.get("algorithm_version") == "1.0",
-            "expansion manifest: algorithm_version != 1.0")
-    require(re.fullmatch(r"[0-9a-f]{64}", expansion.get("sample_manifest_sha256") or ""),
-            "expansion manifest: sample_manifest_sha256 invalid")
-    require(re.fullmatch(r"[0-9a-f]{64}", expansion.get("decision_report_sha256") or ""),
-            "expansion manifest: decision_report_sha256 invalid")
-    test_only = expansion.get("test_only")
-    require(isinstance(test_only, bool), "expansion manifest: test_only missing/not bool")
-    require(test_only is expected_test_only, "expansion manifest: cross-mode test_only rejected")
-    pairs = expansion.get("expanded_pairs") or []
-    require(pairs and all({"book", "type"} <= set(p) for p in pairs),
-            "expansion manifest: expanded_pairs invalid")
-    for book, types in (expansion.get("expansions") or {}).items():
-        for item_type, strata in types.items():
-            for s, info in strata.items():
-                require(isinstance(info.get("new_ids"), list)
-                        and info.get("added") == len(info["new_ids"]),
-                        f"expansion manifest: {book}/{item_type}/{s} added != new_ids length")
-
-
 def build_source(flags, expected_test_only=None):
     """Exactly one of --candidate-commit <40-hex> (production, locked) or
     --data-root <dir> (fake/test only). F18: production runs the full frozen
@@ -783,7 +701,7 @@ def read_json(path):
 
 def finding(severity, category):
     return {"severity": severity, "category": category, "evidence_text": "evidence",
-            "note": "", "reviewer": "reviewer-1", "reviewed_at": "2026-08-23T00:00:00"}
+            "note": "", "reviewer": "reviewer-1", "reviewed_at": "2026-08-23T00:00:00+08:00"}
 
 
 def critical():
@@ -1036,6 +954,72 @@ def test_real_determinism(real_manifest):
     again = sampling.build_sample_manifest(
         man, source, {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False}, chman_sha)
     assert c.serialize_json(again) == c.serialize_json(manifest)
+
+
+def test_validate_sample_manifest_roundtrip_cross_mode_and_tamper():
+    # F19 reconstruct-and-compare: only a manifest the current code would
+    # produce from THIS chapter manifest/source validates; right-shaped
+    # hand-crafted or tampered manifests fail closed.
+    import copy
+    base = fixtures.tmp_dir("acceptance_val_sm")
+    try:
+        data, chman_path = fixtures.build_tiny_dataset(base)
+        man, chman_sha = sampling.load_chapter_manifest(chman_path)
+        source = c.DirSource(data)
+        desc = {"kind": "dir", "root": str(data), "test_only": True}
+        sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
+        # roundtrip: the manifest just built validates in fake mode (fake mode
+        # binds the fake chapter manifest's ACTUAL LF SHA, P0-1)
+        sampling.validate_sample_manifest(sm, man, source, desc, chman_sha,
+                                          expected_test_only=True)
+        # cross-mode: retagged test_only=False rejected in fake mode
+        with pytest.raises(RuntimeError, match="cross-mode"):
+            sampling.validate_sample_manifest(dict(sm, test_only=False), man,
+                                              source, desc, chman_sha,
+                                              expected_test_only=True)
+        # fake artifacts cannot enter production mode even when retagged
+        # test_only=False: production requires the FROZEN chapter manifest,
+        # and the fake chapter manifest's SHA is not it (P0-1)
+        with pytest.raises(RuntimeError, match="frozen chapter manifest"):
+            sampling.validate_sample_manifest(dict(sm, test_only=False), man,
+                                              source, desc, chman_sha,
+                                              expected_test_only=False)
+        # a right-shaped hand-crafted manifest (empty k_table/samples, as the
+        # old shape-only validator accepted) does NOT validate
+        hand = {"schema_version": "1.0", "kind": "sample_manifest_v1",
+                "algorithm_version": "1.0",
+                "seed": {"hex": c.SEED_BYTES.hex(), "decimal": c.SEED_DECIMAL},
+                "data_source": desc, "test_only": True,
+                "chapter_manifest_sha256": chman_sha,
+                "data_file_sha256_lf": {},
+                "generator": sm["generator"],
+                "normalization": sm["normalization"],
+                "strata": [], "k_table": {b: {} for b in c.BOOKS},
+                "boundary_chapters": c.BOUNDARY_CHAPTERS,
+                "samples": {b: {} for b in c.BOOKS},
+                "boundary_samples": {b: {"rule": [], "mcq": []} for b in c.BOOKS},
+                "totals": {}}
+        with pytest.raises(RuntimeError, match="reconstructed"):
+            sampling.validate_sample_manifest(hand, man, source, desc, chman_sha,
+                                              expected_test_only=True)
+        # every tampered field is rejected: k_table, sample ids, totals,
+        # boundary set, data-file SHA, generator identity, chapter SHA
+        for mutate in (
+            lambda m: m["k_table"]["sanmingtonghui"]["rule"].__setitem__("1", 4),
+            lambda m: m["samples"]["sanmingtonghui"]["rule"]["1"].append("tiny_002_r005"),
+            lambda m: m["totals"]["rule"].__setitem__("total", 26),
+            lambda m: m["boundary_samples"]["sanmingtonghui"]["rule"].append("tiny_001_r000"),
+            lambda m: m["data_file_sha256_lf"].__setitem__("x", "0" * 64),
+            lambda m: m["generator"].__setitem__("sha256_lf", "a" * 64),
+            lambda m: m.__setitem__("chapter_manifest_sha256", "0" * 64),
+        ):
+            bad = copy.deepcopy(sm)
+            mutate(bad)
+            with pytest.raises(RuntimeError):
+                sampling.validate_sample_manifest(bad, man, source, desc, chman_sha,
+                                                  expected_test_only=True)
+    finally:
+        fixtures.rmtree_force(base)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -1242,6 +1226,46 @@ def build_sample_manifest(chapter_manifest, source, source_desc, chman_sha):
     }
 
 
+# ---- F19: reconstruct-and-compare manifest validators (fail-closed) ----
+#
+# Shape-only checks are NOT sufficient: a hand-crafted or cross-mode-retagged
+# manifest can have the right keys with bogus k/ids/totals/SHAs. The validators
+# live in this module because they must rebuild the expected manifest from the
+# SAME code path that generates it, then compare canonical serialized bytes.
+# Every field is thus covered: k recomputation, sample ids/counts, the full
+# boundary set, dedup, totals, data-file SHAs, and the current-generator
+# identity. Production passes the frozen chapter-manifest SHA; fake mode passes
+# the LF SHA of the fake chapter manifest actually used.
+
+def validate_sample_manifest(sample, chapter_manifest, source, source_desc,
+                             chman_sha, expected_test_only):
+    """F19: fully validate a sample_manifest_v1 by reconstruct-and-compare.
+
+    The caller passes the SAME (chapter_manifest, source, source_desc,
+    chman_sha) it resolved for the run: production resolves them through the
+    F18 frozen lock (so chman_sha IS the frozen chapter-manifest LF SHA); fake
+    mode resolves the --data-root DirSource and the fake chapter manifest
+    (so chman_sha is the ACTUAL fake chapter-manifest LF SHA, not the frozen
+    one). expected_test_only is True for fake and False for production."""
+    c.require(isinstance(sample, dict), "sample manifest: not an object")
+    test_only = sample.get("test_only")
+    c.require(isinstance(test_only, bool), "sample manifest: test_only missing/not bool")
+    c.require(test_only is expected_test_only,
+              f"sample manifest test_only={test_only} not allowed in "
+              f"{'fake' if expected_test_only else 'production'} mode (cross-mode rejection)")
+    c.require(sample.get("kind") == "sample_manifest_v1", "sample manifest: wrong kind")
+    if not expected_test_only:
+        c.require(chman_sha == c.FROZEN_CHAPTER_MANIFEST_SHA,
+                  "sample manifest: chapter manifest is not the frozen chapter manifest")
+    c.require(sample.get("chapter_manifest_sha256") == chman_sha,
+              "sample manifest: chapter_manifest_sha256 does not match the supplied chapter manifest")
+    expected = build_sample_manifest(chapter_manifest, source, source_desc, chman_sha)
+    c.require(c.serialize_json(sample) == c.serialize_json(expected),
+              "sample manifest: does not match the manifest reconstructed from "
+              "the current chapter manifest/source (k_table, sample ids, "
+              "boundary set, totals, data-file SHAs, or generator identity differ)")
+
+
 def cmd_sample(argv):
     flags, _ = c.parse_flags(argv, allowed=SAMPLE_FLAGS)
     chman_path = c.flag1(flags, "chapter-manifest")
@@ -1252,8 +1276,11 @@ def cmd_sample(argv):
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
     chapter_manifest, chman_sha = load_chapter_manifest(chman_path)
     manifest = build_sample_manifest(chapter_manifest, source, source_desc, chman_sha)
-    # F19: self-validate the produced manifest against the resolved mode
-    c.validate_sample_manifest(manifest, expected_test_only=is_fake)
+    # F19: self-validate the produced manifest against the resolved mode by
+    # reconstructing from the SAME chapter manifest/source and comparing bytes.
+    # In fake mode chman_sha is the fake chapter manifest's actual LF SHA.
+    validate_sample_manifest(manifest, chapter_manifest, source, source_desc,
+                             chman_sha, expected_test_only=is_fake)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = c.serialize_json(manifest)
     path = out_dir / "sample_manifest_v1.json"
@@ -1606,12 +1633,16 @@ def cmd_packet(argv):
     # F18/F19: frozen lock first, then full manifest validation before any read.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
     sample_manifest = load_json_file(sm_path)
-    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
+    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                                      source_desc, chman_sha,
+                                      expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
     for p, em in zip(expansion_paths, expansions):
-        c.validate_expansion_manifest(em, expected_test_only=is_fake)
-    chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
+        sampling.validate_expansion_manifest(em, sample_manifest, chapter_manifest,
+                                             source, source_desc, sha256_file(sm_path),
+                                             expected_test_only=is_fake)
     # F20: packet binds sample/expansion manifests by RAW on-disk byte SHA.
     packet = build_packet(sample_manifest, expansions, chapter_manifest, source,
                           sha256_file(sm_path),
@@ -1692,7 +1723,7 @@ def _primary_entry(book, type_, iid, verdict="PASS", findings=None, reviewer="re
     for f in findings or []:
         f = dict(f)
         f.setdefault("reviewer", reviewer)
-        f.setdefault("reviewed_at", "2026-08-23T00:00:00")
+        f.setdefault("reviewed_at", "2026-08-23T00:00:00+08:00")
         fs.append(f)
     return {"item": {"book": book, "type": type_, "id": iid, "source_chapter": 1},
             "verdict": verdict, "findings": fs}
@@ -1949,18 +1980,18 @@ def _primary_with_criticals():
 def _second_receipt(agree0=True, agree1=True, reviewer="reviewer-2"):
     return {"schema_version": "1.0", "kind": "second_review_receipt_v1",
             "primary_sha256": "0" * 64, "reviewer": reviewer,
-            "reviewed_at": "2026-08-23T00:00:00",
+            "reviewed_at": "2026-08-23T00:00:00+08:00",
             "entries": [
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
                  "finding_index": 0, "first_severity": "critical",
                  "first_category": "distortion", "agree": agree0,
                  "evidence_text": "e", "reviewer": reviewer,
-                 "reviewed_at": "2026-08-23T00:00:00"},
+                 "reviewed_at": "2026-08-23T00:00:00+08:00"},
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
                  "finding_index": 1, "first_severity": "critical",
                  "first_category": "distortion", "agree": agree1,
                  "evidence_text": "e", "reviewer": reviewer,
-                 "reviewed_at": "2026-08-23T00:00:00"},
+                 "reviewed_at": "2026-08-23T00:00:00+08:00"},
             ]}
 
 
@@ -1969,12 +2000,12 @@ def _arb_receipt(decisions, arbitrator="reviewer-3", second_reviewer="reviewer-2
     return {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
             "primary_sha256": "0" * 64, "second_review_sha256": "1" * 64,
             "reviewer_first": first_reviewer, "reviewer_second": second_reviewer,
-            "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00",
+            "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00+08:00",
             "entries": [
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
                  "finding_index": idx, "reviewer_first": first_reviewer,
                  "decision": d, "reasoning": "why", "arbitrator": arbitrator,
-                 "reviewed_at": "2026-08-23T00:00:00"}
+                 "reviewed_at": "2026-08-23T00:00:00+08:00"}
                 for idx, d in decisions.items()]}
 
 
@@ -2002,8 +2033,14 @@ def test_validate_second_ok_and_failures():
         review.validate_second(same, _primary_with_criticals(), "0" * 64)
     review.validate_second({"schema_version": "1.0", "kind": "second_review_receipt_v1",
                             "primary_sha256": "0" * 64, "entries": [],
-                            "reviewer": "reviewer-2", "reviewed_at": "t"},
+                            "reviewer": "reviewer-2",
+                            "reviewed_at": "2026-08-23T00:00:00+08:00"},
                            _mini_primary(), "0" * 64)
+    # reviewed_at must be a timezone-qualified ISO-8601 timestamp (P0-3)
+    bad_ts = _second_receipt()
+    bad_ts["reviewed_at"] = "t"
+    with pytest.raises(RuntimeError, match="ISO-8601"):
+        review.validate_second(bad_ts, _primary_with_criticals(), "0" * 64)
 
 
 def test_validate_arbitration_ok_and_failures():
@@ -2047,33 +2084,33 @@ def test_validate_arbitration_binds_per_finding_reviewer():
     p["items"][0] = _primary_entry(
         "sanmingtonghui", "rule", "a", "FAIL",
         [{"severity": "critical", "category": "distortion", "evidence_text": "e",
-          "reviewer": "r1", "reviewed_at": "2026-08-23T00:00:00"},
+          "reviewer": "r1", "reviewed_at": "2026-08-23T00:00:00+08:00"},
          {"severity": "critical", "category": "distortion", "evidence_text": "e",
-          "reviewer": "r2", "reviewed_at": "2026-08-23T00:00:00"}])
+          "reviewer": "r2", "reviewed_at": "2026-08-23T00:00:00+08:00"}])
     p["reviewer_list"] = ["r1", "r2"]
     second = {"schema_version": "1.0", "kind": "second_review_receipt_v1",
               "primary_sha256": "0" * 64, "reviewer": "r3",
-              "reviewed_at": "2026-08-23T00:00:00",
+              "reviewed_at": "2026-08-23T00:00:00+08:00",
               "entries": [
                   {"book": "sanmingtonghui", "type": "rule", "id": "a",
                    "finding_index": 0, "agree": False, "evidence_text": "e",
-                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00"},
+                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00+08:00"},
                   {"book": "sanmingtonghui", "type": "rule", "id": "a",
                    "finding_index": 1, "agree": False, "evidence_text": "e",
-                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00"}]}
+                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00+08:00"}]}
     arb = {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
            "primary_sha256": "0" * 64, "second_review_sha256": "1" * 64,
            "reviewer_second": "r3", "arbitrator": "r4",
-           "reviewed_at": "2026-08-23T00:00:00",
+           "reviewed_at": "2026-08-23T00:00:00+08:00",
            "entries": [
                {"book": "sanmingtonghui", "type": "rule", "id": "a",
                 "finding_index": 0, "reviewer_first": "r1",
                 "decision": "critical", "reasoning": "why", "arbitrator": "r4",
-                "reviewed_at": "2026-08-23T00:00:00"},
+                "reviewed_at": "2026-08-23T00:00:00+08:00"},
                {"book": "sanmingtonghui", "type": "rule", "id": "a",
                 "finding_index": 1, "reviewer_first": "r2",
                 "decision": "non_critical", "reasoning": "why", "arbitrator": "r4",
-                "reviewed_at": "2026-08-23T00:00:00"}]}
+                "reviewed_at": "2026-08-23T00:00:00+08:00"}]}
     review.validate_arbitration(arb, p, second, "0" * 64, "1" * 64)  # passes
     # if entry 1 wrongly claims reviewer r1 (instead of its actual r2), fail
     arb["entries"][1]["reviewer_first"] = "r1"
@@ -2643,13 +2680,18 @@ def cmd_decide(argv):
     # F18/F19: frozen lock first, then full manifest validation before any read.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
     sample_manifest = load_json_file(sm_path)
-    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
+    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                                      source_desc, chman_sha,
+                                      expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
     for p, em in zip(expansion_paths, expansions):
-        c.validate_expansion_manifest(em, expected_test_only=is_fake)
-        c.require(em.get("sample_manifest_sha256") == c.sha256_file_raw(sm_path),
-                  f"{p}: does not bind the sample manifest")
+        # validator already enforces binding to THIS --sample-manifest (F19)
+        sampling.validate_expansion_manifest(em, sample_manifest, chapter_manifest,
+                                             source, source_desc,
+                                             c.sha256_file_raw(sm_path),
+                                             expected_test_only=is_fake)
     # F20: primary/sample binding SHA is raw on-disk bytes (sample manifest is
     # a frozen-format LF artifact, but its binding is still the raw file SHA).
     primary = load_json_file(primary_path)
@@ -2676,7 +2718,6 @@ def cmd_decide(argv):
                              c.sha256_file_raw(second_path))
     canonical = canonicalize(primary, second, arbitration)
     verdicts = item_verdicts(canonical)
-    chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
     integrity = integrity_check(chapter_manifest, source)
     meta = item_meta_map(sample_manifest, expansions, chapter_manifest)
     metrics, stratum_rule, boundary_crit = compute_metrics(verdicts, meta)
@@ -2754,31 +2795,21 @@ def test_expand_unit_min_formula_and_disjoint():
     base = fixtures.tmp_dir("acceptance_expand")
     try:
         data, chman_path = fixtures.build_tiny_dataset(base)
+        man, chman_sha = sampling.load_chapter_manifest(chman_path)
+        source = c.DirSource(data)
+        desc = {"kind": "dir", "root": str(data), "test_only": True}
+        # a REAL sample manifest: hand-crafted ones are rejected by the F19
+        # reconstruct-and-compare validator
+        sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
+        sm_path = base / "sample_manifest_v1.json"
+        sm_path.write_bytes(c.serialize_json(sm))
         s1_all = [f"tiny_002_r{i:03d}" for i in range(6)] + \
                  [f"tiny_003_r{i:03d}" for i in range(6)]
         s2_all = [f"tiny_085_r{i:03d}" for i in range(6)]
-        sm = {
-            "schema_version": "1.0", "kind": "sample_manifest_v1",
-            "data_source": {"kind": "dir", "root": str(data), "test_only": True},
-            "test_only": True,
-            "samples": {
-                "sanmingtonghui": {"rule": {"1": s1_all[:10], "2": s2_all},
-                                   "mcq": {"1": [], "2": []}},
-                "qiongtongbaojian": {"rule": {"1": []}, "mcq": {"1": []}},
-                "ditiansui": {"rule": {"1": []}, "mcq": {"1": []}},
-                "zipingzhenquan": {"rule": {"1": []}, "mcq": {"1": []}},
-            },
-            "boundary_samples": {
-                "sanmingtonghui": {"rule": ["tiny_001_r000", "tiny_001_r001"], "mcq": []},
-                "qiongtongbaojian": {"rule": [], "mcq": []},
-                "ditiansui": {"rule": [], "mcq": []},
-                "zipingzhenquan": {"rule": [], "mcq": []},
-            },
-        }
-        sm_path = base / "sample_manifest_v1.json"
-        sm_path.write_bytes(c.serialize_json(sm))
-        report = {"kind": "decision_report_v1",
-                  "sample_manifest_sha256": c.sha256_bytes(c.serialize_json(sm)),
+        sampled_s1 = sm["samples"]["sanmingtonghui"]["rule"]["1"]
+        sampled_s2 = sm["samples"]["sanmingtonghui"]["rule"]["2"]
+        report = {"kind": "decision_report_v1", "test_only": True,
+                  "sample_manifest_sha256": c.sha256_file_raw(sm_path),
                   "expansion_manifests_sha256": [], "verdict": "EXPAND",
                   "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
         report_path = base / "decision_report_v1.json"
@@ -2795,16 +2826,23 @@ def test_expand_unit_min_formula_and_disjoint():
         assert exp["round"] == 1
         assert exp["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
         rule_exp = exp["expansions"]["sanmingtonghui"]["rule"]
-        assert rule_exp["1"]["population"] == 14
-        assert rule_exp["1"]["initial_random"] == 10
+        # stratum 1: population 12, initial random 5, boundary 2, k 5,
+        # remaining 12-5-2=5 -> added = min(5, 5) = 5
+        assert rule_exp["1"]["population"] == 12
+        assert rule_exp["1"]["initial_random"] == 5
         assert rule_exp["1"]["boundary"] == 2
         assert rule_exp["1"]["k"] == 5
-        assert rule_exp["1"]["added"] == 2
-        assert rule_exp["1"]["new_ids"] == sorted(set(s1_all) - set(s1_all[:10]))
+        assert rule_exp["1"]["added"] == 5
+        assert rule_exp["1"]["new_ids"] == sorted(set(s1_all) - set(sampled_s1))
+        # stratum 2: population 6, initial random 5, remaining 1
+        # -> added = min(k=5, remaining=1) = 1 (the min-formula branch)
         assert rule_exp["2"]["population"] == 6
-        assert rule_exp["2"]["added"] == 0
-        assert rule_exp["2"]["new_ids"] == []
-        assert exp["totals"]["sanmingtonghui"]["rule"] == 2
+        assert rule_exp["2"]["initial_random"] == 5
+        assert rule_exp["2"]["boundary"] == 0
+        assert rule_exp["2"]["k"] == 5
+        assert rule_exp["2"]["added"] == 1
+        assert rule_exp["2"]["new_ids"] == sorted(set(s2_all) - set(sampled_s2))
+        assert exp["totals"]["sanmingtonghui"]["rule"] == 6
         old_ids = set()
         for ids in sm["samples"]["sanmingtonghui"]["rule"].values():
             old_ids.update(ids)
@@ -2839,6 +2877,57 @@ def test_expand_unit_min_formula_and_disjoint():
         assert result.returncode != 0 and "pending_expands" in result.stdout + result.stderr
     finally:
         fixtures.rmtree_force(base)
+
+
+def test_validate_expansion_manifest_roundtrip_and_tamper():
+    # F19 reconstruct-and-compare for expansion manifests: rebuild from the
+    # current sample manifest/chapter manifest/source and compare bytes.
+    import copy
+    base = fixtures.tmp_dir("acceptance_val_exp")
+    try:
+        data, chman_path = fixtures.build_tiny_dataset(base)
+        man, chman_sha = sampling.load_chapter_manifest(chman_path)
+        source = c.DirSource(data)
+        desc = {"kind": "dir", "root": str(data), "test_only": True}
+        sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
+        sm_sha = c.sha256_bytes(c.serialize_json(sm))
+        report = {"kind": "decision_report_v1",
+                  "sample_manifest_sha256": sm_sha,
+                  "expansion_manifests_sha256": [], "verdict": "EXPAND",
+                  "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
+        report_sha = c.sha256_bytes(c.serialize_json(report))
+        em = sampling.build_expansion_manifest(
+            sm, report["pending_expands"], 1, man, source, desc, sm_sha, report_sha)
+        # roundtrip with the producing report: bindings + reconstruction match
+        sampling.validate_expansion_manifest(em, sm, man, source, desc, sm_sha,
+                                             expected_test_only=True,
+                                             report=report, report_sha=report_sha)
+        # cross-mode retag rejected
+        with pytest.raises(RuntimeError, match="cross-mode"):
+            sampling.validate_expansion_manifest(dict(em, test_only=False), sm, man,
+                                                 source, desc, sm_sha,
+                                                 expected_test_only=True)
+        # expansion bound to a DIFFERENT sample manifest is rejected (P0-2:
+        # packet/decide pass their own --sample-manifest SHA)
+        with pytest.raises(RuntimeError, match="does not bind the current sample"):
+            sampling.validate_expansion_manifest(em, sm, man, source, desc,
+                                                 "0" * 64, expected_test_only=True)
+        # tampered fields are rejected: added, new_ids order, totals,
+        # data_source, generator identity
+        for mutate in (
+            lambda m: m["expansions"]["sanmingtonghui"]["rule"]["1"].__setitem__("added", 0),
+            lambda m: m["expansions"]["sanmingtonghui"]["rule"]["1"]["new_ids"].reverse(),
+            lambda m: m["totals"]["sanmingtonghui"].__setitem__("rule", 0),
+            lambda m: m.__setitem__("data_source", {"kind": "git"}),
+            lambda m: m["generator"].__setitem__("blob_oid", "a" * 40),
+        ):
+            bad = copy.deepcopy(em)
+            mutate(bad)
+            with pytest.raises(RuntimeError):
+                sampling.validate_expansion_manifest(bad, sm, man, source, desc,
+                                                     sm_sha, expected_test_only=True)
+    finally:
+        fixtures.rmtree_force(base)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -2853,31 +2942,11 @@ EXPAND_FLAGS = {"sample-manifest", "decision-report", "chapter-manifest", "out",
                 "candidate-commit", "data-root"}
 
 
-def cmd_expand(argv):
-    flags, _ = c.parse_flags(argv, allowed=EXPAND_FLAGS)
-    sm_path = c.flag1(flags, "sample-manifest")
-    report_path = c.flag1(flags, "decision-report")
-    chman_path = c.flag1(flags, "chapter-manifest")
-    out_dir = Path(c.flag1(flags, "out"))
-    # F18/F19: verify frozen inputs FIRST, then validate input manifests.
-    is_fake = "data-root" in flags
-    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
-    # F20: both sample_manifest and decision_report binding SHAs are raw on-disk
-    # bytes (files are LF-serialized, so raw==LF, but using raw forbids CRLF tamper).
-    sm_sha = c.sha256_file_raw(sm_path)
-    report_sha = c.sha256_file_raw(report_path)
-    sample_manifest = json.loads(Path(sm_path).read_bytes().decode("utf-8"))
-    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
-    report = json.loads(Path(report_path).read_bytes().decode("utf-8"))
-    c.require(report.get("kind") == "decision_report_v1",
-              "decision report: wrong kind")
-    c.require(report.get("sample_manifest_sha256") == sm_sha,
-              "decision report does not bind this sample manifest")
-    c.require(report.get("test_only") is is_fake,
-              "decision report test_only does not match the resolved mode")
-    pending = report.get("pending_expands") or []
-    c.require(pending, "decision report has no pending_expands; nothing to expand")
-    chapter_manifest, _ = load_chapter_manifest(chman_path)
+def build_expansion_manifest(sample_manifest, pending, round_no, chapter_manifest,
+                             source, source_desc, sm_sha, report_sha):
+    """Deterministic expansion for the given (book, type) pairs: per stratum
+    added_s = min(k_s, remaining_s), ranked by expand_score, disjoint from the
+    initial random sample and the boundary set."""
     universe, _ = load_universe(chapter_manifest, source)
     boundary = boundary_items(chapter_manifest)
     expansions = {}
@@ -2926,13 +2995,13 @@ def cmd_expand(argv):
                   f"expansion overlap with initial sample/boundary for {book}/{item_type}")
         expansions.setdefault(book, {})[item_type] = per_stratum
         totals.setdefault(book, {})[item_type] = added_total
-    manifest = {
+    return {
         "schema_version": "1.0",
         "kind": "expansion_manifest_v1",
         "algorithm_version": SAMPLING_ALGO_VERSION,
         "test_only": bool(source_desc.get("test_only")),
         "data_source": source_desc,
-        "round": 1 + len(report.get("expansion_manifests_sha256") or []),
+        "round": round_no,
         "sample_manifest_sha256": sm_sha,
         "decision_report_sha256": report_sha,
         "expanded_pairs": pending,
@@ -2940,12 +3009,101 @@ def cmd_expand(argv):
         "expansions": expansions,
         "totals": totals,
     }
+
+
+def validate_expansion_manifest(expansion, sample_manifest, chapter_manifest,
+                                source, source_desc, sm_sha, expected_test_only,
+                                report=None, report_sha=None):
+    """F19: fully validate an expansion_manifest_v1 by reconstruct-and-compare.
+
+    sm_sha is the raw on-disk SHA of the sample manifest the caller is using,
+    so the expansion must bind THAT file (packet/decide pass their own
+    --sample-manifest, blocking an expansion generated for a different sample).
+    When the producing decision report is available (cmd_expand), pass
+    report/report_sha to additionally check round, expanded_pairs ==
+    pending_expands, and the decision-report binding. Everything else
+    (data_source, generator identity, recomputed new_ids/added/k/population/
+    totals, expanded_pairs <-> expansions correspondence) is enforced by
+    rebuilding the expected manifest with the current code and comparing
+    canonical serialized bytes."""
+    c.require(isinstance(expansion, dict), "expansion manifest: not an object")
+    test_only = expansion.get("test_only")
+    c.require(isinstance(test_only, bool), "expansion manifest: test_only missing/not bool")
+    c.require(test_only is expected_test_only,
+              "expansion manifest: cross-mode test_only rejected")
+    c.require(expansion.get("kind") == "expansion_manifest_v1",
+              "expansion manifest: wrong kind")
+    c.require(expansion.get("algorithm_version") == SAMPLING_ALGO_VERSION,
+              "expansion manifest: algorithm_version mismatch")
+    c.require(expansion.get("sample_manifest_sha256") == sm_sha,
+              "expansion manifest: does not bind the current sample manifest")
+    pairs = expansion.get("expanded_pairs") or []
+    c.require(isinstance(pairs, list) and pairs
+              and all(isinstance(p, dict) and {"book", "type"} <= set(p)
+                      for p in pairs),
+              "expansion manifest: expanded_pairs invalid")
+    round_no = expansion.get("round")
+    c.require(isinstance(round_no, int) and round_no >= 1,
+              "expansion manifest: round missing/invalid")
+    if report is not None:
+        c.require(pairs == (report.get("pending_expands") or []),
+                  "expansion manifest: expanded_pairs != decision report pending_expands")
+        c.require(round_no == 1 + len(report.get("expansion_manifests_sha256") or []),
+                  "expansion manifest: round does not follow the decision report")
+        c.require(expansion.get("decision_report_sha256") == report_sha,
+                  "expansion manifest: does not bind the decision report")
+    expected = build_expansion_manifest(sample_manifest, pairs, round_no,
+                                        chapter_manifest, source, source_desc,
+                                        sm_sha, expansion.get("decision_report_sha256"))
+    c.require(c.serialize_json(expansion) == c.serialize_json(expected),
+              "expansion manifest: does not match the manifest reconstructed "
+              "from the current sample manifest/chapter manifest/source "
+              "(new ids, added, k, population, totals, data_source, or "
+              "generator identity differ)")
+
+
+def cmd_expand(argv):
+    flags, _ = c.parse_flags(argv, allowed=EXPAND_FLAGS)
+    sm_path = c.flag1(flags, "sample-manifest")
+    report_path = c.flag1(flags, "decision-report")
+    chman_path = c.flag1(flags, "chapter-manifest")
+    out_dir = Path(c.flag1(flags, "out"))
+    # F18/F19: verify frozen inputs FIRST, then validate input manifests.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    # F20: both sample_manifest and decision_report binding SHAs are raw on-disk
+    # bytes (files are LF-serialized, so raw==LF, but using raw forbids CRLF tamper).
+    sm_sha = c.sha256_file_raw(sm_path)
+    report_sha = c.sha256_file_raw(report_path)
+    chapter_manifest, chman_sha = load_chapter_manifest(chman_path)
+    sample_manifest = json.loads(Path(sm_path).read_bytes().decode("utf-8"))
+    validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                             source_desc, chman_sha, expected_test_only=is_fake)
+    report = json.loads(Path(report_path).read_bytes().decode("utf-8"))
+    c.require(report.get("kind") == "decision_report_v1",
+              "decision report: wrong kind")
+    c.require(report.get("sample_manifest_sha256") == sm_sha,
+              "decision report does not bind this sample manifest")
+    c.require(report.get("test_only") is is_fake,
+              "decision report test_only does not match the resolved mode")
+    pending = report.get("pending_expands") or []
+    c.require(pending, "decision report has no pending_expands; nothing to expand")
+    round_no = 1 + len(report.get("expansion_manifests_sha256") or [])
+    manifest = build_expansion_manifest(sample_manifest, pending, round_no,
+                                        chapter_manifest, source, source_desc,
+                                        sm_sha, report_sha)
+    # F19: self-validate the produced manifest against the resolved mode and
+    # the producing decision report (reconstruct-and-compare).
+    validate_expansion_manifest(manifest, sample_manifest, chapter_manifest,
+                                source, source_desc, sm_sha,
+                                expected_test_only=is_fake,
+                                report=report, report_sha=report_sha)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = c.serialize_json(manifest)
     path = out_dir / "expansion_manifest_v1.json"
     path.write_bytes(payload)
     print("expansion manifest:", path)
-    print("sha256:", c.sha256_bytes(payload), "totals:", totals,
+    print("sha256:", c.sha256_bytes(payload), "totals:", manifest["totals"],
           "test_only:", manifest["test_only"])
 ```
 
@@ -3293,7 +3451,7 @@ def make_primary(packet_path, out_path, verdicts=None, default="PASS",
         for f in findings:
             f = dict(f)
             f["reviewer"] = first_reviewer
-            f.setdefault("reviewed_at", "2026-08-23T00:00:00")
+            f.setdefault("reviewed_at", "2026-08-23T00:00:00+08:00")
             fs.append(f)
         items.append({"item": {"book": e["book"], "type": e["type"], "id": e["id"],
                                "source_chapter": e.get("source_chapter")},
@@ -3324,10 +3482,10 @@ def make_second(primary_path, out_path, agree=None, default_agree=True,
                             "first_category": f["category"], "agree": a,
                             "evidence_text": "e2e second review evidence",
                             "reviewer": second_reviewer,
-                            "reviewed_at": "2026-08-23T00:00:00"})
+                            "reviewed_at": "2026-08-23T00:00:00+08:00"})
     receipt = {"schema_version": "1.0", "kind": "second_review_receipt_v1",
                "primary_sha256": sha256_file(primary_path), "reviewer": second_reviewer,
-               "reviewed_at": "2026-08-23T00:00:00", "entries": entries}
+               "reviewed_at": "2026-08-23T00:00:00+08:00", "entries": entries}
     write_json(out_path, receipt)
     return str(out_path)
 
@@ -3352,12 +3510,12 @@ def make_arbitration(primary_path, second_path, out_path, decisions=None,
                         "finding_index": e["finding_index"], "reviewer_first": first_by_ref[ref],
                         "decision": d, "reasoning": "e2e arbitration reasoning",
                         "arbitrator": arbitrator,
-                        "reviewed_at": "2026-08-23T00:00:00"})
+                        "reviewed_at": "2026-08-23T00:00:00+08:00"})
     receipt = {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
                "primary_sha256": sha256_file(primary_path),
                "second_review_sha256": sha256_file(second_path),
                "reviewer_first": None, "reviewer_second": second["reviewer"],
-               "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00",
+               "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00+08:00",
                "entries": entries}
     write_json(out_path, receipt)
     return str(out_path)
