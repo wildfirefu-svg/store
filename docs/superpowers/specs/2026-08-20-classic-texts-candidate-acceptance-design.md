@@ -11,11 +11,11 @@
 v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本版逐项闭合：
 
 1. **抽样总量以冻结公式为准（§4.2/§4.4 勘误）**：卷十一层 MCQ `367×2%=7.34 → round_half_up → 7`（v4.6 表内误记 8），MCQ 随机合计 **128**、总量 **128+194=382**；规则总量 609 不变。本勘误由项目负责人 2026-08-23 会话裁定"公式为准"。
-2. **仲裁降级语义明确（§6）**：仲裁判 `ADJUDICATED_NON_CRITICAL` 后，该 finding **从 canonical 集删除**（不进入 critical，也不进入 minor），条目 verdict 按剩余 findings 重算。
-3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；fake 模式产物强制标记 `test_only=true` 且不得进入最终验收。
-4. **复核/仲裁身份契约（§8.2/§12）**：primary reviewer、second reviewer、arbitrator 三者必须互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执。
+2. **仲裁降级语义明确（§6）**：仲裁判 `ADJUDICATED_NON_CRITICAL` 后，该 finding **从 canonical 集删除**（不进入 critical，也不进入 minor），但**该审核条目仍计入已审分母**；条目 verdict 按剩余 findings 重算，无剩余 finding 时为 `PASS`。分母不得因删除 finding 而缩小。
+3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；锚点记录门禁只校验 `record_type`/`status`/`overall_state` 与"顶层无 `independent_approval` 键"（`provenance.independent_approval` 仅作声明，不门禁）；fake 模式产物强制标记 `test_only=true` 且 `finalize` 拒绝收尾。
+4. **复核/仲裁身份契约（§8.2/§12）**：primary 可有多个首审人，arbitration 按 entry 记录对应 `reviewer_first`；primary/second/arbitrator 在每个仲裁 entry 上两两互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执；LOCAL_ONLY 阶段为"身份声明 + 内容绑定"，不具备密码学签名或独立身份认证能力。
 
-### 批准记录（v4.6，2026-08-23）
+### 批准记录（v4.6，记录提交 2026-08-23）
 
 - **批准人**：项目负责人（复审者），以会话指示形式给出；原文与其 SHA-256 记录于此，供与会话记录比对核验。
 - **审批原文**（逐字）：
@@ -23,10 +23,10 @@ v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本
   > 批准 v4.6 作为 LOCAL_ONLY 人工验收设计；正式门禁继续 BLOCKED；暂不迁移 Git 历史、不发布远端 tag、不批准 Phase 8。
 
 - **原文 SHA-256**：`010b93566ffd79683a37da19d7ac40d1825337098968d64303eb0f98e5f95f8f`
-- **批准记录提交**：`d8f6697`，author date 2026-08-23 10:39:51 +0800（v4.6 批准记录原写"2026-08-22"系笔误，本版据提交实况校正为 2026-08-23；审批原文与 SHA 不变）
+- **批准记录提交**：`d8f6697`，提交日期 2026-08-23（author date 2026-08-23 10:39:51 +0800）。v4.6 批准记录原写"2026-08-22"系笔误，本版据实校正；**提交日期只证明批准记录何时入库，不单独证明会话审批发生时间**，审批时点以会话记录为准。审批原文与 SHA 不变。
 - **批准范围**：v4.6 设计（含三对象冻结链、`LOCAL_FREEZE_VERIFIED` 状态）作为 LOCAL_ONLY 人工验收依据；据此进入实施计划（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。v4.6.1 新增/修订条款（§4.2/§4.4 勘误、§6 仲裁语义、§12 工具链契约）**尚待批准**，不在 v4.6 批准范围内。
 - **不批准（维持封锁）**：Git 历史迁移（LFS/重写）、远端 tag 发布与保护规则、Phase 8 重冻结。仅当最终 verdict 为 `ACCEPT` 时才另立设计逐项审批。
-- 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。
+- 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `provenance.independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。
 
 ## 0. 路线定位（不变）
 
@@ -47,7 +47,7 @@ v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本
 **freeze tag 信任根（独立机制，v4.6 修订：降级为 freeze-anchor-record（LOCAL_ONLY），不再称"审批"；勿与 §8.3 混淆）**：§8.3 定义的是**验收结果 tag**（`ACCEPTED_LEGACY_CANDIDATE-*`，仅内容接受后存在），不是本冻结 tag 的信任根。冻结 tag 的唯一信任机制是**锚定值机械核对**：tag 名到 tag object 的绑定是**可变引用**（"tag object 本身不可变"不等于"tag 名到 object 的绑定不可变"），验证器强制要求 `--expected-freeze-tag-oid <40-hex>` 并与 `git rev-parse refs/tags/CLASSIC_ACCEPTANCE_FREEZE_V1` 的解析值比对，不一致即 fail-closed——本地把 tag 改指向新的自洽 annotated tag 会被立即拦截。
 
 锚定值的**承载（诚实声明，v4.6 修订）**：
-- 锚定值记录于**冻结锚点记录文件** `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`（v4.5 曾命名 "approval"，v4.6 依复审降级改名——**它不是审批**：由实现者创建并维护、与设计文档同仓库提交，`record_type=freeze-anchor-record`、`status=LOCAL_ONLY`、`independent_approval=none`）。记录内容：tag 名、tag object OID、freeze_commit、payload、candidate、generator、manifests 全量值、创建来源（implementer）、远端发布状态与证据。**其唯一合法作用是把锚定值从隐藏的测试常量变为显式可审的工件**——不是独立信任边界。
+- 锚定值记录于**冻结锚点记录文件** `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`（v4.5 曾命名 "approval"，v4.6 依复审降级改名——**它不是审批**：由实现者创建并维护、与设计文档同仓库提交，`record_type=freeze-anchor-record`、`status=LOCAL_ONLY`、`provenance.independent_approval="none"`）。记录内容：tag 名、tag object OID、freeze_commit、payload、candidate、generator、manifests 全量值、创建来源（implementer）、远端发布状态与证据。**其唯一合法作用是把锚定值从隐藏的测试常量变为显式可审的工件**——不是独立信任边界。
 - **当前总体状态**：`LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED`（记录 `overall_state` 字段）。**真正的独立审批**须在实现者控制之外记录：独立审批人的**原文、原文 SHA-256、审批人身份、时间**；在此之前不宣称存在任何审批。
 - **一致性机械锁定（仅防无意漂移，非信任边界）**：`tests/test_generate_acceptance_manifests.py` 强制 锚点记录 ↔ 本地 tag ↔ 设计锚点行 三方一致（记录、设计、测试三者本可一起修改——该锁定只覆盖"改一处漏两处"的意外，不覆盖合谋篡改）。
 - **远端发布——当前被结构性阻断，未完成**：冻结 tag 可达历史含三个超 GitHub 100 MiB 单文件硬上限的候选 provenance blob（354 MiB `QUALITY_REPORT.json`、314 MiB `provenance.json`，均由 `16c72b4` 引入；312 MiB `remediation_meta.json`，由 `f64a25d` 引入——v4.6 修正了 v4.5 误记的引入提交），tag 永远无法按现状推送；且候选提交 `51eb92b` 不在远端 main 历史内，远端校验还额外需要候选对象。两次推送尝试的完整报错、阻断 blob 清单与三个解决方案（LFS 迁移 / 外部 artifact store / 维持本地锚点并把远端发布列为正式门禁前置条件）**如实记录于锚点记录 `remote_publication` 字段**——其中历史重写/大文件迁移**须另立设计并显式批准**后方可执行。远端发布与受保护 tag 规则（平台侧配置，git 客户端无法配置）在证据归档前**不宣称已满足**，记为正式门禁前置条件（§8.3/§10.4），正式门禁维持 **BLOCKED**。
@@ -310,7 +310,11 @@ ADJUDICATION 前置（P0-3；v4.6.1 明确 non_critical 语义）：所有 criti
                              ADJUDICATED_NON_CRITICAL -> 该 finding 从 canonical 集删除
                                                        （不进 critical、不进 minor；条目
                                                         verdict 按剩余 findings 重算）
-  指标 R_b / M_b / 边界 B_* 一律基于 ADJUDICATED canonical finding（已删除的 non_critical 不计入任何分子/分母项）。
+  指标 R_b / M_b / 边界 B_* 一律基于 ADJUDICATED canonical finding。v4.6.1 明确分母口径：
+  仲裁判 ADJUDICATED_NON_CRITICAL 的 finding 从 canonical 集删除（不计入 critical 分子、
+  不计入 minor-only 分子），但**该审核条目仍计入已审条目分母（reviewed count）**；条目
+  verdict 按剩余 findings 重算，剩余零条 finding 时 verdict=PASS。分母不得因删除 finding
+  而缩小——禁止用"删条目"人为压低失败率。
 
 判定：
 状态 = (pending_expands: set, expanded_pairs: set, adjudicated: set)
@@ -413,7 +417,11 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 2. 章节 manifest（`--chapter-manifest`）按 LF 规范化字节的 SHA-256 等于冻结锚点记录中 `manifests["2026-08-20-classic-texts-chapter-identity-manifest.json"]` = `8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e`。
 3. 身份 manifest（由冻结锚点记录 `manifests["2026-08-20-classic-texts-candidate-identity-manifest.json"]` = `7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca` 定位）存在且其 SHA 一致；工具据此校验 8 个输出文件的 `sha256_lf` 与候选提交实际字节一致。
 4. 冻结链可验证：运行 `python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <anchor.expected_tag_oid>`（锚定值从 `freeze-anchor-record.json` 读取，禁止硬编码或测试常量），子进程必须 exit 0；失败即阻断验收工具。
-5. 上述冻结值的来源唯一为 `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`（`record_type=freeze-anchor-record`、`status=LOCAL_ONLY`）；工具读取该记录并校验其 `overall_state == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"`、`independent_approval == "none"`（即工具不得在记录被擅自改为"已批准/已发布"时继续工作）。
+5. 上述冻结值的来源唯一为 `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`。工具读取该记录并**机械校验**：
+   - `record_type == "freeze-anchor-record"`；
+   - `status == "LOCAL_ONLY"`；
+   - `overall_state == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"`（精确匹配）；
+   - **顶层不存在 `independent_approval` 键**——该锚点记录是实现者工件，不得自证批准；若未来在记录顶层出现该键，工具必须 fail-closed，因为只有显式重冻结审批才能改变其信任状态（`provenance.independent_approval` 为记录自带的诚实声明字段，值当前为 `"none"`，仅作可读声明，**不作为门禁判定依据**；门禁以"顶层无该键 + status/overall_state 精确匹配"为准）。
 
 实现入口建议：`classic_acceptance_common.py` 提供 `verify_frozen_inputs(candidate_commit, chapter_manifest_path, identity_manifest_path)`，所有生产模式子命令在执行前调用一次。fake 模式（`--data-root`）不调用。
 
@@ -430,9 +438,9 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 
 1. primary 包 `reviewer_list` 必须非空；每项 finding 的 `reviewer` 必须属于该列表。
 2. second-review receipt 的顶层 `reviewer`（二审人）必须**不等于** primary 任一首审 finding 的 reviewer（即首审/二审不得同一人）；receipt 内每条目 `reviewer` 必须等于顶层 `reviewer`。
-3. arbitration receipt 必须显式包含三个互异身份：`reviewer_first`（首审）、`reviewer_second`（二审）、`arbitrator`（仲裁人），三者两两不等；`arbitrator` 不得出现在 primary `reviewer_list` 或二审 `reviewer` 中。
-4. 三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；arbitration 每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
-5. 设计 §8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份互异即本阶段的签名等价物。远端受保护 tag 与真正的密码学签名仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
+3. arbitration receipt 必须显式包含两个顶层身份：`reviewer_second`（二审人，必须等于 second receipt 顶层 `reviewer`）、`arbitrator`（仲裁人，必须不同于 `reviewer_second`）；`arbitrator` 不得出现在 second receipt 顶层 `reviewer` 中。
+4. 因 primary 包可有多个首审人，arbitration **每条目**必须记录该 critical finding 对应的 `reviewer_first`（取自 primary 该 finding 的 `reviewer`），并校验其属于 primary `reviewer_list`；该 entry 的 `reviewer_first` 必须不同于 `reviewer_second` 与 `arbitrator`（三方在该 entry 上两两互异，不同条目可有不同首审人）。三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
+5. 设计 §8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份字段两两互异即本阶段的**LOCAL_ONLY 身份声明与内容绑定**。它**不具备密码学签名或独立身份认证能力**（任何人都能在本地填写任意身份字符串），仅在记录层面固定"谁声称复核了什么"。远端受保护 tag 与真正的密码学签名/独立身份认证仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
 
 ### 12.4 CLI 严格解析
 
