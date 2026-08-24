@@ -1,19 +1,32 @@
-# 设计：经典文本候选数据人工验收（修订 v4.6.1，草案待批）
+# 设计：经典文本候选数据人工验收（修订 v4.6.1）
 
-- 状态：**草案 v4.6.1（Draft，待批准；v4.6 已批准的本地冻结部分继续有效）** — v4.6.1 修订 §4.2/§4.4 抽样总量、§6 仲裁降级语义，并新增 §12 验收工具链硬契约；v4.6.1 批准前正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
-- 日期：2026-08-20（v4.6 修订/批准 2026-08-23；v4.6.1 草案 2026-08-23）
+- 状态：**已批准 v4.6.1（Approved，LOCAL_ONLY）** — 批准范围仅限**本地人工验收设计与工具链**（含 §4.2/§4.4 的 382 勘误、§6 仲裁降级删除 finding 但保留分母语义、§12 工具链硬契约）；正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
+- 日期：2026-08-20（v4.6 修订/批准 2026-08-23；v4.6.1 草案/修订/批准 2026-08-23）
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 实施计划：v4.6.1 批准后，由 `docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md` 升版为 v2 引用本设计；v4.6.1 未批准前**不得开始 Task 0 或任何代码实现**
+- 实施计划：`docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md`（v4.6.1 批准后升版为 v2 引用本设计；工具链 fake smoke 通过后再启动真实人工审核）
 - 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由 LOCAL_ONLY 锚点记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
-### v4.6.1 修订草案（2026-08-23，待批准）
+### 批准记录（v4.6.1，记录提交 2026-08-23）
 
-v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本版逐项闭合：
+- **批准人**：项目负责人（复审者），以会话指示形式给出；原文与其 SHA-256 记录于此，供与会话记录比对核验。v4.6.1 最终复审结论为 `APPROVABLE`（无剩余阻断项），由批准人发送逐字正文。
+- **审批原文**（逐字）：
+
+  > 批准 v4.6.1 作为 LOCAL_ONLY 人工验收设计修订（含 382 勘误、仲裁降级删除 finding 但保留分母、§12 工具链硬契约）；正式门禁继续 BLOCKED；据 v4.6.1 修订实施计划为 v2。
+
+- **原文 SHA-256**：`44463d312b56045fc4548e60de3ed591e1fe9beb09a554854672cd274f678150`
+- **批准记录提交**：本提交。**提交日期只证明批准记录何时入库，不单独证明会话审批发生时间**，审批时点以会话记录为准。
+- **批准范围**：v4.6.1 设计（含 §4.2/§4.4 的 382 勘误、§6 仲裁降级删除 finding 但保留 reviewed 分母、§12 生产模式冻结锁定 + fake 模式 test_only 标记 + 三方身份互异 + CLI 严格解析 + finalize 回执闭环）作为 LOCAL_ONLY 人工验收依据；据此将实施计划升版为 v2（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。
+- **不批准（维持封锁）**：Git 历史迁移（LFS/重写）、远端 tag 发布与保护规则、Phase 8 重冻结。仅当最终 verdict 为 `ACCEPT` 时才另立设计逐项审批。
+- 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `provenance.independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。v4.6.1 §12.1 明确：生产工具门禁要求该记录 `record_type=freeze-anchor-record`、`status=LOCAL_ONLY`、`overall_state` 精确匹配、顶层无 `independent_approval` 键、`provenance.independent_approval=="none"`。
+
+### v4.6.1 修订草案（2026-08-23，已批准）
+
+v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，经四轮草案修订（提交 `383c11c` → `a5a972d` → `106aa0e` → `d87b240`，均为 Draft）后由项目负责人批准为本 v4.6.1：
 
 1. **抽样总量以冻结公式为准（§4.2/§4.4 勘误）**：卷十一层 MCQ `367×2%=7.34 → round_half_up → 7`（v4.6 表内误记 8），MCQ 随机合计 **128**、总量 **128+194=382**；规则总量 609 不变。本勘误由项目负责人 2026-08-23 会话裁定"公式为准"。
 2. **仲裁降级语义明确（§6）**：仲裁判 `ADJUDICATED_NON_CRITICAL` 后，该 finding **从 canonical 集删除**（不进入 critical，也不进入 minor），但**该审核条目仍计入已审分母**；条目 verdict 按剩余 findings 重算，无剩余 finding 时为 `PASS`。分母不得因删除 finding 而缩小。
 3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；锚点记录门禁校验 `record_type`/`status`/`overall_state`，顶层无 `independent_approval`，且 `provenance.independent_approval=="none"`（两者均纳入 fail-closed 门禁，任一变化即非零退出）；fake 模式产物强制标记 `test_only=true` 且 `finalize` 拒绝收尾。
-4. **复核/仲裁身份契约（§8.2/§12）**：primary 可有多个首审人，arbitration 按 entry 记录对应 `reviewer_first`；primary/second/arbitrator 在每个仲裁 entry 上两两互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执；LOCAL_ONLY 阶段为"身份声明 + 内容绑定"，不具备密码学签名或独立身份认证能力。
+4. **复核/仲裁身份契约（§8.2/§12）**：primary 可有多个首审人，arbitration 按 entry 记录对应 `reviewer_first`；仲裁人必须全局独立（不在 primary `reviewer_list`、不等于二审人），primary/second/arbitrator 在每个仲裁 entry 上两两互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执；LOCAL_ONLY 阶段为"身份声明 + 内容绑定"，不具备密码学签名或独立身份认证能力。
 
 ### 批准记录（v4.6，记录提交 2026-08-23）
 
