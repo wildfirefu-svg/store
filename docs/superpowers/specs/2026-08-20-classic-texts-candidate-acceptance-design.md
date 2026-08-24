@@ -12,7 +12,7 @@ v4.6 实施计划复审（NEEDS_REVISION）暴露 4 项流程/语义缺口，本
 
 1. **抽样总量以冻结公式为准（§4.2/§4.4 勘误）**：卷十一层 MCQ `367×2%=7.34 → round_half_up → 7`（v4.6 表内误记 8），MCQ 随机合计 **128**、总量 **128+194=382**；规则总量 609 不变。本勘误由项目负责人 2026-08-23 会话裁定"公式为准"。
 2. **仲裁降级语义明确（§6）**：仲裁判 `ADJUDICATED_NON_CRITICAL` 后，该 finding **从 canonical 集删除**（不进入 critical，也不进入 minor），但**该审核条目仍计入已审分母**；条目 verdict 按剩余 findings 重算，无剩余 finding 时为 `PASS`。分母不得因删除 finding 而缩小。
-3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；锚点记录门禁只校验 `record_type`/`status`/`overall_state` 与"顶层无 `independent_approval` 键"（`provenance.independent_approval` 仅作声明，不门禁）；fake 模式产物强制标记 `test_only=true` 且 `finalize` 拒绝收尾。
+3. **验收工具链硬契约（新增 §12）**：生产模式必须 fail-closed 锁定冻结候选提交、章节/身份 manifest SHA、freeze chain；锚点记录门禁校验 `record_type`/`status`/`overall_state`，顶层无 `independent_approval`，且 `provenance.independent_approval=="none"`（两者均纳入 fail-closed 门禁，任一变化即非零退出）；fake 模式产物强制标记 `test_only=true` 且 `finalize` 拒绝收尾。
 4. **复核/仲裁身份契约（§8.2/§12）**：primary 可有多个首审人，arbitration 按 entry 记录对应 `reviewer_first`；primary/second/arbitrator 在每个仲裁 entry 上两两互异；CLI 必须拒绝未知参数、缺值与多余 positional；`finalize` 拒绝未被报告绑定却额外传入的回执；LOCAL_ONLY 阶段为"身份声明 + 内容绑定"，不具备密码学签名或独立身份认证能力。
 
 ### 批准记录（v4.6，记录提交 2026-08-23）
@@ -441,7 +441,7 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 2. second-review receipt 的顶层 `reviewer`（二审人）必须**不等于** primary 任一首审 finding 的 reviewer（即首审/二审不得同一人）；receipt 内每条目 `reviewer` 必须等于顶层 `reviewer`。
 3. arbitration receipt 必须显式包含两个顶层身份：`reviewer_second`（二审人，必须等于 second receipt 顶层 `reviewer`）、`arbitrator`（仲裁人）。**仲裁人必须全局独立**：`arbitrator` 不得出现在 primary `reviewer_list` 中（即不得是任何 finding 的首审人，不限于当前 entry），也必须不等于 `reviewer_second`。
 4. 因 primary 包可有多个首审人，arbitration **每条目**必须记录该 critical finding 对应的 `reviewer_first`（取自 primary 该 finding 的 `reviewer`），并校验其属于 primary `reviewer_list`；该 entry 的 `reviewer_first` 必须不同于 `reviewer_second` 与 `arbitrator`（三方在该 entry 上两两互异，不同条目可有不同首审人）。第 3 条的全局独立约束保证仲裁人对**所有**条目都是真正第三方。三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
-5. 设计 §8.2/§8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份字段按上述规则两两互异即本阶段的**LOCAL_ONLY 三方身份声明与内容绑定**。它**不具备密码学签名或独立身份认证能力**（任何人都能在本地填写任意身份字符串），仅在记录层面固定"谁声称复核了什么"。远端受保护 tag 与真正的密码学签名/独立身份认证仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
+5. LOCAL_ONLY 复核/仲裁链使用**身份字段 + SHA 绑定链**（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份字段按上述规则两两互异即本阶段的**LOCAL_ONLY 三方身份声明与内容绑定**。它**不具备密码学签名或独立身份认证能力**（任何人都能在本地填写任意身份字符串），仅在记录层面固定"谁声称复核了什么"。远端受保护 tag 与真正的密码学签名/独立身份认证仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
 
 ### 12.4 CLI 严格解析
 
