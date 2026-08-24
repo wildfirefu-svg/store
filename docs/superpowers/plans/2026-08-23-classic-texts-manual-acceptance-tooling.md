@@ -1,4 +1,6 @@
-# 经典文本候选数据人工验收工具链 Implementation Plan (v2)
+# 经典文本候选数据人工验收工具链 Implementation Plan (v2, Draft / NOT AN IMPLEMENTATION BASIS)
+
+> **STATUS: DRAFT — NOT AN IMPLEMENTATION BASIS, awaiting plan review (NEEDS_REVISION 2026-08-24).** 设计 v4.6.1 已获有效批准（提交 `e86515f`，批准原文 SHA-256 `44463d31…`），但**本计划 v2 尚未通过复审**，不得开始 Task 1 或任何代码实现。设计批准只授权"修订计划为 v2"，不构成对计划本身的批准。本状态横幅在计划复审通过后移除。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -53,6 +55,11 @@
 | F15 | **三方身份互异（设计 §12.3）**：primary `reviewer_list` 非空，每条 finding 的 `reviewer` ∈ 该列表；second receipt 顶层 `reviewer` ≠ 任一 primary finding reviewer（条目 reviewer 须等于顶层）；arbitration 顶层 `reviewer_second` = second 顶层 reviewer、`arbitrator` 全局独立（**不得出现在整个 primary `reviewer_list` 中**，也 ≠ `reviewer_second`）；arbitration 每条目带 `reviewer_first`（取自 primary 该 finding 的 reviewer，∈ primary reviewer_list），且该条目三身份两两互异 | 设计 §12.3 |
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
+| F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
+| F19 | **sample/expansion manifest 全量验证**：每个子命令在使用 `--sample-manifest`/`--expansion-manifest` 前必须调用统一验证器，校验 `kind`/`algorithm_version`/`seed`/`k_table`（与冻结公式重算一致）/`data_source.kind`/`test_only`/`chapter_manifest_sha256`（等于冻结 SHA）/`generator.path`/`samples`/`boundary_samples` 结构；生产模式拒绝 `test_only=true` 的 manifest，fake 模式只接受 `test_only=true`。手工伪造或跨模式的 manifest 必须 fail-closed | 设计 §12.1/§12.2 |
+| F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
+| F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
+| F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
 
 ### 0.4 冻结数字（真实数据，已用冻结章节 manifest 实算核对）
 
@@ -229,39 +236,68 @@ def test_build_source_git_locks_to_frozen_commit():
 
 def test_verify_frozen_inputs_passes_against_real_chain():
     # reads the real anchor record + runs the real --check (may take ~1 min)
-    anchor = c.verify_frozen_inputs(fixtures.COMMIT)
+    ch_path = fixtures.REPO_ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json"
+    anchor = c.verify_frozen_inputs(fixtures.COMMIT, ch_path)
     assert anchor["expected_tag_oid"]
     assert anchor["overall_state"] == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"
 
 
 def test_verify_frozen_inputs_rejects_wrong_commit():
+    ch_path = fixtures.REPO_ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json"
     with pytest.raises(RuntimeError, match="candidate_commit"):
-        c.verify_frozen_inputs("0" * 40)
+        c.verify_frozen_inputs("0" * 40, ch_path)
 
 
-def test_verify_frozen_inputs_rejects_drifted_constants(monkeypatch):
-    # a drifted frozen chapter-manifest SHA constant must fail closed even if
-    # the on-disk file and --check are otherwise fine
-    monkeypatch.setattr(c, "FROZEN_CHAPTER_MANIFEST_SHA", "0" * 64)
-    with pytest.raises(RuntimeError, match="chapter manifest SHA"):
-        c.verify_frozen_inputs(fixtures.COMMIT)
+def test_verify_frozen_inputs_rejects_nonfrozen_chapter_manifest():
+    # F18: a CLI --chapter-manifest that is not the frozen one is rejected
+    # before any data read.
+    base = fixtures.tmp_dir("acceptance_frozen_ch")
+    try:
+        real = fixtures.CHAPTER_MANIFEST
+        tampered = base / "ch.json"
+        data = bytearray(real.read_bytes())
+        data[len(data) // 2] ^= 0x01
+        tampered.write_bytes(bytes(data))
+        with pytest.raises(RuntimeError, match="chapter-manifest LF SHA"):
+            c.verify_frozen_inputs(fixtures.COMMIT, tampered)
+    finally:
+        fixtures.rmtree_force(base)
 
 
-def test_verify_frozen_inputs_rejects_false_approval_claim(monkeypatch, tmp_path=None):
-    # if someone edits the anchor record to claim independent_approval, fail closed
-    real = json.loads(fixtures.ANCHOR_RECORD.read_text(encoding="utf-8"))
-    tampered = dict(real)
-    tampered["provenance"] = dict(real["provenance"])
-    tampered["provenance"]["independent_approval"] = "approved"
-    monkeypatch.setattr(c, "_read_anchor_record", lambda _repo: tampered)
-    with pytest.raises(RuntimeError, match="independent_approval"):
-        c.verify_frozen_inputs(fixtures.COMMIT)
-    # a top-level independent_approval key is also rejected
-    tampered2 = dict(real)
-    tampered2["independent_approval"] = "approved"
-    monkeypatch.setattr(c, "_read_anchor_record", lambda _repo: tampered2)
-    with pytest.raises(RuntimeError, match="top-level independent_approval"):
-        c.verify_frozen_inputs(fixtures.COMMIT)
+def test_validate_sample_manifest_cross_mode_rejected():
+    good = {"kind": "sample_manifest_v1", "algorithm_version": "1.0",
+            "seed": {"hex": c.SEED_BYTES.hex(), "decimal": c.SEED_DECIMAL},
+            "chapter_manifest_sha256": c.FROZEN_CHAPTER_MANIFEST_SHA,
+            "test_only": True,
+            "data_source": {"kind": "dir", "root": "/x"},
+            "generator": {"path": "scripts/classic_acceptance_sampling.py",
+                          "sha256_lf": "a" * 64, "blob_oid": "b" * 40},
+            "k_table": {}, "samples": {b: {} for b in c.BOOKS},
+            "boundary_samples": {b: {} for b in c.BOOKS}}
+    # fake manifest accepted in fake mode
+    c.validate_sample_manifest(good, expected_test_only=True)
+    # rejected in production mode (cross-mode)
+    with pytest.raises(RuntimeError, match="cross-mode"):
+        c.validate_sample_manifest(good, expected_test_only=False)
+    # a fake manifest with test_only=false but dir source is rejected in fake mode
+    bad = dict(good, test_only=False, data_source={"kind": "git",
+                "candidate_commit": c.FROZEN_CANDIDATE_COMMIT})
+    with pytest.raises(RuntimeError, match="cross-mode"):
+        c.validate_sample_manifest(bad, expected_test_only=True)
+
+
+def test_sha256_file_raw_distinguishes_crlf(tmp_path=None):
+    # F20: receipt SHA uses raw bytes; CRLF tampering changes the SHA.
+    base = fixtures.tmp_dir("acceptance_raw_sha")
+    try:
+        p = base / "receipt.json"
+        p.write_bytes(b'{"a": 1}\n')
+        lf = c.sha256_file_raw(p)
+        p.write_bytes(b'{"a": 1}\r\n')
+        crlf = c.sha256_file_raw(p)
+        assert lf != crlf
+    finally:
+        fixtures.rmtree_force(base)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -392,7 +428,17 @@ def lf_bytes(data: bytes) -> bytes:
 
 
 def sha256_file_lf(path) -> str:
+    """LF-normalized SHA, ONLY for manifests whose frozen identity is defined
+    in LF bytes (chapter/identity manifests). Review receipts use
+    sha256_file_raw instead (F20)."""
     return sha256_bytes(lf_bytes(Path(path).read_bytes()))
+
+
+def sha256_file_raw(path) -> str:
+    """Raw on-disk byte SHA for review receipts (primary/second/arbitration/
+    decision report). No LF normalization, so CRLF tampering changes the
+    binding SHA (F20, design section 12.5)."""
+    return sha256_bytes(Path(path).read_bytes())
 
 
 def serialize_json(obj) -> bytes:
@@ -496,20 +542,27 @@ def _read_anchor_record(repo_root):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify_frozen_inputs(candidate_commit):
+def verify_frozen_inputs(candidate_commit, chapter_manifest_path):
     """Production-mode fail-closed frozen-input verification (design section
-    12.1, F13/F14). Runs BEFORE any candidate data is read. Verifies the exact
-    candidate commit, both frozen manifest SHAs (read from their fixed repo
-    paths, not CLI args), the anchor-record honesty fields (including the
-    absence/pinning of independent_approval), and the full three-object freeze
-    chain via generate_acceptance_manifests.py --check. Returns the anchor
-    record on success; raises RuntimeError otherwise."""
+    12.1, F13/F14/F18). Runs BEFORE any candidate data or chapter-manifest
+    read. Verifies the exact candidate commit, that the CLI-provided chapter
+    manifest equals the frozen one (LF SHA), both frozen manifest SHAs from
+    their fixed repo paths, the anchor-record honesty fields (including the
+    absence/pinning of independent_approval), and the full three-object
+    freeze chain via generate_acceptance_manifests.py --check. Returns the
+    anchor record on success; raises RuntimeError otherwise."""
     require(isinstance(candidate_commit, str)
             and candidate_commit == FROZEN_CANDIDATE_COMMIT,
             f"production mode requires candidate_commit {FROZEN_CANDIDATE_COMMIT} "
             f"(got {candidate_commit!r})")
 
     repo_root = Path(__file__).resolve().parents[1]
+    # F18: the CLI --chapter-manifest must itself be the frozen chapter manifest
+    cli_ch_sha = sha256_file_lf(chapter_manifest_path)
+    require(cli_ch_sha == FROZEN_CHAPTER_MANIFEST_SHA,
+            f"--chapter-manifest LF SHA {cli_ch_sha[:16]} != frozen "
+            f"{FROZEN_CHAPTER_MANIFEST_SHA[:16]}; production mode only accepts "
+            f"the frozen chapter manifest")
     chapter_manifest_path = repo_root / "docs" / "superpowers" / "specs" / CHAPTER_MANIFEST_NAME
     identity_manifest_path = repo_root / "docs" / "superpowers" / "specs" / IDENTITY_MANIFEST_NAME
     ch_sha = sha256_file_lf(chapter_manifest_path)
@@ -561,27 +614,99 @@ def verify_frozen_inputs(candidate_commit):
     return anchor
 
 
-def build_source(flags):
+_ISO8601_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+
+
+def _check_iso8601(value, what):
+    require(isinstance(value, str) and _ISO8601_RE.match(value),
+            f"{what} must be an ISO-8601 timestamp (got {value!r})")
+
+
+def validate_sample_manifest(sample, expected_test_only):
+    """F19: full validation of a sample_manifest_v1 before any use. Rejects
+    hand-crafted/cross-mode manifests. expected_test_only is True for fake
+    (--data-root) mode and False for production (--candidate-commit) mode."""
+    require(sample.get("kind") == "sample_manifest_v1", "sample manifest: wrong kind")
+    require(sample.get("algorithm_version") == "1.0",
+            "sample manifest: algorithm_version != 1.0")
+    seed = sample.get("seed") or {}
+    require(seed.get("hex") == SEED_BYTES.hex() and seed.get("decimal") == SEED_DECIMAL,
+            "sample manifest: seed mismatch")
+    require(sample.get("chapter_manifest_sha256") == FROZEN_CHAPTER_MANIFEST_SHA,
+            "sample manifest: chapter_manifest_sha256 does not match the frozen chapter manifest")
+    test_only = sample.get("test_only")
+    require(isinstance(test_only, bool), "sample manifest: test_only missing/not bool")
+    require(test_only is expected_test_only,
+            f"sample manifest test_only={test_only} not allowed in "
+            f"{'fake' if expected_test_only else 'production'} mode (cross-mode rejection)")
+    ds = sample.get("data_source") or {}
+    if expected_test_only:
+        require(ds.get("kind") == "dir", "fake-mode sample manifest data_source.kind must be 'dir'")
+    else:
+        require(ds.get("kind") == "git"
+                and ds.get("candidate_commit") == FROZEN_CANDIDATE_COMMIT,
+                "production sample manifest data_source must be the frozen git commit")
+    gen = sample.get("generator") or {}
+    require(gen.get("path") == "scripts/classic_acceptance_sampling.py"
+            and re.fullmatch(r"[0-9a-f]{64}", gen.get("sha256_lf") or "")
+            and re.fullmatch(r"[0-9a-f]{40}", gen.get("blob_oid") or ""),
+            "sample manifest: generator identity invalid")
+    require(isinstance(sample.get("k_table"), dict), "sample manifest: k_table missing")
+    samples = sample.get("samples") or {}
+    boundary = sample.get("boundary_samples") or {}
+    for book in BOOKS:
+        require(isinstance(samples.get(book), dict), f"sample manifest: missing samples.{book}")
+        require(isinstance(boundary.get(book), dict), f"sample manifest: missing boundary_samples.{book}")
+
+
+def validate_expansion_manifest(expansion, expected_test_only):
+    """F19: full validation of an expansion_manifest_v1 before use."""
+    require(expansion.get("kind") == "expansion_manifest_v1", "expansion manifest: wrong kind")
+    require(expansion.get("algorithm_version") == "1.0",
+            "expansion manifest: algorithm_version != 1.0")
+    require(re.fullmatch(r"[0-9a-f]{64}", expansion.get("sample_manifest_sha256") or ""),
+            "expansion manifest: sample_manifest_sha256 invalid")
+    require(re.fullmatch(r"[0-9a-f]{64}", expansion.get("decision_report_sha256") or ""),
+            "expansion manifest: decision_report_sha256 invalid")
+    test_only = expansion.get("test_only")
+    require(isinstance(test_only, bool), "expansion manifest: test_only missing/not bool")
+    require(test_only is expected_test_only, "expansion manifest: cross-mode test_only rejected")
+    pairs = expansion.get("expanded_pairs") or []
+    require(pairs and all({"book", "type"} <= set(p) for p in pairs),
+            "expansion manifest: expanded_pairs invalid")
+    for book, types in (expansion.get("expansions") or {}).items():
+        for item_type, strata in types.items():
+            for s, info in strata.items():
+                require(isinstance(info.get("new_ids"), list)
+                        and info.get("added") == len(info["new_ids"]),
+                        f"expansion manifest: {book}/{item_type}/{s} added != new_ids length")
+
+
+def build_source(flags, expected_test_only=None):
     """Exactly one of --candidate-commit <40-hex> (production, locked) or
-    --data-root <dir> (fake/test only). Returns (source, source_desc).
-    source_desc carries test_only=true for dir mode (F13). Production mode
-    reads the frozen chapter/identity manifests from their fixed repo paths
-    inside verify_frozen_inputs, so no --identity-manifest CLI flag is needed;
-    --chapter-manifest is only used by the sampling/packet logic and must be
-    the frozen chapter manifest (its SHA is verified by --check)."""
+    --data-root <dir> (fake/test only). F18: production runs the full frozen
+    lock, including validating the CLI-provided --chapter-manifest, BEFORE any
+    data is read. Returns (source, source_desc). When expected_test_only is
+    given, callers can additionally assert the resolved mode matches (used by
+    the strict CLI entry points)."""
     commit = flag_opt(flags, "candidate-commit")
     data_root = flag_opt(flags, "data-root")
     require(bool(commit) != bool(data_root),
             "exactly one of --candidate-commit <40-hex> or --data-root <dir> is required")
     if commit:
-        verify_frozen_inputs(commit)
+        ch_path = Path(flag1(flags, "chapter-manifest"))
+        verify_frozen_inputs(commit, ch_path)
         require(re.fullmatch(r"[0-9a-f]{40}", commit),
                 "--candidate-commit must be a full 40-hex sha")
         require(commit == FROZEN_CANDIDATE_COMMIT,
                 f"production mode requires candidate_commit {FROZEN_CANDIDATE_COMMIT}")
+        if expected_test_only is not None:
+            require(expected_test_only is False, "candidate-commit is production, not fake")
         repo_root = Path(__file__).resolve().parents[1]
         return (GitSource(repo_root, commit),
                 {"kind": "git", "candidate_commit": commit, "test_only": False})
+    if expected_test_only is not None:
+        require(expected_test_only is True, "data-root is fake, not production")
     return DirSource(data_root), {"kind": "dir", "root": str(Path(data_root).resolve()),
                                  "test_only": True}
 ```
@@ -643,7 +768,9 @@ def run_cli(script, *args):
 
 
 def sha256_file(path):
-    return c.sha256_bytes(c.lf_bytes(Path(path).read_bytes()))
+    """F20: raw on-disk byte SHA for review-chain artifacts. No LF
+    normalization (CRLF tampering must change the binding SHA)."""
+    return c.sha256_bytes(Path(path).read_bytes())
 
 
 def write_json(path, obj):
@@ -1119,9 +1246,14 @@ def cmd_sample(argv):
     flags, _ = c.parse_flags(argv, allowed=SAMPLE_FLAGS)
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
-    source, source_desc = c.build_source(flags)
+    # F18: build_source runs verify_frozen_inputs (incl. CLI chapter-manifest
+    # SHA check) BEFORE any data read. expected_test_only is derived from mode.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
     chapter_manifest, chman_sha = load_chapter_manifest(chman_path)
     manifest = build_sample_manifest(chapter_manifest, source, source_desc, chman_sha)
+    # F19: self-validate the produced manifest against the resolved mode
+    c.validate_sample_manifest(manifest, expected_test_only=is_fake)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = c.serialize_json(manifest)
     path = out_dir / "sample_manifest_v1.json"
@@ -1334,11 +1466,15 @@ EXPANDABLE_PACKET = PACKET_FLAGS
 
 
 def load_json_file(path):
-    return json.loads(c.lf_bytes(Path(path).read_bytes()).decode("utf-8"))
+    # F20: parse raw on-disk bytes (no LF normalization) for review artifacts
+    return json.loads(Path(path).read_bytes().decode("utf-8"))
 
 
 def sha256_file(path):
-    return c.sha256_bytes(c.lf_bytes(Path(path).read_bytes()))
+    """F20: raw on-disk byte SHA for review-chain artifacts (primary/second/
+    arbitration/decision report). No LF normalization, so CRLF tampering
+    changes the binding SHA."""
+    return c.sha256_bytes(Path(path).read_bytes())
 
 
 def review_generator_identity():
@@ -1467,10 +1603,16 @@ def cmd_packet(argv):
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
     expansion_paths = c.flagn(flags, "expansion-manifest")
+    # F18/F19: frozen lock first, then full manifest validation before any read.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
     sample_manifest = load_json_file(sm_path)
+    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
+    for p, em in zip(expansion_paths, expansions):
+        c.validate_expansion_manifest(em, expected_test_only=is_fake)
     chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
-    source, source_desc = c.build_source(flags)
+    # F20: packet binds sample/expansion manifests by RAW on-disk byte SHA.
     packet = build_packet(sample_manifest, expansions, chapter_manifest, source,
                           sha256_file(sm_path),
                           [sha256_file(p) for p in expansion_paths], source_desc)
@@ -1898,6 +2040,56 @@ def test_validate_arbitration_ok_and_failures():
                                      "0" * 64, "1" * 64)
 
 
+def test_validate_arbitration_binds_per_finding_reviewer():
+    # F21: one item with TWO critical findings reviewed by DIFFERENT first
+    # reviewers; arbitration must bind each entry to its own finding's reviewer.
+    p = _mini_primary()
+    p["items"][0] = _primary_entry(
+        "sanmingtonghui", "rule", "a", "FAIL",
+        [{"severity": "critical", "category": "distortion", "evidence_text": "e",
+          "reviewer": "r1", "reviewed_at": "2026-08-23T00:00:00"},
+         {"severity": "critical", "category": "distortion", "evidence_text": "e",
+          "reviewer": "r2", "reviewed_at": "2026-08-23T00:00:00"}])
+    p["reviewer_list"] = ["r1", "r2"]
+    second = {"schema_version": "1.0", "kind": "second_review_receipt_v1",
+              "primary_sha256": "0" * 64, "reviewer": "r3",
+              "reviewed_at": "2026-08-23T00:00:00",
+              "entries": [
+                  {"book": "sanmingtonghui", "type": "rule", "id": "a",
+                   "finding_index": 0, "agree": False, "evidence_text": "e",
+                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00"},
+                  {"book": "sanmingtonghui", "type": "rule", "id": "a",
+                   "finding_index": 1, "agree": False, "evidence_text": "e",
+                   "reviewer": "r3", "reviewed_at": "2026-08-23T00:00:00"}]}
+    arb = {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
+           "primary_sha256": "0" * 64, "second_review_sha256": "1" * 64,
+           "reviewer_second": "r3", "arbitrator": "r4",
+           "reviewed_at": "2026-08-23T00:00:00",
+           "entries": [
+               {"book": "sanmingtonghui", "type": "rule", "id": "a",
+                "finding_index": 0, "reviewer_first": "r1",
+                "decision": "critical", "reasoning": "why", "arbitrator": "r4",
+                "reviewed_at": "2026-08-23T00:00:00"},
+               {"book": "sanmingtonghui", "type": "rule", "id": "a",
+                "finding_index": 1, "reviewer_first": "r2",
+                "decision": "non_critical", "reasoning": "why", "arbitrator": "r4",
+                "reviewed_at": "2026-08-23T00:00:00"}]}
+    review.validate_arbitration(arb, p, second, "0" * 64, "1" * 64)  # passes
+    # if entry 1 wrongly claims reviewer r1 (instead of its actual r2), fail
+    arb["entries"][1]["reviewer_first"] = "r1"
+    with pytest.raises(RuntimeError, match="reviewer_first"):
+        review.validate_arbitration(arb, p, second, "0" * 64, "1" * 64)
+
+
+def test_validate_arbitration_rejects_bad_timestamp():
+    second = _second_receipt(agree0=False, agree1=True)
+    bad = _arb_receipt({0: "critical"})
+    bad["reviewed_at"] = "not-a-timestamp"
+    with pytest.raises(RuntimeError, match="ISO-8601"):
+        review.validate_arbitration(bad, _primary_with_criticals(), second,
+                                     "0" * 64, "1" * 64)
+
+
 def test_critical_and_disagreement_refs():
     assert review.critical_refs(_primary_with_criticals()) == {
         ("sanmingtonghui", "rule", "a", 0), ("sanmingtonghui", "rule", "a", 1)}
@@ -1924,15 +2116,21 @@ def critical_refs(primary):
     return out
 
 
-def _primary_reviewer_of(primary, book, item_type, iid):
+def _primary_reviewer_of(primary, book, item_type, iid, finding_index):
+    """F21: return the reviewer of the SPECIFIC finding at finding_index for
+    the primary item (book, type, id). One item may carry multiple findings
+    with different reviewers; we must NOT require them all to share one."""
     for entry in primary["items"]:
         item = entry["item"]
         if (item["book"], item["type"], item["id"]) == (book, item_type, iid):
-            reviewers = {f.get("reviewer") for f in entry.get("findings", [])}
-            c.require(len(reviewers) == 1,
-                      f"primary item {(book, item_type, iid)} must have a single "
-                      f"first reviewer (got {reviewers})")
-            return next(iter(reviewers))
+            findings = entry.get("findings", [])
+            c.require(0 <= finding_index < len(findings),
+                      f"primary item {(book, item_type, iid)} has no finding index "
+                      f"{finding_index} (has {len(findings)})")
+            reviewer = findings[finding_index].get("reviewer")
+            c.require(isinstance(reviewer, str) and reviewer,
+                      f"primary finding {finding_index} reviewer missing")
+            return reviewer
     raise RuntimeError(f"primary item not found: {(book, item_type, iid)}")
 
 
@@ -1952,6 +2150,7 @@ def validate_second(second, primary, primary_sha):
             primary_reviewers.add(f.get("reviewer"))
     c.require(reviewer not in primary_reviewers,
               f"second reviewer {reviewer!r} must differ from every first reviewer (F15)")
+    c._check_iso8601(second.get("reviewed_at"), "second receipt reviewed_at")
     required = critical_refs(primary)
     seen = set()
     for e in second.get("entries", []):
@@ -1964,8 +2163,7 @@ def validate_second(second, primary, primary_sha):
                   f"second review entry missing evidence_text: {ref}")
         c.require(e.get("reviewer") == reviewer,
                   f"second review entry reviewer != top-level reviewer: {ref}")
-        c.require(isinstance(e.get("reviewed_at"), str) and e["reviewed_at"].strip(),
-                  f"second review entry missing reviewed_at: {ref}")
+        c._check_iso8601(e.get("reviewed_at"), f"second review entry {ref} reviewed_at")
     c.require(seen == required,
               f"second review must cover exactly all critical findings: "
               f"missing={sorted(required - seen)[:5]} extra={sorted(seen - required)[:5]}")
@@ -1985,6 +2183,8 @@ def validate_arbitration(arbitration, primary, second, primary_sha, second_sha):
               "arbitration receipt does not bind the primary package (SHA mismatch)")
     c.require(arbitration.get("second_review_sha256") == second_sha,
               "arbitration receipt does not bind the second review receipt (SHA mismatch)")
+    # F21: top-level identity + ISO-8601 timestamp
+    c._check_iso8601(arbitration.get("reviewed_at"), "arbitration receipt reviewed_at")
     reviewer_second = arbitration.get("reviewer_second")
     arbitrator = arbitration.get("arbitrator")
     c.require(reviewer_second == second.get("reviewer"),
@@ -2011,11 +2211,15 @@ def validate_arbitration(arbitration, primary, second, primary_sha, second_sha):
                   f"arbitration entry missing reasoning: {ref}")
         c.require(e.get("arbitrator") == arbitrator,
                   f"arbitration entry arbitrator != top-level: {ref}")
+        c._check_iso8601(e.get("reviewed_at"), f"arbitration entry {ref} reviewed_at")
+        # F21: reviewer_first binds the SPECIFIC finding at finding_index
         first = e.get("reviewer_first")
-        actual_first = _primary_reviewer_of(primary, *ref[:3])
+        actual_first = _primary_reviewer_of(primary, *ref)
         c.require(first == actual_first,
-                  f"arbitration reviewer_first {first!r} != primary finding reviewer "
-                  f"{actual_first!r}: {ref}")
+                  f"arbitration reviewer_first {first!r} != primary finding[{ref[3]}] "
+                  f"reviewer {actual_first!r}: {ref}")
+        c.require(first in primary_reviewers,
+                  f"arbitration reviewer_first {first!r} not in primary reviewer_list")
         c.require(first not in (reviewer_second, arbitrator),
                   f"arbitration entry identities not pairwise distinct: {ref}")
     c.require(seen == required,
@@ -2216,6 +2420,26 @@ def test_decide_state_priority_order():
                             {"source_missing_chapters": [25],
                              "missing_drift_files": []}, [])
     assert s["fired_rules"] == ["INTEGRITY"]
+
+
+def test_check_receipt_requirements_gate():
+    # F22: no criticals -> no receipts allowed
+    assert review.check_receipt_requirements(False, False, False, False) == (False, False)
+    with pytest.raises(RuntimeError, match="not allowed"):
+        review.check_receipt_requirements(False, False, True, False)
+    with pytest.raises(RuntimeError, match="not allowed"):
+        review.check_receipt_requirements(False, False, False, True)
+    # criticals but second missing -> required
+    with pytest.raises(RuntimeError, match="required"):
+        review.check_receipt_requirements(True, False, False, False)
+    # criticals, no disagreement -> second required, arbitration forbidden
+    assert review.check_receipt_requirements(True, False, True, False) == (True, False)
+    with pytest.raises(RuntimeError, match="not allowed"):
+        review.check_receipt_requirements(True, False, True, True)
+    # criticals, disagreement -> both required
+    assert review.check_receipt_requirements(True, True, True, True) == (True, True)
+    with pytest.raises(RuntimeError, match="required"):
+        review.check_receipt_requirements(True, True, True, False)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -2383,6 +2607,29 @@ DECIDE_FLAGS = {"primary", "sample-manifest", "chapter-manifest", "out",
                 "second", "arbitration", "expansion-manifest"}
 
 
+def check_receipt_requirements(has_criticals, has_disagreement,
+                               second_provided, arbitration_provided):
+    """F22: pure state-machine gate on which receipts the CLI may pass.
+    Raises if a receipt is provided when not required (or required when
+    missing). Returns (need_second, need_arbitration)."""
+    if not has_criticals:
+        c.require(not second_provided,
+                  "--second is not allowed: primary has no critical findings (F22)")
+        c.require(not arbitration_provided,
+                  "--arbitration is not allowed without critical findings (F22)")
+        return False, False
+    c.require(second_provided,
+              "primary has critical findings: --second <receipt> is required")
+    if not has_disagreement:
+        c.require(not arbitration_provided,
+                  "--arbitration is not allowed: second review has no "
+                  "disagreements (F22)")
+        return True, False
+    c.require(arbitration_provided,
+              "second review disagrees on criticals: --arbitration <receipt> is required")
+    return True, True
+
+
 def cmd_decide(argv):
     flags, _ = c.parse_flags(argv, allowed=DECIDE_FLAGS,
                              repeatable={"expansion-manifest"})
@@ -2393,32 +2640,43 @@ def cmd_decide(argv):
     expansion_paths = c.flagn(flags, "expansion-manifest")
     second_path = c.flag_opt(flags, "second")
     arbitration_path = c.flag_opt(flags, "arbitration")
-    primary = load_json_file(primary_path)
+    # F18/F19: frozen lock first, then full manifest validation before any read.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
     sample_manifest = load_json_file(sm_path)
+    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
-    validate_primary(primary, sample_manifest, expansions,
-                     sha256_file(sm_path), [sha256_file(p) for p in expansion_paths])
     for p, em in zip(expansion_paths, expansions):
-        c.require(em.get("kind") == "expansion_manifest_v1", f"{p}: not an expansion manifest")
-        c.require(em.get("sample_manifest_sha256") == sha256_file(sm_path),
+        c.validate_expansion_manifest(em, expected_test_only=is_fake)
+        c.require(em.get("sample_manifest_sha256") == c.sha256_file_raw(sm_path),
                   f"{p}: does not bind the sample manifest")
+    # F20: primary/sample binding SHA is raw on-disk bytes (sample manifest is
+    # a frozen-format LF artifact, but its binding is still the raw file SHA).
+    primary = load_json_file(primary_path)
+    validate_primary(primary, sample_manifest, expansions,
+                     c.sha256_file_raw(sm_path),
+                     [c.sha256_file_raw(p) for p in expansion_paths])
     criticals = critical_refs(primary)
     second = arbitration = None
+    # F22: reject receipts not required by the state machine (helper is pure
+    # and unit-tested separately).
+    has_disagreement = False
     if criticals:
         c.require(second_path,
                   "primary has critical findings: --second <receipt> is required")
         second = load_json_file(second_path)
-        validate_second(second, primary, sha256_file(primary_path))
-        if disagreement_refs(second):
-            c.require(arbitration_path,
-                      "second review disagrees on criticals: --arbitration <receipt> is required")
-            arbitration = load_json_file(arbitration_path)
-            validate_arbitration(arbitration, primary, second,
-                                 sha256_file(primary_path), sha256_file(second_path))
+        validate_second(second, primary, c.sha256_file_raw(primary_path))
+        has_disagreement = bool(disagreement_refs(second))
+    check_receipt_requirements(bool(criticals), has_disagreement,
+                               bool(second_path), bool(arbitration_path))
+    if has_disagreement:
+        arbitration = load_json_file(arbitration_path)
+        validate_arbitration(arbitration, primary, second,
+                             c.sha256_file_raw(primary_path),
+                             c.sha256_file_raw(second_path))
     canonical = canonicalize(primary, second, arbitration)
     verdicts = item_verdicts(canonical)
     chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
-    source, source_desc = c.build_source(flags)
     integrity = integrity_check(chapter_manifest, source)
     meta = item_meta_map(sample_manifest, expansions, chapter_manifest)
     metrics, stratum_rule, boundary_crit = compute_metrics(verdicts, meta)
@@ -2428,15 +2686,16 @@ def cmd_decide(argv):
             if pair not in expanded_pairs:
                 expanded_pairs.append(pair)
     state = decide_state(metrics, stratum_rule, boundary_crit, integrity, expanded_pairs)
+    # F22: report only records SHAs of receipts that were actually validated.
     report = {
         "schema_version": "1.0",
         "kind": "decision_report_v1",
         "test_only": bool(source_desc.get("test_only")),
-        "primary_sha256": sha256_file(primary_path),
-        "second_review_sha256": sha256_file(second_path) if second_path else None,
-        "arbitration_sha256": sha256_file(arbitration_path) if arbitration_path else None,
-        "sample_manifest_sha256": sha256_file(sm_path),
-        "expansion_manifests_sha256": [sha256_file(p) for p in expansion_paths],
+        "primary_sha256": c.sha256_file_raw(primary_path),
+        "second_review_sha256": c.sha256_file_raw(second_path) if second else None,
+        "arbitration_sha256": c.sha256_file_raw(arbitration_path) if arbitration else None,
+        "sample_manifest_sha256": c.sha256_file_raw(sm_path),
+        "expansion_manifests_sha256": [c.sha256_file_raw(p) for p in expansion_paths],
         "expanded_pairs": expanded_pairs,
         "adjudication": {
             "canonical_findings": canonical,
@@ -2600,17 +2859,22 @@ def cmd_expand(argv):
     report_path = c.flag1(flags, "decision-report")
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
-    source, source_desc = c.build_source(flags)
-    sm_sha = c.sha256_bytes(c.lf_bytes(Path(sm_path).read_bytes()))
-    report_sha = c.sha256_bytes(c.lf_bytes(Path(report_path).read_bytes()))
-    sample_manifest = json.loads(c.lf_bytes(Path(sm_path).read_bytes()).decode("utf-8"))
-    c.require(sample_manifest.get("kind") == "sample_manifest_v1",
-              "sample manifest: wrong kind")
-    report = json.loads(c.lf_bytes(Path(report_path).read_bytes()).decode("utf-8"))
+    # F18/F19: verify frozen inputs FIRST, then validate input manifests.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    # F20: both sample_manifest and decision_report binding SHAs are raw on-disk
+    # bytes (files are LF-serialized, so raw==LF, but using raw forbids CRLF tamper).
+    sm_sha = c.sha256_file_raw(sm_path)
+    report_sha = c.sha256_file_raw(report_path)
+    sample_manifest = json.loads(Path(sm_path).read_bytes().decode("utf-8"))
+    c.validate_sample_manifest(sample_manifest, expected_test_only=is_fake)
+    report = json.loads(Path(report_path).read_bytes().decode("utf-8"))
     c.require(report.get("kind") == "decision_report_v1",
               "decision report: wrong kind")
     c.require(report.get("sample_manifest_sha256") == sm_sha,
               "decision report does not bind this sample manifest")
+    c.require(report.get("test_only") is is_fake,
+              "decision report test_only does not match the resolved mode")
     pending = report.get("pending_expands") or []
     c.require(pending, "decision report has no pending_expands; nothing to expand")
     chapter_manifest, _ = load_chapter_manifest(chman_path)
@@ -3221,11 +3485,13 @@ def test_e2e_boundary_arbitration(big):
     arb2 = fixtures.make_arbitration(primary, second, run / "arbitration_receipt_v2.json",
                                      decisions={ref: "non_critical"})
     report2 = _decide(big, run, primary, sm_path, second=second, arbitration=arb2)
-    # F3: finding deleted, no critical/minor numerator; item stays in denominator
+    # F3: finding deleted, no critical/minor numerator; sanmingtonghui rule
+    # denominator is random rules (244) + boundary rules (267) = 511 (NOT 609,
+    # which is the four-book rule total; P0-7 correction).
     assert report2["verdict"] == "ACCEPT"
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_items"] == 0
     assert report2["metrics"]["sanmingtonghui"]["rule"]["minor_only_items"] == 0
-    assert report2["metrics"]["sanmingtonghui"]["rule"]["reviewed"] == 609
+    assert report2["metrics"]["sanmingtonghui"]["rule"]["reviewed"] == 511
 
 
 def test_e2e_stratum_cascade_reject(big):

@@ -1,9 +1,9 @@
 # 设计：经典文本候选数据人工验收（修订 v4.6.1）
 
 - 状态：**已批准 v4.6.1（Approved，LOCAL_ONLY）** — 批准范围仅限**本地人工验收设计与工具链**（含 §4.2/§4.4 的 382 勘误、§6 仲裁降级删除 finding 但保留分母语义、§12 工具链硬契约）；正式门禁、候选数据接受标记、Phase 8 重冻结、远端发布**全部维持 BLOCKED**（解除条件见 §11）
-- 日期：2026-08-20（v4.6 修订/批准 2026-08-23；v4.6.1 草案/修订/APPROVABLE 2026-08-23；v4.6.1 有效批准 2026-08-23）
+- 日期：2026-08-20（v4.6 修订/批准 2026-08-23；v4.6.1 草案/修订/APPROVABLE 2026-08-23；v4.6.1 有效批准 2026-08-24）
 - 关联：`knowledge_base/classic_texts/NON_COMPLIANT_CANDIDATE.md`
-- 实施计划：`docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md`（v2；有效批准提交后更新锚点，工具链 fake smoke 通过后再启动真实人工审核）
+- 实施计划：`docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md`（v2 草案；v4.6.1 已授权修订计划为 v2，但**计划本身仍需独立复审通过后才可作为实施依据**，工具链 fake smoke 通过后再启动真实人工审核）
 - 目标：对 `NON_COMPLIANT_CANDIDATE` 候选数据做**可复算、统计口径一致、判定状态机唯一可编码（含复核/仲裁状态）、验证器三对象冻结校验（固定 freeze ref + 锚定 tag object OID，锚定值由 LOCAL_ONLY 锚点记录承载）、发布锚点可恢复**的人工抽检，输出不可变审核包，据冻结状态机决策接受/扩样/拒绝。
 
 ### 批准记录（v4.6.1，有效批准，记录提交 2026-08-23）
@@ -14,8 +14,8 @@
   > 批准 v4.6.1 作为 LOCAL_ONLY 人工验收设计修订（含 382 勘误、仲裁降级删除 finding 但保留分母、§12 工具链硬契约）；正式门禁继续 BLOCKED；据 v4.6.1 修订实施计划为 v2。
 
 - **原文 SHA-256**：`44463d312b56045fc4548e60de3ed591e1fe9beb09a554854672cd274f678150`
-- **批准记录提交**：本提交（有效批准提交）。**提交日期只证明批准记录何时入库，不单独证明会话审批发生时间**；审批时点以会话记录为准（批准原文由批准人在聊天正文逐字直接发送）。
-- **批准范围**：v4.6.1 设计（含 §4.2/§4.4 的 382 勘误、§6 仲裁降级删除 finding 但保留 reviewed 分母、§12 生产模式冻结锁定 + fake 模式 test_only 标记 + 三方身份互异 + CLI 严格解析 + finalize 回执闭环）作为 LOCAL_ONLY 人工验收依据；据此将实施计划 v2 作为实施依据（writing-plans）→ 离线工具 + fake smoke → 真实人工审核。
+- **批准记录提交**：`e86515f`，提交日期 2026-08-24（author/commit date 2026-08-24 15:45:19 +0800）。**提交日期只证明批准记录何时入库，不单独证明会话审批发生时间**；审批时点以会话记录为准（批准原文由批准人在聊天正文逐字直接发送）。
+- **批准范围**：v4.6.1 设计（含 §4.2/§4.4 的 382 勘误、§6 仲裁降级删除 finding 但保留 reviewed 分母、§12 生产模式冻结锁定 + fake 模式 test_only 标记 + 三方身份互异 + CLI 严格解析 + finalize 回执闭环）作为 LOCAL_ONLY 人工验收依据。本批准**授权将实施计划修订为 v2**，但**不构成对计划 v2 本身的批准**——计划需独立复审通过后方可作为实施依据。据此进入：计划 v2 复审 → 离线工具 + fake smoke → 真实人工审核。
 - **不批准（维持封锁）**：Git 历史迁移（LFS/重写）、远端 tag 发布与保护规则、Phase 8 重冻结。仅当最终 verdict 为 `ACCEPT` 时才另立设计逐项审批。
 - 冻结锚点记录（`freeze-anchor-record.json`）的 `overall_state` 与 `provenance.independent_approval` 字段不受本批准影响——本批准对象是**设计**，非冻结锚点、非正式门禁。v4.6.1 §12.1 明确：生产工具门禁要求该记录 `record_type=freeze-anchor-record`、`status=LOCAL_ONLY`、`overall_state` 精确匹配、顶层无 `independent_approval` 键、`provenance.independent_approval=="none"`。
 
