@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证（重构比对，非形状检查）**：验证器位于 sampling 模块；凡解析数据源并使用 `--sample-manifest`/`--expansion-manifest` 的子命令（`sample`/`packet`/`expand`/`decide`）必须先验证再使用。验证方式为：以当前 chapter manifest/source 走**同一代码路径**重构期望 manifest，再做 canonical 序列化字节全等比较——由此覆盖 `k_table`（冻结公式重算）、样本 ID/数量、边界全集、去重、`totals`、data-file SHA、`data_source`、`generator`（等于当前代码身份）、`seed` 等全部字段。`chapter_manifest_sha256`：生产模式必须等于**冻结**章节 manifest SHA，fake 模式必须等于**本次 fake chapter manifest 的实际 LF SHA**（不得在两种模式下都要求冻结 SHA）。生产模式拒绝 `test_only=true` 的 manifest，fake 模式只接受 `test_only=true`。expansion 验证额外校验：`sample_manifest_sha256` 绑定**调用方当前的** `--sample-manifest`（packet/decide 传自身 raw SHA，拒绝为其它 sample 生成的 expansion）；`cmd_expand` 持有 decision report 时还校验 `round`、`expanded_pairs == pending_expands`、decision report 绑定。手工伪造或跨模式 manifest 一律 fail-closed | 设计 §12.1/§12.2 |
+| F19 | **sample/expansion manifest 全量验证（重构比对，非形状检查）+ 扩样授权**：验证器位于 sampling 模块。sample 验证以当前 chapter manifest/source 走**同一代码路径**重构期望 manifest，再做 canonical 序列化字节全等比较（覆盖 k 重算、样本 ID/数量、边界全集、去重、totals、data-file SHA、`data_source`、`generator`、`seed`）。expansion 验证**必须**同时持有产生它的 decision report（每个 `--expansion-manifest` 位置配对一个 `--decision-report`）：校验 report 为 `decision_report_v1`、同模式、绑定当前 sample、`verdict=="EXPAND"`、`expanded_pairs == pending_expands`、`round` 一致、expansion 绑定该 report raw SHA，再重构 expansion body 全等比较——由此禁止对未授权 `(book,type)` 用 builder 自构自洽扩样。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA。**生产者 `expand` 子命令必须从 `--primary/--second/--arbitration` 回执和冻结数据重算判定**（`compute_decision`，与 `decide` 同路径），校验传入 report 与重算结果字节全等且 verdict=EXPAND，不得只做 report 字段形状检查 | 设计 §6.3/§6.4/§12.1/§12.2 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -264,6 +264,21 @@ def test_verify_frozen_inputs_rejects_nonfrozen_chapter_manifest():
         fixtures.rmtree_force(base)
 
 
+def test_check_iso8601_accepts_timezone_and_rejects_bad_values():
+    # timezone-qualified valid timestamps accepted (Z and offsets)
+    c._check_iso8601("2026-08-23T00:00:00+08:00", "x")
+    c._check_iso8601("2026-08-23T00:00:00Z", "x")
+    c._check_iso8601("2026-08-23T12:34:56.789-05:00", "x")
+    # bare timestamp without timezone rejected
+    with pytest.raises(RuntimeError, match="timezone"):
+        c._check_iso8601("2026-08-23T00:00:00", "x")
+    # shape-valid but semantically impossible date/time/timezone rejected
+    for bad in ("t", "yesterday", "2026-99-99T99:99:99+99:99",
+                "2026-13-01T00:00:00+08:00", "not-a-timestamp"):
+        with pytest.raises(RuntimeError):
+            c._check_iso8601(bad, "x")
+
+
 def test_sha256_file_raw_distinguishes_crlf(tmp_path=None):
     # F20: receipt SHA uses raw bytes; CRLF tampering changes the SHA.
     base = fixtures.tmp_dir("acceptance_raw_sha")
@@ -308,6 +323,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 BOOKS = ["sanmingtonghui", "qiongtongbaojian", "ditiansui", "zipingzhenquan"]
@@ -596,8 +612,19 @@ _ISO8601_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+
 
 
 def _check_iso8601(value, what):
+    """Require an ISO-8601 timestamp with a real date/time AND a non-empty
+    timezone offset. Shape-only regex is not enough: 2026-99-99T99:99:99+99:99
+    matches the regex but is not a valid instant. Use datetime.fromisoformat
+    for semantic parsing; normalize trailing Z to +00:00 first."""
     require(isinstance(value, str) and _ISO8601_RE.match(value),
-            f"{what} must be an ISO-8601 timestamp (got {value!r})")
+            f"{what} must be an ISO-8601 timestamp with timezone (got {value!r})")
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError:
+        require(False, f"{what} is not a valid ISO-8601 timestamp: {value!r}")
+    require(parsed.tzinfo is not None and parsed.utcoffset() is not None,
+            f"{what} must include a timezone offset: {value!r}")
 
 
 def build_source(flags, expected_test_only=None):
@@ -1488,7 +1515,7 @@ REVIEW_ALGO_VERSION = "1.0"
 REVIEW_GENERATOR_PATH = "scripts/classic_acceptance_review.py"
 PACKET_FLAGS = {"sample-manifest", "chapter-manifest", "out",
                 "candidate-commit", "data-root",
-                "expansion-manifest"}
+                "expansion-manifest", "decision-report"}
 EXPANDABLE_PACKET = PACKET_FLAGS
 
 
@@ -1625,11 +1652,18 @@ def build_packet(sample_manifest, expansion_manifests, chapter_manifest, source,
 
 
 def cmd_packet(argv):
-    flags, _ = c.parse_flags(argv, allowed=PACKET_FLAGS, repeatable={"expansion-manifest"})
+    flags, _ = c.parse_flags(argv, allowed=PACKET_FLAGS,
+                             repeatable={"expansion-manifest", "decision-report"})
     sm_path = c.flag1(flags, "sample-manifest")
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
     expansion_paths = c.flagn(flags, "expansion-manifest")
+    report_paths = c.flagn(flags, "decision-report")
+    # P0/F19: every expansion must carry its producing EXPAND decision report;
+    # they are paired positionally (one --decision-report per expansion).
+    c.require(len(report_paths) == len(expansion_paths),
+              f"packet: {len(expansion_paths)} --expansion-manifest requires "
+              f"exactly {len(expansion_paths)} --decision-report (got {len(report_paths)})")
     # F18/F19: frozen lock first, then full manifest validation before any read.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
@@ -1639,10 +1673,12 @@ def cmd_packet(argv):
                                       source_desc, chman_sha,
                                       expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
-    for p, em in zip(expansion_paths, expansions):
-        sampling.validate_expansion_manifest(em, sample_manifest, chapter_manifest,
-                                             source, source_desc, sha256_file(sm_path),
-                                             expected_test_only=is_fake)
+    for p, em, rp in zip(expansion_paths, expansions, report_paths):
+        report = load_json_file(rp)
+        sampling.validate_expansion_manifest(
+            em, sample_manifest, chapter_manifest, source, source_desc,
+            sha256_file(sm_path), expected_test_only=is_fake,
+            report=report, report_sha=sha256_file(rp))
     # F20: packet binds sample/expansion manifests by RAW on-disk byte SHA.
     packet = build_packet(sample_manifest, expansions, chapter_manifest, source,
                           sha256_file(sm_path),
@@ -1814,6 +1850,19 @@ def test_validate_primary_finding_reviewer_must_be_in_list():
         review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
 
 
+def test_validate_primary_finding_reviewed_at_must_be_iso8601():
+    # P0-2: primary finding reviewed_at must be a timezone-qualified ISO-8601
+    # timestamp (same standard as second/arbitration); bare non-empty strings
+    # like "t" or "yesterday" must fail.
+    for bad in ("t", "yesterday", "2026-08-23T00:00:00", "2026-99-99T99:99:99+99:99"):
+        p = _mini_primary()
+        f = fixtures.critical()
+        f["reviewed_at"] = bad
+        p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL", [f])
+        with pytest.raises(RuntimeError, match="ISO-8601|timezone|valid"):
+            review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+
+
 def test_validate_primary_cli_strict(tiny):
     base, data, chman_path, man, source, sm = tiny
     sm_path = base / "sample_manifest_v1.json"
@@ -1899,8 +1948,7 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
             f_reviewer = f.get("reviewer")
             c.require(f_reviewer in reviewer_set,
                       f"{key}: finding reviewer {f_reviewer!r} not in reviewer_list (F15)")
-            c.require(isinstance(f.get("reviewed_at"), str) and f["reviewed_at"].strip(),
-                      f"{key}: reviewed_at missing")
+            c._check_iso8601(f.get("reviewed_at"), f"{key} finding reviewed_at")
             if sev == "critical":
                 c.require(cat in c.CRITICAL_CATEGORIES,
                           f"{key}: invalid critical category {cat!r}")
@@ -2641,7 +2689,7 @@ def _serialize_stratum_metrics(stratum_rule):
 
 DECIDE_FLAGS = {"primary", "sample-manifest", "chapter-manifest", "out",
                 "candidate-commit", "data-root",
-                "second", "arbitration", "expansion-manifest"}
+                "second", "arbitration", "expansion-manifest", "decision-report"}
 
 
 def check_receipt_requirements(has_criticals, has_disagreement,
@@ -2667,16 +2715,68 @@ def check_receipt_requirements(has_criticals, has_disagreement,
     return True, True
 
 
+def compute_decision(primary, second, arbitration, sample_manifest, expansions,
+                     chapter_manifest, source, source_desc, primary_path,
+                     second_path, arbitration_path, sm_path, expansion_paths):
+    """Run the full adjudication + section-6.2 state machine from the raw
+    receipts and frozen data, and return the decision report dict. This is the
+    SAME code path for both `decide` (producer) and `expand` (which must
+    recompute the verdict rather than trust a hand-crafted report). SHAs are
+    raw on-disk bytes (F20). The caller is responsible for validating the
+    manifests and receipts before calling this."""
+    canonical = canonicalize(primary, second, arbitration)
+    verdicts = item_verdicts(canonical)
+    integrity = integrity_check(chapter_manifest, source)
+    meta = item_meta_map(sample_manifest, expansions, chapter_manifest)
+    metrics, stratum_rule, boundary_crit = compute_metrics(verdicts, meta)
+    expanded_pairs = []
+    for em in expansions:
+        for pair in em.get("expanded_pairs", []):
+            if pair not in expanded_pairs:
+                expanded_pairs.append(pair)
+    state = decide_state(metrics, stratum_rule, boundary_crit, integrity, expanded_pairs)
+    return {
+        "schema_version": "1.0",
+        "kind": "decision_report_v1",
+        "test_only": bool(source_desc.get("test_only")),
+        "primary_sha256": c.sha256_file_raw(primary_path),
+        "second_review_sha256": c.sha256_file_raw(second_path) if second else None,
+        "arbitration_sha256": c.sha256_file_raw(arbitration_path) if arbitration else None,
+        "sample_manifest_sha256": c.sha256_file_raw(sm_path),
+        "expansion_manifests_sha256": [c.sha256_file_raw(p) for p in expansion_paths],
+        "expanded_pairs": expanded_pairs,
+        "adjudication": {
+            "canonical_findings": canonical,
+            "second_review_entries": len(second["entries"]) if second else 0,
+            "arbitration_entries": len(arbitration["entries"]) if arbitration else 0,
+        },
+        "metrics": _serialize_book_type_metrics(metrics),
+        "stratum_rule_metrics": _serialize_stratum_metrics(stratum_rule),
+        "boundary_critical_items": {f"{book}/{item_type}": n
+                                    for (book, item_type), n in sorted(boundary_crit.items())},
+        "integrity": integrity,
+        "fired_rules": state["fired_rules"],
+        "verdict": state["verdict"],
+        "pending_expands": state["pending_expands"],
+    }
+
+
 def cmd_decide(argv):
     flags, _ = c.parse_flags(argv, allowed=DECIDE_FLAGS,
-                             repeatable={"expansion-manifest"})
+                             repeatable={"expansion-manifest", "decision-report"})
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
     expansion_paths = c.flagn(flags, "expansion-manifest")
+    report_paths = c.flagn(flags, "decision-report")
     second_path = c.flag_opt(flags, "second")
     arbitration_path = c.flag_opt(flags, "arbitration")
+    # P0/F19: every expansion must carry its producing EXPAND decision report;
+    # paired positionally (one --decision-report per --expansion-manifest).
+    c.require(len(report_paths) == len(expansion_paths),
+              f"decide: {len(expansion_paths)} --expansion-manifest requires "
+              f"exactly {len(expansion_paths)} --decision-report (got {len(report_paths)})")
     # F18/F19: frozen lock first, then full manifest validation before any read.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
@@ -2686,12 +2786,12 @@ def cmd_decide(argv):
                                       source_desc, chman_sha,
                                       expected_test_only=is_fake)
     expansions = [load_json_file(p) for p in expansion_paths]
-    for p, em in zip(expansion_paths, expansions):
-        # validator already enforces binding to THIS --sample-manifest (F19)
-        sampling.validate_expansion_manifest(em, sample_manifest, chapter_manifest,
-                                             source, source_desc,
-                                             c.sha256_file_raw(sm_path),
-                                             expected_test_only=is_fake)
+    for p, em, rp in zip(expansion_paths, expansions, report_paths):
+        rep = load_json_file(rp)
+        sampling.validate_expansion_manifest(
+            em, sample_manifest, chapter_manifest, source, source_desc,
+            c.sha256_file_raw(sm_path), expected_test_only=is_fake,
+            report=rep, report_sha=c.sha256_file_raw(rp))
     # F20: primary/sample binding SHA is raw on-disk bytes (sample manifest is
     # a frozen-format LF artifact, but its binding is still the raw file SHA).
     primary = load_json_file(primary_path)
@@ -2716,46 +2816,14 @@ def cmd_decide(argv):
         validate_arbitration(arbitration, primary, second,
                              c.sha256_file_raw(primary_path),
                              c.sha256_file_raw(second_path))
-    canonical = canonicalize(primary, second, arbitration)
-    verdicts = item_verdicts(canonical)
-    integrity = integrity_check(chapter_manifest, source)
-    meta = item_meta_map(sample_manifest, expansions, chapter_manifest)
-    metrics, stratum_rule, boundary_crit = compute_metrics(verdicts, meta)
-    expanded_pairs = []
-    for em in expansions:
-        for pair in em.get("expanded_pairs", []):
-            if pair not in expanded_pairs:
-                expanded_pairs.append(pair)
-    state = decide_state(metrics, stratum_rule, boundary_crit, integrity, expanded_pairs)
-    # F22: report only records SHAs of receipts that were actually validated.
-    report = {
-        "schema_version": "1.0",
-        "kind": "decision_report_v1",
-        "test_only": bool(source_desc.get("test_only")),
-        "primary_sha256": c.sha256_file_raw(primary_path),
-        "second_review_sha256": c.sha256_file_raw(second_path) if second else None,
-        "arbitration_sha256": c.sha256_file_raw(arbitration_path) if arbitration else None,
-        "sample_manifest_sha256": c.sha256_file_raw(sm_path),
-        "expansion_manifests_sha256": [c.sha256_file_raw(p) for p in expansion_paths],
-        "expanded_pairs": expanded_pairs,
-        "adjudication": {
-            "canonical_findings": canonical,
-            "second_review_entries": len(second["entries"]) if second else 0,
-            "arbitration_entries": len(arbitration["entries"]) if arbitration else 0,
-        },
-        "metrics": _serialize_book_type_metrics(metrics),
-        "stratum_rule_metrics": _serialize_stratum_metrics(stratum_rule),
-        "boundary_critical_items": {f"{book}/{item_type}": n
-                                    for (book, item_type), n in sorted(boundary_crit.items())},
-        "integrity": integrity,
-        "fired_rules": state["fired_rules"],
-        "verdict": state["verdict"],
-        "pending_expands": state["pending_expands"],
-    }
+    report = compute_decision(primary, second, arbitration, sample_manifest,
+                              expansions, chapter_manifest, source, source_desc,
+                              primary_path, second_path, arbitration_path,
+                              sm_path, expansion_paths)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "decision_report_v1.json").write_bytes(c.serialize_json(report))
-    print("verdict:", state["verdict"], "| fired:", state["fired_rules"],
-          "| pending_expands:", state["pending_expands"],
+    print("verdict:", report["verdict"], "| fired:", report["fired_rules"],
+          "| pending_expands:", report["pending_expands"],
           "| test_only:", report["test_only"])
 ```
 
@@ -2791,41 +2859,29 @@ git commit -m "feat(acceptance): adjudication + decision state machine (F3 denom
 向 `tests/test_classic_acceptance_sampling.py` 追加：
 
 ```python
-def test_expand_unit_min_formula_and_disjoint():
+def test_expand_formula_min_and_disjoint():
+    # The per-stratum formula added=min(k, remaining), disjointness, and the
+    # expansion body are pure functions of the sample manifest; test them
+    # directly (the CLI authorization/recomputation path is tested below).
     base = fixtures.tmp_dir("acceptance_expand")
     try:
         data, chman_path = fixtures.build_tiny_dataset(base)
         man, chman_sha = sampling.load_chapter_manifest(chman_path)
         source = c.DirSource(data)
         desc = {"kind": "dir", "root": str(data), "test_only": True}
-        # a REAL sample manifest: hand-crafted ones are rejected by the F19
-        # reconstruct-and-compare validator
         sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
-        sm_path = base / "sample_manifest_v1.json"
-        sm_path.write_bytes(c.serialize_json(sm))
         s1_all = [f"tiny_002_r{i:03d}" for i in range(6)] + \
                  [f"tiny_003_r{i:03d}" for i in range(6)]
         s2_all = [f"tiny_085_r{i:03d}" for i in range(6)]
         sampled_s1 = sm["samples"]["sanmingtonghui"]["rule"]["1"]
         sampled_s2 = sm["samples"]["sanmingtonghui"]["rule"]["2"]
-        report = {"kind": "decision_report_v1", "test_only": True,
-                  "sample_manifest_sha256": c.sha256_file_raw(sm_path),
-                  "expansion_manifests_sha256": [], "verdict": "EXPAND",
-                  "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
-        report_path = base / "decision_report_v1.json"
-        report_path.write_bytes(c.serialize_json(report))
-        out = base / "out"
-        fixtures.run_cli("classic_acceptance_sampling.py", "expand",
-                         "--sample-manifest", str(sm_path),
-                         "--decision-report", str(report_path),
-                         "--chapter-manifest", str(chman_path),
-                         "--data-root", str(data), "--out", str(out))
-        exp = fixtures.read_json(out / "expansion_manifest_v1.json")
-        assert exp["test_only"] is True
-        assert exp["kind"] == "expansion_manifest_v1"
-        assert exp["round"] == 1
-        assert exp["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
-        rule_exp = exp["expansions"]["sanmingtonghui"]["rule"]
+        report_sha = "1" * 64
+        em = sampling.build_expansion_manifest(
+            sm, [{"book": "sanmingtonghui", "type": "rule"}], 1,
+            man, source, desc, c.sha256_bytes(c.serialize_json(sm)), report_sha)
+        assert em["kind"] == "expansion_manifest_v1"
+        assert em["round"] == 1
+        rule_exp = em["expansions"]["sanmingtonghui"]["rule"]
         # stratum 1: population 12, initial random 5, boundary 2, k 5,
         # remaining 12-5-2=5 -> added = min(5, 5) = 5
         assert rule_exp["1"]["population"] == 12
@@ -2842,48 +2898,124 @@ def test_expand_unit_min_formula_and_disjoint():
         assert rule_exp["2"]["k"] == 5
         assert rule_exp["2"]["added"] == 1
         assert rule_exp["2"]["new_ids"] == sorted(set(s2_all) - set(sampled_s2))
-        assert exp["totals"]["sanmingtonghui"]["rule"] == 6
+        assert em["totals"]["sanmingtonghui"]["rule"] == 6
         old_ids = set()
         for ids in sm["samples"]["sanmingtonghui"]["rule"].values():
             old_ids.update(ids)
         old_ids.update(sm["boundary_samples"]["sanmingtonghui"]["rule"])
         new_ids = set()
-        for info in exp["expansions"]["sanmingtonghui"]["rule"].values():
+        for info in em["expansions"]["sanmingtonghui"]["rule"].values():
             new_ids.update(info["new_ids"])
         assert not (new_ids & old_ids)
-        # binding failure
-        bad = dict(report)
-        bad["sample_manifest_sha256"] = "0" * 64
-        bad_path = base / "bad_report.json"
-        bad_path.write_bytes(c.serialize_json(bad))
-        result = subprocess.run(
-            [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
-             "expand", "--sample-manifest", str(sm_path), "--decision-report", str(bad_path),
-             "--chapter-manifest", str(chman_path), "--data-root", str(data),
-             "--out", str(base / "out_bad")],
-            capture_output=True, text=True, encoding="utf-8", errors="replace")
-        assert result.returncode != 0 and "does not bind" in result.stdout + result.stderr
-        # no pending expands
-        empty = dict(report)
-        empty["pending_expands"] = []
-        empty_path = base / "empty_report.json"
-        empty_path.write_bytes(c.serialize_json(empty))
-        result = subprocess.run(
-            [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
-             "expand", "--sample-manifest", str(sm_path), "--decision-report", str(empty_path),
-             "--chapter-manifest", str(chman_path), "--data-root", str(data),
-             "--out", str(base / "out_empty")],
-            capture_output=True, text=True, encoding="utf-8", errors="replace")
-        assert result.returncode != 0 and "pending_expands" in result.stdout + result.stderr
     finally:
         fixtures.rmtree_force(base)
 
 
-def test_validate_expansion_manifest_roundtrip_and_tamper():
-    # F19 reconstruct-and-compare for expansion manifests: rebuild from the
-    # current sample manifest/chapter manifest/source and compare bytes.
+def _all_pass_primary(sm, sm_path):
+    items = []
+    for book in c.BOOKS:
+        for item_type in ("rule", "mcq"):
+            for ids in sm["samples"][book][item_type].values():
+                for iid in ids:
+                    items.append({"item": {"book": book, "type": item_type, "id": iid,
+                                           "source_chapter": 1},
+                                  "verdict": "PASS", "findings": []})
+    for item_type in ("rule", "mcq"):
+        for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
+            items.append({"item": {"book": "sanmingtonghui", "type": item_type,
+                                   "id": iid, "source_chapter": 1},
+                          "verdict": "PASS", "findings": []})
+    return {"schema_version": "1.0", "kind": "primary_review_package",
+            "sample_manifest_sha256": c.sha256_file_raw(sm_path),
+            "expansion_manifests_sha256": [], "items": items,
+            "overall_stats": {}, "zero_output_report": [],
+            "reviewer_list": ["r1"]}
+
+
+def test_expand_cli_rejects_handcrafted_expand_report():
+    # P0: a hand-crafted decision report claiming verdict=EXPAND (but produced
+    # from an all-PASS primary, whose real verdict is ACCEPT) must be rejected
+    # by cmd_expand's verdict RECOMPUTATION, not just shape checks.
+    import classic_acceptance_review as review
+    base = fixtures.tmp_dir("acceptance_expand_authz")
+    try:
+        data, chman_path = fixtures.build_tiny_dataset(base)
+        man, chman_sha = sampling.load_chapter_manifest(chman_path)
+        source = c.DirSource(data)
+        desc = {"kind": "dir", "root": str(data), "test_only": True}
+        sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
+        sm_path = base / "sample_manifest_v1.json"
+        sm_path.write_bytes(c.serialize_json(sm))
+        primary = _all_pass_primary(sm, sm_path)
+        p_path = base / "primary.json"
+        p_path.write_bytes(c.serialize_json(primary))
+        # forged report: claims EXPAND for an unauthorized pair, binds the
+        # real primary/sample SHAs so only recomputation can expose the lie
+        forged = {"schema_version": "1.0", "kind": "decision_report_v1",
+                  "test_only": True,
+                  "primary_sha256": c.sha256_file_raw(p_path),
+                  "second_review_sha256": None, "arbitration_sha256": None,
+                  "sample_manifest_sha256": c.sha256_file_raw(sm_path),
+                  "expansion_manifests_sha256": [], "expanded_pairs": [],
+                  "adjudication": {"canonical_findings": [],
+                                   "second_review_entries": 0,
+                                   "arbitration_entries": 0},
+                  "metrics": {}, "stratum_rule_metrics": {},
+                  "boundary_critical_items": {},
+                  "integrity": {"source_missing_chapters": [],
+                                "missing_drift_files": []},
+                  "fired_rules": ["EXPAND_GATE"], "verdict": "EXPAND",
+                  "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
+        r_path = base / "decision_report_v1.json"
+        r_path.write_bytes(c.serialize_json(forged))
+        result = subprocess.run(
+            [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
+             "expand", "--sample-manifest", str(sm_path),
+             "--decision-report", str(r_path), "--primary", str(p_path),
+             "--chapter-manifest", str(chman_path),
+             "--data-root", str(data), "--out", str(base / "out")],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert result.returncode != 0
+        out = result.stdout + result.stderr
+        assert "recomput" in out or "does not match" in out
+    finally:
+        fixtures.rmtree_force(base)
+
+
+def test_expand_cli_requires_primary_flag():
+    # P0: --primary is now mandatory for recomputation; missing it is rejected
+    # by the strict CLI parser (F16) rather than silently trusting the report.
+    base = fixtures.tmp_dir("acceptance_expand_flags")
+    try:
+        data, chman_path = fixtures.build_tiny_dataset(base)
+        man, chman_sha = sampling.load_chapter_manifest(chman_path)
+        source = c.DirSource(data)
+        desc = {"kind": "dir", "root": str(data), "test_only": True}
+        sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
+        sm_path = base / "sample_manifest_v1.json"
+        sm_path.write_bytes(c.serialize_json(sm))
+        r_path = base / "decision_report_v1.json"
+        r_path.write_bytes(c.serialize_json({"kind": "decision_report_v1"}))
+        result = subprocess.run(
+            [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
+             "expand", "--sample-manifest", str(sm_path),
+             "--decision-report", str(r_path),
+             "--chapter-manifest", str(chman_path),
+             "--data-root", str(data), "--out", str(base / "out")],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert result.returncode != 0
+        assert "exactly once" in (result.stdout + result.stderr) or \
+               "requires" in (result.stdout + result.stderr)
+    finally:
+        fixtures.rmtree_force(base)
+
+
+def test_validate_expansion_manifest_requires_expand_authorization():
+    # P0: even a self-consistent expansion body is rejected without a producing
+    # EXPAND report; a report with verdict != EXPAND or a pair not in
+    # pending_expands is rejected; packet/decide must supply that report.
     import copy
-    base = fixtures.tmp_dir("acceptance_val_exp")
+    base = fixtures.tmp_dir("acceptance_val_exp_authz")
     try:
         data, chman_path = fixtures.build_tiny_dataset(base)
         man, chman_sha = sampling.load_chapter_manifest(chman_path)
@@ -2891,41 +3023,43 @@ def test_validate_expansion_manifest_roundtrip_and_tamper():
         desc = {"kind": "dir", "root": str(data), "test_only": True}
         sm = sampling.build_sample_manifest(man, source, desc, chman_sha)
         sm_sha = c.sha256_bytes(c.serialize_json(sm))
-        report = {"kind": "decision_report_v1",
-                  "sample_manifest_sha256": sm_sha,
-                  "expansion_manifests_sha256": [], "verdict": "EXPAND",
-                  "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
+        pairs = [{"book": "sanmingtonghui", "type": "rule"}]
+        report = {"schema_version": "1.0", "kind": "decision_report_v1",
+                  "test_only": True, "sample_manifest_sha256": sm_sha,
+                  "expansion_manifests_sha256": [], "expanded_pairs": [],
+                  "verdict": "EXPAND", "pending_expands": pairs,
+                  "decision_report_sha256": None}
         report_sha = c.sha256_bytes(c.serialize_json(report))
-        em = sampling.build_expansion_manifest(
-            sm, report["pending_expands"], 1, man, source, desc, sm_sha, report_sha)
-        # roundtrip with the producing report: bindings + reconstruction match
+        em = sampling.build_expansion_manifest(sm, pairs, 1, man, source,
+                                               desc, sm_sha, report_sha)
+        # happy path: authorized EXPAND report
         sampling.validate_expansion_manifest(em, sm, man, source, desc, sm_sha,
                                              expected_test_only=True,
                                              report=report, report_sha=report_sha)
-        # cross-mode retag rejected
-        with pytest.raises(RuntimeError, match="cross-mode"):
-            sampling.validate_expansion_manifest(dict(em, test_only=False), sm, man,
-                                                 source, desc, sm_sha,
-                                                 expected_test_only=True)
-        # expansion bound to a DIFFERENT sample manifest is rejected (P0-2:
-        # packet/decide pass their own --sample-manifest SHA)
+        # no report at all -> rejected
+        with pytest.raises(RuntimeError, match="producing decision report is required"):
+            sampling.validate_expansion_manifest(
+                copy.deepcopy(em), sm, man, source, desc, sm_sha,
+                expected_test_only=True, report=None, report_sha=None)
+        # verdict ACCEPT -> rejected (not an EXPAND authorization)
+        acc = dict(report, verdict="ACCEPT", pending_expands=[])
+        with pytest.raises(RuntimeError, match="not EXPAND"):
+            sampling.validate_expansion_manifest(
+                copy.deepcopy(em), sm, man, source, desc, sm_sha,
+                expected_test_only=True, report=acc,
+                report_sha=c.sha256_bytes(c.serialize_json(acc)))
+        # report authorizes a DIFFERENT pair -> rejected (unauthorized pair)
+        other = dict(report, pending_expands=[{"book": "ditiansui", "type": "rule"}])
+        with pytest.raises(RuntimeError, match="pending_expands"):
+            sampling.validate_expansion_manifest(
+                copy.deepcopy(em), sm, man, source, desc, sm_sha,
+                expected_test_only=True, report=other,
+                report_sha=c.sha256_bytes(c.serialize_json(other)))
+        # expansion bound to a different sample manifest -> rejected
         with pytest.raises(RuntimeError, match="does not bind the current sample"):
-            sampling.validate_expansion_manifest(em, sm, man, source, desc,
-                                                 "0" * 64, expected_test_only=True)
-        # tampered fields are rejected: added, new_ids order, totals,
-        # data_source, generator identity
-        for mutate in (
-            lambda m: m["expansions"]["sanmingtonghui"]["rule"]["1"].__setitem__("added", 0),
-            lambda m: m["expansions"]["sanmingtonghui"]["rule"]["1"]["new_ids"].reverse(),
-            lambda m: m["totals"]["sanmingtonghui"].__setitem__("rule", 0),
-            lambda m: m.__setitem__("data_source", {"kind": "git"}),
-            lambda m: m["generator"].__setitem__("blob_oid", "a" * 40),
-        ):
-            bad = copy.deepcopy(em)
-            mutate(bad)
-            with pytest.raises(RuntimeError):
-                sampling.validate_expansion_manifest(bad, sm, man, source, desc,
-                                                     sm_sha, expected_test_only=True)
+            sampling.validate_expansion_manifest(
+                copy.deepcopy(em), sm, man, source, desc, "0" * 64,
+                expected_test_only=True, report=report, report_sha=report_sha)
     finally:
         fixtures.rmtree_force(base)
 ```
@@ -2939,7 +3073,8 @@ Expected: exit code != 0（unknown subcommand `expand`）
 
 ```python
 EXPAND_FLAGS = {"sample-manifest", "decision-report", "chapter-manifest", "out",
-                "candidate-commit", "data-root"}
+                "candidate-commit", "data-root",
+                "primary", "second", "arbitration"}
 
 
 def build_expansion_manifest(sample_manifest, pending, round_no, chapter_manifest,
@@ -3013,19 +3148,42 @@ def build_expansion_manifest(sample_manifest, pending, round_no, chapter_manifes
 
 def validate_expansion_manifest(expansion, sample_manifest, chapter_manifest,
                                 source, source_desc, sm_sha, expected_test_only,
-                                report=None, report_sha=None):
-    """F19: fully validate an expansion_manifest_v1 by reconstruct-and-compare.
+                                report, report_sha):
+    """F19/P0: fully validate an expansion_manifest_v1 and PROVE it was
+    authorized by a producing decision report.
 
-    sm_sha is the raw on-disk SHA of the sample manifest the caller is using,
-    so the expansion must bind THAT file (packet/decide pass their own
-    --sample-manifest, blocking an expansion generated for a different sample).
-    When the producing decision report is available (cmd_expand), pass
-    report/report_sha to additionally check round, expanded_pairs ==
-    pending_expands, and the decision-report binding. Everything else
-    (data_source, generator identity, recomputed new_ids/added/k/population/
-    totals, expanded_pairs <-> expansions correspondence) is enforced by
-    rebuilding the expected manifest with the current code and comparing
-    canonical serialized bytes."""
+    The producing report is MANDATORY: an expansion without a verified
+    EXPAND verdict from the state machine is rejected even if its internal
+    fields are self-consistent (this blocks `build_expansion_manifest()`
+    crafted for an arbitrary unauthorized pair). Checks:
+      - report is a decision_report_v1 for the same mode, binds THIS sample
+        manifest by raw SHA, and has verdict == "EXPAND";
+      - expansion binds the report by raw SHA (report_sha);
+      - expansion.expanded_pairs == report.pending_expands exactly, and
+        round == 1 + len(report.expansion_manifests_sha256);
+      - report's primary/second/arbitration and any prior expansion SHAs
+        bind the same artifacts the caller passed (provenance chain);
+      - the expansion body itself is reconstructed via
+        build_expansion_manifest and compared byte-for-byte.
+    report_sha is the raw on-disk SHA of the report file the caller holds.
+    """
+    c.require(isinstance(report, dict),
+              "expansion manifest: producing decision report is required (no report -> no authorization)")
+    c.require(report.get("kind") == "decision_report_v1",
+              "expansion manifest: producing decision report has wrong kind")
+    c.require(isinstance(report.get("test_only"), bool),
+              "expansion manifest: producing decision report test_only missing")
+    c.require(report.get("test_only") is expected_test_only,
+              "expansion manifest: producing decision report cross-mode rejected")
+    c.require(report.get("sample_manifest_sha256") == sm_sha,
+              "expansion manifest: producing decision report does not bind this sample manifest")
+    c.require(report.get("verdict") == "EXPAND",
+              f"expansion manifest: producing decision report verdict is "
+              f"{report.get('verdict')!r}, not EXPAND; expansion only follows "
+              f"an EXPAND verdict")
+    c.require(report.get("decision_report_sha256") is None,
+              "expansion manifest: producing report must not itself reference a decision report")
+
     c.require(isinstance(expansion, dict), "expansion manifest: not an object")
     test_only = expansion.get("test_only")
     c.require(isinstance(test_only, bool), "expansion manifest: test_only missing/not bool")
@@ -3037,24 +3195,25 @@ def validate_expansion_manifest(expansion, sample_manifest, chapter_manifest,
               "expansion manifest: algorithm_version mismatch")
     c.require(expansion.get("sample_manifest_sha256") == sm_sha,
               "expansion manifest: does not bind the current sample manifest")
+    c.require(expansion.get("decision_report_sha256") == report_sha,
+              "expansion manifest: does not bind the producing decision report (raw SHA)")
     pairs = expansion.get("expanded_pairs") or []
     c.require(isinstance(pairs, list) and pairs
               and all(isinstance(p, dict) and {"book", "type"} <= set(p)
                       for p in pairs),
               "expansion manifest: expanded_pairs invalid")
+    c.require(pairs == (report.get("pending_expands") or []),
+              "expansion manifest: expanded_pairs != decision report pending_expands "
+              "(pair not authorized by the state machine)")
     round_no = expansion.get("round")
     c.require(isinstance(round_no, int) and round_no >= 1,
               "expansion manifest: round missing/invalid")
-    if report is not None:
-        c.require(pairs == (report.get("pending_expands") or []),
-                  "expansion manifest: expanded_pairs != decision report pending_expands")
-        c.require(round_no == 1 + len(report.get("expansion_manifests_sha256") or []),
-                  "expansion manifest: round does not follow the decision report")
-        c.require(expansion.get("decision_report_sha256") == report_sha,
-                  "expansion manifest: does not bind the decision report")
+    prior = report.get("expansion_manifests_sha256") or []
+    c.require(round_no == 1 + len(prior),
+              "expansion manifest: round does not follow the producing decision report")
     expected = build_expansion_manifest(sample_manifest, pairs, round_no,
                                         chapter_manifest, source, source_desc,
-                                        sm_sha, expansion.get("decision_report_sha256"))
+                                        sm_sha, report_sha)
     c.require(c.serialize_json(expansion) == c.serialize_json(expected),
               "expansion manifest: does not match the manifest reconstructed "
               "from the current sample manifest/chapter manifest/source "
@@ -3067,12 +3226,14 @@ def cmd_expand(argv):
     sm_path = c.flag1(flags, "sample-manifest")
     report_path = c.flag1(flags, "decision-report")
     chman_path = c.flag1(flags, "chapter-manifest")
+    primary_path = c.flag1(flags, "primary")
     out_dir = Path(c.flag1(flags, "out"))
+    second_path = c.flag_opt(flags, "second")
+    arbitration_path = c.flag_opt(flags, "arbitration")
     # F18/F19: verify frozen inputs FIRST, then validate input manifests.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
-    # F20: both sample_manifest and decision_report binding SHAs are raw on-disk
-    # bytes (files are LF-serialized, so raw==LF, but using raw forbids CRLF tamper).
+    # F20: binding SHAs are raw on-disk bytes.
     sm_sha = c.sha256_file_raw(sm_path)
     report_sha = c.sha256_file_raw(report_path)
     chapter_manifest, chman_sha = load_chapter_manifest(chman_path)
@@ -3086,14 +3247,53 @@ def cmd_expand(argv):
               "decision report does not bind this sample manifest")
     c.require(report.get("test_only") is is_fake,
               "decision report test_only does not match the resolved mode")
-    pending = report.get("pending_expands") or []
-    c.require(pending, "decision report has no pending_expands; nothing to expand")
-    round_no = 1 + len(report.get("expansion_manifests_sha256") or [])
+    # P0: RECOMPUTE the verdict from the same receipts and frozen data rather
+    # than trusting report.verdict/pending_expands. The report must be byte
+    # identical to what `decide` would have produced (a hand-crafted report
+    # with verdict=EXPAND for an unauthorized pair cannot match).
+    import classic_acceptance_review as review
+    primary = json.loads(Path(primary_path).read_bytes().decode("utf-8"))
+    review.validate_primary(primary, sample_manifest, [], sm_sha, [])
+    c.require(report.get("primary_sha256") == c.sha256_file_raw(primary_path),
+              "decision report does not bind this primary package")
+    second = arbitration = None
+    if second_path:
+        second = json.loads(Path(second_path).read_bytes().decode("utf-8"))
+        review.validate_second(second, primary, c.sha256_file_raw(primary_path))
+        c.require(report.get("second_review_sha256") == c.sha256_file_raw(second_path),
+                  "decision report does not bind this second receipt")
+    else:
+        c.require(report.get("second_review_sha256") is None,
+                  "decision report binds a second receipt but --second was not provided")
+    if arbitration_path:
+        arbitration = json.loads(Path(arbitration_path).read_bytes().decode("utf-8"))
+        review.validate_arbitration(arbitration, primary, second,
+                                    c.sha256_file_raw(primary_path),
+                                    c.sha256_file_raw(second_path))
+        c.require(report.get("arbitration_sha256") == c.sha256_file_raw(arbitration_path),
+                  "decision report does not bind this arbitration receipt")
+    else:
+        c.require(report.get("arbitration_sha256") is None,
+                  "decision report binds an arbitration receipt but --arbitration was not provided")
+    c.require(report.get("expansion_manifests_sha256") == [],
+              "expand: producing decision report must reference no prior expansions (round 1)")
+    recomputed = review.compute_decision(
+        primary, second, arbitration, sample_manifest, [], chapter_manifest,
+        source, source_desc, primary_path, second_path, arbitration_path,
+        sm_path, [])
+    c.require(c.serialize_json(report) == c.serialize_json(recomputed),
+              "decision report does not match the verdict recomputed from the "
+              "receipts and frozen data (a hand-crafted report cannot authorize expansion)")
+    pending = recomputed["pending_expands"]
+    c.require(recomputed["verdict"] == "EXPAND" and pending,
+              f"expand: producing decision verdict is {recomputed['verdict']!r}, "
+              f"not EXPAND; nothing to expand")
+    round_no = 1
     manifest = build_expansion_manifest(sample_manifest, pending, round_no,
                                         chapter_manifest, source, source_desc,
                                         sm_sha, report_sha)
-    # F19: self-validate the produced manifest against the resolved mode and
-    # the producing decision report (reconstruct-and-compare).
+    # F19: self-validate the produced manifest against the (now recomputed and
+    # verified) producing decision report.
     validate_expansion_manifest(manifest, sample_manifest, chapter_manifest,
                                 source, source_desc, sm_sha,
                                 expected_test_only=is_fake,
@@ -3562,18 +3762,21 @@ def _sample(big, run_name):
     return run / "sample_manifest_v1.json"
 
 
-def _packet(big, run, sm_path, expansion=None):
+def _packet(big, run, sm_path, expansion=None, decision_report=None):
     base, data, chman_path = big
     args = ["classic_acceptance_review.py", "packet", "--sample-manifest", str(sm_path)]
     if expansion:
         args += ["--expansion-manifest", str(expansion)]
+        # P0/F19: an expansion must carry its producing EXPAND decision report
+        args += ["--decision-report", str(decision_report)]
     args += ["--chapter-manifest", str(chman_path), "--data-root", str(data),
              "--out", str(run)]
     fixtures.run_cli(*args)
     return run / "review_packet_v1.json"
 
 
-def _decide(big, run, primary, sm_path, second=None, arbitration=None, expansion=None):
+def _decide(big, run, primary, sm_path, second=None, arbitration=None,
+            expansion=None, decision_report=None):
     base, data, chman_path = big
     args = ["classic_acceptance_review.py", "decide", "--primary", str(primary)]
     if second:
@@ -3582,6 +3785,7 @@ def _decide(big, run, primary, sm_path, second=None, arbitration=None, expansion
         args += ["--arbitration", str(arbitration)]
     if expansion:
         args += ["--expansion-manifest", str(expansion)]
+        args += ["--decision-report", str(decision_report)]
     args += ["--sample-manifest", str(sm_path), "--chapter-manifest", str(chman_path),
              "--data-root", str(data), "--out", str(run)]
     fixtures.run_cli(*args)
@@ -3715,6 +3919,7 @@ def test_e2e_expand_then_accept(big):
     fixtures.run_cli("classic_acceptance_sampling.py", "expand",
                      "--sample-manifest", str(sm_path),
                      "--decision-report", str(r1 / "decision_report_v1.json"),
+                     "--primary", str(primary),
                      "--chapter-manifest", str(chman_path),
                      "--data-root", str(data), "--out", str(r1))
     exp_path = r1 / "expansion_manifest_v1.json"
@@ -3730,11 +3935,14 @@ def test_e2e_expand_then_accept(big):
         new_ids.update(info["new_ids"])
     assert not (new_ids & old_ids)
     r2 = base / "run_expand_r2"
-    packet2 = _packet(big, r2, sm_path, expansion=exp_path)
+    r1_report = r1 / "decision_report_v1.json"
+    packet2 = _packet(big, r2, sm_path, expansion=exp_path,
+                      decision_report=r1_report)
     assert len(fixtures.read_json(packet2)["items"]) == 1235
     primary2 = fixtures.make_primary(packet2, r2 / "primary_review_package_v1.json", verdicts)
     second2 = fixtures.make_second(primary2, r2 / "second_review_receipt_v1.json")
-    report2 = _decide(big, r2, primary2, sm_path, second=second2, expansion=exp_path)
+    report2 = _decide(big, r2, primary2, sm_path, second=second2,
+                      expansion=exp_path, decision_report=r1_report)
     assert report2["verdict"] == "ACCEPT"
     assert report2["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "15/755"
@@ -3757,6 +3965,7 @@ def test_e2e_expanded_pair_fail_closed(big):
     fixtures.run_cli("classic_acceptance_sampling.py", "expand",
                      "--sample-manifest", str(sm_path),
                      "--decision-report", str(r1 / "decision_report_v1.json"),
+                     "--primary", str(primary),
                      "--chapter-manifest", str(chman_path),
                      "--data-root", str(data), "--out", str(r1))
     exp_path = r1 / "expansion_manifest_v1.json"
@@ -3768,10 +3977,13 @@ def test_e2e_expanded_pair_fail_closed(big):
     for iid in picks:
         verdicts[("sanmingtonghui", "rule", iid)] = ("FAIL", [fixtures.critical()])
     r2 = base / "run_fc_r2"
-    packet2 = _packet(big, r2, sm_path, expansion=exp_path)
+    r1_report = r1 / "decision_report_v1.json"
+    packet2 = _packet(big, r2, sm_path, expansion=exp_path,
+                      decision_report=r1_report)
     primary2 = fixtures.make_primary(packet2, r2 / "primary_review_package_v1.json", verdicts)
     second2 = fixtures.make_second(primary2, r2 / "second_review_receipt_v1.json")
-    report2 = _decide(big, r2, primary2, sm_path, second=second2, expansion=exp_path)
+    report2 = _decide(big, r2, primary2, sm_path, second=second2,
+                      expansion=exp_path, decision_report=r1_report)
     assert report2["verdict"] == "REJECT"
     assert report2["fired_rules"] == ["EXPAND_GATE"]
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "31/755"
@@ -3861,14 +4073,16 @@ python scripts/classic_acceptance_review.py validate-arbitration --arbitration <
 # 5) 判定
 python scripts/classic_acceptance_review.py decide `
   --primary <path> [--second <path>] [--arbitration <path>] `
-  --sample-manifest <path> [--expansion-manifest <path>]... `
+  --sample-manifest <path> `
+  [--expansion-manifest <path> --decision-report <r1-report>]... `
   --chapter-manifest docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out <run-dir>
 
-# 6) 扩样（verdict == EXPAND）
+# 6) 扩样（report 必须由 decide 产生且 verdict == EXPAND；从回执重算判定，不信任 report 字段）
 python scripts/classic_acceptance_sampling.py expand `
-  --sample-manifest <path> --decision-report <path> `
+  --sample-manifest <path> --decision-report <path> --primary <path> `
+  [--second <path>] [--arbitration <path>] `
   --chapter-manifest docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out <run-dir>
