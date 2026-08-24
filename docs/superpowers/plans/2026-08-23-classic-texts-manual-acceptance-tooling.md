@@ -1,14 +1,16 @@
-# 经典文本候选数据人工验收工具链 Implementation Plan (v2)
+# 经典文本候选数据人工验收工具链 Implementation Plan (v2, Draft / NOT AN IMPLEMENTATION BASIS)
+
+> **STATUS: DRAFT — NOT AN IMPLEMENTATION BASIS.** 设计 v4.6.1 当前为 Draft / APPROVABLE，**尚未取得有效批准**（提交 `3967000` 的批准已撤回，见设计文档"撤回的无效批准尝试"）。本计划不得开始执行 Task 1 或任何代码实现；只有 v4.6.1 经项目负责人在聊天正文逐字直接发送批准原文、创建有效批准提交、并把本计划的批准锚点更新为该提交后，本状态声明才移除。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 实现已批准设计 v4.6.1（Approved，LOCAL_ONLY）定义的离线人工验收工具链：确定性抽样清单、609 规则 + 382 MCQ 审核包、审核结果 schema 校验、二审与仲裁状态机（含三方全局身份互异）、扩样计算、判定状态机与 fake 数据端到端测试；生产模式 fail-closed 锁定冻结输入。
+**Goal:** 实现设计 v4.6.1（APPROVABLE 草案；有效批准后生效）定义的离线人工验收工具链：确定性抽样清单、609 规则 + 382 MCQ 审核包、审核结果 schema 校验、二审与仲裁状态机（含三方全局身份互异）、扩样计算、判定状态机与 fake 数据端到端测试；生产模式 fail-closed 锁定冻结输入。
 
 **Architecture:** 三个 `scripts/` 平铺模块（common / sampling / review），核心逻辑为纯函数 + 两种数据源（生产：`GitSource` 锁定冻结提交并跑冻结链；测试：`DirSource` 标记 `test_only=true`），全部输出为 LF 确定性 JSON；阈值比较一律整数交叉相乘（无浮点）。测试分三层：小合成 fixture 单测、冻结候选提交的真实数据集成测试（离线、无模型 API）、精确复刻真实人口/边界/零产出计数的 fake 数据端到端场景。
 
 **Tech Stack:** Python 3.11 标准库（hashlib/json/subprocess/re/collections），pytest，git plumbing（只读 `show`/`cat-file`/`hash-object`）。
 
-**关联设计:** `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md`（**v4.6.1，已批准 LOCAL_ONLY**，批准提交 `3967000`，批准原文 SHA-256 `44463d312b56045fc4548e60de3ed591e1fe9beb09a554854672cd274f678150`）。v1 计划（`b69db99`）已由 v2 取代，不再作为实施依据。
+**关联设计:** `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md`（v4.6.1，**Draft / APPROVABLE，待有效批准**；无效批准提交 `3967000` 已撤回，其记录的原文 SHA-256 `44463d31…` 不作为批准锚点）。v1 计划（`b69db99`）已由 v2 取代，不再作为实施依据；v2 在有效批准锚点更新前同样不得作为实施依据。
 
 ---
 
@@ -36,7 +38,7 @@
 
 | # | 口径 | 设计依据 |
 |---|---|---|
-| F1 | **k 公式为准（v4.6.1 已批准勘误）**：卷十一层 k_mcq = **7**（`round_half_up(367×2%)=7`，设计 v4.6 表值 8 为残留笔误）；MCQ 随机合计 **128**、边界 **194**、总量 **382**；规则 609（随机 342 + 边界 267） | 设计 §4.2/§4.4 + v4.6.1 批准记录 |
+| F1 | **k 公式为准（v4.6.1 勘误，APPROVABLE 待有效批准）**：卷十一层 k_mcq = **7**（`round_half_up(367×2%)=7`，设计 v4.6 表值 8 为残留笔误）；MCQ 随机合计 **128**、边界 **194**、总量 **382**；规则 609（随机 342 + 边界 267） | 设计 §4.2/§4.4（草案） |
 | F2 | 非三命通会三书各为**单层 stratum，stratum_index = 1**（哈希输入编码为字符串 `"1"`） | 设计 §4.2 |
 | F3 | **仲裁降级语义（v4.6.1）**：`ADJUDICATED_NON_CRITICAL` 的 finding 从 canonical 集**删除**（不计入 critical、不计入 minor-only 分子），但**该审核条目仍计入 reviewed 分母**；条目 verdict 按剩余 findings 重算，无剩余 finding 时为 `PASS`；分母不得因删除 finding 而缩小 | 设计 §6.2/§6.4 |
 | F4 | `STRATUM_CASCADE` 仅对**规则**生效（§6.2 规则 3 字面只写 `rule_critical_fail_rate`）；覆盖 sample manifest 中全部规则 strata；MCQ 由 REJECT_GATE 的 M_b 覆盖 | 设计 §6.2 |
