@@ -361,7 +361,7 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 ### 8.2 复核与仲裁
 
 - **全部 critical finding 第二审核人独立复核** → `second_review_receipt_v1.json`（每项：原文 id、首审判定、二审判定、证据引用）。
-- **仲裁**：二审不同意某 critical → 第三审核人（审核组长）仲裁 → `arbitration_receipt_v1.json`（裁决理由 + 三方签名 + 绑定链 SHA）。
+- **仲裁**：二审不同意某 critical → 第三审核人（审核组长）仲裁 → `arbitration_receipt_v1.json`（裁决理由 + 三方身份声明与绑定链 SHA；LOCAL_ONLY 阶段不具备密码学签名或独立身份认证能力，身份互异与绑定契约见 §12.3）。
 - 复核/仲裁均以独立文件追加，**绝不改写 primary 包**。
 
 ### 8.3 绑定（唯一路径：audit commit + annotated tag，无 receipt 二义）
@@ -417,11 +417,12 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 2. 章节 manifest（`--chapter-manifest`）按 LF 规范化字节的 SHA-256 等于冻结锚点记录中 `manifests["2026-08-20-classic-texts-chapter-identity-manifest.json"]` = `8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e`。
 3. 身份 manifest（由冻结锚点记录 `manifests["2026-08-20-classic-texts-candidate-identity-manifest.json"]` = `7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca` 定位）存在且其 SHA 一致；工具据此校验 8 个输出文件的 `sha256_lf` 与候选提交实际字节一致。
 4. 冻结链可验证：运行 `python scripts/generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <anchor.expected_tag_oid>`（锚定值从 `freeze-anchor-record.json` 读取，禁止硬编码或测试常量），子进程必须 exit 0；失败即阻断验收工具。
-5. 上述冻结值的来源唯一为 `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`。工具读取该记录并**机械校验**：
+5. 上述冻结值的来源唯一为 `docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json`。工具读取该记录并**机械校验**（全部 fail-closed，任一缺失或变化即非零退出，必须另走重冻结审批才能解除）：
    - `record_type == "freeze-anchor-record"`；
    - `status == "LOCAL_ONLY"`；
    - `overall_state == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"`（精确匹配）；
-   - **顶层不存在 `independent_approval` 键**——该锚点记录是实现者工件，不得自证批准；若未来在记录顶层出现该键，工具必须 fail-closed，因为只有显式重冻结审批才能改变其信任状态（`provenance.independent_approval` 为记录自带的诚实声明字段，值当前为 `"none"`，仅作可读声明，**不作为门禁判定依据**；门禁以"顶层无该键 + status/overall_state 精确匹配"为准）。
+   - **顶层不存在 `independent_approval` 键**——该锚点记录是实现者工件，不得自证批准；若未来在记录顶层出现该键即 fail-closed；
+   - `provenance` 必须是对象，且 `provenance.independent_approval == "none"`（精确匹配）。校验该值等于 `"none"` **不是**让记录自证批准，而是禁止记录在实现者控制下产生虚假的 `"approved"` 声明——字段被改成非 `"none"` 值（含 `"approved"`/缺失/类型错误）一律 fail-closed；真正的独立批准必须记录在实现者控制之外的工件中（§1.1），届时通过重冻结改变锚点与冻结链，而非改写本字段。
 
 实现入口建议：`classic_acceptance_common.py` 提供 `verify_frozen_inputs(candidate_commit, chapter_manifest_path, identity_manifest_path)`，所有生产模式子命令在执行前调用一次。fake 模式（`--data-root`）不调用。
 
@@ -438,9 +439,9 @@ annotated tag 绑定（指向 audit commit，见 §8.3）
 
 1. primary 包 `reviewer_list` 必须非空；每项 finding 的 `reviewer` 必须属于该列表。
 2. second-review receipt 的顶层 `reviewer`（二审人）必须**不等于** primary 任一首审 finding 的 reviewer（即首审/二审不得同一人）；receipt 内每条目 `reviewer` 必须等于顶层 `reviewer`。
-3. arbitration receipt 必须显式包含两个顶层身份：`reviewer_second`（二审人，必须等于 second receipt 顶层 `reviewer`）、`arbitrator`（仲裁人，必须不同于 `reviewer_second`）；`arbitrator` 不得出现在 second receipt 顶层 `reviewer` 中。
-4. 因 primary 包可有多个首审人，arbitration **每条目**必须记录该 critical finding 对应的 `reviewer_first`（取自 primary 该 finding 的 `reviewer`），并校验其属于 primary `reviewer_list`；该 entry 的 `reviewer_first` 必须不同于 `reviewer_second` 与 `arbitrator`（三方在该 entry 上两两互异，不同条目可有不同首审人）。三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
-5. 设计 §8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份字段两两互异即本阶段的**LOCAL_ONLY 身份声明与内容绑定**。它**不具备密码学签名或独立身份认证能力**（任何人都能在本地填写任意身份字符串），仅在记录层面固定"谁声称复核了什么"。远端受保护 tag 与真正的密码学签名/独立身份认证仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
+3. arbitration receipt 必须显式包含两个顶层身份：`reviewer_second`（二审人，必须等于 second receipt 顶层 `reviewer`）、`arbitrator`（仲裁人）。**仲裁人必须全局独立**：`arbitrator` 不得出现在 primary `reviewer_list` 中（即不得是任何 finding 的首审人，不限于当前 entry），也必须不等于 `reviewer_second`。
+4. 因 primary 包可有多个首审人，arbitration **每条目**必须记录该 critical finding 对应的 `reviewer_first`（取自 primary 该 finding 的 `reviewer`），并校验其属于 primary `reviewer_list`；该 entry 的 `reviewer_first` 必须不同于 `reviewer_second` 与 `arbitrator`（三方在该 entry 上两两互异，不同条目可有不同首审人）。第 3 条的全局独立约束保证仲裁人对**所有**条目都是真正第三方。三者均必须带非空 `reviewed_at`（ISO-8601 字符串）；每条目 `arbitrator` 必须等于顶层 `arbitrator`，且 `reasoning` 非空。
+5. 设计 §8.2/§8.3 的"三方签名"在 LOCAL_ONLY 阶段以**身份字段 + SHA 绑定链**实现（无 GPG）：second receipt 绑定 primary SHA，arbitration receipt 同时绑定 primary + second SHA；三方身份字段按上述规则两两互异即本阶段的**LOCAL_ONLY 三方身份声明与内容绑定**。它**不具备密码学签名或独立身份认证能力**（任何人都能在本地填写任意身份字符串），仅在记录层面固定"谁声称复核了什么"。远端受保护 tag 与真正的密码学签名/独立身份认证仍属正式门禁前置条件（§8.3/§10），不在本工具链范围。
 
 ### 12.4 CLI 严格解析
 
