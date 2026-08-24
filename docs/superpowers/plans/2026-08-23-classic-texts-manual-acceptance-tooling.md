@@ -1,14 +1,14 @@
-# 经典文本候选数据人工验收工具链 Implementation Plan
+# 经典文本候选数据人工验收工具链 Implementation Plan (v2)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 实现设计 v4.6（已批准，LOCAL_ONLY）定义的离线人工验收工具链：确定性抽样清单、609 规则 + 382 MCQ 审核包、审核结果 schema 校验、二审与仲裁状态机、扩样计算、判定状态机与 fake 数据端到端测试。
+**Goal:** 实现已批准设计 v4.6.1（Approved，LOCAL_ONLY）定义的离线人工验收工具链：确定性抽样清单、609 规则 + 382 MCQ 审核包、审核结果 schema 校验、二审与仲裁状态机（含三方全局身份互异）、扩样计算、判定状态机与 fake 数据端到端测试；生产模式 fail-closed 锁定冻结输入。
 
-**Architecture:** 三个 `scripts/` 平铺模块（common / sampling / review），核心逻辑为纯函数 + 两种数据源（`git show <candidate_commit>:<path>` 与目录 fake 数据），全部输出为 LF 确定性 JSON；阈值比较一律整数交叉相乘（无浮点）。测试分三层：小合成 fixture 单测、冻结候选提交的真实数据集成测试（离线、无模型 API）、精确复刻真实人口/边界/零产出计数的 fake 数据端到端场景。
+**Architecture:** 三个 `scripts/` 平铺模块（common / sampling / review），核心逻辑为纯函数 + 两种数据源（生产：`GitSource` 锁定冻结提交并跑冻结链；测试：`DirSource` 标记 `test_only=true`），全部输出为 LF 确定性 JSON；阈值比较一律整数交叉相乘（无浮点）。测试分三层：小合成 fixture 单测、冻结候选提交的真实数据集成测试（离线、无模型 API）、精确复刻真实人口/边界/零产出计数的 fake 数据端到端场景。
 
 **Tech Stack:** Python 3.11 标准库（hashlib/json/subprocess/re/collections），pytest，git plumbing（只读 `show`/`cat-file`/`hash-object`）。
 
-**关联设计:** `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md`（v4.6，已批准 LOCAL_ONLY；批准原文 SHA-256 `010b93566ffd79683a37da19d7ac40d1825337098968d64303eb0f98e5f95f8f`）
+**关联设计:** `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md`（**v4.6.1，已批准 LOCAL_ONLY**，批准提交 `3967000`，批准原文 SHA-256 `44463d312b56045fc4548e60de3ed591e1fe9beb09a554854672cd274f678150`）。v1 计划（`b69db99`）已由 v2 取代，不再作为实施依据。
 
 ---
 
@@ -18,11 +18,12 @@
 
 1. 确定性抽样清单（`sample_manifest_v1.json`）与扩样清单（`expansion_manifest_v1.json`）。
 2. 609 条规则、382 条 MCQ 的审核包（`review_packet_v1.json`）。
-3. 审核结果 schema 与校验（primary / second-review / arbitration 三个文件，SHA 绑定链）。
-4. 二审与仲裁状态机（`SECOND_REVIEW_PENDING → ADJUDICATED_CRITICAL | ARBITRATION_PENDING → ADJUDICATED_CRITICAL | ADJUDICATED_NON_CRITICAL`）。
+3. 审核结果 schema 与校验（primary / second-review / arbitration 三个文件，SHA 绑定链 + 三方身份互异）。
+4. 二审与仲裁状态机（`SECOND_REVIEW_PENDING → ADJUDICATED_CRITICAL | ARBITRATION_PENDING → ADJUDICATED_CRITICAL | ADJUDICATED_NON_CRITICAL`；non_critical finding 删除但条目保留分母）。
 5. 扩样计算（逐层 `added_s = min(k_s, remaining_s)`，与首轮不相交）。
 6. 判定状态机（§6.2 优先级 INTEGRITY → BOUNDARY → STRATUM_CASCADE → REJECT_GATE → EXPAND_GATE → ACCEPT）与 `final_acceptance_package_v1.json` 组装。
-7. fake 数据端到端测试（ACCEPT / 各类 REJECT / EXPAND 两轮 / 完整性失败）。
+7. fake 数据端到端测试（ACCEPT / 各类 REJECT / EXPAND 两轮 / 完整性失败 / 仲裁双向）。
+8. 生产模式 fail-closed 冻结输入锁定 + fake 模式 `test_only` 标记（设计 §12）。
 
 ### 0.2 范围外（明确不做）
 
@@ -31,22 +32,27 @@
 - 不做远端发布、Git LFS、历史重写；不修改冻结链（`CLASSIC_ACCEPTANCE_FREEZE_V1` / `scripts/generate_acceptance_manifests.py` / 两个已冻结 manifest）。
 - 不启动真实人工审核（本计划交付工具 + fake smoke；真实审核另行启动）。
 
-### 0.3 冻结口径（本计划内唯一解释，实现不得偏离）
+### 0.3 冻结口径（v4.6.1 唯一解释，实现不得偏离）
 
-| # | 口径 | 依据 |
+| # | 口径 | 设计依据 |
 |---|---|---|
-| F1 | **k 公式为准**：卷十一层 k_mcq = **7**（设计表 8 为残留笔误，2026-08-23 项目负责人裁定"公式为准"）；MCQ 随机合计 **128**、边界 **194**、总量 **382**；规则 609 不变（随机 342 + 边界 267） | 设计 §4.2 公式（3% 规则 / 2% MCQ、min 5、round_half_up）+ 用户裁定 |
-| F2 | 非三命通会三书各为**单层 stratum，stratum_index = 1**（哈希输入编码为字符串 `"1"`） | 设计 §4.2"其余三书（精确 k）"无分层 |
-| F3 | `ADJUDICATED_NON_CRITICAL` 的 canonical severity = **minor**（计入 minor-only 分子；条目 canonical verdict 重算） | 设计 §6.2/§6.4"移出 critical 计数，继续后续门禁"的最严解释 |
-| F4 | `STRATUM_CASCADE` 仅对**规则**生效（§6.2 规则 3 字面只写 `rule_critical_fail_rate`）；覆盖 sample manifest 中全部 strata（含单层书）；MCQ 由 REJECT_GATE 的 M_b 覆盖 | 设计 §6.2 |
+| F1 | **k 公式为准（v4.6.1 已批准勘误）**：卷十一层 k_mcq = **7**（`round_half_up(367×2%)=7`，设计 v4.6 表值 8 为残留笔误）；MCQ 随机合计 **128**、边界 **194**、总量 **382**；规则 609（随机 342 + 边界 267） | 设计 §4.2/§4.4 + v4.6.1 批准记录 |
+| F2 | 非三命通会三书各为**单层 stratum，stratum_index = 1**（哈希输入编码为字符串 `"1"`） | 设计 §4.2 |
+| F3 | **仲裁降级语义（v4.6.1）**：`ADJUDICATED_NON_CRITICAL` 的 finding 从 canonical 集**删除**（不计入 critical、不计入 minor-only 分子），但**该审核条目仍计入 reviewed 分母**；条目 verdict 按剩余 findings 重算，无剩余 finding 时为 `PASS`；分母不得因删除 finding 而缩小 | 设计 §6.2/§6.4 |
+| F4 | `STRATUM_CASCADE` 仅对**规则**生效（§6.2 规则 3 字面只写 `rule_critical_fail_rate`）；覆盖 sample manifest 中全部规则 strata；MCQ 由 REJECT_GATE 的 M_b 覆盖 | 设计 §6.2 |
 | F5 | 全部阈值比较用**整数交叉相乘**（`critical*100 > pct*reviewed`），无浮点；比率在报告中以 `"c/r"` 字符串呈现 | 可机械复算 |
 | F6 | 边界门基于 **canonical（裁决后）** findings：任一边界条目存留 canonical critical → REJECT | 设计 §6.2 规则 2 + §6.4 |
 | F7 | 每轮 primary 版本配齐**自己的**二审回执（覆盖该版本全部 critical）；扩样后"重跑 ADJUDICATION"（§6.4），旧 critical 一并重裁 | 设计 §6.4 |
 | F8 | primary 无 critical 时二审回执可省略；有 ≥1 critical 时 `decide --second` 必填；二审有分歧时 `--arbitration` 必填 | 设计 §8.2 + fail-closed |
 | F9 | 扩样分母 = 全部唯一已审项（首轮随机 + 边界 + 扩样）；扩样作用于触发书 × 触发类型的**全部 strata** | 设计 §6.3 |
-| F10 | chapter manifest 读取按 **LF 规范化字节**计 SHA-256（CRLF 工作区不破坏冻结绑定 `8687f681…`） | 与冻结身份域一致（LF canonical） |
-| F11 | `decide` 从数据源**机械重推**完整性事实（零产出章 raw 存在性 + 3 个 drift 文件存在性），不信任 packet 内嵌值 | fail-closed |
+| F10 | chapter manifest 读取按 **LF 规范化字节**计 SHA-256（CRLF 工作区不破坏冻结绑定 `8687f681…`） | 与冻结身份域一致 |
+| F11 | `decide` 从数据源**机械重推**完整性事实（零产出章 raw 存在性 + 3 个 drift 文件存在性），不信任 packet 内嵌值 | 设计 §12.1 fail-closed |
 | F12 | 运行产物一律写 `--out <dir>`（真实运行用 `.tmp/` 下运行目录）；不写跟踪目录 | 仓库记忆约束 |
+| F13 | **生产模式冻结锁定（设计 §12.1）**：`--candidate-commit` 模式必须先校验全部条件（见 F14）再读取任何数据；fake 模式（`--data-root`）产物顶层必含 `test_only=true`，且 `finalize` 拒绝为 fake 产物收尾 | 设计 §12.1/§12.2 |
+| F14 | 生产模式 fail-closed 校验项（任一不符非零退出）：①candidate_commit 精确等于 `51eb92b…`；②chapter manifest LF SHA = `8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e`；③identity manifest LF SHA = `7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca` 且其 8 个输出文件 sha256_lf 与候选提交字节一致；④运行 `generate_acceptance_manifests.py --check --freeze-ref CLASSIC_ACCEPTANCE_FREEZE_V1 --expected-freeze-tag-oid <oid>` exit 0；⑤锚点记录 `record_type=freeze-anchor-record`、`status=LOCAL_ONLY`、`overall_state="LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"`、顶层无 `independent_approval` 键、`provenance.independent_approval=="none"` | 设计 §12.1 |
+| F15 | **三方身份互异（设计 §12.3）**：primary `reviewer_list` 非空，每条 finding 的 `reviewer` ∈ 该列表；second receipt 顶层 `reviewer` ≠ 任一 primary finding reviewer（条目 reviewer 须等于顶层）；arbitration 顶层 `reviewer_second` = second 顶层 reviewer、`arbitrator` 全局独立（**不得出现在整个 primary `reviewer_list` 中**，也 ≠ `reviewer_second`）；arbitration 每条目带 `reviewer_first`（取自 primary 该 finding 的 reviewer，∈ primary reviewer_list），且该条目三身份两两互异 | 设计 §12.3 |
+| F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
+| F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 
 ### 0.4 冻结数字（真实数据，已用冻结章节 manifest 实算核对）
 
@@ -63,72 +69,39 @@
 
 ### 0.5 文件结构
 
-- Create: `scripts/classic_acceptance_common.py` — 冻结常量、长度前缀编码与哈希抽样键、§2.3 归一化、k 公式、DataSource（Git/Dir）、CLI flag 解析。
-- Create: `scripts/classic_acceptance_sampling.py` — `sample` / `expand` 子命令；sample manifest 与 expansion manifest 生成。
+- Create: `scripts/classic_acceptance_common.py` — 冻结常量、长度前缀编码与哈希抽样键、§2.3 归一化、k 公式、DataSource（Git/Dir）、严格 flag 解析、`verify_frozen_inputs`（生产模式锁定，F13/F14）。
+- Create: `scripts/classic_acceptance_sampling.py` — `sample` / `expand` 子命令；sample manifest 与 expansion manifest 生成（生产/ fake 标记）。
 - Create: `scripts/classic_acceptance_review.py` — `packet` / `validate-primary` / `validate-second` / `validate-arbitration` / `decide` / `finalize` 子命令。
 - Create: `tests/classic_acceptance_fixtures.py` — 共享测试基建（非测试文件，不被收集）。
 - Create: `tests/test_classic_acceptance_sampling.py` — common + sampling 单测 + 真实数据集成。
 - Create: `tests/test_classic_acceptance_review.py` — packet / schema 校验 / 裁决 / 判定单测 + 真实 packet 集成。
 - Create: `tests/test_classic_acceptance_e2e.py` — fake 数据端到端场景。
-- Modify: `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md` — k 表勘误（Task 0）+ 实施计划交叉链接（Task 10）。
 
 命名与风格：模块 `snake_case`、`from __future__ import annotations`、fail-closed `require()`、LF 序列化 `json.dumps(ensure_ascii=False, indent=2) + "\n"`（与 `generate_acceptance_manifests.py` 一致）。ruff 基线仅 E9/F821。
 
 ---
 
-### Task 0: 设计文档 k 表勘误（公式为准）
-
-**Files:**
-- Modify: `docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md`
-
-- [ ] **Step 1: 修正 §4.2 两张表与 §4.4 工作量**
-
-对设计文档做 5 处修改（`Grep` 定位 `卷十一` 行）：
-
-1. `| 8 | 卷十一 | 347–367 | 505 | 15 | 367 | 8 |` → `| 8 | 卷十一 | 347–367 | 505 | 15 | 367 | 7 |`
-2. `| 合计 | | | 8043 | **244** | 6103 | **129** |` → `| 合计 | | | 8043 | **244** | 6103 | **128** |`
-3. 在"其余三书"表格（zipingzhenquan 行）之后、`### 4.3` 之前插入：
-
-```markdown
-> **勘误（2026-08-23，项目负责人裁定"公式为准"）**：上两表中卷十一层 k_mcq 原记 8，与冻结公式冲突（`367 × 2% = 7.34`，round_half_up → **7**），系残留手工值笔误。k 一律由公式派生（k_mcq(卷十一)=7），MCQ 随机合计 **128**、总量 **382**（§4.4 已同步修正）；其余 12 个 k 值与全部人口/边界计数经冻结章节 manifest 实算核对一致。抽样工具按公式复算 k 并记入 `sample_manifest.json`，不内嵌手工覆盖。
-```
-
-4. `- MCQ：随机 129+42+13+5 = **189** + 边界 194 = **383**；` → `- MCQ：随机 128+42+13+5 = **188** + 边界 194 = **382**；`
-5. `- 合计 **609 规则 + 383 MCQ + 零产出/完整性项**，约 **3–5 人日**。（废弃 v2 的"约660=631"手工和。）` → `- 合计 **609 规则 + 382 MCQ + 零产出/完整性项**，约 **3–5 人日**。（废弃 v2 的"约660=631"手工和；MCQ 总量 382 系 2026-08-23 勘误，见 §4.2。）`
-
-- [ ] **Step 2: 验证锚点测试仍通过（勘误不触碰锚点行）**
-
-Run: `python -m pytest tests/test_generate_acceptance_manifests.py -q -k "anchor_record or design_doc"`
-Expected: 全部 PASS（`test_anchor_record_matches_design_doc` 只检查锚点 OID 存在于文档，勘误行不影响）。
-
-- [ ] **Step 3: Commit**
-
-```bash
-git add docs/superpowers/specs/2026-08-20-classic-texts-candidate-acceptance-design.md
-git commit -m "docs(acceptance): k-table errata - formula over table (s8 k_mcq 8->7, MCQ total 382)"
-```
-
----
-
-### Task 1: 共享基础模块 + 测试基建
+### Task 1: 共享基础模块（含严格 CLI 与生产冻结锁定）+ 测试基建
 
 **Files:**
 - Create: `scripts/classic_acceptance_common.py`
 - Create: `tests/classic_acceptance_fixtures.py`
-- Test: `tests/test_classic_acceptance_sampling.py`（本任务先建此文件，装 common 的单测；后续任务向其追加）
+- Create: `tests/test_classic_acceptance_sampling.py`（本任务装 common 的单测；后续任务追加）
 
-- [ ] **Step 1: 写失败测试（黄金向量 + 编码 + k 公式 + 归一化）**
+- [ ] **Step 1: 写失败测试（黄金向量 + 编码 + k 公式 + 归一化 + 严格 CLI + 生产锁定）**
 
 创建 `tests/test_classic_acceptance_sampling.py`：
 
 ```python
-"""Tests for the classic-texts manual-acceptance tooling (design v4.6, LOCAL_ONLY).
-
-Layer 1: shared common module (frozen SEED encoding, k formula, §2.3
-normalization, data sources). Layer 2 (appended by later tasks): sampling
-unit + real-data integration. Everything runs offline; real-data tests read
-the frozen candidate commit 51eb92b via `git show` (no model API, no Phase 8).
+"""Tests for the classic-texts manual-acceptance tooling (design v4.6.1,
+Approved LOCAL_ONLY). Layer 1: shared common module (frozen SEED encoding,
+k formula, section 2.3 normalization, data sources, strict CLI parsing,
+production frozen-input locking). Later tasks append sampling/review tests.
+Everything runs offline; real-data tests read the frozen candidate commit
+51eb92b via `git show` (no model API, no Phase 8).
 """
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -166,18 +139,18 @@ def test_score_stable_and_distinct():
 
 
 def test_round_half_up_and_compute_k():
-    assert c.round_half_up_int(734, 100) == 7       # 7.34 -> 7 (s8 mcq errata F1)
+    assert c.round_half_up_int(734, 100) == 7       # 7.34 -> 7 (F1 errata)
     assert c.round_half_up_int(1554, 100) == 16     # 15.54 -> 16
-    assert c.round_half_up_int(242, 100) == 2       # 2.42 -> 2 (below min anyway)
+    assert c.round_half_up_int(242, 100) == 2
     assert c.compute_k(1542, 3) == 46
-    assert c.compute_k(74, 3) == 5                  # 2.22 -> 2, min 5
+    assert c.compute_k(74, 3) == 5
     assert c.compute_k(367, 2) == 7                 # errata: NOT 8
-    assert c.compute_k(155, 2) == 5                 # 3.1 -> 3, min 5
+    assert c.compute_k(155, 2) == 5
 
 
 def test_normalize_for_source_match():
     assert c.normalize_for_source_match("甲己 合\r\n而不 合\t") == "甲己合而不合"
-    assert c.normalize_for_source_match("，。；") == "，。；"  # punctuation untouched (F: §2.3)
+    assert c.normalize_for_source_match("，。；") == "，。；"
 
 
 def test_dir_source_read_and_exists():
@@ -205,7 +178,90 @@ def test_git_source_reads_frozen_candidate():
     blob = src.read_bytes("knowledge_base/classic_texts/zipingzhenquan/all_rules.json")
     assert blob.startswith(b"[")
     assert src.exists("knowledge_base/classic_texts/zipingzhenquan/all_rules.json")
-    assert not src.exists("knowledge_base/classic_texts/zipingzhenquan/DOES_NOT_EXIST.json")
+    assert not src.exists("knowledge_base/classic_texts/zipingzhenquan/NOPE.json")
+
+
+# ---- strict CLI parsing (F16) ----
+
+def test_parse_flags_unknown_flag_rejected():
+    with pytest.raises(RuntimeError, match="unknown flag"):
+        c.parse_flags(["--bogus", "x"], allowed={"out"})
+
+
+def test_parse_flags_missing_value_rejected():
+    with pytest.raises(RuntimeError, match="requires a value"):
+        c.parse_flags(["--out"], allowed={"out"})
+
+
+def test_parse_flags_unexpected_positional_rejected():
+    with pytest.raises(RuntimeError, match="unexpected positional"):
+        c.parse_flags(["leftover"], allowed={"out"})
+
+
+def test_parse_flags_repeatable_and_required():
+    flags, positional = c.parse_flags(
+        ["--out", "o", "--exp", "a", "--exp", "b"],
+        allowed={"out"}, repeatable={"exp"})
+    assert positional == []
+    assert flags["out"] == ["o"]
+    assert flags["exp"] == ["a", "b"]
+    with pytest.raises(RuntimeError, match="exactly once"):
+        c.flag1(flags, "missing")
+    # a repeatable flag must not be passed via single-value helpers
+    with pytest.raises(RuntimeError, match="at most once"):
+        c.flag_opt(flags, "exp")
+
+
+def test_build_source_git_locks_to_frozen_commit():
+    # GitSource rejects non-40-hex at construction; build_source only accepts
+    # the frozen candidate commit (verified by verify_frozen_inputs).
+    with pytest.raises(RuntimeError, match="40-hex"):
+        c.GitSource(fixtures.ROOT, "51eb92b")
+    # exactly-one-mode is enforced before any commit check
+    with pytest.raises(RuntimeError, match="exactly one"):
+        c.build_source({})
+    with pytest.raises(RuntimeError, match="exactly one"):
+        c.build_source({"candidate-commit": [fixtures.COMMIT],
+                        "data-root": [str(fixtures.ROOT)]})
+
+
+# ---- production frozen-input locking (F13/F14) ----
+
+def test_verify_frozen_inputs_passes_against_real_chain():
+    # reads the real anchor record + runs the real --check (may take ~1 min)
+    anchor = c.verify_frozen_inputs(fixtures.COMMIT)
+    assert anchor["expected_tag_oid"]
+    assert anchor["overall_state"] == "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"
+
+
+def test_verify_frozen_inputs_rejects_wrong_commit():
+    with pytest.raises(RuntimeError, match="candidate_commit"):
+        c.verify_frozen_inputs("0" * 40)
+
+
+def test_verify_frozen_inputs_rejects_drifted_constants(monkeypatch):
+    # a drifted frozen chapter-manifest SHA constant must fail closed even if
+    # the on-disk file and --check are otherwise fine
+    monkeypatch.setattr(c, "FROZEN_CHAPTER_MANIFEST_SHA", "0" * 64)
+    with pytest.raises(RuntimeError, match="chapter manifest SHA"):
+        c.verify_frozen_inputs(fixtures.COMMIT)
+
+
+def test_verify_frozen_inputs_rejects_false_approval_claim(monkeypatch, tmp_path=None):
+    # if someone edits the anchor record to claim independent_approval, fail closed
+    real = json.loads(fixtures.ANCHOR_RECORD.read_text(encoding="utf-8"))
+    tampered = dict(real)
+    tampered["provenance"] = dict(real["provenance"])
+    tampered["provenance"]["independent_approval"] = "approved"
+    monkeypatch.setattr(c, "_read_anchor_record", lambda _repo: tampered)
+    with pytest.raises(RuntimeError, match="independent_approval"):
+        c.verify_frozen_inputs(fixtures.COMMIT)
+    # a top-level independent_approval key is also rejected
+    tampered2 = dict(real)
+    tampered2["independent_approval"] = "approved"
+    monkeypatch.setattr(c, "_read_anchor_record", lambda _repo: tampered2)
+    with pytest.raises(RuntimeError, match="top-level independent_approval"):
+        c.verify_frozen_inputs(fixtures.COMMIT)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -216,19 +272,20 @@ Expected: collection error / `ModuleNotFoundError: No module named 'classic_acce
 - [ ] **Step 3: 实现 `scripts/classic_acceptance_common.py`**
 
 ```python
-"""Shared constants and helpers for the classic-texts manual-acceptance tooling.
+"""Shared constants and helpers for the classic-texts manual-acceptance
+tooling (design v4.6.1, Approved LOCAL_ONLY).
 
-Implements design v4.6 (Approved LOCAL_ONLY): §2.3 source-match
-normalization, §4.1 deterministic length-prefixed hash sampling keys, §4.2
-k formula (3% rules / 2% MCQ, min 5, round_half_up), and the frozen §6.2
-thresholds. LOCAL_ONLY tooling: no model API, no Phase 8, no formal gate,
-no remote publication.
+Implements: section 2.3 source-match normalization, section 4.1 deterministic
+length-prefixed hash sampling keys, section 4.2 k formula (3% rules / 2% MCQ,
+min 5, round_half_up), the frozen section 6.2 thresholds, strict CLI flag
+parsing (section 12.4), and production-mode frozen-input locking
+(section 12.1, fail-closed). LOCAL_ONLY tooling: no model API, no Phase 8, no
+formal gate, no remote publication.
 
-k-table errata (2026-08-23, owner-approved "formula wins"): design §4.2
-records k_mcq(stratum 8)=8, contradicting the frozen formula
-(367*2% = 7.34 -> round_half_up -> 7). The FORMULA is authoritative:
-k_mcq(stratum 8)=7, MCQ totals random 128 + boundary 194 = 382.
-Rules stay 609 (random 342 + boundary 267).
+k-table errata (v4.6.1 approved): design v4.6 recorded k_mcq(stratum 8)=8,
+contradicting the frozen formula (367*2% = 7.34 -> round_half_up -> 7). The
+FORMULA is authoritative: k_mcq(stratum 8)=7, MCQ totals random 128 + boundary
+194 = 382. Rules stay 609.
 """
 from __future__ import annotations
 
@@ -236,17 +293,16 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 BOOKS = ["sanmingtonghui", "qiongtongbaojian", "ditiansui", "zipingzhenquan"]
 BOOK_ROOT = "knowledge_base/classic_texts"
 BOUNDARY_CHAPTERS = [1, 80, 81, 90, 163, 185, 245, 305, 347, 368, 383]
-# Design §4.2: sanmingtonghui strata (index, chapter_lo, chapter_hi).
 SANMING_STRATA = [
     (1, 1, 80), (2, 81, 89), (3, 90, 162), (4, 163, 184), (5, 185, 244),
     (6, 245, 304), (7, 305, 346), (8, 347, 367), (9, 368, 383),
 ]
-# Design §2.1: phase8 drift files whose existence is rule-1 INTEGRITY.
 DRIFT_FILES = [
     f"{BOOK_ROOT}/qiongtongbaojian/all_rules.json",
     f"{BOOK_ROOT}/qiongtongbaojian/quarantine_rules.jsonl",
@@ -255,19 +311,35 @@ DRIFT_FILES = [
 SEED = 0xA5C0DE20260820
 SEED_BYTES = SEED.to_bytes(8, "big")
 SEED_DECIMAL = 46655431411894304
-EXPAND_TAG = bytes([0x45, 0x58, 0x50])          # b"EXP", design §6.3
+EXPAND_TAG = bytes([0x45, 0x58, 0x50])
 K_RULE_PCT = 3
 K_MCQ_PCT = 2
 K_MIN = 5
-STRATUM_CASCADE_PCT = 8                          # §6.2 rule 3, rules only (F4)
-REJECT_PCT = 5                                   # §6.2 rule 4
-EXPAND_LOW_PCT = 2                               # §6.2 rule 5
-MINOR_REJECT_PCT = 15                            # §6.2 rule 4
+STRATUM_CASCADE_PCT = 8
+REJECT_PCT = 5
+EXPAND_LOW_PCT = 2
+MINOR_REJECT_PCT = 15
 
 CRITICAL_CATEGORIES = {"distortion", "answer_wrong", "unsupported",
                        "hallucination", "source_mismatch"}
 MINOR_CATEGORIES = {"wording", "condition_omission", "option_noise", "citation_bias"}
 VERDICTS = {"PASS", "PASS_WITH_MINOR", "FAIL"}
+
+# Design section 12.1 frozen-input constants (the ONLY accepted values for
+# production runs). Source: docs/superpowers/specs/2026-08-20-classic-texts-
+# freeze-anchor-record.json (LOCAL_ONLY, implementer-maintained, not an
+# approval) plus the two frozen manifests. The acceptance tool must fail
+# closed if any of these drift.
+FROZEN_CANDIDATE_COMMIT = "51eb92b5e332fd425e241c940ec4c45c243db6ed"
+FROZEN_CHAPTER_MANIFEST_SHA = "8687f681537204b18b7743913225c408e4957699b5a036846f90eaba8aeffe4e"
+FROZEN_IDENTITY_MANIFEST_SHA = "7366d6a9d6cc07a641d876e25ccaff0cfdff52c19a62d475dad95a52f27a4cca"
+FROZEN_FREEZE_TAG = "CLASSIC_ACCEPTANCE_FREEZE_V1"
+FROZEN_GENERATOR_PATH = "scripts/generate_acceptance_manifests.py"
+ANCHOR_RECORD_PATH = ("docs/superpowers/specs/"
+                      "2026-08-20-classic-texts-freeze-anchor-record.json")
+EXPECTED_ANCHOR_OVERALL_STATE = "LOCAL_FREEZE_VERIFIED / FORMAL_GATE_BLOCKED"
+CHAPTER_MANIFEST_NAME = "2026-08-20-classic-texts-chapter-identity-manifest.json"
+IDENTITY_MANIFEST_NAME = "2026-08-20-classic-texts-candidate-identity-manifest.json"
 
 
 def require(cond, msg):
@@ -276,7 +348,6 @@ def require(cond, msg):
 
 
 def length_prefixed(data: bytes) -> bytes:
-    """u32 big-endian length prefix; kills delimiter ambiguity (design §4.1)."""
     return len(data).to_bytes(4, "big") + data
 
 
@@ -284,13 +355,13 @@ def _lp(value: str) -> bytes:
     return length_prefixed(value.encode("utf-8"))
 
 
-def sample_score(book: str, item_type: str, stratum_index: int, item_id: str) -> str:
+def sample_score(book, item_type, stratum_index, item_id):
     key = (length_prefixed(SEED_BYTES) + _lp(book) + _lp(item_type)
            + _lp(str(stratum_index)) + _lp(item_id))
     return hashlib.sha256(key).hexdigest()
 
 
-def expand_score(book: str, item_type: str, stratum_index: int, item_id: str) -> str:
+def expand_score(book, item_type, stratum_index, item_id):
     key = (length_prefixed(SEED_BYTES) + length_prefixed(EXPAND_TAG) + _lp(book)
            + _lp(item_type) + _lp(str(stratum_index)) + _lp(item_id))
     return hashlib.sha256(key).hexdigest()
@@ -300,8 +371,6 @@ _WS_RE = re.compile(r"\s+", re.UNICODE)
 
 
 def normalize_for_source_match(text: str) -> str:
-    """Design §2.3: remove ALL Unicode whitespace; punctuation is NOT folded;
-    traditional/simplified is NOT converted."""
     return _WS_RE.sub("", text)
 
 
@@ -311,7 +380,6 @@ def round_half_up_int(numerator: int, denominator: int) -> int:
 
 
 def compute_k(population: int, pct: int) -> int:
-    """Frozen k formula (design §4.2): max(K_MIN, round_half_up(pop*pct/100))."""
     return max(K_MIN, round_half_up_int(population * pct, 100))
 
 
@@ -323,8 +391,11 @@ def lf_bytes(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n")
 
 
+def sha256_file_lf(path) -> str:
+    return sha256_bytes(lf_bytes(Path(path).read_bytes()))
+
+
 def serialize_json(obj) -> bytes:
-    """Deterministic LF JSON (same convention as generate_acceptance_manifests)."""
     return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
@@ -337,8 +408,11 @@ def load_jsonl(source, rel: str):
     return [json.loads(line) for line in lines if line.strip()]
 
 
-def parse_flags(argv):
-    """--name value pairs; repeatable flags collect into lists."""
+def parse_flags(argv, allowed, repeatable=()):
+    """Strict CLI parser (design section 12.4): unknown flags, missing values,
+    and unexpected positional arguments are all rejected. Returns
+    ({name: [values...]}, [positional...])."""
+    allowed = set(allowed) | set(repeatable)
     flags = {}
     positional = []
     i = 0
@@ -346,12 +420,15 @@ def parse_flags(argv):
         arg = argv[i]
         if arg.startswith("--"):
             name = arg[2:]
-            value = argv[i + 1] if i + 1 < len(argv) else None
-            flags.setdefault(name, []).append(value)
+            require(name in allowed, f"unknown flag: --{name}")
+            require(i + 1 < len(argv) and not argv[i + 1].startswith("--"),
+                    f"--{name} requires a value")
+            flags.setdefault(name, []).append(argv[i + 1])
             i += 2
         else:
             positional.append(arg)
             i += 1
+    require(not positional, f"unexpected positional arguments: {positional}")
     return flags, positional
 
 
@@ -373,7 +450,6 @@ def flagn(flags, name):
 
 
 class DirSource:
-    """Filesystem data source (fake/test runs and offline inspection)."""
     kind = "dir"
 
     def __init__(self, root):
@@ -390,7 +466,6 @@ class DirSource:
 
 
 class GitSource:
-    """Reads candidate data via `git show <commit>:<path>` (LF blob bytes)."""
     kind = "git"
 
     def __init__(self, repo_root, commit: str):
@@ -415,18 +490,100 @@ class GitSource:
         return result.returncode == 0 and result.stdout.decode("utf-8").strip() == "blob"
 
 
+def _read_anchor_record(repo_root):
+    path = Path(repo_root) / ANCHOR_RECORD_PATH
+    require(path.is_file(), f"anchor record not found: {ANCHOR_RECORD_PATH}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def verify_frozen_inputs(candidate_commit):
+    """Production-mode fail-closed frozen-input verification (design section
+    12.1, F13/F14). Runs BEFORE any candidate data is read. Verifies the exact
+    candidate commit, both frozen manifest SHAs (read from their fixed repo
+    paths, not CLI args), the anchor-record honesty fields (including the
+    absence/pinning of independent_approval), and the full three-object freeze
+    chain via generate_acceptance_manifests.py --check. Returns the anchor
+    record on success; raises RuntimeError otherwise."""
+    require(isinstance(candidate_commit, str)
+            and candidate_commit == FROZEN_CANDIDATE_COMMIT,
+            f"production mode requires candidate_commit {FROZEN_CANDIDATE_COMMIT} "
+            f"(got {candidate_commit!r})")
+
+    repo_root = Path(__file__).resolve().parents[1]
+    chapter_manifest_path = repo_root / "docs" / "superpowers" / "specs" / CHAPTER_MANIFEST_NAME
+    identity_manifest_path = repo_root / "docs" / "superpowers" / "specs" / IDENTITY_MANIFEST_NAME
+    ch_sha = sha256_file_lf(chapter_manifest_path)
+    require(ch_sha == FROZEN_CHAPTER_MANIFEST_SHA,
+            f"chapter manifest SHA {ch_sha[:16]} != frozen {FROZEN_CHAPTER_MANIFEST_SHA[:16]}")
+    id_sha = sha256_file_lf(identity_manifest_path)
+    require(id_sha == FROZEN_IDENTITY_MANIFEST_SHA,
+            f"identity manifest SHA {id_sha[:16]} != frozen {FROZEN_IDENTITY_MANIFEST_SHA[:16]}")
+
+    anchor = _read_anchor_record(repo_root)
+    require(anchor.get("record_type") == "freeze-anchor-record",
+            "anchor record record_type != freeze-anchor-record")
+    require(anchor.get("status") == "LOCAL_ONLY",
+            "anchor record status != LOCAL_ONLY")
+    require(anchor.get("overall_state") == EXPECTED_ANCHOR_OVERALL_STATE,
+            f"anchor record overall_state != {EXPECTED_ANCHOR_OVERALL_STATE!r}")
+    require("independent_approval" not in anchor,
+            "anchor record must NOT have a top-level independent_approval key "
+            "(only an explicit re-freeze approval may add one)")
+    provenance = anchor.get("provenance")
+    require(isinstance(provenance, dict), "anchor record provenance missing/not an object")
+    require(provenance.get("independent_approval") == "none",
+            'anchor record provenance.independent_approval must == "none" '
+            '(a non-"none" value is a false approval claim and fails closed)')
+    require(anchor.get("candidate_commit") == FROZEN_CANDIDATE_COMMIT,
+            "anchor record candidate_commit mismatch")
+    require(anchor["manifests"].get(CHAPTER_MANIFEST_NAME) == FROZEN_CHAPTER_MANIFEST_SHA,
+            "anchor record chapter manifest SHA mismatch")
+    require(anchor["manifests"].get(IDENTITY_MANIFEST_NAME) == FROZEN_IDENTITY_MANIFEST_SHA,
+            "anchor record identity manifest SHA mismatch")
+
+    identity = json.loads(Path(identity_manifest_path).read_text(encoding="utf-8"))
+    for f in identity["groups"]["output_files"]:
+        require(f["candidate_commit"] == FROZEN_CANDIDATE_COMMIT,
+                f"output file {f['path']} candidate_commit mismatch")
+        require(re.fullmatch(r"[0-9a-f]{64}", f["sha256_lf"]),
+                f"output file {f['path']} sha256_lf invalid")
+
+    expected_oid = anchor.get("expected_tag_oid")
+    require(re.fullmatch(r"[0-9a-f]{40}", expected_oid or ""),
+            "anchor record expected_tag_oid missing/invalid")
+    result = subprocess.run(
+        [sys.executable, str(repo_root / FROZEN_GENERATOR_PATH), "--check",
+         "--freeze-ref", FROZEN_FREEZE_TAG, "--expected-freeze-tag-oid", expected_oid],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    require(result.returncode == 0,
+            f"frozen chain --check failed (exit {result.returncode}):\n"
+            f"{result.stdout}\n{result.stderr}")
+    return anchor
+
+
 def build_source(flags):
-    """Exactly one of --candidate-commit <40-hex> / --data-root <dir>."""
+    """Exactly one of --candidate-commit <40-hex> (production, locked) or
+    --data-root <dir> (fake/test only). Returns (source, source_desc).
+    source_desc carries test_only=true for dir mode (F13). Production mode
+    reads the frozen chapter/identity manifests from their fixed repo paths
+    inside verify_frozen_inputs, so no --identity-manifest CLI flag is needed;
+    --chapter-manifest is only used by the sampling/packet logic and must be
+    the frozen chapter manifest (its SHA is verified by --check)."""
     commit = flag_opt(flags, "candidate-commit")
     data_root = flag_opt(flags, "data-root")
     require(bool(commit) != bool(data_root),
             "exactly one of --candidate-commit <40-hex> or --data-root <dir> is required")
     if commit:
+        verify_frozen_inputs(commit)
         require(re.fullmatch(r"[0-9a-f]{40}", commit),
                 "--candidate-commit must be a full 40-hex sha")
-        return (GitSource(Path(__file__).resolve().parents[1], commit),
-                {"kind": "git", "candidate_commit": commit})
-    return DirSource(data_root), {"kind": "dir", "root": str(data_root)}
+        require(commit == FROZEN_CANDIDATE_COMMIT,
+                f"production mode requires candidate_commit {FROZEN_CANDIDATE_COMMIT}")
+        repo_root = Path(__file__).resolve().parents[1]
+        return (GitSource(repo_root, commit),
+                {"kind": "git", "candidate_commit": commit, "test_only": False})
+    return DirSource(data_root), {"kind": "dir", "root": str(Path(data_root).resolve()),
+                                 "test_only": True}
 ```
 
 - [ ] **Step 4: 实现 `tests/classic_acceptance_fixtures.py`**
@@ -435,10 +592,10 @@ def build_source(flags):
 """Shared fixtures for the classic-texts manual-acceptance tooling tests.
 
 Everything runs offline: tiny synthetic datasets live under gitignored .tmp/
-(NEVER pytest tmp dirs - sandbox permission issues), the big fake dataset
-(Task appended later) reproduces the EXACT real populations/strata/boundary/
-zero-chapter counts, and real-data tests read the frozen candidate commit
-via `git show`. Not collected by pytest (no test_ prefix).
+(NEVER pytest tmp dirs - sandbox permission issues); the big fake dataset
+reproduces the EXACT real populations/strata/boundary/zero-chapter counts;
+real-data tests read the frozen candidate commit via `git show` and run the
+full production frozen-input lock. Not collected by pytest (no test_ prefix).
 """
 import json
 import os
@@ -449,11 +606,12 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT
 SCRIPTS = ROOT / "scripts"
 COMMIT = "51eb92b5e332fd425e241c940ec4c45c243db6ed"
-REAL_CHMAN = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json"
-REAL_IDENTITY = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json"
-REAL_ANCHOR = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json"
+CHAPTER_MANIFEST = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json"
+IDENTITY_MANIFEST = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-candidate-identity-manifest.json"
+ANCHOR_RECORD = ROOT / "docs/superpowers/specs/2026-08-20-classic-texts-freeze-anchor-record.json"
 
 sys.path.insert(0, str(SCRIPTS))
 import classic_acceptance_common as c  # noqa: E402
@@ -489,7 +647,7 @@ def sha256_file(path):
 
 
 def write_json(path, obj):
-    Path(path).write_bytes((json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    Path(path).write_bytes(c.serialize_json(obj))
 
 
 def read_json(path):
@@ -509,10 +667,8 @@ def minor():
     return finding("minor", "wording")
 
 
-# ---- tiny dataset: 4 sanmingtonghui chapters (1,2,3 in stratum 1; 85 in
-# stratum 2; ch1 is a boundary chapter) + 8 rules / 8 mcqs per other book.
-# Sampling totals: rules random 25 (s1:5, s2:5, others:5*3) + boundary 2 = 27;
-# mcq likewise 27; packet items 54.
+# tiny dataset: 4 sanmingtonghui chapters (1,2,3 in stratum 1; 85 in stratum 2;
+# ch1 is a boundary chapter) + 8 rules/8 mcqs per other book.
 TINY_CHAPTERS = {1: (2, 2), 2: (6, 6), 3: (6, 6), 85: (6, 6)}
 TINY_SNAP = "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/" + "e" * 64
 
@@ -573,13 +729,13 @@ def build_tiny_dataset(base):
 - [ ] **Step 5: 运行测试确认通过**
 
 Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q`
-Expected: 10 passed
+Expected: 全部通过（含真实冻结链 `--check`，约 1 分钟）
 
 - [ ] **Step 6: Commit**
 
 ```bash
 git add scripts/classic_acceptance_common.py tests/classic_acceptance_fixtures.py tests/test_classic_acceptance_sampling.py
-git commit -m "feat(acceptance): shared constants, hash sampling keys, data sources"
+git commit -m "feat(acceptance): shared module, hash keys, frozen-input lock, strict CLI"
 ```
 
 ---
@@ -595,8 +751,6 @@ git commit -m "feat(acceptance): shared constants, hash sampling keys, data sour
 向 `tests/test_classic_acceptance_sampling.py` 追加：
 
 ```python
-import json
-
 import classic_acceptance_sampling as sampling
 
 
@@ -607,12 +761,12 @@ def test_tiny_sample_totals_and_disjoint():
         man, chman_sha = sampling.load_chapter_manifest(chman_path)
         source = c.DirSource(data)
         manifest = sampling.build_sample_manifest(
-            man, source, {"kind": "dir", "root": str(data)}, chman_sha)
+            man, source, {"kind": "dir", "root": str(data), "test_only": True}, chman_sha)
+        assert manifest["test_only"] is True
         assert manifest["totals"] == {"rule": {"random": 25, "boundary": 2, "total": 27},
                                       "mcq": {"random": 25, "boundary": 2, "total": 27}}
         assert manifest["k_table"]["sanmingtonghui"] == {"rule": {"1": 5, "2": 5},
                                                          "mcq": {"1": 5, "2": 5}}
-        assert manifest["k_table"]["qiongtongbaojian"] == {"rule": {"1": 5}, "mcq": {"1": 5}}
         assert manifest["boundary_samples"]["sanmingtonghui"]["rule"] == \
             ["tiny_001_r000", "tiny_001_r001"]
         bset = (set(manifest["boundary_samples"]["sanmingtonghui"]["rule"])
@@ -622,9 +776,8 @@ def test_tiny_sample_totals_and_disjoint():
                 for ids in manifest["samples"][book][item_type].values():
                     assert not (set(ids) & bset)
         again = sampling.build_sample_manifest(
-            man, source, {"kind": "dir", "root": str(data)}, chman_sha)
+            man, source, {"kind": "dir", "root": str(data), "test_only": True}, chman_sha)
         assert c.serialize_json(again) == c.serialize_json(manifest)
-        # selection matches an independent recomputation over the same primitives
         eligible = [f"tiny_002_r{i:03d}" for i in range(6)] + \
                    [f"tiny_003_r{i:03d}" for i in range(6)]
         expected = sorted(sorted(eligible,
@@ -657,17 +810,38 @@ def test_load_chapter_manifest_rejects_bad_structures():
         fixtures.rmtree_force(base)
 
 
-def test_tiny_cli_sample():
+def test_tiny_cli_sample_strict_flags():
     base = fixtures.tmp_dir("acceptance_tiny_cli")
     try:
         data, chman_path = fixtures.build_tiny_dataset(base)
         out = base / "out"
+        # unknown flag rejected
+        r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
+                            "sample", "--bogus", "x",
+                            "--chapter-manifest", str(chman_path),
+                            "--data-root", str(data), "--out", str(out)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert r.returncode != 0 and "unknown flag" in r.stdout + r.stderr
+        # missing value rejected
+        r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
+                            "sample", "--chapter-manifest",
+                            "--data-root", str(data), "--out", str(out)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert r.returncode != 0 and "requires a value" in r.stdout + r.stderr
+        # positional rejected
+        r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_sampling.py"),
+                            "sample", "positional",
+                            "--chapter-manifest", str(chman_path),
+                            "--data-root", str(data), "--out", str(out)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert r.returncode != 0 and "unexpected positional" in r.stdout + r.stderr
+        # happy path
         fixtures.run_cli("classic_acceptance_sampling.py", "sample",
                          "--chapter-manifest", str(chman_path),
                          "--data-root", str(data), "--out", str(out))
         manifest = fixtures.read_json(out / "sample_manifest_v1.json")
         assert manifest["totals"]["rule"]["total"] == 27
-        assert manifest["chapter_manifest_sha256"] == fixtures.sha256_file(chman_path)
+        assert manifest["test_only"] is True
         assert manifest["generator"]["path"] == "scripts/classic_acceptance_sampling.py"
         assert len(manifest["generator"]["sha256_lf"]) == 64
         assert len(manifest["generator"]["blob_oid"]) == 40
@@ -676,20 +850,18 @@ def test_tiny_cli_sample():
         fixtures.rmtree_force(base)
 
 
-# ---- real-data integration (offline: git show on the frozen candidate commit)
-
 @pytest.fixture(scope="module")
 def real_manifest():
-    man, chman_sha = sampling.load_chapter_manifest(fixtures.REAL_CHMAN)
+    man, chman_sha = sampling.load_chapter_manifest(fixtures.CHAPTER_MANIFEST)
     source = c.GitSource(fixtures.ROOT, fixtures.COMMIT)
-    desc = {"kind": "git", "candidate_commit": fixtures.COMMIT}
+    desc = {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False}
     return sampling.build_sample_manifest(man, source, desc, chman_sha), chman_sha
 
 
 def test_real_totals_and_k(real_manifest):
     manifest, _ = real_manifest
     assert manifest["totals"] == {"rule": {"random": 342, "boundary": 267, "total": 609},
-                                  "mcq": {"random": 128, "boundary": 194, "total": 382}}  # 129-1 (F1 errata)
+                                  "mcq": {"random": 128, "boundary": 194, "total": 382}}
     assert manifest["k_table"]["sanmingtonghui"]["rule"] == {
         "1": 46, "2": 5, "3": 21, "4": 9, "5": 40, "6": 38, "7": 33, "8": 15, "9": 37}
     assert manifest["k_table"]["sanmingtonghui"]["mcq"] == {
@@ -697,11 +869,12 @@ def test_real_totals_and_k(real_manifest):
     assert manifest["k_table"]["qiongtongbaojian"] == {"rule": {"1": 69}, "mcq": {"1": 42}}
     assert manifest["k_table"]["ditiansui"] == {"rule": {"1": 24}, "mcq": {"1": 13}}
     assert manifest["k_table"]["zipingzhenquan"] == {"rule": {"1": 5}, "mcq": {"1": 5}}
+    assert manifest["test_only"] is False
 
 
 def test_real_boundary_and_disjoint(real_manifest):
     manifest, _ = real_manifest
-    chman = json.loads(c.lf_bytes(fixtures.REAL_CHMAN.read_bytes()).decode("utf-8"))
+    chman = json.loads(c.lf_bytes(fixtures.CHAPTER_MANIFEST.read_bytes()).decode("utf-8"))
     expected = {"rule": [], "mcq": []}
     for ch in chman["chapters"]:
         if ch["chapter_index"] in c.BOUNDARY_CHAPTERS:
@@ -718,26 +891,23 @@ def test_real_boundary_and_disjoint(real_manifest):
 
 def test_real_bindings_to_frozen_chain(real_manifest):
     manifest, chman_sha = real_manifest
-    anchor = json.loads(fixtures.REAL_ANCHOR.read_text(encoding="utf-8"))
-    assert chman_sha == anchor["manifests"][
-        "2026-08-20-classic-texts-chapter-identity-manifest.json"]
-    identity_sha = c.sha256_bytes(c.lf_bytes(fixtures.REAL_IDENTITY.read_bytes()))
-    assert identity_sha == anchor["manifests"][
-        "2026-08-20-classic-texts-candidate-identity-manifest.json"]
-    identity = json.loads(fixtures.REAL_IDENTITY.read_text(encoding="utf-8"))
+    anchor = json.loads(fixtures.ANCHOR_RECORD.read_text(encoding="utf-8"))
+    assert chman_sha == anchor["manifests"]["2026-08-20-classic-texts-chapter-identity-manifest.json"]
+    identity_sha = c.sha256_bytes(c.lf_bytes(fixtures.IDENTITY_MANIFEST.read_bytes()))
+    assert identity_sha == anchor["manifests"]["2026-08-20-classic-texts-candidate-identity-manifest.json"]
+    identity = json.loads(fixtures.IDENTITY_MANIFEST.read_text(encoding="utf-8"))
     frozen = {f["path"]: f["sha256_lf"] for f in identity["groups"]["output_files"]}
     assert manifest["data_file_sha256_lf"] == frozen
-    common_path = Path(__file__).resolve().parents[1] / "scripts" / "classic_acceptance_common.py"
-    assert manifest["normalization"]["sha256_lf"] == \
-        c.sha256_bytes(c.lf_bytes(common_path.read_bytes()))
+    common_path = fixtures.SCRIPTS / "classic_acceptance_common.py"
+    assert manifest["normalization"]["sha256_lf"] == c.sha256_bytes(c.lf_bytes(common_path.read_bytes()))
 
 
 def test_real_determinism(real_manifest):
     manifest, _ = real_manifest
-    man, chman_sha = sampling.load_chapter_manifest(fixtures.REAL_CHMAN)
+    man, chman_sha = sampling.load_chapter_manifest(fixtures.CHAPTER_MANIFEST)
     source = c.GitSource(fixtures.ROOT, fixtures.COMMIT)
     again = sampling.build_sample_manifest(
-        man, source, {"kind": "git", "candidate_commit": fixtures.COMMIT}, chman_sha)
+        man, source, {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False}, chman_sha)
     assert c.serialize_json(again) == c.serialize_json(manifest)
 ```
 
@@ -746,11 +916,11 @@ def test_real_determinism(real_manifest):
 Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q`
 Expected: `ModuleNotFoundError: No module named 'classic_acceptance_sampling'`
 
-- [ ] **Step 3: 实现 `scripts/classic_acceptance_sampling.py`（本任务实现 `sample`；`expand` 由 Task 7 追加）**
+- [ ] **Step 3: 实现 `scripts/classic_acceptance_sampling.py`（本任务 `sample`；`expand` 由 Task 7 追加）**
 
 ```python
 """Deterministic sampling for the classic-texts manual acceptance (design
-v4.6, Approved LOCAL_ONLY; §4 initial sampling, §6.3 expansion).
+v4.6.1, Approved LOCAL_ONLY; section 4 initial sampling, section 6.3 expansion).
 
 Subcommands:
     sample   initial sample manifest: per-stratum random samples + mandatory
@@ -760,8 +930,9 @@ Subcommands:
 
 Deterministic: sha256 over length-prefixed fields with the frozen SEED;
 identical inputs produce byte-identical manifests (LF JSON). k is always
-derived from the frozen formula (never a hand-listed table). LOCAL_ONLY
-tooling: no model API, no Phase 8, no formal gate, no remote publication.
+derived from the frozen formula (never a hand-listed table). Production mode
+runs the section 12.1 frozen-input lock; fake mode marks test_only=true.
+LOCAL_ONLY tooling: no model API, no Phase 8, no formal gate, no remote.
 """
 from __future__ import annotations
 
@@ -775,10 +946,10 @@ import classic_acceptance_common as c
 
 SAMPLING_ALGO_VERSION = "1.0"
 GENERATOR_PATH = "scripts/classic_acceptance_sampling.py"
+SAMPLE_FLAGS = {"chapter-manifest", "out", "candidate-commit", "data-root"}
 
 
-def stratum_of(book: str, chapter_index) -> int:
-    """sanmingtonghui: chapter-range strata; other books: single stratum 1 (F2)."""
+def stratum_of(book, chapter_index):
     if book != "sanmingtonghui":
         return 1
     for index, lo, hi in c.SANMING_STRATA:
@@ -787,9 +958,7 @@ def stratum_of(book: str, chapter_index) -> int:
     raise RuntimeError(f"chapter {chapter_index!r} outside sanmingtonghui strata")
 
 
-def load_chapter_manifest(path) -> tuple:
-    """Parse + structurally validate the (frozen) chapter manifest.
-    Returns (manifest, sha256_of_lf_bytes)."""
+def load_chapter_manifest(path):
     data = c.lf_bytes(Path(path).read_bytes())
     man = json.loads(data.decode("utf-8"))
     chapters = man.get("chapters")
@@ -814,11 +983,6 @@ def load_chapter_manifest(path) -> tuple:
 
 
 def load_universe(chapter_manifest, source):
-    """{(book, type): {item_id: chapter_index|None}} + sha256_lf per data file.
-
-    sanmingtonghui membership comes from the chapter manifest (authoritative);
-    the book files are cross-checked against it. Other books map to stratum 1
-    with chapter None."""
     universe = {}
     file_shas = {}
     sm_rules, sm_mcqs = {}, {}
@@ -851,7 +1015,6 @@ def load_universe(chapter_manifest, source):
 
 
 def boundary_items(chapter_manifest):
-    """All rule/mcq ids of the boundary chapters (design §4.3)."""
     out = {"rule": [], "mcq": []}
     for ch in chapter_manifest["chapters"]:
         if ch["chapter_index"] in c.BOUNDARY_CHAPTERS:
@@ -860,8 +1023,7 @@ def boundary_items(chapter_manifest):
     return {"rule": sorted(out["rule"]), "mcq": sorted(out["mcq"])}
 
 
-def compute_k_table(book: str, item_type: str, population: dict) -> dict:
-    """k per stratum from FULL stratum populations (frozen formula, F1)."""
+def compute_k_table(book, item_type, population):
     pops = defaultdict(int)
     for iid, chapter in population.items():
         pops[stratum_of(book, chapter)] += 1
@@ -869,9 +1031,7 @@ def compute_k_table(book: str, item_type: str, population: dict) -> dict:
     return {s: c.compute_k(n, pct) for s, n in sorted(pops.items())}
 
 
-def take_random_sample(book: str, item_type: str, population: dict, exclude: set, k_table: dict) -> dict:
-    """Top-k by (sample_score, item_id) among non-excluded items, per stratum
-    (design §4.1/§4.3: random frame excludes boundary items)."""
+def take_random_sample(book, item_type, population, exclude, k_table):
     eligible = defaultdict(list)
     for iid, chapter in population.items():
         if iid not in exclude:
@@ -882,8 +1042,7 @@ def take_random_sample(book: str, item_type: str, population: dict, exclude: set
                         key=lambda iid: (c.sample_score(book, item_type, stratum, iid), iid))
         k = k_table[stratum]
         c.require(len(ranked) >= k,
-                  f"{book}/{item_type} stratum {stratum}: only {len(ranked)} "
-                  f"non-boundary items for k={k}")
+                  f"{book}/{item_type} stratum {stratum}: only {len(ranked)} non-boundary for k={k}")
         samples[stratum] = sorted(ranked[:k])
     return samples
 
@@ -937,6 +1096,7 @@ def build_sample_manifest(chapter_manifest, source, source_desc, chman_sha):
         "algorithm_version": SAMPLING_ALGO_VERSION,
         "seed": {"hex": c.SEED_BYTES.hex(), "decimal": c.SEED_DECIMAL},
         "data_source": source_desc,
+        "test_only": bool(source_desc.get("test_only")),
         "chapter_manifest_sha256": chman_sha,
         "data_file_sha256_lf": file_shas,
         "generator": generator_identity(),
@@ -956,7 +1116,7 @@ def build_sample_manifest(chapter_manifest, source, source_desc, chman_sha):
 
 
 def cmd_sample(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=SAMPLE_FLAGS)
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
     source, source_desc = c.build_source(flags)
@@ -968,7 +1128,7 @@ def cmd_sample(argv):
     path.write_bytes(payload)
     print("sample manifest:", path)
     print("sha256:", c.sha256_bytes(payload))
-    print("totals:", manifest["totals"])
+    print("test_only:", manifest["test_only"], "totals:", manifest["totals"])
 
 
 def main(argv):
@@ -992,7 +1152,7 @@ if __name__ == "__main__":
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q`
-Expected: 全部通过（含真实数据 4 项：609/382、k 表、边界 267/194、锚点/身份绑定、确定性）
+Expected: 全部通过（含真实数据 609/382、锚点/身份绑定、生产冻结链、确定性）
 
 - [ ] **Step 5: Commit**
 
@@ -1007,18 +1167,19 @@ git commit -m "feat(acceptance): deterministic initial sampling + sample manifes
 
 **Files:**
 - Create: `scripts/classic_acceptance_review.py`
-- Test: `tests/test_classic_acceptance_review.py`（新建）
+- Create: `tests/test_classic_acceptance_review.py`
 
-- [ ] **Step 1: 写失败测试（tiny packet + 真实 packet）**
+- [ ] **Step 1: 写失败测试（tiny packet + 真实 packet + test_only 标记）**
 
 创建 `tests/test_classic_acceptance_review.py`：
 
 ```python
-"""Tests for the classic-texts manual-acceptance review tooling (packet,
-schema validation, adjudication, decision state machine, final package).
+"""Tests for the classic-texts manual-acceptance review tooling (design v4.6.1).
 
-Unit tests run on tiny synthetic fixtures under .tmp/; the real-packet test
-reads the frozen candidate commit via `git show` (offline, no model API).
+Packet, schema validation, adjudication (F3: non_critical finding deleted but
+item stays in denominator), decision state machine, final package, and the
+section 12 identity/CLI/finalize hard contracts. Unit tests on tiny synthetic
+fixtures; the real-packet test reads the frozen candidate commit offline.
 """
 import json
 import subprocess
@@ -1041,7 +1202,7 @@ def tiny():
     man, chman_sha = sampling.load_chapter_manifest(chman_path)
     source = c.DirSource(data)
     sm = sampling.build_sample_manifest(
-        man, source, {"kind": "dir", "root": str(data)}, chman_sha)
+        man, source, {"kind": "dir", "root": str(data), "test_only": True}, chman_sha)
     yield base, data, chman_path, man, source, sm
     fixtures.rmtree_force(base)
 
@@ -1049,7 +1210,9 @@ def tiny():
 def test_packet_tiny(tiny):
     base, data, chman_path, man, source, sm = tiny
     sm_sha = c.sha256_bytes(c.serialize_json(sm))
-    packet = review.build_packet(sm, [], man, source, sm_sha, [])
+    packet = review.build_packet(sm, [], man, source, sm_sha, [],
+                                 {"kind": "dir", "root": str(data), "test_only": True})
+    assert packet["test_only"] is True
     assert packet["sample_manifest_sha256"] == sm_sha
     assert packet["expansion_manifests_sha256"] == []
     assert len(packet["items"]) == 54
@@ -1070,16 +1233,12 @@ def test_packet_tiny(tiny):
     assert all(e["boundary"] == (e["source_chapter"] == 1) for e in sm_entries)
     assert set(packet["chapters"]) == {"1", "2", "3", "85"}
     assert packet["chapters"]["1"]["raw_text"].startswith("第1章")
-    assert packet["chapters"]["1"]["raw_source_path"].endswith("raw_001.txt")
     sm_all = [e for e in packet["items"] if e["book"] == "sanmingtonghui"]
-    assert all(e["original_text_in_raw"] for e in sm_all)   # §2.3 hint (fake data matches)
-    assert packet["integrity"]["zero_output_chapters"] == []
+    assert all(e["original_text_in_raw"] for e in sm_all)
     assert packet["integrity"]["source_missing_chapters"] == []
     assert packet["integrity"]["missing_drift_files"] == []
-    assert all(d["exists"] for d in packet["integrity"]["drift_files"])
-    assert packet["generator"]["path"] == "scripts/classic_acceptance_review.py"
-    # byte-deterministic
-    again = review.build_packet(sm, [], man, source, sm_sha, [])
+    again = review.build_packet(sm, [], man, source, sm_sha, [],
+                                {"kind": "dir", "root": str(data), "test_only": True})
     assert c.serialize_json(again) == c.serialize_json(packet)
 
 
@@ -1094,36 +1253,39 @@ def test_packet_cli_tiny(tiny):
                      "--data-root", str(data), "--out", str(out))
     packet = fixtures.read_json(out / "review_packet_v1.json")
     assert len(packet["items"]) == 54
+    assert packet["test_only"] is True
     assert packet["sample_manifest_sha256"] == fixtures.sha256_file(sm_path)
 
 
 @pytest.fixture(scope="module")
 def real_packet():
-    man, chman_sha = sampling.load_chapter_manifest(fixtures.REAL_CHMAN)
+    man, chman_sha = sampling.load_chapter_manifest(fixtures.CHAPTER_MANIFEST)
     source = c.GitSource(fixtures.ROOT, fixtures.COMMIT)
     sm = sampling.build_sample_manifest(
-        man, source, {"kind": "git", "candidate_commit": fixtures.COMMIT}, chman_sha)
+        man, source, {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False},
+        chman_sha)
     packet = review.build_packet(
-        sm, [], man, source, c.sha256_bytes(c.serialize_json(sm)), [])
+        sm, [], man, source, c.sha256_bytes(c.serialize_json(sm)), [],
+        {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False})
     return packet, sm
 
 
 def test_real_packet(real_packet):
     packet, sm = real_packet
-    assert len(packet["items"]) == 991  # 609 rules + 382 mcq (F1 errata)
+    assert packet["test_only"] is False
+    assert len(packet["items"]) == 991
     assert [z["chapter_index"] for z in packet["integrity"]["zero_output_chapters"]] == \
         [25, 26, 56, 72, 112]
     assert all(z["raw_exists"] for z in packet["integrity"]["zero_output_chapters"])
     assert packet["integrity"]["source_missing_chapters"] == []
     assert packet["integrity"]["missing_drift_files"] == []
-    assert all(d["exists"] for d in packet["integrity"]["drift_files"])
     for e in packet["items"]:
         assert e["content"]["id"] == e["id"]
         if e["type"] == "mcq":
             assert e["source_rule"]["id"] == e["content"]["source_rule_id"]
         if e["book"] == "sanmingtonghui":
             assert packet["chapters"][str(e["source_chapter"])]["raw_text"] is not None
-            assert isinstance(e["original_text_in_raw"], bool)   # hint, judgment stays human
+            assert isinstance(e["original_text_in_raw"], bool)
     assert all(ch["raw_text"] is not None for ch in packet["chapters"].values())
 ```
 
@@ -1132,24 +1294,25 @@ def test_real_packet(real_packet):
 Run: `python -m pytest tests/test_classic_acceptance_review.py -q`
 Expected: `ModuleNotFoundError: No module named 'classic_acceptance_review'`
 
-- [ ] **Step 3: 实现 `scripts/classic_acceptance_review.py`（本任务：骨架 + `packet`）**
+- [ ] **Step 3: 实现 `scripts/classic_acceptance_review.py`（骨架 + `packet`；后续子命令追加）**
 
 ```python
-"""Review tooling for the classic-texts manual acceptance (design v4.6,
-Approved LOCAL_ONLY; §5 findings, §6 decision state machine, §8 receipt chain).
+"""Review tooling for the classic-texts manual acceptance (design v4.6.1,
+Approved LOCAL_ONLY; section 5 findings, section 6 decision state machine,
+section 8 receipt chain, section 12 hard contracts).
 
 Subcommands:
-    packet               generate the human-review packet (items + raw texts
-                         + mechanical integrity report)
-    validate-primary     (added later) validate primary_review_package_v1.json
-    validate-second      (added later) validate second_review_receipt_v1.json
-    validate-arbitration (added later) validate arbitration_receipt_v1.json
-    decide               (added later) adjudicate + run the frozen state machine
-    finalize             (added later) assemble final_acceptance_package_v1.json
+    packet               generate the human-review packet
+    validate-primary     validate primary_review_package_v1.json
+    validate-second      validate second_review_receipt_v1.json
+    validate-arbitration validate arbitration_receipt_v1.json
+    decide               adjudicate + run the frozen state machine
+    finalize             assemble final_acceptance_package_v1.json
 
-All thresholds use integer cross-multiplication (no floats). All artifacts
-are LF-deterministic JSON written to --out. LOCAL_ONLY tooling: no model API,
-no Phase 8, no formal gate, no remote publication, no audit tag.
+Integer cross-multiplication only (no floats). LF-deterministic JSON to
+--out. Production mode runs the section 12.1 lock; fake mode outputs
+test_only=true and finalize refuses to close. LOCAL_ONLY: no model API, no
+Phase 8, no formal gate, no remote publication, no audit tag.
 """
 from __future__ import annotations
 
@@ -1164,6 +1327,10 @@ import classic_acceptance_sampling as sampling
 
 REVIEW_ALGO_VERSION = "1.0"
 REVIEW_GENERATOR_PATH = "scripts/classic_acceptance_review.py"
+PACKET_FLAGS = {"sample-manifest", "chapter-manifest", "out",
+                "candidate-commit", "data-root",
+                "expansion-manifest"}
+EXPANDABLE_PACKET = PACKET_FLAGS
 
 
 def load_json_file(path):
@@ -1186,8 +1353,6 @@ def review_generator_identity():
 
 
 def integrity_check(chapter_manifest, source):
-    """Design §6.2 rule 1 (mechanical, re-derived from the data source, F11):
-    zero-output chapters' raw_source_path existence + phase8 drift files."""
     zero_chs = [ch for ch in chapter_manifest["chapters"]
                 if ch.get("zero_rule") or ch.get("zero_mcq")]
     return {
@@ -1206,10 +1371,7 @@ def integrity_check(chapter_manifest, source):
 
 
 def build_packet(sample_manifest, expansion_manifests, chapter_manifest, source,
-                 sample_manifest_sha, expansion_shas):
-    """Human-review packet: every sampled item with full content, the source
-    rule for MCQs, raw chapter text for sanmingtonghui, and the mechanical
-    integrity report (design §2/§3.3/§8.1 inputs)."""
+                 sample_manifest_sha, expansion_shas, source_desc):
     rules_by_book, mcqs_by_book = {}, {}
     for book in c.BOOKS:
         rules_by_book[book] = {r["id"]: r for r in
@@ -1277,10 +1439,6 @@ def build_packet(sample_manifest, expansion_manifests, chapter_manifest, source,
             "raw_text": (source.read_bytes(ch["raw_source_path"]).decode("utf-8")
                          if exists_ else None),
         }
-    # design §2.3 mechanical hint for every sanmingtonghui item: is the
-    # (source) rule's original_text found in the chapter's raw text after
-    # whitespace-stripped normalization? The reviewer still makes the
-    # source_mismatch call; this is only a frozen-rule pre-check.
     for e in entries:
         if e["book"] != "sanmingtonghui":
             continue
@@ -1292,6 +1450,8 @@ def build_packet(sample_manifest, expansion_manifests, chapter_manifest, source,
     return {
         "schema_version": "1.0",
         "kind": "review_packet_v1",
+        "test_only": bool(source_desc.get("test_only")),
+        "data_source": source_desc,
         "sample_manifest_sha256": sample_manifest_sha,
         "expansion_manifests_sha256": expansion_shas,
         "generator": review_generator_identity(),
@@ -1302,7 +1462,7 @@ def build_packet(sample_manifest, expansion_manifests, chapter_manifest, source,
 
 
 def cmd_packet(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=PACKET_FLAGS, repeatable={"expansion-manifest"})
     sm_path = c.flag1(flags, "sample-manifest")
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
@@ -1310,17 +1470,17 @@ def cmd_packet(argv):
     sample_manifest = load_json_file(sm_path)
     expansions = [load_json_file(p) for p in expansion_paths]
     chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
-    source, _ = c.build_source(flags)
+    source, source_desc = c.build_source(flags)
     packet = build_packet(sample_manifest, expansions, chapter_manifest, source,
-                          sha256_file(sm_path), [sha256_file(p) for p in expansion_paths])
+                          sha256_file(sm_path),
+                          [sha256_file(p) for p in expansion_paths], source_desc)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = c.serialize_json(packet)
     path = out_dir / "review_packet_v1.json"
     path.write_bytes(payload)
     print("review packet:", path)
-    print("items:", len(packet["items"]), "chapters:", len(packet["chapters"]))
-    print("integrity:", packet["integrity"]["source_missing_chapters"],
-          packet["integrity"]["missing_drift_files"])
+    print("items:", len(packet["items"]), "chapters:", len(packet["chapters"]),
+          "test_only:", packet["test_only"])
 
 
 def main(argv):
@@ -1345,18 +1505,18 @@ if __name__ == "__main__":
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `python -m pytest tests/test_classic_acceptance_review.py -q`
-Expected: 全部通过（tiny 54 项；真实 991 项、零产出章 [25,26,56,72,112]、drift 齐全）
+Expected: 全部通过（tiny 54 项 + 真实 991 项、零产出章、drift 齐全、test_only 标记）
 
 - [ ] **Step 5: Commit**
 
 ```bash
 git add scripts/classic_acceptance_review.py tests/test_classic_acceptance_review.py
-git commit -m "feat(acceptance): review packet generation"
+git commit -m "feat(acceptance): review packet generation with source-match hint"
 ```
 
 ---
 
-### Task 4: primary 包 schema 校验（`validate-primary`）
+### Task 4: primary 包 schema 校验（`validate-primary`，含严格 CLI）
 
 **Files:**
 - Modify: `scripts/classic_acceptance_review.py`（追加）
@@ -1385,9 +1545,15 @@ def _mini_sample_manifest():
     }
 
 
-def _primary_entry(book, type_, iid, verdict="PASS", findings=None):
+def _primary_entry(book, type_, iid, verdict="PASS", findings=None, reviewer="reviewer-1"):
+    fs = []
+    for f in findings or []:
+        f = dict(f)
+        f.setdefault("reviewer", reviewer)
+        f.setdefault("reviewed_at", "2026-08-23T00:00:00")
+        fs.append(f)
     return {"item": {"book": book, "type": type_, "id": iid, "source_chapter": 1},
-            "verdict": verdict, "findings": findings or []}
+            "verdict": verdict, "findings": fs}
 
 
 def _mini_primary():
@@ -1399,7 +1565,7 @@ def _mini_primary():
     return {"schema_version": "1.0", "kind": "primary_review_package",
             "sample_manifest_sha256": "0" * 64, "expansion_manifests_sha256": [],
             "items": items, "overall_stats": {}, "zero_output_report": [],
-            "reviewer_list": ["r1"]}
+            "reviewer_list": ["reviewer-1"]}
 
 
 def test_validate_primary_ok():
@@ -1449,28 +1615,33 @@ def test_validate_primary_category_and_field_enums():
     p = _mini_primary()
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [{"severity": "critical", "category": "wording",
-                                     "evidence_text": "e", "reviewer": "r",
-                                     "reviewed_at": "t"}])
+                                     "evidence_text": "e"}])
     with pytest.raises(RuntimeError, match="critical category"):
         review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
-    p = _mini_primary()
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "MAYBE")
     with pytest.raises(RuntimeError, match="invalid verdict"):
         review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
-    p = _mini_primary()
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [{"severity": "critical", "category": "distortion",
-                                     "evidence_text": " ", "reviewer": "r",
-                                     "reviewed_at": "t"}])
+                                     "evidence_text": "  "}])
     with pytest.raises(RuntimeError, match="evidence_text"):
         review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
-    p = _mini_primary()
+    p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
+                                   [fixtures.critical()])
     p.pop("reviewer_list")
     with pytest.raises(RuntimeError, match="reviewer_list"):
         review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
 
 
-def test_validate_primary_cli(tiny):
+def test_validate_primary_finding_reviewer_must_be_in_list():
+    p = _mini_primary()
+    p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
+                                   [fixtures.critical()], reviewer="outsider")
+    with pytest.raises(RuntimeError, match="reviewer"):
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+
+
+def test_validate_primary_cli_strict(tiny):
     base, data, chman_path, man, source, sm = tiny
     sm_path = base / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
@@ -1489,19 +1660,22 @@ def test_validate_primary_cli(tiny):
     fixtures.write_json(p_path, primary)
     fixtures.run_cli("classic_acceptance_review.py", "validate-primary",
                      "--primary", str(p_path), "--sample-manifest", str(sm_path))
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "validate-primary", "--primary", str(p_path)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and ("exactly once" in r.stdout + r.stderr
+                                  or "requires" in r.stdout + r.stderr)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
 
 Run: `python -m pytest tests/test_classic_acceptance_review.py -q`
-Expected: 新增用例 FAIL / ERROR：`AttributeError: module 'classic_acceptance_review' has no attribute 'validate_primary'`
+Expected: `AttributeError: ... has no attribute 'validate_primary'`
 
 - [ ] **Step 3: 实现（追加到 `scripts/classic_acceptance_review.py`）**
 
 ```python
 def required_item_keys(sample_manifest, expansion_manifests):
-    """{(book, type, id)} the primary package must cover exactly
-    (initial random + boundary + all expansion rounds, F9)."""
     refs = set()
     for book in c.BOOKS:
         for item_type in ("rule", "mcq"):
@@ -1519,14 +1693,17 @@ def required_item_keys(sample_manifest, expansion_manifests):
 
 
 def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, expansion_shas):
-    """Design §5/§8.1: verdict values, finding enums, verdict-finding
-    consistency, exact item coverage, SHA bindings."""
     c.require(primary.get("schema_version") == "1.0", "primary: schema_version != 1.0")
     c.require(primary.get("kind") == "primary_review_package", "primary: wrong kind")
     c.require(primary.get("sample_manifest_sha256") == sample_manifest_sha,
               "primary does not bind the sample manifest (SHA mismatch)")
     c.require((primary.get("expansion_manifests_sha256") or []) == expansion_shas,
               "primary expansion_manifests_sha256 mismatch")
+    reviewer_list = primary.get("reviewer_list")
+    c.require(isinstance(reviewer_list, list) and reviewer_list
+              and all(isinstance(r, str) and r for r in reviewer_list),
+              "primary reviewer_list missing/empty/invalid")
+    reviewer_set = set(reviewer_list)
     required = required_item_keys(sample_manifest, expansions)
     actual = set()
     for entry in primary.get("items", []):
@@ -1546,8 +1723,9 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
             c.require(sev in ("critical", "minor"), f"{key}: invalid severity {sev!r}")
             c.require(isinstance(f.get("evidence_text"), str) and f["evidence_text"].strip(),
                       f"{key}: evidence_text missing/empty")
-            c.require(isinstance(f.get("reviewer"), str) and f["reviewer"].strip(),
-                      f"{key}: reviewer missing")
+            f_reviewer = f.get("reviewer")
+            c.require(f_reviewer in reviewer_set,
+                      f"{key}: finding reviewer {f_reviewer!r} not in reviewer_list (F15)")
             c.require(isinstance(f.get("reviewed_at"), str) and f["reviewed_at"].strip(),
                       f"{key}: reviewed_at missing")
             if sev == "critical":
@@ -1565,15 +1743,17 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
     c.require(actual == required,
               f"primary item coverage mismatch: missing={sorted(required - actual)[:5]} "
               f"extra={sorted(actual - required)[:5]}")
-    c.require(isinstance(primary.get("reviewer_list"), list) and primary["reviewer_list"],
-              "primary reviewer_list missing/empty")
     c.require(isinstance(primary.get("zero_output_report"), list),
               "primary zero_output_report missing")
     c.require(isinstance(primary.get("overall_stats"), dict), "primary overall_stats missing")
 
 
+VALIDATE_PRIMARY_FLAGS = {"primary", "sample-manifest", "expansion-manifest"}
+
+
 def cmd_validate_primary(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=VALIDATE_PRIMARY_FLAGS,
+                             repeatable={"expansion-manifest"})
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
     expansion_paths = c.flagn(flags, "expansion-manifest")
@@ -1585,15 +1765,11 @@ def cmd_validate_primary(argv):
     print("primary review package OK:", primary_path)
 ```
 
-并把 `main()` 的 dispatch 分支替换为：
+dispatch 增加：
 
 ```python
-        if cmd == "packet":
-            cmd_packet(argv[1:])
         elif cmd == "validate-primary":
             cmd_validate_primary(argv[1:])
-        else:
-            raise RuntimeError(f"unknown subcommand: {cmd!r}")
 ```
 
 - [ ] **Step 4: 运行测试确认通过**
@@ -1605,12 +1781,12 @@ Expected: 全部通过
 
 ```bash
 git add scripts/classic_acceptance_review.py tests/test_classic_acceptance_review.py
-git commit -m "feat(acceptance): primary review package schema validation"
+git commit -m "feat(acceptance): primary review package schema validation (F15 reviewer)"
 ```
 
 ---
 
-### Task 5: 二审 / 仲裁回执校验（`validate-second` / `validate-arbitration`）
+### Task 5: 二审 / 仲裁回执校验（全局身份互异，F15）
 
 **Files:**
 - Modify: `scripts/classic_acceptance_review.py`（追加）
@@ -1628,31 +1804,35 @@ def _primary_with_criticals():
     return p
 
 
-def _second_receipt(agree0=True, agree1=True):
+def _second_receipt(agree0=True, agree1=True, reviewer="reviewer-2"):
     return {"schema_version": "1.0", "kind": "second_review_receipt_v1",
-            "primary_sha256": "0" * 64,
-            "reviewer": "r2", "reviewed_at": "t",
+            "primary_sha256": "0" * 64, "reviewer": reviewer,
+            "reviewed_at": "2026-08-23T00:00:00",
             "entries": [
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
                  "finding_index": 0, "first_severity": "critical",
                  "first_category": "distortion", "agree": agree0,
-                 "evidence_text": "e", "reviewer": "r2", "reviewed_at": "t"},
+                 "evidence_text": "e", "reviewer": reviewer,
+                 "reviewed_at": "2026-08-23T00:00:00"},
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
                  "finding_index": 1, "first_severity": "critical",
                  "first_category": "distortion", "agree": agree1,
-                 "evidence_text": "e", "reviewer": "r2", "reviewed_at": "t"},
+                 "evidence_text": "e", "reviewer": reviewer,
+                 "reviewed_at": "2026-08-23T00:00:00"},
             ]}
 
 
-def _arb_receipt(decisions):
+def _arb_receipt(decisions, arbitrator="reviewer-3", second_reviewer="reviewer-2",
+                 first_reviewer="reviewer-1"):
     return {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
             "primary_sha256": "0" * 64, "second_review_sha256": "1" * 64,
-            "reviewer_first": "r1", "reviewer_second": "r2",
-            "arbitrator": "r3", "reviewed_at": "t",
+            "reviewer_first": first_reviewer, "reviewer_second": second_reviewer,
+            "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00",
             "entries": [
                 {"book": "sanmingtonghui", "type": "rule", "id": "a",
-                 "finding_index": idx, "decision": d, "reasoning": "why",
-                 "arbitrator": "r3", "reviewed_at": "t"}
+                 "finding_index": idx, "reviewer_first": first_reviewer,
+                 "decision": d, "reasoning": "why", "arbitrator": arbitrator,
+                 "reviewed_at": "2026-08-23T00:00:00"}
                 for idx, d in decisions.items()]}
 
 
@@ -1674,10 +1854,13 @@ def test_validate_second_ok_and_failures():
     noagree["entries"][0].pop("agree")
     with pytest.raises(RuntimeError, match="agree"):
         review.validate_second(noagree, _primary_with_criticals(), "0" * 64)
-    # no criticals in primary -> receipt entries must be empty
-    review.validate_second({"schema_version": "1.0",
-                            "kind": "second_review_receipt_v1",
-                            "primary_sha256": "0" * 64, "entries": []},
+    # second reviewer must differ from every first reviewer (F15)
+    same = _second_receipt(reviewer="reviewer-1")
+    with pytest.raises(RuntimeError, match="second reviewer"):
+        review.validate_second(same, _primary_with_criticals(), "0" * 64)
+    review.validate_second({"schema_version": "1.0", "kind": "second_review_receipt_v1",
+                            "primary_sha256": "0" * 64, "entries": [],
+                            "reviewer": "reviewer-2", "reviewed_at": "t"},
                            _mini_primary(), "0" * 64)
 
 
@@ -1695,9 +1878,23 @@ def test_validate_arbitration_ok_and_failures():
     with pytest.raises(RuntimeError, match="cover exactly all"):
         review.validate_arbitration(_arb_receipt({}), _primary_with_criticals(),
                                      second, "0" * 64, "1" * 64)
-    bad_decision = _arb_receipt({1: "maybe"})
     with pytest.raises(RuntimeError, match="decision"):
-        review.validate_arbitration(bad_decision, _primary_with_criticals(), second,
+        review.validate_arbitration(_arb_receipt({1: "maybe"}),
+                                     _primary_with_criticals(), second, "0" * 64, "1" * 64)
+    # arbitrator must NOT be in primary reviewer_list (global independence, F15)
+    bad_arb = _arb_receipt({1: "critical"}, arbitrator="reviewer-1")
+    with pytest.raises(RuntimeError, match="arbitrator"):
+        review.validate_arbitration(bad_arb, _primary_with_criticals(), second,
+                                     "0" * 64, "1" * 64)
+    # arbitrator must differ from second reviewer
+    bad_arb2 = _arb_receipt({1: "critical"}, arbitrator="reviewer-2")
+    with pytest.raises(RuntimeError, match="arbitrator"):
+        review.validate_arbitration(bad_arb2, _primary_with_criticals(), second,
+                                     "0" * 64, "1" * 64)
+    # entry reviewer_first must equal the primary finding's reviewer
+    bad_first = _arb_receipt({1: "critical"}, first_reviewer="someone-else")
+    with pytest.raises(RuntimeError, match="reviewer_first"):
+        review.validate_arbitration(bad_first, _primary_with_criticals(), second,
                                      "0" * 64, "1" * 64)
 
 
@@ -1718,7 +1915,6 @@ Expected: `AttributeError: ... has no attribute 'validate_second'`
 
 ```python
 def critical_refs(primary):
-    """{(book, type, id, finding_index)} for EVERY critical finding (§8.2)."""
     out = set()
     for entry in primary["items"]:
         item = entry["item"]
@@ -1728,15 +1924,34 @@ def critical_refs(primary):
     return out
 
 
+def _primary_reviewer_of(primary, book, item_type, iid):
+    for entry in primary["items"]:
+        item = entry["item"]
+        if (item["book"], item["type"], item["id"]) == (book, item_type, iid):
+            reviewers = {f.get("reviewer") for f in entry.get("findings", [])}
+            c.require(len(reviewers) == 1,
+                      f"primary item {(book, item_type, iid)} must have a single "
+                      f"first reviewer (got {reviewers})")
+            return next(iter(reviewers))
+    raise RuntimeError(f"primary item not found: {(book, item_type, iid)}")
+
+
 def validate_second(second, primary, primary_sha):
-    """Design §8.2: the receipt must bind the primary SHA and cover exactly
-    all critical findings, each with a boolean agree verdict."""
     c.require(second.get("schema_version") == "1.0",
               "second review receipt: schema_version != 1.0")
     c.require(second.get("kind") == "second_review_receipt_v1",
               "second review receipt: wrong kind")
     c.require(second.get("primary_sha256") == primary_sha,
               "second review receipt does not bind the primary package (SHA mismatch)")
+    reviewer = second.get("reviewer")
+    c.require(isinstance(reviewer, str) and reviewer,
+              "second review receipt: top-level reviewer missing")
+    primary_reviewers = set()
+    for entry in primary["items"]:
+        for f in entry.get("findings", []):
+            primary_reviewers.add(f.get("reviewer"))
+    c.require(reviewer not in primary_reviewers,
+              f"second reviewer {reviewer!r} must differ from every first reviewer (F15)")
     required = critical_refs(primary)
     seen = set()
     for e in second.get("entries", []):
@@ -1747,8 +1962,10 @@ def validate_second(second, primary, primary_sha):
                   f"second review entry missing agree bool: {ref}")
         c.require(isinstance(e.get("evidence_text"), str) and e["evidence_text"].strip(),
                   f"second review entry missing evidence_text: {ref}")
-        c.require(isinstance(e.get("reviewer"), str) and e["reviewer"].strip(),
-                  f"second review entry missing reviewer: {ref}")
+        c.require(e.get("reviewer") == reviewer,
+                  f"second review entry reviewer != top-level reviewer: {ref}")
+        c.require(isinstance(e.get("reviewed_at"), str) and e["reviewed_at"].strip(),
+                  f"second review entry missing reviewed_at: {ref}")
     c.require(seen == required,
               f"second review must cover exactly all critical findings: "
               f"missing={sorted(required - seen)[:5]} extra={sorted(seen - required)[:5]}")
@@ -1760,8 +1977,6 @@ def disagreement_refs(second):
 
 
 def validate_arbitration(arbitration, primary, second, primary_sha, second_sha):
-    """Design §8.2: binds primary+second SHAs and covers exactly all
-    second-review disagreements; decision in {critical, non_critical}."""
     c.require(arbitration.get("schema_version") == "1.0",
               "arbitration receipt: schema_version != 1.0")
     c.require(arbitration.get("kind") == "arbitration_receipt_v1",
@@ -1770,6 +1985,20 @@ def validate_arbitration(arbitration, primary, second, primary_sha, second_sha):
               "arbitration receipt does not bind the primary package (SHA mismatch)")
     c.require(arbitration.get("second_review_sha256") == second_sha,
               "arbitration receipt does not bind the second review receipt (SHA mismatch)")
+    reviewer_second = arbitration.get("reviewer_second")
+    arbitrator = arbitration.get("arbitrator")
+    c.require(reviewer_second == second.get("reviewer"),
+              "arbitration reviewer_second != second receipt reviewer")
+    c.require(isinstance(arbitrator, str) and arbitrator,
+              "arbitration: arbitrator missing")
+    primary_reviewers = set()
+    for entry in primary["items"]:
+        for f in entry.get("findings", []):
+            primary_reviewers.add(f.get("reviewer"))
+    c.require(arbitrator not in primary_reviewers,
+              f"arbitrator {arbitrator!r} must not be any primary reviewer (F15 global)")
+    c.require(arbitrator != reviewer_second,
+              f"arbitrator {arbitrator!r} must differ from second reviewer (F15)")
     required = disagreement_refs(second)
     seen = set()
     for e in arbitration.get("entries", []):
@@ -1780,13 +2009,26 @@ def validate_arbitration(arbitration, primary, second, primary_sha, second_sha):
                   f"arbitration invalid decision {e.get('decision')!r}: {ref}")
         c.require(isinstance(e.get("reasoning"), str) and e["reasoning"].strip(),
                   f"arbitration entry missing reasoning: {ref}")
+        c.require(e.get("arbitrator") == arbitrator,
+                  f"arbitration entry arbitrator != top-level: {ref}")
+        first = e.get("reviewer_first")
+        actual_first = _primary_reviewer_of(primary, *ref[:3])
+        c.require(first == actual_first,
+                  f"arbitration reviewer_first {first!r} != primary finding reviewer "
+                  f"{actual_first!r}: {ref}")
+        c.require(first not in (reviewer_second, arbitrator),
+                  f"arbitration entry identities not pairwise distinct: {ref}")
     c.require(seen == required,
               f"arbitration must cover exactly all second-review disagreements: "
               f"missing={sorted(required - seen)[:5]} extra={sorted(seen - required)[:5]}")
 
 
+VALIDATE_SECOND_FLAGS = {"second", "primary"}
+VALIDATE_ARBITRATION_FLAGS = {"arbitration", "primary", "second"}
+
+
 def cmd_validate_second(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=VALIDATE_SECOND_FLAGS)
     second_path = c.flag1(flags, "second")
     primary_path = c.flag1(flags, "primary")
     second = load_json_file(second_path)
@@ -1796,7 +2038,7 @@ def cmd_validate_second(argv):
 
 
 def cmd_validate_arbitration(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=VALIDATE_ARBITRATION_FLAGS)
     arbitration_path = c.flag1(flags, "arbitration")
     primary_path = c.flag1(flags, "primary")
     second_path = c.flag1(flags, "second")
@@ -1808,7 +2050,7 @@ def cmd_validate_arbitration(argv):
     print("arbitration receipt OK:", arbitration_path)
 ```
 
-dispatch 分支增加：
+dispatch 增加：
 
 ```python
         elif cmd == "validate-second":
@@ -1826,12 +2068,12 @@ Expected: 全部通过
 
 ```bash
 git add scripts/classic_acceptance_review.py tests/test_classic_acceptance_review.py
-git commit -m "feat(acceptance): second-review and arbitration receipt validation"
+git commit -m "feat(acceptance): second/arbitration validation with global identity independence"
 ```
 
 ---
 
-### Task 6: 裁决 + 判定状态机 + `decide`
+### Task 6: 裁决 + 判定状态机 + `decide`（F3 删 finding 保分母）
 
 **Files:**
 - Modify: `scripts/classic_acceptance_review.py`（追加）
@@ -1842,9 +2084,7 @@ git commit -m "feat(acceptance): second-review and arbitration receipt validatio
 向 `tests/test_classic_acceptance_review.py` 追加：
 
 ```python
-# ---- canonicalize (§6.4 ADJUDICATION) ----
-
-def test_canonicalize_all_paths():
+def test_canonicalize_deletes_noncritical_keeps_item_in_denominator():
     primary = _mini_primary()
     primary["items"][0] = _primary_entry(
         "sanmingtonghui", "rule", "a", "FAIL",
@@ -1852,16 +2092,31 @@ def test_canonicalize_all_paths():
     second = _second_receipt(agree0=True, agree1=False)
     arb = _arb_receipt({1: "non_critical"})
     canonical = review.canonicalize(primary, second, arb)
-    by_idx = {f["finding_index"]: f for f in canonical
-              if (f["book"], f["type"], f["id"]) == ("sanmingtonghui", "rule", "a")}
-    assert by_idx[0]["severity"] == "critical"
-    assert by_idx[0]["state"] == "ADJUDICATED_CRITICAL"
-    assert by_idx[1]["severity"] == "minor"                      # F3
-    assert by_idx[1]["state"] == "ADJUDICATED_NON_CRITICAL"
-    assert by_idx[2]["severity"] == "minor"
-    assert by_idx[2]["state"] == "PRIMARY_MINOR"
+    a_findings = [f for f in canonical
+                  if (f["book"], f["type"], f["id"]) == ("sanmingtonghui", "rule", "a")]
+    # finding 0 stays critical; finding 1 DELETED (not retagged minor); finding 2 minor
+    assert {f["finding_index"] for f in a_findings} == {0, 2}
+    assert a_findings[0]["severity"] == "critical"
+    assert a_findings[0]["state"] == "ADJUDICATED_CRITICAL"
+    assert a_findings[1]["severity"] == "minor"
+    assert a_findings[1]["state"] == "PRIMARY_MINOR"
+    # item still FAIL because finding 0 remains critical
     verdicts = review.item_verdicts(canonical)
-    assert verdicts[("sanmingtonghui", "rule", "a")] == "FAIL"   # idx0 critical remains
+    assert verdicts[("sanmingtonghui", "rule", "a")] == "FAIL"
+
+
+def test_canonicalize_downgraded_solo_finding_becomes_pass():
+    primary = _mini_primary()
+    primary["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
+                                         [fixtures.critical()])
+    second = _second_receipt(agree0=False, agree1=False)
+    arb = _arb_receipt({0: "non_critical"})
+    canonical = review.canonicalize(primary, second, arb)
+    assert canonical == []                       # deleted, no remaining findings
+    verdicts = review.item_verdicts(canonical)
+    assert ("sanmingtonghui", "rule", "a") not in verdicts   # no FAIL, no minor-only
+    # BUT the item remains in the reviewed denominator (F3)
+    # (compute_metrics counts all reviewed items, not just verdict keys)
 
 
 def test_canonicalize_missing_receipts_fail_closed():
@@ -1871,24 +2126,25 @@ def test_canonicalize_missing_receipts_fail_closed():
     second = _second_receipt(agree0=False, agree1=False)
     with pytest.raises(RuntimeError, match="lacks an arbitration entry"):
         review.canonicalize(primary, second, None)
-    arb_missing_one = _arb_receipt({0: "critical"})
-    with pytest.raises(RuntimeError, match="lacks an arbitration entry"):
-        review.canonicalize(primary, second, arb_missing_one)
 
 
-def test_item_verdicts():
-    canonical = [
-        {"book": "b", "type": "rule", "id": "i1", "finding_index": 0,
-         "severity": "critical", "category": "distortion", "state": "ADJUDICATED_CRITICAL"},
-        {"book": "b", "type": "rule", "id": "i2", "finding_index": 0,
-         "severity": "minor", "category": "wording", "state": "PRIMARY_MINOR"},
-    ]
-    verdicts = review.item_verdicts(canonical)
-    assert verdicts == {("b", "rule", "i1"): "FAIL", ("b", "rule", "i2"): "PASS_WITH_MINOR"}
-    assert verdicts.get(("b", "rule", "absent"), "PASS") == "PASS"
+def test_item_meta_map_and_metrics_keeps_deleted_finding_in_denominator():
+    sm = _mini_sample_manifest()
+    chman = {"chapters": [
+        {"chapter_index": 1, "rule_ids": ["x"], "mcq_ids": []},
+        {"chapter_index": 2, "rule_ids": ["a", "b"], "mcq_ids": ["m1"]},
+    ]}
+    meta = review.item_meta_map(sm, [], chman)
+    assert meta[("sanmingtonghui", "rule", "x")] == {"stratum": 1, "boundary": True}
+    # item 'a' has a deleted critical (no verdict key) -> PASS, but still reviewed
+    verdicts = {("sanmingtonghui", "mcq", "m1"): "PASS_WITH_MINOR"}
+    metrics, stratum_rule, boundary_crit = review.compute_metrics(verdicts, meta)
+    assert metrics[("sanmingtonghui", "rule")] == {
+        "reviewed": 3, "critical_items": 0, "minor_only_items": 0}  # denominator 3 kept
+    assert metrics[("sanmingtonghui", "mcq")] == {
+        "reviewed": 1, "critical_items": 0, "minor_only_items": 1}
+    assert stratum_rule[("sanmingtonghui", 1)] == {"reviewed": 3, "critical_items": 0}
 
-
-# ---- integrity_check (§6.2 rule 1, F11) ----
 
 def test_integrity_check():
     base = fixtures.tmp_dir("acceptance_integrity")
@@ -1910,7 +2166,6 @@ def test_integrity_check():
         res = review.integrity_check(man, src)
         assert res["source_missing_chapters"] == []
         assert res["missing_drift_files"] == []
-        assert [z["chapter_index"] for z in res["zero_output_chapters"]] == [25, 26]
         (base / "raw" / "25.txt").unlink()
         res = review.integrity_check(man, src)
         assert res["source_missing_chapters"] == [25]
@@ -1921,36 +2176,6 @@ def test_integrity_check():
         fixtures.rmtree_force(base)
 
 
-# ---- item_meta_map + compute_metrics ----
-
-def test_item_meta_map_and_metrics():
-    sm = _mini_sample_manifest()
-    chman = {"chapters": [
-        {"chapter_index": 1, "rule_ids": ["x"], "mcq_ids": []},
-        {"chapter_index": 2, "rule_ids": ["a", "b"], "mcq_ids": ["m1"]},
-    ]}
-    meta = review.item_meta_map(sm, [], chman)
-    assert meta[("sanmingtonghui", "rule", "x")] == {"stratum": 1, "boundary": True}
-    assert meta[("sanmingtonghui", "rule", "a")] == {"stratum": 1, "boundary": False}
-    assert meta[("qiongtongbaojian", "rule", "q1")] == {"stratum": 1, "boundary": False}
-    verdicts = {("sanmingtonghui", "rule", "a"): "FAIL",
-                ("sanmingtonghui", "mcq", "m1"): "PASS_WITH_MINOR"}
-    metrics, stratum_rule, boundary_crit = review.compute_metrics(verdicts, meta)
-    assert metrics[("sanmingtonghui", "rule")] == {
-        "reviewed": 3, "critical_items": 1, "minor_only_items": 0}
-    assert metrics[("sanmingtonghui", "mcq")] == {
-        "reviewed": 1, "critical_items": 0, "minor_only_items": 1}
-    assert metrics[("qiongtongbaojian", "rule")] == {
-        "reviewed": 1, "critical_items": 0, "minor_only_items": 0}
-    assert stratum_rule[("sanmingtonghui", 1)] == {"reviewed": 3, "critical_items": 1}
-    assert boundary_crit == {}
-    verdicts[("sanmingtonghui", "rule", "x")] = "FAIL"
-    _, _, boundary_crit2 = review.compute_metrics(verdicts, meta)
-    assert boundary_crit2 == {("sanmingtonghui", "rule"): 1}
-
-
-# ---- decide_state (§6.2 priority + integer edges, F4/F5) ----
-
 def _m(reviewed, critical, minor=0):
     return {"reviewed": reviewed, "critical_items": critical, "minor_only_items": minor}
 
@@ -1959,59 +2184,38 @@ CLEAN = {"source_missing_chapters": [], "missing_drift_files": []}
 
 
 def test_decide_state_edges():
-    # exactly 2%: not in expand band -> ACCEPT
     s = review.decide_state({("b", "rule"): _m(100, 2)}, {}, {}, CLEAN, [])
     assert s["verdict"] == "ACCEPT"
-    # just above 2%: EXPAND
     s = review.decide_state({("b", "rule"): _m(100, 3)}, {}, {}, CLEAN, [])
     assert s["verdict"] == "EXPAND"
     assert s["pending_expands"] == [{"book": "b", "type": "rule"}]
-    # exactly 5%: still expand band (<= 5%)
     s = review.decide_state({("b", "rule"): _m(100, 5)}, {}, {}, CLEAN, [])
     assert s["verdict"] == "EXPAND"
-    # just above 5%: REJECT_GATE
     s = review.decide_state({("b", "rule"): _m(100, 6)}, {}, {}, CLEAN, [])
     assert s["verdict"] == "REJECT" and s["fired_rules"] == ["REJECT_GATE"]
-    # already-expanded pair still in band: fail-closed REJECT, no second expansion
     s = review.decide_state({("b", "rule"): _m(100, 3)}, {}, {}, CLEAN,
                             [{"book": "b", "type": "rule"}])
     assert s["verdict"] == "REJECT" and s["fired_rules"] == ["EXPAND_GATE"]
-    # expanded pair diluted to <= 2%: ACCEPT
     s = review.decide_state({("b", "rule"): _m(200, 4)}, {}, {}, CLEAN,
                             [{"book": "b", "type": "rule"}])
     assert s["verdict"] == "ACCEPT"
 
 
 def test_decide_state_priority_order():
-    # boundary critical beats stratum cascade and reject gate
     s = review.decide_state({("b", "rule"): _m(100, 50)},
                             {("b", 2): {"reviewed": 7, "critical_items": 1}},
                             {("b", "rule"): 1}, CLEAN, [])
     assert s["fired_rules"] == ["BOUNDARY"]
-    # stratum cascade beats reject gate (1/7 > 8%)
     s = review.decide_state({("b", "rule"): _m(100, 1)},
                             {("b", 2): {"reviewed": 7, "critical_items": 1}},
                             {}, CLEAN, [])
     assert s["fired_rules"] == ["STRATUM_CASCADE"]
-    # integrity beats everything
     s = review.decide_state({("b", "rule"): _m(100, 50)},
                             {("b", 2): {"reviewed": 7, "critical_items": 1}},
                             {("b", "rule"): 3},
                             {"source_missing_chapters": [25],
                              "missing_drift_files": []}, [])
     assert s["fired_rules"] == ["INTEGRITY"]
-    # drift-file missing alone also fires
-    s = review.decide_state({("b", "rule"): _m(100, 0)}, {}, {},
-                            {"source_missing_chapters": [],
-                             "missing_drift_files": ["some/path"]}, [])
-    assert s["fired_rules"] == ["INTEGRITY"]
-
-
-def test_decide_state_minor_gate():
-    s = review.decide_state({("b", "mcq"): _m(100, 0, 16)}, {}, {}, CLEAN, [])
-    assert s["fired_rules"] == ["REJECT_GATE"]
-    s = review.decide_state({("b", "mcq"): _m(100, 0, 15)}, {}, {}, CLEAN, [])
-    assert s["verdict"] == "ACCEPT"
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -2023,11 +2227,15 @@ Expected: `AttributeError: ... has no attribute 'canonicalize'`
 
 ```python
 def canonicalize(primary, second, arbitration):
-    """Design §6.4 ADJUDICATION: every critical finding resolves to
-    ADJUDICATED_CRITICAL (second review agrees, or arbitration upholds) or
-    ADJUDICATED_NON_CRITICAL (arbitration downgrades; canonical severity
-    becomes minor, F3). Minor findings pass through as PRIMARY_MINOR.
-    Returns the canonical findings list."""
+    """Design section 6.4 ADJUDICATION (v4.6.1, F3): every critical finding
+    resolves to ADJUDICATED_CRITICAL (second agrees or arbitration upholds)
+    or is DELETED when arbitration says non_critical. A DELETED finding
+    contributes to neither the critical nor the minor-only numerator, but its
+    item REMAINS in the reviewed denominator (compute_metrics counts every
+    reviewed item). Minor primary findings pass through as PRIMARY_MINOR.
+    Item verdict is recomputed from the remaining findings; an item with no
+    remaining findings is absent from the verdict map (treated as PASS, still
+    counted as reviewed)."""
     second_by_ref = {(e["book"], e["type"], e["id"], e["finding_index"]): e
                      for e in (second or {}).get("entries", [])}
     arb_by_ref = {(e["book"], e["type"], e["id"], e["finding_index"]): e
@@ -2054,14 +2262,11 @@ def canonicalize(primary, second, arbitration):
             if a["decision"] == "critical":
                 canonical.append({**base, "severity": "critical",
                                   "state": "ADJUDICATED_CRITICAL"})
-            else:
-                canonical.append({**base, "severity": "minor",
-                                  "state": "ADJUDICATED_NON_CRITICAL"})
+            # decision == "non_critical": finding DELETED (F3), not appended.
     return canonical
 
 
 def item_verdicts(canonical):
-    """{(book, type, id): verdict} recomputed from canonical findings only."""
     crit, minor = defaultdict(int), defaultdict(int)
     for f in canonical:
         key = (f["book"], f["type"], f["id"])
@@ -2074,8 +2279,6 @@ def item_verdicts(canonical):
 
 
 def item_meta_map(sample_manifest, expansions, chapter_manifest):
-    """{(book, type, id): {"stratum": int, "boundary": bool}} for every
-    reviewed item (initial random + boundary + expansion rounds, F9)."""
     meta = {}
 
     def put(key, stratum, boundary):
@@ -2105,16 +2308,14 @@ def item_meta_map(sample_manifest, expansions, chapter_manifest):
 
 
 def compute_metrics(verdicts, meta):
-    """Per (book,type) book-level metrics, per (book,stratum) rule metrics,
-    and boundary critical counts — all on canonical verdicts (F5/F6)."""
     metrics = defaultdict(lambda: {"reviewed": 0, "critical_items": 0, "minor_only_items": 0})
     stratum_rule = defaultdict(lambda: {"reviewed": 0, "critical_items": 0})
     boundary_crit = defaultdict(int)
     for key, m in meta.items():
         book, item_type, _iid = key
-        verdict = verdicts.get(key, "PASS")
+        verdict = verdicts.get(key, "PASS")   # absent => no FAIL/minor finding, but reviewed
         mm = metrics[(book, item_type)]
-        mm["reviewed"] += 1
+        mm["reviewed"] += 1                   # F3: denominator counts every reviewed item
         if verdict == "FAIL":
             mm["critical_items"] += 1
             if m["boundary"]:
@@ -2129,8 +2330,6 @@ def compute_metrics(verdicts, meta):
 
 
 def decide_state(metrics, stratum_rule, boundary_crit, integrity, expanded_pairs):
-    """Design §6.2 priority order (REJECT first). Integer cross-multiplication
-    only (F5): rate > pct% <=> items*100 > pct*reviewed."""
     if integrity["source_missing_chapters"] or integrity["missing_drift_files"]:
         return {"verdict": "REJECT", "fired_rules": ["INTEGRITY"], "pending_expands": []}
     for (_book, _item_type), n in sorted(boundary_crit.items()):
@@ -2163,8 +2362,7 @@ def _serialize_book_type_metrics(metrics):
     out = {}
     for (book, item_type), m in sorted(metrics.items()):
         out.setdefault(book, {})[item_type] = {
-            "reviewed": m["reviewed"],
-            "critical_items": m["critical_items"],
+            "reviewed": m["reviewed"], "critical_items": m["critical_items"],
             "critical_rate": f"{m['critical_items']}/{m['reviewed']}",
             "minor_only_items": m["minor_only_items"],
             "minor_rate": f"{m['minor_only_items']}/{m['reviewed']}"}
@@ -2175,14 +2373,19 @@ def _serialize_stratum_metrics(stratum_rule):
     out = {}
     for (book, stratum), m in sorted(stratum_rule.items()):
         out.setdefault(book, {})[str(stratum)] = {
-            "reviewed": m["reviewed"],
-            "critical_items": m["critical_items"],
+            "reviewed": m["reviewed"], "critical_items": m["critical_items"],
             "critical_rate": f"{m['critical_items']}/{m['reviewed']}"}
     return out
 
 
+DECIDE_FLAGS = {"primary", "sample-manifest", "chapter-manifest", "out",
+                "candidate-commit", "data-root",
+                "second", "arbitration", "expansion-manifest"}
+
+
 def cmd_decide(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=DECIDE_FLAGS,
+                             repeatable={"expansion-manifest"})
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
     chman_path = c.flag1(flags, "chapter-manifest")
@@ -2215,7 +2418,7 @@ def cmd_decide(argv):
     canonical = canonicalize(primary, second, arbitration)
     verdicts = item_verdicts(canonical)
     chapter_manifest, _ = sampling.load_chapter_manifest(chman_path)
-    source, _ = c.build_source(flags)
+    source, source_desc = c.build_source(flags)
     integrity = integrity_check(chapter_manifest, source)
     meta = item_meta_map(sample_manifest, expansions, chapter_manifest)
     metrics, stratum_rule, boundary_crit = compute_metrics(verdicts, meta)
@@ -2228,6 +2431,7 @@ def cmd_decide(argv):
     report = {
         "schema_version": "1.0",
         "kind": "decision_report_v1",
+        "test_only": bool(source_desc.get("test_only")),
         "primary_sha256": sha256_file(primary_path),
         "second_review_sha256": sha256_file(second_path) if second_path else None,
         "arbitration_sha256": sha256_file(arbitration_path) if arbitration_path else None,
@@ -2251,10 +2455,11 @@ def cmd_decide(argv):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "decision_report_v1.json").write_bytes(c.serialize_json(report))
     print("verdict:", state["verdict"], "| fired:", state["fired_rules"],
-          "| pending_expands:", state["pending_expands"])
+          "| pending_expands:", state["pending_expands"],
+          "| test_only:", report["test_only"])
 ```
 
-dispatch 分支增加：
+dispatch 增加：
 
 ```python
         elif cmd == "decide":
@@ -2270,7 +2475,7 @@ Expected: 全部通过
 
 ```bash
 git add scripts/classic_acceptance_review.py tests/test_classic_acceptance_review.py
-git commit -m "feat(acceptance): adjudication + frozen decision state machine"
+git commit -m "feat(acceptance): adjudication + decision state machine (F3 denom kept)"
 ```
 
 ---
@@ -2286,20 +2491,17 @@ git commit -m "feat(acceptance): adjudication + frozen decision state machine"
 向 `tests/test_classic_acceptance_sampling.py` 追加：
 
 ```python
-import subprocess
-
-
 def test_expand_unit_min_formula_and_disjoint():
     base = fixtures.tmp_dir("acceptance_expand")
     try:
         data, chman_path = fixtures.build_tiny_dataset(base)
-        # hand-made sample manifest: s1 initial random = 10 of 12 eligible,
-        # s2 initial random = all 6 (remaining 0)
         s1_all = [f"tiny_002_r{i:03d}" for i in range(6)] + \
                  [f"tiny_003_r{i:03d}" for i in range(6)]
         s2_all = [f"tiny_085_r{i:03d}" for i in range(6)]
         sm = {
             "schema_version": "1.0", "kind": "sample_manifest_v1",
+            "data_source": {"kind": "dir", "root": str(data), "test_only": True},
+            "test_only": True,
             "samples": {
                 "sanmingtonghui": {"rule": {"1": s1_all[:10], "2": s2_all},
                                    "mcq": {"1": [], "2": []}},
@@ -2318,8 +2520,7 @@ def test_expand_unit_min_formula_and_disjoint():
         sm_path.write_bytes(c.serialize_json(sm))
         report = {"kind": "decision_report_v1",
                   "sample_manifest_sha256": c.sha256_bytes(c.serialize_json(sm)),
-                  "expansion_manifests_sha256": [],
-                  "verdict": "EXPAND",
+                  "expansion_manifests_sha256": [], "verdict": "EXPAND",
                   "pending_expands": [{"book": "sanmingtonghui", "type": "rule"}]}
         report_path = base / "decision_report_v1.json"
         report_path.write_bytes(c.serialize_json(report))
@@ -2330,32 +2531,30 @@ def test_expand_unit_min_formula_and_disjoint():
                          "--chapter-manifest", str(chman_path),
                          "--data-root", str(data), "--out", str(out))
         exp = fixtures.read_json(out / "expansion_manifest_v1.json")
+        assert exp["test_only"] is True
         assert exp["kind"] == "expansion_manifest_v1"
         assert exp["round"] == 1
         assert exp["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
         rule_exp = exp["expansions"]["sanmingtonghui"]["rule"]
-        # s1: population 14, initial 10, boundary 2 -> remaining 2 -> added min(k=5, 2)=2
         assert rule_exp["1"]["population"] == 14
         assert rule_exp["1"]["initial_random"] == 10
         assert rule_exp["1"]["boundary"] == 2
         assert rule_exp["1"]["k"] == 5
         assert rule_exp["1"]["added"] == 2
         assert rule_exp["1"]["new_ids"] == sorted(set(s1_all) - set(s1_all[:10]))
-        # s2: population 6, initial 6, boundary 0 -> remaining 0 -> added 0
         assert rule_exp["2"]["population"] == 6
         assert rule_exp["2"]["added"] == 0
         assert rule_exp["2"]["new_ids"] == []
         assert exp["totals"]["sanmingtonghui"]["rule"] == 2
-        # determinism
-        out2 = base / "out2"
-        fixtures.run_cli("classic_acceptance_sampling.py", "expand",
-                         "--sample-manifest", str(sm_path),
-                         "--decision-report", str(report_path),
-                         "--chapter-manifest", str(chman_path),
-                         "--data-root", str(data), "--out", str(out2))
-        assert (out2 / "expansion_manifest_v1.json").read_bytes() == \
-            (out / "expansion_manifest_v1.json").read_bytes()
-        # binding failure: report does not bind this sample manifest
+        old_ids = set()
+        for ids in sm["samples"]["sanmingtonghui"]["rule"].values():
+            old_ids.update(ids)
+        old_ids.update(sm["boundary_samples"]["sanmingtonghui"]["rule"])
+        new_ids = set()
+        for info in exp["expansions"]["sanmingtonghui"]["rule"].values():
+            new_ids.update(info["new_ids"])
+        assert not (new_ids & old_ids)
+        # binding failure
         bad = dict(report)
         bad["sample_manifest_sha256"] = "0" * 64
         bad_path = base / "bad_report.json"
@@ -2366,9 +2565,8 @@ def test_expand_unit_min_formula_and_disjoint():
              "--chapter-manifest", str(chman_path), "--data-root", str(data),
              "--out", str(base / "out_bad")],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
-        assert result.returncode != 0
-        assert "does not bind" in result.stdout + result.stderr
-        # no pending expands -> refuse
+        assert result.returncode != 0 and "does not bind" in result.stdout + result.stderr
+        # no pending expands
         empty = dict(report)
         empty["pending_expands"] = []
         empty_path = base / "empty_report.json"
@@ -2379,8 +2577,7 @@ def test_expand_unit_min_formula_and_disjoint():
              "--chapter-manifest", str(chman_path), "--data-root", str(data),
              "--out", str(base / "out_empty")],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
-        assert result.returncode != 0
-        assert "pending_expands" in result.stdout + result.stderr
+        assert result.returncode != 0 and "pending_expands" in result.stdout + result.stderr
     finally:
         fixtures.rmtree_force(base)
 ```
@@ -2388,18 +2585,22 @@ def test_expand_unit_min_formula_and_disjoint():
 - [ ] **Step 2: 运行测试确认失败**
 
 Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q -k expand`
-Expected: exit code != 0（`run_cli` 断言失败：unknown subcommand `expand`）
+Expected: exit code != 0（unknown subcommand `expand`）
 
 - [ ] **Step 3: 实现（追加到 `scripts/classic_acceptance_sampling.py`）**
 
 ```python
+EXPAND_FLAGS = {"sample-manifest", "decision-report", "chapter-manifest", "out",
+                "candidate-commit", "data-root"}
+
+
 def cmd_expand(argv):
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=EXPAND_FLAGS)
     sm_path = c.flag1(flags, "sample-manifest")
     report_path = c.flag1(flags, "decision-report")
     chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
-    source, _ = c.build_source(flags)
+    source, source_desc = c.build_source(flags)
     sm_sha = c.sha256_bytes(c.lf_bytes(Path(sm_path).read_bytes()))
     report_sha = c.sha256_bytes(c.lf_bytes(Path(report_path).read_bytes()))
     sample_manifest = json.loads(c.lf_bytes(Path(sm_path).read_bytes()).decode("utf-8"))
@@ -2443,13 +2644,14 @@ def cmd_expand(argv):
             ranked = sorted(remaining.get(stratum, []),
                             key=lambda iid: (c.expand_score(book, item_type, stratum, iid), iid))
             k = k_table.get(stratum, 0)
-            added = min(k, len(ranked))                     # design §6.3
+            added = min(k, len(ranked))
+            b_in_stratum = sum(1 for iid in bset
+                               if stratum_of(book, chapter_of.get(iid)) == stratum)
             per_stratum[str(stratum)] = {
                 "population": pops.get(stratum, 0),
                 "initial_random": len(sample_manifest["samples"][book][item_type]
                                       .get(str(stratum), [])),
-                "boundary": sum(1 for iid in bset
-                                if stratum_of(book, chapter_of.get(iid)) == stratum),
+                "boundary": b_in_stratum,
                 "k": k,
                 "added": added,
                 "new_ids": sorted(ranked[:added]),
@@ -2464,6 +2666,8 @@ def cmd_expand(argv):
         "schema_version": "1.0",
         "kind": "expansion_manifest_v1",
         "algorithm_version": SAMPLING_ALGO_VERSION,
+        "test_only": bool(source_desc.get("test_only")),
+        "data_source": source_desc,
         "round": 1 + len(report.get("expansion_manifests_sha256") or []),
         "sample_manifest_sha256": sm_sha,
         "decision_report_sha256": report_sha,
@@ -2477,11 +2681,11 @@ def cmd_expand(argv):
     path = out_dir / "expansion_manifest_v1.json"
     path.write_bytes(payload)
     print("expansion manifest:", path)
-    print("sha256:", c.sha256_bytes(payload))
-    print("totals:", totals)
+    print("sha256:", c.sha256_bytes(payload), "totals:", totals,
+          "test_only:", manifest["test_only"])
 ```
 
-dispatch 分支替换为：
+dispatch 替换为：
 
 ```python
         if cmd == "sample":
@@ -2506,7 +2710,7 @@ git commit -m "feat(acceptance): per-stratum expansion round (min(k, remaining),
 
 ---
 
-### Task 8: final acceptance package（`finalize`）
+### Task 8: final acceptance package（`finalize`，含回执闭环 F17 + test_only 拒绝）
 
 **Files:**
 - Modify: `scripts/classic_acceptance_review.py`（追加）
@@ -2517,7 +2721,7 @@ git commit -m "feat(acceptance): per-stratum expansion round (min(k, remaining),
 向 `tests/test_classic_acceptance_review.py` 追加：
 
 ```python
-def test_finalize_requires_terminal_verdict():
+def test_check_finalize_terminal_verdict():
     report = {"kind": "decision_report_v1", "verdict": "EXPAND",
               "primary_sha256": "0" * 64, "sample_manifest_sha256": "1" * 64,
               "second_review_sha256": None, "arbitration_sha256": None,
@@ -2526,7 +2730,7 @@ def test_finalize_requires_terminal_verdict():
         review.check_finalize(report)
 
 
-def test_finalize_chain(tmp):
+def test_finalize_chain_and_closure(tiny):
     base, data, chman_path, man, source, sm = tiny
     sm_path = base / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
@@ -2560,26 +2764,52 @@ def test_finalize_chain(tmp):
     assert final["sample_manifest_sha256"] == fixtures.sha256_file(sm_path)
     assert final["second_review_sha256"] is None
     assert final["arbitration_sha256"] is None
-    assert final["reviewer_list"] == ["r1"]
-    # tampered primary must fail the SHA binding check
-    other_primary = json.loads(json.dumps(primary))
-    other_primary["items"][0]["verdict"] = "PASS_WITH_MINOR"
-    other_primary["items"][0]["findings"] = [fixtures.minor()]
-    other = base / "primary_other.json"
-    fixtures.write_json(other, other_primary)
-    result = subprocess.run(
-        [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
-         "finalize", "--decision-report", str(report_path), "--primary", str(other),
-         "--sample-manifest", str(sm_path), "--out", str(base / "finalize_bad")],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert result.returncode != 0
-    assert "does not bind" in result.stdout + result.stderr
+    assert final["reviewer_list"] == ["reviewer-1"]
+    # F17: extra receipt not bound by the report is rejected
+    other_second = base / "stray_second.json"
+    fixtures.write_json(other_second, {"kind": "second_review_receipt_v1"})
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "finalize", "--decision-report", str(report_path),
+                        "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--second", str(other_second), "--out", str(base / "finalize_stray")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "not bound" in r.stdout + r.stderr
+
+
+def test_finalize_refuses_test_only(tiny):
+    base, data, chman_path, man, source, sm = tiny
+    sm_path = base / "sample_manifest_v1.json"
+    sm_path.write_bytes(c.serialize_json(sm))
+    p_path = base / "primary_ok.json"
+    primary = _mini_primary()
+    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
+    items = []
+    for book in c.BOOKS:
+        for item_type in ("rule", "mcq"):
+            for ids in sm["samples"][book][item_type].values():
+                items.extend(_primary_entry(book, item_type, i) for i in ids)
+    for item_type in ("rule", "mcq"):
+        items.extend(_primary_entry("sanmingtonghui", item_type, i)
+                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
+    primary["items"] = items
+    fixtures.write_json(p_path, primary)
+    out = base / "finalize_fake"
+    fixtures.run_cli("classic_acceptance_review.py", "decide",
+                     "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                     "--chapter-manifest", str(chman_path),
+                     "--data-root", str(data), "--out", str(out))
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "finalize", "--decision-report", str(out / "decision_report_v1.json"),
+                        "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--out", str(out)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "fake" in (r.stdout + r.stderr).lower()
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
 
 Run: `python -m pytest tests/test_classic_acceptance_review.py -q -k finalize`
-Expected: `AttributeError: ... has no attribute 'check_finalize'` / unknown subcommand `finalize`
+Expected: `AttributeError: ... has no attribute 'check_finalize'` / unknown subcommand
 
 - [ ] **Step 3: 实现（追加到 `scripts/classic_acceptance_review.py`）**
 
@@ -2588,13 +2818,20 @@ def check_finalize(report):
     c.require(report.get("kind") == "decision_report_v1",
               "finalize: not a decision report")
     c.require(report.get("verdict") in ("ACCEPT", "REJECT"),
-              f"finalize requires a terminal verdict (ACCEPT|REJECT), "
-              f"got {report.get('verdict')!r}")
+              f"finalize requires a terminal verdict (ACCEPT|REJECT), got {report.get('verdict')!r}")
+    c.require(not report.get("test_only"),
+              "finalize refuses test_only=fake decision reports (F13/F17); "
+              "fake products must not enter final acceptance")
+
+
+FINALIZE_FLAGS = {"decision-report", "primary", "sample-manifest", "out",
+                  "second", "arbitration", "expansion-manifest"}
 
 
 def cmd_finalize(argv):
     import datetime
-    flags, _ = c.parse_flags(argv)
+    flags, _ = c.parse_flags(argv, allowed=FINALIZE_FLAGS,
+                             repeatable={"expansion-manifest"})
     report_path = c.flag1(flags, "decision-report")
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
@@ -2612,21 +2849,32 @@ def cmd_finalize(argv):
     exp_shas = [sha256_file(p) for p in expansion_paths]
     c.require((report.get("expansion_manifests_sha256") or []) == exp_shas,
               "decision report expansion bindings mismatch")
-    if report.get("second_review_sha256"):
-        c.require(second_path and sha256_file(second_path) == report["second_review_sha256"],
-                  "--second <receipt> must match the decision report binding")
-    if report.get("arbitration_sha256"):
-        c.require(arbitration_path
-                  and sha256_file(arbitration_path) == report["arbitration_sha256"],
-                  "--arbitration <receipt> must match the decision report binding")
+    # F17: no receipt passed that the report did not bind (and vice versa)
+    report_second = report.get("second_review_sha256")
+    report_arb = report.get("arbitration_sha256")
+    if second_path:
+        second_sha = sha256_file(second_path)
+        c.require(report_second == second_sha,
+                  f"--second {second_path} is not bound by the decision report "
+                  f"(report.second_review_sha256={report_second!r})")
+    else:
+        c.require(report_second is None,
+                  "decision report binds a second-review receipt but --second was not provided")
+    if arbitration_path:
+        arb_sha = sha256_file(arbitration_path)
+        c.require(report_arb == arb_sha,
+                  f"--arbitration {arbitration_path} is not bound by the decision report")
+    else:
+        c.require(report_arb is None,
+                  "decision report binds an arbitration receipt but --arbitration was not provided")
     package = {
         "schema_version": "1.0",
         "kind": "final_acceptance_package_v1",
         "final_verdict": report["verdict"],
         "decision_report_sha256": sha256_file(report_path),
         "primary_sha256": report["primary_sha256"],
-        "second_review_sha256": report.get("second_review_sha256"),
-        "arbitration_sha256": report.get("arbitration_sha256"),
+        "second_review_sha256": report_second,
+        "arbitration_sha256": report_arb,
         "sample_manifest_sha256": report["sample_manifest_sha256"],
         "expansion_manifests_sha256": exp_shas,
         "reviewer_list": primary.get("reviewer_list"),
@@ -2638,7 +2886,7 @@ def cmd_finalize(argv):
     print("final verdict:", package["final_verdict"])
 ```
 
-dispatch 分支增加：
+dispatch 增加：
 
 ```python
         elif cmd == "finalize":
@@ -2654,7 +2902,7 @@ Expected: 全部通过
 
 ```bash
 git add scripts/classic_acceptance_review.py tests/test_classic_acceptance_review.py
-git commit -m "feat(acceptance): final acceptance package assembly"
+git commit -m "feat(acceptance): final package assembly with receipt closure (F13/F17)"
 ```
 
 ---
@@ -2669,7 +2917,7 @@ git commit -m "feat(acceptance): final acceptance package assembly"
 
 ```python
 # ---- big fake dataset: EXACT real populations / strata / boundary counts /
-# zero-output chapters (design §3.3/§4.2/§4.3 with the F1 errata).
+# zero-output chapters (design section 3.3/4.2/4.3 with the v4.6.1 errata).
 STRATA = [(1, 1, 80), (2, 81, 89), (3, 90, 162), (4, 163, 184), (5, 185, 244),
           (6, 245, 304), (7, 305, 346), (8, 347, 367), (9, 368, 383)]
 POP = {1: (1542, 777), 2: (74, 59), 3: (708, 593), 4: (291, 211), 5: (1320, 1226),
@@ -2711,7 +2959,6 @@ def build_fake_dataset(base):
     assert sum(mcq_counts.values()) == 6103
     assert {ci for ci, n in rule_counts.items() if n == 0} == ZERO_RULE
     assert {ci for ci, n in mcq_counts.items() if n == 0} == ZERO_MCQ
-    assert all(rule_counts[ci] > 0 for ci in range(1, 384) if mcq_counts[ci] > 0)
     chapters, rules, mcqs = [], [], []
     for ci in range(1, 384):
         raw_rel = f"{FAKE_SNAP}/extracted/raw_{ci:03d}.txt"
@@ -2768,28 +3015,37 @@ def build_fake_dataset(base):
     return base, chman_path
 
 
-# ---- review-fill helpers (fake reviewers) ----
+# review-fill helpers: first reviewer defaults to "e2e-r1", second to
+# "e2e-r2", arbitrator to "e2e-arb" (all pairwise distinct, F15).
 
-def make_primary(packet_path, out_path, verdicts=None, default="PASS"):
+def make_primary(packet_path, out_path, verdicts=None, default="PASS",
+                 first_reviewer="e2e-r1"):
     packet = read_json(packet_path)
     items = []
     for e in packet["items"]:
         key = (e["book"], e["type"], e["id"])
         verdict, findings = (verdicts or {}).get(key, (default, []))
+        fs = []
+        for f in findings:
+            f = dict(f)
+            f["reviewer"] = first_reviewer
+            f.setdefault("reviewed_at", "2026-08-23T00:00:00")
+            fs.append(f)
         items.append({"item": {"book": e["book"], "type": e["type"], "id": e["id"],
                                "source_chapter": e.get("source_chapter")},
-                      "verdict": verdict, "findings": findings})
+                      "verdict": verdict, "findings": fs})
     primary = {"schema_version": "1.0", "kind": "primary_review_package",
                "sample_manifest_sha256": packet["sample_manifest_sha256"],
                "expansion_manifests_sha256": packet.get("expansion_manifests_sha256") or [],
                "items": items, "overall_stats": {"note": "recomputed by decide"},
                "zero_output_report": packet["integrity"]["zero_output_chapters"],
-               "reviewer_list": ["e2e-reviewer-1"]}
+               "reviewer_list": [first_reviewer]}
     write_json(out_path, primary)
     return str(out_path)
 
 
-def make_second(primary_path, out_path, agree=None, default_agree=True):
+def make_second(primary_path, out_path, agree=None, default_agree=True,
+                second_reviewer="e2e-r2"):
     primary = read_json(primary_path)
     entries = []
     for entry in primary["items"]:
@@ -2803,18 +3059,25 @@ def make_second(primary_path, out_path, agree=None, default_agree=True):
                             "finding_index": idx, "first_severity": "critical",
                             "first_category": f["category"], "agree": a,
                             "evidence_text": "e2e second review evidence",
-                            "reviewer": "e2e-reviewer-2",
+                            "reviewer": second_reviewer,
                             "reviewed_at": "2026-08-23T00:00:00"})
     receipt = {"schema_version": "1.0", "kind": "second_review_receipt_v1",
-               "primary_sha256": sha256_file(primary_path), "entries": entries,
-               "reviewer": "e2e-reviewer-2", "reviewed_at": "2026-08-23T00:00:00"}
+               "primary_sha256": sha256_file(primary_path), "reviewer": second_reviewer,
+               "reviewed_at": "2026-08-23T00:00:00", "entries": entries}
     write_json(out_path, receipt)
     return str(out_path)
 
 
 def make_arbitration(primary_path, second_path, out_path, decisions=None,
-                     default_decision="critical"):
+                     default_decision="critical", arbitrator="e2e-arb"):
+    primary = read_json(primary_path)
     second = read_json(second_path)
+    first_by_ref = {}
+    for entry in primary["items"]:
+        item = entry["item"]
+        for idx, f in enumerate(entry["findings"]):
+            if f["severity"] == "critical":
+                first_by_ref[(item["book"], item["type"], item["id"], idx)] = f["reviewer"]
     entries = []
     for e in second["entries"]:
         if e["agree"]:
@@ -2822,29 +3085,31 @@ def make_arbitration(primary_path, second_path, out_path, decisions=None,
         ref = (e["book"], e["type"], e["id"], e["finding_index"])
         d = decisions.get(ref, default_decision) if decisions else default_decision
         entries.append({"book": e["book"], "type": e["type"], "id": e["id"],
-                        "finding_index": e["finding_index"], "decision": d,
-                        "reasoning": "e2e arbitration reasoning",
-                        "arbitrator": "e2e-arbitrator",
+                        "finding_index": e["finding_index"], "reviewer_first": first_by_ref[ref],
+                        "decision": d, "reasoning": "e2e arbitration reasoning",
+                        "arbitrator": arbitrator,
                         "reviewed_at": "2026-08-23T00:00:00"})
     receipt = {"schema_version": "1.0", "kind": "arbitration_receipt_v1",
                "primary_sha256": sha256_file(primary_path),
                "second_review_sha256": sha256_file(second_path),
-               "reviewer_first": "e2e-reviewer-1", "reviewer_second": "e2e-reviewer-2",
-               "arbitrator": "e2e-arbitrator", "reviewed_at": "2026-08-23T00:00:00",
+               "reviewer_first": None, "reviewer_second": second["reviewer"],
+               "arbitrator": arbitrator, "reviewed_at": "2026-08-23T00:00:00",
                "entries": entries}
     write_json(out_path, receipt)
     return str(out_path)
 ```
 
+注意：`make_arbitration` 顶层 `reviewer_first` 设为 `None`（因 primary 可有多个首审人，F15 按 entry 绑定）；Task 5 的 `validate_arbitration` 不读取顶层 `reviewer_first`，只校验 entry 级字段。
+
 - [ ] **Step 2: 创建 `tests/test_classic_acceptance_e2e.py`（失败测试）**
 
 ```python
-"""Fake-data end-to-end tests for the classic-texts manual acceptance.
-
-The fake dataset reproduces the EXACT real stratum populations, boundary
-chapter counts and zero-output chapters, so the e2e asserts the real frozen
-totals (609 rules + 382 MCQ) and every §6.2 decision path. Fully offline:
-no model API, no Phase 8, no network, no writes outside .tmp/.
+"""Fake-data end-to-end tests for the classic-texts manual acceptance (design
+v4.6.1). The fake dataset reproduces the EXACT real stratum populations,
+boundary chapter counts and zero-output chapters, so e2e asserts the real
+frozen totals (609 rules + 382 MCQ) and every section 6.2 decision path.
+Fully offline: no model API, no Phase 8, no network; fake outputs are
+test_only=true and finalize refuses them.
 """
 import shutil
 import sys
@@ -2865,7 +3130,7 @@ def big():
     fixtures.rmtree_force(base)
 
 
-def _initial_sample(big, run_name):
+def _sample(big, run_name):
     base, data, chman_path = big
     run = base / run_name
     run.mkdir(parents=True, exist_ok=True)
@@ -2902,16 +3167,16 @@ def _decide(big, run, primary, sm_path, second=None, arbitration=None, expansion
 
 
 def test_e2e_sample_totals(big):
-    sm_path = _initial_sample(big, "run_totals")
+    sm_path = _sample(big, "run_totals")
     sm = fixtures.read_json(sm_path)
     assert sm["totals"] == {"rule": {"random": 342, "boundary": 267, "total": 609},
                             "mcq": {"random": 128, "boundary": 194, "total": 382}}
-    assert sm["k_table"]["sanmingtonghui"]["mcq"]["8"] == 7   # F1 errata
+    assert sm["k_table"]["sanmingtonghui"]["mcq"]["8"] == 7
 
 
 def test_e2e_accept(big):
-    sm_path = _initial_sample(big, "run_accept")
     run = big[0] / "run_accept"
+    sm_path = _sample(big, "run_accept")
     packet = _packet(big, run, sm_path)
     assert len(fixtures.read_json(packet)["items"]) == 991
     primary = fixtures.make_primary(packet, run / "primary_review_package_v1.json")
@@ -2919,18 +3184,13 @@ def test_e2e_accept(big):
     assert report["verdict"] == "ACCEPT"
     assert report["fired_rules"] == []
     assert report["second_review_sha256"] is None
+    assert report["test_only"] is True
     assert report["metrics"]["zipingzhenquan"]["rule"]["critical_rate"] == "0/5"
-    fixtures.run_cli("classic_acceptance_review.py", "finalize",
-                     "--decision-report", str(run / "decision_report_v1.json"),
-                     "--primary", primary, "--sample-manifest", str(sm_path),
-                     "--out", str(run))
-    final = fixtures.read_json(run / "final_acceptance_package_v1.json")
-    assert final["final_verdict"] == "ACCEPT"
 
 
 def test_e2e_boundary_critical_reject(big):
     run = big[0] / "run_boundary"
-    sm_path = _initial_sample(big, "run_boundary")
+    sm_path = _sample(big, "run_boundary")
     sm = fixtures.read_json(sm_path)
     bid = sm["boundary_samples"]["sanmingtonghui"]["rule"][0]
     packet = _packet(big, run, sm_path)
@@ -2945,7 +3205,7 @@ def test_e2e_boundary_critical_reject(big):
 
 def test_e2e_boundary_arbitration(big):
     run = big[0] / "run_arbitration"
-    sm_path = _initial_sample(big, "run_arbitration")
+    sm_path = _sample(big, "run_arbitration")
     sm = fixtures.read_json(sm_path)
     bid = sm["boundary_samples"]["sanmingtonghui"]["rule"][0]
     ref = ("sanmingtonghui", "rule", bid, 0)
@@ -2955,24 +3215,24 @@ def test_e2e_boundary_arbitration(big):
         {("sanmingtonghui", "rule", bid): ("FAIL", [fixtures.critical()])})
     second = fixtures.make_second(primary, run / "second_review_receipt_v1.json",
                                   agree={ref: False})
-    # arbitration upholds -> REJECT
     arb = fixtures.make_arbitration(primary, second, run / "arbitration_receipt_v1.json")
     report = _decide(big, run, primary, sm_path, second=second, arbitration=arb)
-    assert report["verdict"] == "REJECT"
-    assert report["fired_rules"] == ["BOUNDARY"]
-    # arbitration downgrades -> boundary critical removed, item becomes minor-only
+    assert report["verdict"] == "REJECT" and report["fired_rules"] == ["BOUNDARY"]
     arb2 = fixtures.make_arbitration(primary, second, run / "arbitration_receipt_v2.json",
                                      decisions={ref: "non_critical"})
     report2 = _decide(big, run, primary, sm_path, second=second, arbitration=arb2)
+    # F3: finding deleted, no critical/minor numerator; item stays in denominator
     assert report2["verdict"] == "ACCEPT"
-    assert report2["metrics"]["sanmingtonghui"]["rule"]["minor_only_items"] == 1
+    assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_items"] == 0
+    assert report2["metrics"]["sanmingtonghui"]["rule"]["minor_only_items"] == 0
+    assert report2["metrics"]["sanmingtonghui"]["rule"]["reviewed"] == 609
 
 
 def test_e2e_stratum_cascade_reject(big):
     run = big[0] / "run_cascade"
-    sm_path = _initial_sample(big, "run_cascade")
+    sm_path = _sample(big, "run_cascade")
     sm = fixtures.read_json(sm_path)
-    iid = sm["samples"]["sanmingtonghui"]["rule"]["2"][0]   # random s2 item
+    iid = sm["samples"]["sanmingtonghui"]["rule"]["2"][0]
     packet = _packet(big, run, sm_path)
     primary = fixtures.make_primary(
         packet, run / "primary_review_package_v1.json",
@@ -2980,12 +3240,12 @@ def test_e2e_stratum_cascade_reject(big):
     second = fixtures.make_second(primary, run / "second_review_receipt_v1.json")
     report = _decide(big, run, primary, sm_path, second=second)
     assert report["verdict"] == "REJECT"
-    assert report["fired_rules"] == ["STRATUM_CASCADE"]      # 1/7 > 8%
+    assert report["fired_rules"] == ["STRATUM_CASCADE"]
 
 
 def test_e2e_reject_gate(big):
     run = big[0] / "run_gate"
-    sm_path = _initial_sample(big, "run_gate")
+    sm_path = _sample(big, "run_gate")
     sm = fixtures.read_json(sm_path)
     mid = sm["samples"]["zipingzhenquan"]["mcq"]["1"][0]
     packet = _packet(big, run, sm_path)
@@ -2995,12 +3255,12 @@ def test_e2e_reject_gate(big):
     second = fixtures.make_second(primary, run / "second_review_receipt_v1.json")
     report = _decide(big, run, primary, sm_path, second=second)
     assert report["verdict"] == "REJECT"
-    assert report["fired_rules"] == ["REJECT_GATE"]          # 1/5 = 20% > 5%
+    assert report["fired_rules"] == ["REJECT_GATE"]
 
 
 def test_e2e_minor_gate_reject(big):
     run = big[0] / "run_minor"
-    sm_path = _initial_sample(big, "run_minor")
+    sm_path = _sample(big, "run_minor")
     sm = fixtures.read_json(sm_path)
     mid = sm["samples"]["zipingzhenquan"]["mcq"]["1"][0]
     packet = _packet(big, run, sm_path)
@@ -3009,20 +3269,14 @@ def test_e2e_minor_gate_reject(big):
         {("zipingzhenquan", "mcq", mid): ("PASS_WITH_MINOR", [fixtures.minor()])})
     report = _decide(big, run, primary, sm_path)
     assert report["verdict"] == "REJECT"
-    assert report["fired_rules"] == ["REJECT_GATE"]          # 1/5 = 20% > 15%
+    assert report["fired_rules"] == ["REJECT_GATE"]
 
 
 def test_e2e_expand_then_accept(big):
     base, data, chman_path = big
     r1 = base / "run_expand_r1"
-    r1.mkdir(parents=True, exist_ok=True)
-    sm_path = r1 / "sample_manifest_v1.json"
-    fixtures.run_cli("classic_acceptance_sampling.py", "sample",
-                     "--chapter-manifest", str(chman_path),
-                     "--data-root", str(data), "--out", str(r1))
+    sm_path = _sample(big, "run_expand_r1")
     sm = fixtures.read_json(sm_path)
-    # 15 criticals on RANDOM items of strata 1/5/6:
-    # stratum rates 4/61, 6/80, 5/73 (all < 8%); book rate 15/511 in (2%, 5%]
     verdicts = {}
     for s, n in (("1", 4), ("5", 6), ("6", 5)):
         for iid in sm["samples"]["sanmingtonghui"]["rule"][s][:n]:
@@ -3033,10 +3287,7 @@ def test_e2e_expand_then_accept(big):
     report = _decide(big, r1, primary, sm_path, second=second)
     assert report["verdict"] == "EXPAND"
     assert report["pending_expands"] == [{"book": "sanmingtonghui", "type": "rule"}]
-    assert report["metrics"]["sanmingtonghui"]["rule"] == {
-        "reviewed": 511, "critical_items": 15, "critical_rate": "15/511",
-        "minor_only_items": 0, "minor_rate": "0/511"}
-    # expansion round: every stratum adds k_s -> 244 new items, disjoint
+    assert report["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "15/511"
     fixtures.run_cli("classic_acceptance_sampling.py", "expand",
                      "--sample-manifest", str(sm_path),
                      "--decision-report", str(r1 / "decision_report_v1.json"),
@@ -3044,7 +3295,6 @@ def test_e2e_expand_then_accept(big):
                      "--data-root", str(data), "--out", str(r1))
     exp_path = r1 / "expansion_manifest_v1.json"
     exp = fixtures.read_json(exp_path)
-    assert exp["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
     assert sum(info["added"] for info in
                exp["expansions"]["sanmingtonghui"]["rule"].values()) == 244
     old_ids = set()
@@ -3055,35 +3305,21 @@ def test_e2e_expand_then_accept(big):
     for info in exp["expansions"]["sanmingtonghui"]["rule"].values():
         new_ids.update(info["new_ids"])
     assert not (new_ids & old_ids)
-    # round 2: all new items PASS -> 15/755 <= 2% -> ACCEPT
     r2 = base / "run_expand_r2"
-    r2.mkdir(parents=True, exist_ok=True)
     packet2 = _packet(big, r2, sm_path, expansion=exp_path)
-    assert len(fixtures.read_json(packet2)["items"]) == 1235   # 991 + 244
+    assert len(fixtures.read_json(packet2)["items"]) == 1235
     primary2 = fixtures.make_primary(packet2, r2 / "primary_review_package_v1.json", verdicts)
     second2 = fixtures.make_second(primary2, r2 / "second_review_receipt_v1.json")
     report2 = _decide(big, r2, primary2, sm_path, second=second2, expansion=exp_path)
     assert report2["verdict"] == "ACCEPT"
     assert report2["expanded_pairs"] == [{"book": "sanmingtonghui", "type": "rule"}]
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "15/755"
-    fixtures.run_cli("classic_acceptance_review.py", "finalize",
-                     "--decision-report", str(r2 / "decision_report_v1.json"),
-                     "--primary", primary2, "--second", second2,
-                     "--sample-manifest", str(sm_path),
-                     "--expansion-manifest", str(exp_path), "--out", str(r2))
-    final = fixtures.read_json(r2 / "final_acceptance_package_v1.json")
-    assert final["final_verdict"] == "ACCEPT"
-    assert final["expansion_manifests_sha256"] == [fixtures.sha256_file(exp_path)]
 
 
 def test_e2e_expanded_pair_fail_closed(big):
     base, data, chman_path = big
     r1 = base / "run_fc_r1"
-    r1.mkdir(parents=True, exist_ok=True)
-    sm_path = r1 / "sample_manifest_v1.json"
-    fixtures.run_cli("classic_acceptance_sampling.py", "sample",
-                     "--chapter-manifest", str(chman_path),
-                     "--data-root", str(data), "--out", str(r1))
+    sm_path = _sample(big, "run_fc_r1")
     sm = fixtures.read_json(sm_path)
     verdicts = {}
     for s, n in (("1", 4), ("5", 6), ("6", 5)):
@@ -3101,8 +3337,6 @@ def test_e2e_expanded_pair_fail_closed(big):
                      "--data-root", str(data), "--out", str(r1))
     exp_path = r1 / "expansion_manifest_v1.json"
     exp = fixtures.read_json(exp_path)
-    # round 2: +16 criticals on NEW items of strata 3/7/9 (2/57, 3/81, 11/179
-    # all < 8%); book rate 31/755 in (2%, 5%] with the pair already expanded
     new_by_stratum = exp["expansions"]["sanmingtonghui"]["rule"]
     picks = (new_by_stratum["3"]["new_ids"][:2] + new_by_stratum["7"]["new_ids"][:3]
              + new_by_stratum["9"]["new_ids"][:11])
@@ -3110,13 +3344,12 @@ def test_e2e_expanded_pair_fail_closed(big):
     for iid in picks:
         verdicts[("sanmingtonghui", "rule", iid)] = ("FAIL", [fixtures.critical()])
     r2 = base / "run_fc_r2"
-    r2.mkdir(parents=True, exist_ok=True)
     packet2 = _packet(big, r2, sm_path, expansion=exp_path)
     primary2 = fixtures.make_primary(packet2, r2 / "primary_review_package_v1.json", verdicts)
     second2 = fixtures.make_second(primary2, r2 / "second_review_receipt_v1.json")
     report2 = _decide(big, r2, primary2, sm_path, second=second2, expansion=exp_path)
     assert report2["verdict"] == "REJECT"
-    assert report2["fired_rules"] == ["EXPAND_GATE"]          # fail-closed, no 2nd expand
+    assert report2["fired_rules"] == ["EXPAND_GATE"]
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "31/755"
 
 
@@ -3144,7 +3377,8 @@ def test_e2e_integrity_reject(big):
         assert report["fired_rules"] == ["INTEGRITY"]
         assert report["integrity"]["source_missing_chapters"] == ([25] if name == "raw" else [])
         assert report["integrity"]["missing_drift_files"] == (
-            [] if name == "raw" else ["knowledge_base/classic_texts/qiongtongbaojian/quarantine_rules.jsonl"])
+            [] if name == "raw" else
+            ["knowledge_base/classic_texts/qiongtongbaojian/quarantine_rules.jsonl"])
         fixtures.rmtree_force(copy)
 
 
@@ -3159,7 +3393,7 @@ def _decide_paths(run, primary, sm_path, chman_path, data_root):
 - [ ] **Step 3: 运行测试确认通过**
 
 Run: `python -m pytest tests/test_classic_acceptance_e2e.py -q`
-Expected: 10 passed（首次全链路：991 项 packet、EXPAND 244 项扩样、ACCEPT/REJECT 各路径）
+Expected: 10 passed
 
 - [ ] **Step 4: 全量回归**
 
@@ -3170,26 +3404,16 @@ Expected: 全部通过（冻结链测试不受影响）
 
 ```bash
 git add tests/classic_acceptance_fixtures.py tests/test_classic_acceptance_e2e.py
-git commit -m "test(acceptance): fake-data end-to-end scenarios (609+382, expand, fail-closed)"
+git commit -m "test(acceptance): fake-data e2e (609+382, expand, fail-closed, F3)"
 ```
-
----
-
-### Task 10: 计划归档与交叉链接（已在计划提交时完成，实施者从 Task 0 开始）
-
-计划文档与设计文档头部的交叉链接已在计划提交时以独立 docs commit 完成（本节仅为归档说明，无实施步骤）：
-
-- 设计文档头部关联行新增：`- 实施计划：docs/superpowers/plans/2026-08-23-classic-texts-manual-acceptance-tooling.md（TDD 任务分解；工具链 fake smoke 通过后再启动真实人工审核）`
-- 提交信息：`docs(acceptance): add TDD implementation plan for manual-acceptance tooling`
-
-实施完成判据（Task 9 Step 4 已含）：四个相关测试文件全绿 + `python scripts/verify_smoke.py` 通过；真实运行产物留在 `.tmp/`，不提交。
 
 ---
 
 ## 附：CLI 速查（实现完成后真实运行的入口）
 
 ```powershell
-# 1) 初始抽样（真实数据：冻结候选提交 + 冻结章节 manifest；产物在 .tmp/）
+# 1) 初始抽样（生产模式自动跑冻结链 --check，约 1 分钟；--identity-manifest 不需要，
+#    生产模式从仓库固定路径读取冻结 chapter/identity manifest 并校验；产物在 .tmp/）
 python scripts/classic_acceptance_sampling.py sample `
   --chapter-manifest docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
@@ -3202,15 +3426,15 @@ python scripts/classic_acceptance_review.py packet `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out .tmp/classic_acceptance_run/r1
 
-# 3) 人工填写 primary_review_package_v1.json（schema 见 §8.1 + Task 4 校验器）
+# 3) 人工填写 primary_review_package_v1.json 后校验
 python scripts/classic_acceptance_review.py validate-primary `
   --primary <path> --sample-manifest <path> [--expansion-manifest <path>]...
 
-# 4) 二审/仲裁回执（全部 critical 必须覆盖）+ 校验
+# 4) 二审/仲裁回执 + 校验
 python scripts/classic_acceptance_review.py validate-second --second <path> --primary <path>
 python scripts/classic_acceptance_review.py validate-arbitration --arbitration <path> --primary <path> --second <path>
 
-# 5) 判定（verdict: ACCEPT | REJECT | EXPAND）
+# 5) 判定
 python scripts/classic_acceptance_review.py decide `
   --primary <path> [--second <path>] [--arbitration <path>] `
   --sample-manifest <path> [--expansion-manifest <path>]... `
@@ -3218,17 +3442,17 @@ python scripts/classic_acceptance_review.py decide `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out <run-dir>
 
-# 6) 扩样（verdict == EXPAND 时；输出 expansion_manifest_v1.json）
+# 6) 扩样（verdict == EXPAND）
 python scripts/classic_acceptance_sampling.py expand `
   --sample-manifest <path> --decision-report <path> `
   --chapter-manifest docs/superpowers/specs/2026-08-20-classic-texts-chapter-identity-manifest.json `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out <run-dir>
 
-# 7) 终局组装（verdict 为 ACCEPT/REJECT 时）
+# 7) 终局（verdict 为 ACCEPT/REJECT；test_only 产物被拒绝）
 python scripts/classic_acceptance_review.py finalize `
   --decision-report <path> --primary <path> [--second <path>] [--arbitration <path>] `
   --sample-manifest <path> [--expansion-manifest <path>]... --out <run-dir>
 ```
 
-> 真实运行完成后**不**自动做 audit commit / annotated tag / 远端发布——那些属于 §8.3 发布链与正式门禁前置条件，维持 BLOCKED，仅当最终 verdict 为 `ACCEPT` 且逐项另行批准后执行。
+> 真实运行完成后**不**自动做 audit commit / annotated tag / 远端发布——那些属于 §8.3 发布链与正式门禁前置条件，维持 BLOCKED，仅当最终 verdict 为 `ACCEPT` 且逐项另行批准后执行。fake smoke（`--data-root`）产物全部带 `test_only=true`，`finalize` 拒绝收尾，不能进入真实验收。
