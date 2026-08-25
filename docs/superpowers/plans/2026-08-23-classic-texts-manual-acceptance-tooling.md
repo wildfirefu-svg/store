@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。**`validate-primary` 与 `finalize`/`decide` 走同一条 producing-evidence 授权链**：Task 4 初版只支持无 expansion（显式拒绝 `--expansion-manifest`，因 `verify_producing_report` 尚未存在）；Task 6 起扩展为最多一个 expansion，强制 `--decision-report`+`--producing-primary`（second/arbitration 按需），先 `check_producing_evidence_presence`、再 `verify_producing_report`、再 `validate_expansion_manifest`，无 expansion 时拒绝孤立 evidence 参数——从而无法用任意 expansion 让 primary 绑定其 SHA 并覆盖 `new_ids` 来通过校验。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`validate_primary` 强制要求非空 `chapter_manifest`（无 None/空旁路），并核对三命通会条目的 `source_chapter` 必须等于 chapter manifest 指定章节（§8.1 schema）；篡改该字段会破坏审核条目的章节身份与证据可追溯性（注意：当前决策指标的 boundary/stratum 来自冻结 sample/chapter 元数据的 `item_meta_map`，不直接使用 primary 该字段，但伪造章节归属仍必须 fail-closed）；`validate-primary` CLI 必填 `--chapter-manifest`，`validate_decision_inputs` 由调用方传入冻结/校验过的 chapter manifest。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§8.1/§12.1/§12.2/§12.5 |
+| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。**`validate-primary` 与 `finalize`/`decide` 走同一条 producing-evidence 授权链**：Task 4 初版只支持无 expansion（显式拒绝 `--expansion-manifest`）；Task 7 在 `validate_expansion_manifest` 已实现后，用整体替换 `cmd_validate_primary` 的方式扩展为最多一个 expansion，强制 `--decision-report`+`--producing-primary`（second/arbitration 按需），先 `check_producing_evidence_presence`、再 `verify_producing_report`（复用其返回的已验证 report 对象，不重读路径）、再 `validate_expansion_manifest`，且 report/expansion 的磁盘原始字节均只读取一次并据此固定 SHA（无 TOCTOU 窗口）；无 expansion 时拒绝孤立 evidence 参数——从而无法用任意 expansion 让 primary 绑定其 SHA 并覆盖 `new_ids` 来通过校验。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`validate_primary` 强制要求非空 `chapter_manifest`（无 None/空旁路），并核对三命通会条目的 `source_chapter` 必须等于 chapter manifest 指定章节（§8.1 schema）；篡改该字段会破坏审核条目的章节身份与证据可追溯性（注意：当前决策指标的 boundary/stratum 来自冻结 sample/chapter 元数据的 `item_meta_map`，不直接使用 primary 该字段，但伪造章节归属仍必须 fail-closed）；`validate-primary` CLI 必填 `--chapter-manifest`，`validate_decision_inputs` 由调用方传入冻结/校验过的 chapter manifest。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§8.1/§12.1/§12.2/§12.5 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -1941,66 +1941,74 @@ def test_validate_primary_cli_strict(tiny):
     assert r.returncode != 0 and "exactly one" in r.stdout + r.stderr
 
 
-def test_validate_primary_cli_rejects_nonfrozen_chapter_manifest(tiny):
+def test_validate_primary_cli_rejects_nonfrozen_chapter_manifest():
     # P0-2 / F18: validate-primary runs the production frozen lock. To prove
-    # the lock rejects a NON-frozen --chapter-manifest even when an attacker
-    # supplies THREE MUTUALLY-CONSISTENT forged files, rebuild the sample
-    # manifest from the tampered chapter manifest (so its
-    # chapter_manifest_sha256 matches) and rebuild the primary to fully cover
-    # that rebuilt sample with the correct source_chapter and sample SHA
-    # binding. The frozen chapter-manifest SHA gate in verify_frozen_inputs
-    # runs before any of that self-consistency is read, so it still rejects.
-    base, data, chman_path, man, source, sm = tiny
-    tampered_chman = base / "tampered_chapter_manifest.json"
-    tampered = dict(man)
-    tampered["chapters"] = list(tampered["chapters"]) + [{
-        "chapter_index": 9999, "title": "forged", "is_legacy": False,
-        "raw_source_path": "forged.txt", "rule_ids": [], "mcq_ids": [],
-        "rule_count": 0, "mcq_count": 0, "zero_rule": True, "zero_mcq": True}]
-    tampered_chman.write_bytes(c.serialize_json(tampered))
-    tampered_sha = c.sha256_file_lf(tampered_chman)
-    # rebuild the sample against the tampered chapter manifest (same source;
-    # the added empty chapter changes no sampled ids, but the SHA binding now
-    # matches the tampered manifest)
-    rebuilt_sm = sampling.build_sample_manifest(
-        tampered, source,
-        {"kind": "git", "candidate_commit": fixtures.COMMIT, "test_only": False},
-        tampered_sha)
-    sm_path = base / "sample_manifest_forged.json"
-    sm_path.write_bytes(c.serialize_json(rebuilt_sm))
-    assert rebuilt_sm["chapter_manifest_sha256"] == tampered_sha
-    # rebuild a primary that fully covers the rebuilt sample and binds it
-    primary = _mini_primary()
-    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    items = []
-    for book in c.BOOKS:
+    # the lock is the ONLY thing stopping a NON-frozen --chapter-manifest,
+    # build the three forged files from the REAL frozen GitSource (same
+    # candidate commit the CLI will resolve in production), so they are
+    # production-mode self-consistent if the frozen SHA gate were removed:
+    # tamper the real chapter manifest (append an empty chapter), rebuild the
+    # sample from the tampered manifest against GitSource(COMMIT) (so its
+    # chapter_manifest_sha256 and data_file SHAs match), and rebuild the
+    # primary to cover that sample with real source chapters. The frozen
+    # chapter-manifest SHA gate in verify_frozen_inputs runs before any of
+    # that is read, so production still rejects.
+    import copy as _copy
+    base = fixtures.tmp_dir("vp_nonfrozen_chman")
+    try:
+        real_man, _ = sampling.load_chapter_manifest(fixtures.CHAPTER_MANIFEST)
+        source = c.GitSource(fixtures.ROOT, fixtures.COMMIT)
+        git_desc = {"kind": "git", "candidate_commit": fixtures.COMMIT,
+                    "test_only": False}
+        tampered = _copy.deepcopy(real_man)
+        tampered["chapters"] = list(tampered["chapters"]) + [{
+            "chapter_index": 9999, "title": "forged", "is_legacy": False,
+            "raw_source_path": "forged.txt", "rule_ids": [], "mcq_ids": [],
+            "rule_count": 0, "mcq_count": 0, "zero_rule": True, "zero_mcq": True}]
+        tampered_chman = base / "tampered_chapter_manifest.json"
+        tampered_chman.write_bytes(c.serialize_json(tampered))
+        tampered_sha = c.sha256_file_lf(tampered_chman)
+        rebuilt_sm = sampling.build_sample_manifest(
+            tampered, source, git_desc, tampered_sha)
+        sm_path = base / "sample_manifest_forged.json"
+        sm_path.write_bytes(c.serialize_json(rebuilt_sm))
+        assert rebuilt_sm["chapter_manifest_sha256"] == tampered_sha
+        # real source chapters for every sanmingtonghui id in the sample
+        chapter_of = {}
+        for ch in tampered["chapters"]:
+            for iid in ch["rule_ids"] + ch["mcq_ids"]:
+                chapter_of[iid] = ch["chapter_index"]
+        primary = _mini_primary()
+        primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
+        items = []
+        for book in c.BOOKS:
+            for item_type in ("rule", "mcq"):
+                for ids in rebuilt_sm["samples"][book][item_type].values():
+                    for iid in ids:
+                        entry = _primary_entry(book, item_type, iid)
+                        if book == "sanmingtonghui":
+                            entry["item"]["source_chapter"] = chapter_of[iid]
+                        items.append(entry)
         for item_type in ("rule", "mcq"):
-            for ids in rebuilt_sm["samples"][book][item_type].values():
-                for iid in ids:
-                    entry = _primary_entry(book, item_type, iid)
-                    if book == "sanmingtonghui":
-                        entry["item"]["source_chapter"] = int(iid.split("_")[1])
-                    items.append(entry)
-    for item_type in ("rule", "mcq"):
-        for iid in rebuilt_sm["boundary_samples"]["sanmingtonghui"][item_type]:
-            entry = _primary_entry("sanmingtonghui", item_type, iid)
-            entry["item"]["source_chapter"] = int(iid.split("_")[1])
-            items.append(entry)
-    primary["items"] = items
-    p_path = base / "primary_forged.json"
-    fixtures.write_json(p_path, primary)
-    # all three forged files are now mutually consistent (sample binds the
-    # tampered chapter manifest by SHA; primary binds the sample and covers
-    # every id); production must still reject at the frozen lock.
-    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
-                        "validate-primary", "--primary", str(p_path),
-                        "--sample-manifest", str(sm_path),
-                        "--chapter-manifest", str(tampered_chman),
-                        "--candidate-commit", fixtures.COMMIT],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert r.returncode != 0
-    out = r.stdout + r.stderr
-    assert "frozen" in out.lower() and "chapter manifest" in out.lower()
+            for iid in rebuilt_sm["boundary_samples"]["sanmingtonghui"][item_type]:
+                entry = _primary_entry("sanmingtonghui", item_type, iid)
+                entry["item"]["source_chapter"] = chapter_of[iid]
+                items.append(entry)
+        primary["items"] = items
+        p_path = base / "primary_forged.json"
+        fixtures.write_json(p_path, primary)
+        r = subprocess.run(
+            [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+             "validate-primary", "--primary", str(p_path),
+             "--sample-manifest", str(sm_path),
+             "--chapter-manifest", str(tampered_chman),
+             "--candidate-commit", fixtures.COMMIT],
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert r.returncode != 0
+        out = r.stdout + r.stderr
+        assert "frozen" in out.lower() and "chapter manifest" in out.lower()
+    finally:
+        fixtures.rmtree_force(base)
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -2116,9 +2124,9 @@ def cmd_validate_primary(argv):
     # resolves the fake DirSource BEFORE any candidate/manifest data is read.
     # validate-primary is not a trusted "is this JSON self-consistent" linter;
     # it must lock the same frozen chain packet/decide/finalize use. Expansion
-    # authorization is NOT available yet (verify_producing_report lands in
-    # Task 6); --expansion-manifest is rejected here and re-added there with
-    # the full producing-evidence chain.
+    # authorization is NOT available yet (validate_expansion_manifest lands in
+    # Task 7, alongside its builder/cmd_expand); --expansion-manifest is
+    # rejected here and re-added there with the full producing-evidence chain.
     flags, _ = c.parse_flags(argv, allowed=VALIDATE_PRIMARY_FLAGS)
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
@@ -2762,64 +2770,6 @@ def test_verify_producing_report_rejects_handcrafted_expand(tiny):
         review.verify_producing_report(
             real, real_path, sm, sm_path, ch_manifest, source, desc, True,
             p_path, None, None)
-
-
-def _vp_base_cmd(tiny, run_name):
-    # Shared happy-path base (fake source, valid sample + all-PASS primary)
-    # for the validate-primary expansion-authorization CLI tests. The three
-    # gate tests never reach the producing report recomputation, so the
-    # expansion/evidence paths may point at dummy files.
-    base, data, chman_path, man, source, sm = tiny
-    run = base / run_name
-    run.mkdir(parents=True, exist_ok=True)
-    sm_path = run / "sample_manifest_v1.json"
-    sm_path.write_bytes(c.serialize_json(sm))
-    primary = _tiny_all_pass_primary(sm)
-    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    p_path = run / "primary.json"
-    fixtures.write_json(p_path, primary)
-    dummy = run / "dummy.json"
-    fixtures.write_json(dummy, {"kind": "whatever"})
-    return [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
-            "validate-primary",
-            "--primary", str(p_path), "--sample-manifest", str(sm_path),
-            "--chapter-manifest", str(chman_path), "--data-root", str(data)], run, dummy
-
-
-def test_validate_primary_cli_rejects_expansion_without_producing_evidence(tiny):
-    # P0/F19: --expansion-manifest requires the R1 evidence bundle
-    # (--decision-report + --producing-primary); without it the expansion is
-    # rejected by check_producing_evidence_presence, not silently accepted.
-    cmd, run, dummy = _vp_base_cmd(tiny, "vp_no_evidence")
-    result = subprocess.run(cmd + ["--expansion-manifest", str(dummy)],
-                            capture_output=True, text=True,
-                            encoding="utf-8", errors="replace")
-    assert result.returncode != 0
-    assert "requires --decision-report" in (result.stdout + result.stderr)
-
-
-def test_validate_primary_cli_rejects_duplicate_expansion(tiny):
-    # P0/F19: at most one expansion is allowed (only one parallel expansion
-    # round exists); a second --expansion-manifest is rejected by the strict
-    # flag parser before any data is read.
-    cmd, run, dummy = _vp_base_cmd(tiny, "vp_dup_exp")
-    result = subprocess.run(
-        cmd + ["--expansion-manifest", str(dummy), "--expansion-manifest", str(dummy)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert result.returncode != 0
-    assert "at most once" in (result.stdout + result.stderr)
-
-
-def test_validate_primary_cli_rejects_orphaned_producing_evidence(tiny):
-    # Medium/F19: producing-evidence flags without --expansion-manifest are
-    # orphaned (they would otherwise be silently ignored); rejected.
-    cmd, run, dummy = _vp_base_cmd(tiny, "vp_orphan")
-    result = subprocess.run(
-        cmd + ["--decision-report", str(dummy), "--producing-primary", str(dummy)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert result.returncode != 0
-    out = result.stdout + result.stderr
-    assert "require --expansion-manifest" in out
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -3225,68 +3175,6 @@ dispatch 增加：
             cmd_decide(argv[1:])
 ```
 
-- [ ] **Step 3b: 扩展 `validate-primary` 支持 expansion（F19）**
-
-Task 4 落地的 `cmd_validate_primary` 显式拒绝了 `--expansion-manifest`，因为那时 `verify_producing_report()` 尚未存在。本任务已经实现完整的 producing-evidence 验证链，因此用支持 expansion 的版本**整体替换** Task 4 的 `cmd_validate_primary` 与 `VALIDATE_PRIMARY_FLAGS`（dispatch 入口已在 Task 4 注册，无需再加）。它与 `cmd_decide` / `cmd_finalize` 走同一条授权链：最多一个 expansion；有 expansion 则强制 `--decision-report` + `--producing-primary`（second/arbitration 按需），先 `check_producing_evidence_presence`、再 `verify_producing_report`（从 R1 回执重算 verdict 并比对磁盘原始字节）、再 `validate_expansion_manifest`；无 expansion 时拒绝任何孤立的 producing-evidence 参数。
-
-```python
-VALIDATE_PRIMARY_FLAGS = {
-    "primary", "sample-manifest", "chapter-manifest",
-    "candidate-commit", "data-root",
-    "expansion-manifest", "decision-report",
-    "producing-primary", "producing-second", "producing-arbitration",
-}
-
-
-def cmd_validate_primary(argv):
-    # F18/F19: frozen/fake source lock first, then the SAME producing-evidence
-    # authorization chain decide/finalize use. validate-primary is not a
-    # trusted "is this JSON self-consistent" linter; an expansion can only
-    # extend coverage if its producing EXPAND report is recomputed from the R1
-    # receipts and its body is rebuilt against that report. At most one
-    # expansion is allowed (only one parallel expansion round exists).
-    flags, _ = c.parse_flags(argv, allowed=VALIDATE_PRIMARY_FLAGS)
-    primary_path = c.flag1(flags, "primary")
-    sm_path = c.flag1(flags, "sample-manifest")
-    chman_path = c.flag1(flags, "chapter-manifest")
-    expansion_path = c.flag_opt(flags, "expansion-manifest")
-    producing_report_path = c.flag_opt(flags, "decision-report")
-    pp_path = c.flag_opt(flags, "producing-primary")
-    ps_path = c.flag_opt(flags, "producing-second")
-    pa_path = c.flag_opt(flags, "producing-arbitration")
-    is_fake = "data-root" in flags
-    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
-    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
-    sample_manifest = load_json_file(sm_path)
-    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
-                                      source_desc, chman_sha,
-                                      expected_test_only=is_fake)
-    check_producing_evidence_presence(
-        bool(expansion_path), producing_report_path, pp_path, ps_path, pa_path,
-        "validate-primary")
-    expansions = []
-    expansion_paths = []
-    if expansion_path:
-        em = load_json_file(expansion_path)
-        verify_producing_report(
-            producing_report_path, sample_manifest, sm_path,
-            chapter_manifest, source, source_desc, is_fake,
-            pp_path, ps_path, pa_path)
-        sampling.validate_expansion_manifest(
-            em, sample_manifest, chapter_manifest, source, source_desc,
-            c.sha256_file_raw(sm_path), expected_test_only=is_fake,
-            report=load_json_file(producing_report_path),
-            report_sha=c.sha256_file_raw(producing_report_path))
-        expansions = [em]
-        expansion_paths = [expansion_path]
-    primary = load_json_file(primary_path)
-    validate_primary(primary, sample_manifest, expansions,
-                     c.sha256_file_raw(sm_path),
-                     [c.sha256_file_raw(p) for p in expansion_paths],
-                     chapter_manifest)
-    print("primary review package OK:", primary_path)
-```
-
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `python -m pytest tests/test_classic_acceptance_review.py -q`
@@ -3301,11 +3189,13 @@ git commit -m "feat(acceptance): adjudication + decision state machine (F3 denom
 
 ---
 
-### Task 7: 扩样（`expand` 子命令）
+### Task 7: 扩样（`expand` 子命令）+ `validate-primary` expansion 授权
 
 **Files:**
-- Modify: `scripts/classic_acceptance_sampling.py`（追加）
+- Modify: `scripts/classic_acceptance_sampling.py`（追加 `build_expansion_manifest` / `validate_expansion_manifest` / `cmd_expand`）
+- Modify: `scripts/classic_acceptance_review.py`（替换 Task 4 的无 expansion 版 `cmd_validate_primary`，接入 producing-evidence 授权链）
 - Test: `tests/test_classic_acceptance_sampling.py`（追加）
+- Test: `tests/test_classic_acceptance_review.py`（追加 validate-primary expansion 正负向测试）
 
 - [ ] **Step 1: 写失败测试**
 
@@ -3522,6 +3412,69 @@ def test_validate_expansion_manifest_requires_expand_authorization():
         fixtures.rmtree_force(base)
 ```
 
+- [ ] **Step 1b: 写 `validate-primary` expansion 授权失败测试（追加到 `tests/test_classic_acceptance_review.py`）**
+
+这三个门控测试在 `validate_expansion_manifest` 之前的层（flag 解析 / `check_producing_evidence_presence`）就被拒绝，所以用 dummy expansion/evidence 文件即可；genuine 正向路径与重构比对负向路径在 Task 9 的 e2e `test_e2e_validate_primary_expansion_genuine_then_tamper` 中覆盖。
+
+```python
+def _vp_base_cmd(tiny, run_name):
+    # Shared happy-path base (fake source, valid sample + all-PASS primary)
+    # for the validate-primary expansion-authorization CLI gate tests. These
+    # never reach producing-report recomputation or expansion reconstruction,
+    # so the expansion/evidence paths may point at dummy files.
+    base, data, chman_path, man, source, sm = tiny
+    run = base / run_name
+    run.mkdir(parents=True, exist_ok=True)
+    sm_path = run / "sample_manifest_v1.json"
+    sm_path.write_bytes(c.serialize_json(sm))
+    primary = _tiny_all_pass_primary(sm)
+    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
+    p_path = run / "primary.json"
+    fixtures.write_json(p_path, primary)
+    dummy = run / "dummy.json"
+    fixtures.write_json(dummy, {"kind": "whatever"})
+    return [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+            "validate-primary",
+            "--primary", str(p_path), "--sample-manifest", str(sm_path),
+            "--chapter-manifest", str(chman_path), "--data-root", str(data)], dummy
+
+
+def test_validate_primary_cli_rejects_expansion_without_producing_evidence(tiny):
+    # P0/F19: --expansion-manifest requires the R1 evidence bundle
+    # (--decision-report + --producing-primary); without it the expansion is
+    # rejected by check_producing_evidence_presence, not silently accepted.
+    cmd, dummy = _vp_base_cmd(tiny, "vp_no_evidence")
+    result = subprocess.run(cmd + ["--expansion-manifest", str(dummy)],
+                            capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
+    assert result.returncode != 0
+    assert "requires --decision-report" in (result.stdout + result.stderr)
+
+
+def test_validate_primary_cli_rejects_duplicate_expansion(tiny):
+    # P0/F19: at most one expansion is allowed (only one parallel expansion
+    # round exists); a second --expansion-manifest is rejected by the strict
+    # flag parser before any data is read.
+    cmd, dummy = _vp_base_cmd(tiny, "vp_dup_exp")
+    result = subprocess.run(
+        cmd + ["--expansion-manifest", str(dummy), "--expansion-manifest", str(dummy)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert result.returncode != 0
+    assert "at most once" in (result.stdout + result.stderr)
+
+
+def test_validate_primary_cli_rejects_orphaned_producing_evidence(tiny):
+    # Medium/F19: producing-evidence flags without --expansion-manifest are
+    # orphaned (they would otherwise be silently ignored); rejected.
+    cmd, dummy = _vp_base_cmd(tiny, "vp_orphan")
+    result = subprocess.run(
+        cmd + ["--decision-report", str(dummy), "--producing-primary", str(dummy)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert result.returncode != 0
+    out = result.stdout + result.stderr
+    assert "require --expansion-manifest" in out
+```
+
 - [ ] **Step 2: 运行测试确认失败**
 
 Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q -k expand`
@@ -3736,16 +3689,84 @@ dispatch 替换为：
             raise RuntimeError(f"unknown subcommand: {cmd!r} (expected sample|expand)")
 ```
 
+- [ ] **Step 3b: 替换 `cmd_validate_primary` 接入 expansion 授权链（F19，无 TOCTOU）**
+
+Task 4 落地的无 expansion 版 `cmd_validate_primary` / `VALIDATE_PRIMARY_FLAGS` 现在用下面的版本整体替换（dispatch 入口已在 Task 4 注册）。关键：report 与 expansion 各自的**磁盘原始字节只读取一次**，SHA、JSON 解析、内容验证都基于这同一份已固定的字节/对象向后传递——`verify_producing_report()` 返回的已验证 report 对象被直接复用，不重新 `load_json_file` 报告路径；expansion 字节读出后立即算 SHA 并解析，`validate_expansion_manifest` 与 primary 绑定都用该 SHA，杜绝验证后替换文件的 TOCTOU 窗口。
+
+```python
+VALIDATE_PRIMARY_FLAGS = {
+    "primary", "sample-manifest", "chapter-manifest",
+    "candidate-commit", "data-root",
+    "expansion-manifest", "decision-report",
+    "producing-primary", "producing-second", "producing-arbitration",
+}
+
+
+def cmd_validate_primary(argv):
+    # F18/F19: frozen/fake source lock first, then the SAME producing-evidence
+    # authorization chain decide/finalize use. validate-primary is not a
+    # trusted "is this JSON self-consistent" linter; an expansion can only
+    # extend coverage if its producing EXPAND report is recomputed from the R1
+    # receipts and its body is rebuilt against that report. At most one
+    # expansion is allowed (only one parallel expansion round exists).
+    flags, _ = c.parse_flags(argv, allowed=VALIDATE_PRIMARY_FLAGS)
+    primary_path = c.flag1(flags, "primary")
+    sm_path = c.flag1(flags, "sample-manifest")
+    chman_path = c.flag1(flags, "chapter-manifest")
+    expansion_path = c.flag_opt(flags, "expansion-manifest")
+    producing_report_path = c.flag_opt(flags, "decision-report")
+    pp_path = c.flag_opt(flags, "producing-primary")
+    ps_path = c.flag_opt(flags, "producing-second")
+    pa_path = c.flag_opt(flags, "producing-arbitration")
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
+    sample_manifest = load_json_file(sm_path)
+    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                                      source_desc, chman_sha,
+                                      expected_test_only=is_fake)
+    check_producing_evidence_presence(
+        bool(expansion_path), producing_report_path, pp_path, ps_path, pa_path,
+        "validate-primary")
+    expansions = []
+    expansion_shas = []
+    if expansion_path:
+        # P0-2/TOCTOU: read each artifact's raw bytes ONCE; pin the SHA and
+        # parsed object from that same read. verify_producing_report returns
+        # the verified report object (it itself compares on-disk bytes against
+        # the recomputed verdict internally), and we reuse it rather than re-
+        # reading the report path after validation.
+        report = verify_producing_report(
+            producing_report_path, sample_manifest, sm_path,
+            chapter_manifest, source, source_desc, is_fake,
+            pp_path, ps_path, pa_path)
+        report_sha = c.sha256_file_raw(producing_report_path)
+        em_bytes = Path(expansion_path).read_bytes()
+        em_sha = c.sha256_bytes(em_bytes)
+        em = json.loads(em_bytes.decode("utf-8"))
+        sampling.validate_expansion_manifest(
+            em, sample_manifest, chapter_manifest, source, source_desc,
+            c.sha256_file_raw(sm_path), expected_test_only=is_fake,
+            report=report, report_sha=report_sha)
+        expansions = [em]
+        expansion_shas = [em_sha]
+    primary = load_json_file(primary_path)
+    validate_primary(primary, sample_manifest, expansions,
+                     c.sha256_file_raw(sm_path), expansion_shas, chapter_manifest)
+    print("primary review package OK:", primary_path)
+```
+
 - [ ] **Step 4: 运行测试确认通过**
 
-Run: `python -m pytest tests/test_classic_acceptance_sampling.py -q`
+Run: `python -m pytest tests/test_classic_acceptance_sampling.py tests/test_classic_acceptance_review.py -q`
 Expected: 全部通过
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/classic_acceptance_sampling.py tests/test_classic_acceptance_sampling.py
-git commit -m "feat(acceptance): per-stratum expansion round (min(k, remaining), disjoint)"
+git add scripts/classic_acceptance_sampling.py scripts/classic_acceptance_review.py \
+        tests/test_classic_acceptance_sampling.py tests/test_classic_acceptance_review.py
+git commit -m "feat(acceptance): per-stratum expansion round; validate-primary expansion authz"
 ```
 
 ---
@@ -4658,20 +4679,62 @@ def test_e2e_producing_report_byte_tampering_rejected(big):
         expect_reject(label, payload, "expand")
 
 
-def test_e2e_validate_primary_rejects_forged_expansion(big):
+def _r2_primary_covering_expansion(sm, exp, exp_path, chman, out_path):
+    # Build an all-PASS round-2 primary that covers BOTH the original sample
+    # and every expansion new_id, binds the sample manifest SHA and the
+    # expansion manifest raw-byte SHA. The chapter manifest maps every
+    # sanmingtonghui id to its source chapter (expansion new_ids carry the
+    # smth_ prefix, not the tiny_ prefix, so the chapter cannot be parsed from
+    # the id alone).
+    chapter_of = {}
+    for ch in chman["chapters"]:
+        for iid in ch["rule_ids"] + ch["mcq_ids"]:
+            chapter_of[iid] = ch["chapter_index"]
+    items = []
+
+    def add(book, item_type, iid):
+        sc = chapter_of.get(iid, 1) if book == "sanmingtonghui" else 1
+        items.append({"item": {"book": book, "type": item_type, "id": iid,
+                               "source_chapter": sc},
+                      "verdict": "PASS", "findings": []})
+
+    for book in c.BOOKS:
+        for item_type in ("rule", "mcq"):
+            for ids in sm["samples"][book][item_type].values():
+                for iid in ids:
+                    add(book, item_type, iid)
+    for item_type in ("rule", "mcq"):
+        for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
+            add("sanmingtonghui", item_type, iid)
+    for book, types in exp["expansions"].items():
+        for item_type, strata in types.items():
+            for info in strata.values():
+                for iid in info["new_ids"]:
+                    add(book, item_type, iid)
+    primary = {"schema_version": "1.0", "kind": "primary_review_package",
+               "sample_manifest_sha256": fixtures.sha256_file(sm["_sm_path"]),
+               "expansion_manifests_sha256": [fixtures.sha256_file(exp_path)],
+               "items": items, "overall_stats": {}, "zero_output_report": [],
+               "reviewer_list": ["e2e-r1"]}
+    fixtures.write_json(out_path, primary)
+    return out_path
+
+
+def test_e2e_validate_primary_expansion_genuine_then_tamper(big):
     # P0/F19: validate-primary runs the SAME producing-evidence authorization
-    # chain as decide/finalize. A genuine EXPAND bundle is built, then the
-    # expansion body is hand-forged (a new_id swapped for an unsampled id) and
-    # re-bound to the still-genuine producing report; validate-primary must
-    # reject it because validate_expansion_manifest reconstructs the body from
-    # the frozen sample/chapter/source and compares byte-for-byte. The round-2
-    # primary need only exist (authorization fails before primary coverage is
-    # checked), so an all-PASS primary over the ORIGINAL sample suffices.
+    # chain as decide/finalize. Genuine path: a real R1 EXPAND bundle -> genuine
+    # expansion -> a round-2 primary that covers the expansion and binds its
+    # SHA -> validate-primary exits 0. Then the SAME expansion body is hand-
+    # forged (a new_id swapped) while keeping the genuine producing report;
+    # validate-primary must reject via the reconstruct-and-compare gate. This
+    # proves expansion validation is actually exercised, not just earlier
+    # flag/evidence gates.
     import copy
     base, data, chman_path = big
-    r1 = base / "run_vp_forged"
-    sm_path = _sample(big, "run_vp_forged")
+    r1 = base / "run_vp_exp"
+    sm_path = _sample(big, "run_vp_exp")
     sm = fixtures.read_json(sm_path)
+    sm["_sm_path"] = str(sm_path)
     verdicts = {}
     for s, n in (("1", 4), ("5", 6), ("6", 5)):
         for iid in sm["samples"]["sanmingtonghui"]["rule"][s][:n]:
@@ -4689,33 +4752,41 @@ def test_e2e_validate_primary_rejects_forged_expansion(big):
                      "--chapter-manifest", str(chman_path),
                      "--data-root", str(data), "--out", str(r1))
     exp_path = r1 / "expansion_manifest_v1.json"
-    genuine = fixtures.read_json(exp_path)
-    forged = copy.deepcopy(genuine)
+    exp = fixtures.read_json(exp_path)
+    chman = fixtures.read_json(chman_path)
+    r2_primary = _r2_primary_covering_expansion(
+        sm, exp, exp_path, chman, r1 / "r2_primary.json")
+    common = [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+              "validate-primary", "--primary", str(r2_primary),
+              "--sample-manifest", str(sm_path), "--chapter-manifest", str(chman_path),
+              "--data-root", str(data),
+              "--expansion-manifest", None,
+              "--decision-report", str(report_path),
+              "--producing-primary", str(primary),
+              "--producing-second", str(second)]
+    # genuine expansion -> exit 0
+    ok_cmd = list(common)
+    ok_cmd[ok_cmd.index(None)] = str(exp_path)
+    ok = subprocess.run(ok_cmd, capture_output=True, text=True,
+                        encoding="utf-8", errors="replace")
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    assert "primary review package OK" in ok.stdout
+    # tampered expansion (swap a new_id for an unsampled id) -> rejected by
+    # reconstruct-and-compare; the producing report remains genuine, so the
+    # failure is proven to come from expansion body validation.
+    forged = copy.deepcopy(exp)
     strata = forged["expansions"]["sanmingtonghui"]["rule"]
     target_key = next(k for k, info in strata.items() if info["new_ids"])
     swapped = strata[target_key]["new_ids"][0]
     strata[target_key]["new_ids"][0] = "smth_999_r999"
     forged_path = r1 / "forged_expansion.json"
     fixtures.write_json(forged_path, forged)
-    # an all-PASS primary over the original sample (binds no expansion)
-    r2_packet = _packet(big, r1 / "r2pkt", sm_path)
-    r2_primary = fixtures.make_primary(r2_packet, r1 / "r2_primary.json")
-    result = subprocess.run(
-        [sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
-         "validate-primary", "--primary", str(r2_primary),
-         "--sample-manifest", str(sm_path), "--chapter-manifest", str(chman_path),
-         "--data-root", str(data),
-         "--expansion-manifest", str(forged_path),
-         "--decision-report", str(report_path),
-         "--producing-primary", str(primary),
-         "--producing-second", str(second)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert result.returncode != 0
-    out = result.stdout + result.stderr
-    assert "does not match the manifest reconstructed" in out
-    # sanity: the unforged expansion would still fail validate-primary for a
-    # different reason (the round-2 primary binds no expansion SHAs), proving
-    # the forged path above is rejected by reconstruction, not a shape error.
+    bad_cmd = list(common)
+    bad_cmd[bad_cmd.index(None)] = str(forged_path)
+    bad = subprocess.run(bad_cmd, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    assert bad.returncode != 0
+    assert "does not match the manifest reconstructed" in (bad.stdout + bad.stderr)
     assert swapped != "smth_999_r999"
 
 
