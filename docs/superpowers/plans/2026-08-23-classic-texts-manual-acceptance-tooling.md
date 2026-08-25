@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report 与重算结果字节全等——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion**。生产者 `expand` 同样复用 `validate_decision_inputs` 重算并字节比对，确保与 `decide` 完全同一路径。设计只允许一次并行扩样，故最多一个 expansion。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§12.1/§12.2 |
+| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§12.1/§12.2/§12.5 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -1670,18 +1670,16 @@ def cmd_packet(argv):
     sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
                                       source_desc, chman_sha,
                                       expected_test_only=is_fake)
+    check_producing_evidence_presence(
+        bool(expansion_path), producing_report_path, pp_path, ps_path, pa_path, "packet")
     expansions = []
     if expansion_path:
         # P0: an expansion must carry its producing EXPAND decision report AND
         # the full R1 evidence bundle; the report is recomputed from those
         # receipts (verify_producing_report), not just checked for shape.
-        c.require(producing_report_path and pp_path,
-                  "packet: --expansion-manifest requires --decision-report and "
-                  "--producing-primary (the R1 evidence bundle)")
         em = load_json_file(expansion_path)
-        rep = load_json_file(producing_report_path)
-        verify_producing_report(
-            rep, producing_report_path, sample_manifest, sm_path,
+        rep = verify_producing_report(
+            producing_report_path, sample_manifest, sm_path,
             chapter_manifest, source, source_desc, is_fake,
             pp_path, ps_path, pa_path)
         sampling.validate_expansion_manifest(
@@ -2893,17 +2891,21 @@ def validate_decision_inputs(sample_manifest, expansions, chapter_manifest,
     return primary, second, arbitration, report
 
 
-def verify_producing_report(report, report_path, sample_manifest, sm_path,
+def verify_producing_report(report_path, sample_manifest, sm_path,
                             chapter_manifest, source, source_desc,
                             expected_test_only, producing_primary_path,
                             producing_second_path, producing_arbitration_path):
     """P0: verify an expansion's producing decision report was actually
-    produced by the state machine, not hand-crafted. Checks report
-    kind/mode/sample-binding/no-prior-expansions, then RECOMPUTES the verdict
-    from the producing primary/second/arbitration (via validate_decision_inputs
-    with expansions=[]) and requires the on-disk report to be byte-identical
-    to the recomputed verdict and verdict == EXPAND. Returns the verified
-    report dict. The producing artifacts are the R1 round (no expansions)."""
+    produced by the state machine, not hand-crafted. Reads the report as RAW
+    on-disk bytes (F20: CRLF, extra whitespace, reordered/duplicate JSON keys
+    all change the bytes and are rejected), parses it for field checks, then
+    RECOMPUTES the verdict from the producing primary/second/arbitration (via
+    validate_decision_inputs with expansions=[]) and requires the on-disk
+    bytes to be byte-identical to the recomputed canonical bytes and verdict
+    == EXPAND. Returns the verified report dict. The producing artifacts are
+    the R1 round (no expansions)."""
+    actual_bytes = Path(report_path).read_bytes()
+    report = load_json_file(report_path)
     c.require(isinstance(report, dict), "producing decision report: not an object")
     c.require(report.get("kind") == "decision_report_v1",
               "producing decision report: wrong kind")
@@ -2919,19 +2921,43 @@ def verify_producing_report(report, report_path, sample_manifest, sm_path,
     c.require(report.get("decision_report_sha256") is None,
               "producing decision report must not reference another decision report")
     # Recompute the verdict from the R1 receipts via the SAME code path
-    # `decide` uses (F22 receipt gate included); a hand-crafted report with
-    # verdict=EXPAND cannot match the recomputed bytes.
+    # `decide` uses (F22 receipt gate included); compare the RAW on-disk bytes
+    # to the canonical recomputed bytes so CRLF/whitespace/key-order/duplicate
+    # key tampering is rejected.
     _, _, _, recomputed = validate_decision_inputs(
         sample_manifest, [], chapter_manifest, source, source_desc, sm_path, [],
         expected_test_only, producing_primary_path,
         producing_second_path, producing_arbitration_path)
-    c.require(c.serialize_json(report) == c.serialize_json(recomputed),
-              "producing decision report does not match the verdict recomputed "
-              "from its primary/second/arbitration (hand-crafted report rejected)")
+    expected_bytes = c.serialize_json(recomputed)
+    c.require(actual_bytes == expected_bytes,
+              "producing decision report bytes do not match the verdict recomputed "
+              "from its primary/second/arbitration (hand-crafted or re-serialized "
+              "report rejected)")
     c.require(recomputed["verdict"] == "EXPAND" and recomputed["pending_expands"],
               f"producing decision verdict is {recomputed['verdict']!r}, "
               f"not EXPAND; expansion not authorized")
     return report
+
+
+def check_producing_evidence_presence(has_expansion, producing_report_path,
+                                      pp_path, ps_path, pa_path, who):
+    """Medium: the producing-evidence flags only make sense with an expansion.
+    Require them all-or-nothing with --expansion-manifest so a caller cannot
+    pass (and then silently ignore) a producing report/evidence bundle when no
+    expansion is consumed."""
+    if has_expansion:
+        c.require(producing_report_path and pp_path,
+                  f"{who}: --expansion-manifest requires --decision-report and "
+                  f"--producing-primary (the R1 evidence bundle)")
+    else:
+        stray = [n for n, v in
+                 (("--decision-report", producing_report_path),
+                  ("--producing-primary", pp_path),
+                  ("--producing-second", ps_path),
+                  ("--producing-arbitration", pa_path)) if v]
+        c.require(not stray,
+                  f"{who}: producing-evidence flags {stray} require "
+                  f"--expansion-manifest (passed without an expansion; ignored otherwise)")
 
 
 def cmd_decide(argv):
@@ -2955,19 +2981,17 @@ def cmd_decide(argv):
     sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
                                       source_desc, chman_sha,
                                       expected_test_only=is_fake)
+    check_producing_evidence_presence(
+        bool(expansion_path), producing_report_path, pp_path, ps_path, pa_path, "decide")
     expansions = []
     if expansion_path:
         # P0: an expansion must carry its producing EXPAND decision report AND
         # the full evidence bundle (R1 primary/second/arbitration); the report
         # is recomputed from those receipts (verify_producing_report). Only one
         # parallel expansion round exists, so at most one expansion is allowed.
-        c.require(producing_report_path and pp_path,
-                  "decide: --expansion-manifest requires --decision-report and "
-                  "--producing-primary (the R1 evidence bundle)")
         em = load_json_file(expansion_path)
-        rep = load_json_file(producing_report_path)
-        verify_producing_report(
-            rep, producing_report_path, sample_manifest, sm_path,
+        rep = verify_producing_report(
+            producing_report_path, sample_manifest, sm_path,
             chapter_manifest, source, source_desc, is_fake,
             pp_path, ps_path, pa_path)
         sampling.validate_expansion_manifest(
@@ -3399,24 +3423,17 @@ def cmd_expand(argv):
     sample_manifest = json.loads(Path(sm_path).read_bytes().decode("utf-8"))
     validate_sample_manifest(sample_manifest, chapter_manifest, source,
                              source_desc, chman_sha, expected_test_only=is_fake)
-    report = json.loads(Path(report_path).read_bytes().decode("utf-8"))
-    # P0: recompute the verdict from the SAME receipts via the shared
-    # validate_decision_inputs (which also enforces the F22 receipt gate, so
-    # cmd_expand and cmd_decide are byte-for-byte the same code path). The
-    # on-disk report must be byte-identical to that recomputation and EXPAND;
-    # a hand-crafted report cannot match.
+    # P0: the producing report is verified via the SAME shared
+    # verify_producing_report the consumers use (F22 gate + RAW on-disk byte
+    # equality against the recomputed verdict), so cmd_expand and cmd_decide /
+    # packet / next-round decide are byte-for-byte the same code path.
     import classic_acceptance_review as review
-    _p, _s, _a, recomputed = review.validate_decision_inputs(
-        sample_manifest, [], chapter_manifest, source, source_desc, sm_path, [],
-        is_fake, primary_path, second_path, arbitration_path)
-    c.require(c.serialize_json(report) == c.serialize_json(recomputed),
-              "decision report does not match the verdict recomputed from the "
-              "receipts and frozen data (a hand-crafted report cannot authorize expansion)")
-    c.require(recomputed["verdict"] == "EXPAND" and recomputed["pending_expands"],
-              f"expand: producing decision verdict is {recomputed['verdict']!r}, "
-              f"not EXPAND; nothing to expand")
+    report = review.verify_producing_report(
+        report_path, sample_manifest, sm_path,
+        chapter_manifest, source, source_desc, is_fake,
+        primary_path, second_path, arbitration_path)
     report_sha = c.sha256_file_raw(report_path)
-    pending = recomputed["pending_expands"]
+    pending = report["pending_expands"]
     manifest = build_expansion_manifest(sample_manifest, pending, 1,
                                         chapter_manifest, source, source_desc,
                                         sm_sha, report_sha)
@@ -3480,12 +3497,8 @@ def test_check_finalize_terminal_verdict():
         review.check_finalize(report)
 
 
-def test_finalize_chain_and_closure(tiny):
-    base, data, chman_path, man, source, sm = tiny
-    sm_path = base / "sample_manifest_v1.json"
-    sm_path.write_bytes(c.serialize_json(sm))
+def _all_pass_primary(sm):
     primary = _mini_primary()
-    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
     items = []
     for book in c.BOOKS:
         for item_type in ("rule", "mcq"):
@@ -3495,6 +3508,15 @@ def test_finalize_chain_and_closure(tiny):
         items.extend(_primary_entry("sanmingtonghui", item_type, i)
                      for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
     primary["items"] = items
+    return primary
+
+
+def test_finalize_chain_and_closure(tiny):
+    base, data, chman_path, man, source, sm = tiny
+    sm_path = base / "sample_manifest_v1.json"
+    sm_path.write_bytes(c.serialize_json(sm))
+    primary = _all_pass_primary(sm)
+    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
     p_path = base / "primary_ok.json"
     fixtures.write_json(p_path, primary)
     out = base / "finalize_out"
@@ -3504,9 +3526,13 @@ def test_finalize_chain_and_closure(tiny):
                      "--data-root", str(data), "--out", str(out))
     report_path = out / "decision_report_v1.json"
     assert fixtures.read_json(report_path)["verdict"] == "ACCEPT"
+    # finalize re-runs the full chain (frozen lock, sample validation,
+    # validate_decision_inputs, on-disk byte equality) before assembling.
     fixtures.run_cli("classic_acceptance_review.py", "finalize",
                      "--decision-report", str(report_path), "--primary", str(p_path),
-                     "--sample-manifest", str(sm_path), "--out", str(out))
+                     "--sample-manifest", str(sm_path),
+                     "--chapter-manifest", str(chman_path),
+                     "--data-root", str(data), "--out", str(out))
     final = fixtures.read_json(out / "final_acceptance_package_v1.json")
     assert final["final_verdict"] == "ACCEPT"
     assert final["primary_sha256"] == fixtures.sha256_file(p_path)
@@ -3515,15 +3541,74 @@ def test_finalize_chain_and_closure(tiny):
     assert final["second_review_sha256"] is None
     assert final["arbitration_sha256"] is None
     assert final["reviewer_list"] == ["reviewer-1"]
-    # F17: extra receipt not bound by the report is rejected
+    # F17/F22: an unrequired receipt is rejected by the state-machine gate.
     other_second = base / "stray_second.json"
     fixtures.write_json(other_second, {"kind": "second_review_receipt_v1"})
     r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
                         "finalize", "--decision-report", str(report_path),
                         "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(chman_path),
+                        "--data-root", str(data),
                         "--second", str(other_second), "--out", str(base / "finalize_stray")],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert r.returncode != 0 and "not bound" in r.stdout + r.stderr
+    assert r.returncode != 0 and "not allowed" in r.stdout + r.stderr
+
+
+def test_finalize_rejects_handcrafted_accept_report(tiny):
+    # P0-1: a hand-crafted report with verdict=ACCEPT and self-consistent
+    # on-disk SHAs must NOT finalize; finalize recomputes the terminal verdict
+    # from the receipts and requires RAW on-disk byte equality.
+    base, data, chman_path, man, source, sm = tiny
+    sm_path = base / "sample_manifest_v1.json"
+    sm_path.write_bytes(c.serialize_json(sm))
+    primary = _all_pass_primary(sm)
+    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
+    p_path = base / "primary_ok.json"
+    fixtures.write_json(p_path, primary)
+    out = base / "finalize_forged"
+    fixtures.run_cli("classic_acceptance_review.py", "decide",
+                     "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                     "--chapter-manifest", str(chman_path),
+                     "--data-root", str(data), "--out", str(out))
+    real_report_path = out / "decision_report_v1.json"
+    real = fixtures.read_json(real_report_path)
+    assert real["verdict"] == "ACCEPT"
+    # Tamper with the on-disk report: re-serialize with CRLF (semantically the
+    # same JSON, F20 raw bytes differ) -> finalize must reject on byte equality.
+    crlf_path = out / "report_crlf.json"
+    crlf_path.write_bytes(c.serialize_json(real).replace(b"\n", b"\r\n"))
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "finalize", "--decision-report", str(crlf_path),
+                        "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(chman_path),
+                        "--data-root", str(data), "--out", str(out / "pkg_crlf")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "bytes do not match" in r.stdout + r.stderr
+    # Hand-craft a verdict flip to ACCEPT over an EXPAND-producing primary is
+    # covered by the recompute path; here flip a field on the genuine ACCEPT
+    # report (generated_at) while keeping every bound SHA identical -> rejected.
+    tampered = dict(real, generated_at="1999-01-01T00:00:00+00:00")
+    tampered_path = out / "report_tampered.json"
+    fixtures.write_json(tampered_path, tampered)
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "finalize", "--decision-report", str(tampered_path),
+                        "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(chman_path),
+                        "--data-root", str(data), "--out", str(out / "pkg_tampered")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "bytes do not match" in r.stdout + r.stderr
+    # A completely fabricated verdict=ACCEPT report with correct disk SHAs but
+    # a wrong metrics payload is also rejected (recompute mismatch).
+    forged = dict(real, fired_rules=["FORGED"], verdict="ACCEPT")
+    forged_path = out / "report_forged.json"
+    fixtures.write_json(forged_path, forged)
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "finalize", "--decision-report", str(forged_path),
+                        "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(chman_path),
+                        "--data-root", str(data), "--out", str(out / "pkg_forged")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "bytes do not match" in r.stdout + r.stderr
 
 
 def test_finalize_refuses_test_only(tiny):
@@ -3531,17 +3616,8 @@ def test_finalize_refuses_test_only(tiny):
     sm_path = base / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
     p_path = base / "primary_ok.json"
-    primary = _mini_primary()
+    primary = _all_pass_primary(sm)
     primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    items = []
-    for book in c.BOOKS:
-        for item_type in ("rule", "mcq"):
-            for ids in sm["samples"][book][item_type].values():
-                items.extend(_primary_entry(book, item_type, i) for i in ids)
-    for item_type in ("rule", "mcq"):
-        items.extend(_primary_entry("sanmingtonghui", item_type, i)
-                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
-    primary["items"] = items
     fixtures.write_json(p_path, primary)
     out = base / "finalize_fake"
     fixtures.run_cli("classic_acceptance_review.py", "decide",
@@ -3551,7 +3627,8 @@ def test_finalize_refuses_test_only(tiny):
     r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
                         "finalize", "--decision-report", str(out / "decision_report_v1.json"),
                         "--primary", str(p_path), "--sample-manifest", str(sm_path),
-                        "--out", str(out)],
+                        "--chapter-manifest", str(chman_path),
+                        "--data-root", str(data), "--out", str(out)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode != 0 and "fake" in (r.stdout + r.stderr).lower()
 ```
@@ -3574,54 +3651,80 @@ def check_finalize(report):
               "fake products must not enter final acceptance")
 
 
-FINALIZE_FLAGS = {"decision-report", "primary", "sample-manifest", "out",
-                  "second", "arbitration", "expansion-manifest"}
+FINALIZE_FLAGS = {"decision-report", "primary", "sample-manifest",
+                  "chapter-manifest", "out", "candidate-commit", "data-root",
+                  "second", "arbitration", "expansion-manifest",
+                  "decision-report-r1", "producing-primary",
+                  "producing-second", "producing-arbitration"}
 
 
 def cmd_finalize(argv):
     import datetime
-    flags, _ = c.parse_flags(argv, allowed=FINALIZE_FLAGS,
-                             repeatable={"expansion-manifest"})
+    flags, _ = c.parse_flags(argv, allowed=FINALIZE_FLAGS)
     report_path = c.flag1(flags, "decision-report")
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
+    chman_path = c.flag1(flags, "chapter-manifest")
     out_dir = Path(c.flag1(flags, "out"))
-    expansion_paths = c.flagn(flags, "expansion-manifest")
     second_path = c.flag_opt(flags, "second")
     arbitration_path = c.flag_opt(flags, "arbitration")
-    report = load_json_file(report_path)
-    primary = load_json_file(primary_path)
-    check_finalize(report)
-    c.require(report.get("primary_sha256") == sha256_file(primary_path),
-              "decision report does not bind this primary package")
-    c.require(report.get("sample_manifest_sha256") == sha256_file(sm_path),
-              "decision report does not bind this sample manifest")
-    exp_shas = [sha256_file(p) for p in expansion_paths]
-    c.require((report.get("expansion_manifests_sha256") or []) == exp_shas,
-              "decision report expansion bindings mismatch")
-    # F17: no receipt passed that the report did not bind (and vice versa)
+    # Only one parallel expansion round exists (F19): at most one expansion,
+    # and when present it must carry the R1 producing report + evidence bundle.
+    expansion_path = c.flag_opt(flags, "expansion-manifest")
+    r1_report_path = c.flag_opt(flags, "decision-report-r1")
+    pp_path = c.flag_opt(flags, "producing-primary")
+    ps_path = c.flag_opt(flags, "producing-second")
+    pa_path = c.flag_opt(flags, "producing-arbitration")
+    # P0-1: finalize must NOT trust report fields. Re-run the EXACT chain the
+    # producer/consumers run, then require the on-disk report to be byte-
+    # identical to the recomputed verdict. Order: frozen lock -> sample
+    # validation -> expansion + producing report/evidence -> validate_decision
+    # _inputs -> RAW on-disk byte equality -> terminal verdict -> package.
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
+    sample_manifest = load_json_file(sm_path)
+    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                                      source_desc, chman_sha,
+                                      expected_test_only=is_fake)
+    check_producing_evidence_presence(
+        bool(expansion_path), r1_report_path, pp_path, ps_path, pa_path, "finalize")
+    expansions = []
+    if expansion_path:
+        em = load_json_file(expansion_path)
+        rep = verify_producing_report(
+            r1_report_path, sample_manifest, sm_path,
+            chapter_manifest, source, source_desc, is_fake,
+            pp_path, ps_path, pa_path)
+        sampling.validate_expansion_manifest(
+            em, sample_manifest, chapter_manifest, source, source_desc,
+            c.sha256_file_raw(sm_path), expected_test_only=is_fake,
+            report=rep, report_sha=c.sha256_file_raw(r1_report_path))
+        expansions = [em]
+    _primary, _second, _arbitration, recomputed = validate_decision_inputs(
+        sample_manifest, expansions, chapter_manifest, source, source_desc,
+        sm_path, [expansion_path] if expansion_path else [],
+        is_fake, primary_path, second_path, arbitration_path)
+    check_finalize(recomputed)
+    # P0-2 / F20: the on-disk decision report must be byte-identical to the
+    # verdict recomputed from the receipts (CRLF / whitespace / key reorder /
+    # duplicate keys all rejected).
+    actual_bytes = Path(report_path).read_bytes()
+    expected_bytes = c.serialize_json(recomputed)
+    c.require(actual_bytes == expected_bytes,
+              "finalize: on-disk decision report bytes do not match the verdict "
+              "recomputed from the receipts and frozen data (hand-crafted or "
+              "re-serialized report rejected)")
+    report = recomputed
+    primary = _primary
     report_second = report.get("second_review_sha256")
     report_arb = report.get("arbitration_sha256")
-    if second_path:
-        second_sha = sha256_file(second_path)
-        c.require(report_second == second_sha,
-                  f"--second {second_path} is not bound by the decision report "
-                  f"(report.second_review_sha256={report_second!r})")
-    else:
-        c.require(report_second is None,
-                  "decision report binds a second-review receipt but --second was not provided")
-    if arbitration_path:
-        arb_sha = sha256_file(arbitration_path)
-        c.require(report_arb == arb_sha,
-                  f"--arbitration {arbitration_path} is not bound by the decision report")
-    else:
-        c.require(report_arb is None,
-                  "decision report binds an arbitration receipt but --arbitration was not provided")
+    exp_shas = [c.sha256_file_raw(expansion_path)] if expansion_path else []
     package = {
         "schema_version": "1.0",
         "kind": "final_acceptance_package_v1",
         "final_verdict": report["verdict"],
-        "decision_report_sha256": sha256_file(report_path),
+        "decision_report_sha256": c.sha256_file_raw(report_path),
         "primary_sha256": report["primary_sha256"],
         "second_review_sha256": report_second,
         "arbitration_sha256": report_arb,
@@ -4138,6 +4241,74 @@ def test_e2e_expanded_pair_fail_closed(big):
     assert report2["metrics"]["sanmingtonghui"]["rule"]["critical_rate"] == "31/755"
 
 
+def test_e2e_producing_report_byte_tampering_rejected(big):
+    # P0-2: the producing EXPAND report must match the recomputed verdict at
+    # the RAW on-disk byte level. CRLF, trailing whitespace, reordered keys
+    # and duplicate JSON keys all survive a parse round-trip but must be
+    # rejected by both the consumer (packet) and the producer (expand).
+    import json as _json
+    base, data, chman_path = big
+    r1 = base / "run_byte_tamper"
+    sm_path = _sample(big, "run_byte_tamper")
+    sm = fixtures.read_json(sm_path)
+    verdicts = {}
+    for s, n in (("1", 4), ("5", 6), ("6", 5)):
+        for iid in sm["samples"]["sanmingtonghui"]["rule"][s][:n]:
+            verdicts[("sanmingtonghui", "rule", iid)] = ("FAIL", [fixtures.critical()])
+    packet = _packet(big, r1, sm_path)
+    primary = fixtures.make_primary(packet, r1 / "primary_review_package_v1.json", verdicts)
+    second = fixtures.make_second(primary, r1 / "second_review_receipt_v1.json")
+    report = _decide(big, r1, primary, sm_path, second=second)
+    assert report["verdict"] == "EXPAND"
+    real_path = r1 / "decision_report_v1.json"
+    canonical = real_path.read_bytes()
+
+    def expect_reject(label, payload, subcmd):
+        tampered = r1 / f"report_{label}.json"
+        tampered.write_bytes(payload)
+        if subcmd == "packet":
+            cmd = ["classic_acceptance_review.py", "packet",
+                   "--sample-manifest", str(sm_path),
+                   "--chapter-manifest", str(chman_path),
+                   "--data-root", str(data), "--out", str(r1 / f"pkt_{label}"),
+                   "--expansion-manifest", str(r1 / "expansion_manifest_v1.json"),
+                   "--decision-report", str(tampered),
+                   "--producing-primary", str(primary),
+                   "--producing-second", str(second)]
+        else:
+            cmd = ["classic_acceptance_sampling.py", "expand",
+                   "--sample-manifest", str(sm_path),
+                   "--decision-report", str(tampered),
+                   "--primary", str(primary), "--second", str(second),
+                   "--chapter-manifest", str(chman_path),
+                   "--data-root", str(data), "--out", str(r1 / f"exp_{label}")]
+        r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / cmd[0])] + cmd[1:],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        assert r.returncode != 0, f"{label}/{subcmd} unexpectedly passed"
+        assert "bytes do not match" in r.stdout + r.stderr, (label, r.stdout, r.stderr)
+
+    # a genuine expansion manifest must exist for the packet consumer path
+    fixtures.run_cli("classic_acceptance_sampling.py", "expand",
+                     "--sample-manifest", str(sm_path),
+                     "--decision-report", str(real_path),
+                     "--primary", str(primary), "--second", str(second),
+                     "--chapter-manifest", str(chman_path),
+                     "--data-root", str(data), "--out", str(r1))
+    reordered = _json.dumps(
+        {k: report[k] for k in reversed(list(report.keys()))},
+        indent=2, ensure_ascii=False).encode("utf-8")
+    cases = {
+        "crlf": canonical.replace(b"\n", b"\r\n"),
+        "trailing_ws": canonical + b"\n",
+        "reordered": reordered,
+        "dup_key": canonical.replace(b'"verdict": "EXPAND"',
+                                     b'"verdict": "ACCEPT", "verdict": "EXPAND"', 1),
+    }
+    for label, payload in cases.items():
+        expect_reject(label, payload, "packet")
+        expect_reject(label, payload, "expand")
+
+
 def test_e2e_integrity_reject(big):
     base, data, chman_path = big
     for name, rel in (("raw", f"{fixtures.FAKE_SNAP}/extracted/raw_025.txt"),
@@ -4239,10 +4410,15 @@ python scripts/classic_acceptance_sampling.py expand `
   --candidate-commit 51eb92b5e332fd425e241c940ec4c45c243db6ed `
   --out <run-dir>
 
-# 7) 终局（verdict 为 ACCEPT/REJECT；test_only 产物被拒绝）
+# 7) 终局（finalize 重走完整链：冻结门禁→sample→扩样授权证据→validate_decision_inputs
+#    重算→磁盘 report 原始字节全等→terminal verdict；test_only 产物被拒绝）
 python scripts/classic_acceptance_review.py finalize `
   --decision-report <path> --primary <path> [--second <path>] [--arbitration <path>] `
-  --sample-manifest <path> [--expansion-manifest <path>]... --out <run-dir>
+  --sample-manifest <path> --chapter-manifest <path> `
+  [--expansion-manifest <path> --decision-report-r1 <r1-report> `
+   --producing-primary <r1-primary> [--producing-second <r1-second>] `
+   [--producing-arbitration <r1-arb>]] `
+  --candidate-commit <sha> --out <run-dir>
 ```
 
 > 真实运行完成后**不**自动做 audit commit / annotated tag / 远端发布——那些属于 §8.3 发布链与正式门禁前置条件，维持 BLOCKED，仅当最终 verdict 为 `ACCEPT` 且逐项另行批准后执行。fake smoke（`--data-root`）产物全部带 `test_only=true`，`finalize` 拒绝收尾，不能进入真实验收。
