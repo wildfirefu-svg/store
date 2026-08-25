@@ -933,7 +933,7 @@ def real_manifest():
 def test_real_totals_and_k(real_manifest):
     manifest, _ = real_manifest
     assert manifest["totals"] == {"rule": {"random": 342, "boundary": 267, "total": 609},
-                                  "mcq": {"random": 128, "boundary": 194, "total": 382}}
+                                  "mcq": {"random": 188, "boundary": 194, "total": 382}}
     assert manifest["k_table"]["sanmingtonghui"]["rule"] == {
         "1": 46, "2": 5, "3": 21, "4": 9, "5": 40, "6": 38, "7": 33, "8": 15, "9": 37}
     assert manifest["k_table"]["sanmingtonghui"]["mcq"] == {
@@ -4411,7 +4411,7 @@ def test_e2e_sample_totals(big):
     sm_path = _sample(big, "run_totals")
     sm = fixtures.read_json(sm_path)
     assert sm["totals"] == {"rule": {"random": 342, "boundary": 267, "total": 609},
-                            "mcq": {"random": 128, "boundary": 194, "total": 382}}
+                            "mcq": {"random": 188, "boundary": 194, "total": 382}}
     assert sm["k_table"]["sanmingtonghui"]["mcq"]["8"] == 7
 
 
