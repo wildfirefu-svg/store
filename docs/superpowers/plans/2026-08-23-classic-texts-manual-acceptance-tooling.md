@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§12.1/§12.2/§12.5 |
+| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`validate_primary` 会核对三命通会条目的 `source_chapter` 必须等于 chapter manifest 指定章节（§8.1 schema，篡改章节归属会改变 boundary/stratum 归类，fail-closed）；`validate-primary` CLI 必填 `--chapter-manifest`，`validate_decision_inputs` 由调用方传入冻结/校验过的 chapter manifest。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§8.1/§12.1/§12.2/§12.5 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -704,11 +704,11 @@ def tmp_dir(prefix):
 
 
 def run_cli(script, *args):
-    result = subprocess.run([sys.executable, str(SCRIPTS / script), *args],
-                            capture_output=True, text=True,
+    argv = [sys.executable, str(SCRIPTS / script), *(str(x) for x in args)]
+    result = subprocess.run(argv, capture_output=True, text=True,
                             encoding="utf-8", errors="replace")
     assert result.returncode == 0, \
-        f"{script} {' '.join(args)} failed:\n{result.stdout}\n{result.stderr}"
+        f"{script} {' '.join(map(str, args))} failed:\n{result.stdout}\n{result.stderr}"
     return result.stdout
 
 
@@ -1873,6 +1873,27 @@ def test_validate_primary_finding_reviewed_at_must_be_iso8601():
             review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
 
 
+def _mini_chapter_manifest():
+    # Every mini sample id lives in chapter 1 (matches _primary_entry's
+    # source_chapter=1); used to exercise the source_chapter identity check.
+    return {"schema_version": "1.0",
+            "chapters": [{"chapter_index": 1, "rule_ids": ["a", "b", "x"],
+                          "mcq_ids": ["m1"]}]}
+
+
+def test_validate_primary_source_chapter_ok_and_tamper():
+    # P0: with a chapter manifest supplied, sanmingtonghui items must carry
+    # the SAME source_chapter the manifest assigns to their id; swapping it to
+    # another chapter fails closed (would silently change boundary/stratum).
+    chm = _mini_chapter_manifest()
+    review.validate_primary(_mini_primary(), _mini_sample_manifest(),
+                            [], "0" * 64, [], chm)
+    bad = _mini_primary()
+    bad["items"][0]["item"]["source_chapter"] = 2
+    with pytest.raises(RuntimeError, match="source_chapter"):
+        review.validate_primary(bad, _mini_sample_manifest(), [], "0" * 64, [], chm)
+
+
 def test_validate_primary_cli_strict(tiny):
     base, data, chman_path, man, source, sm = tiny
     sm_path = base / "sample_manifest_v1.json"
@@ -1883,15 +1904,24 @@ def test_validate_primary_cli_strict(tiny):
     for book in c.BOOKS:
         for item_type in ("rule", "mcq"):
             for ids in sm["samples"][book][item_type].values():
-                items.extend(_primary_entry(book, item_type, i) for i in ids)
+                for iid in ids:
+                    entry = _primary_entry(book, item_type, iid)
+                    # keep the REAL chapter (id embeds the chapter number);
+                    # source_chapter=1 would fail the new identity check.
+                    if book == "sanmingtonghui":
+                        entry["item"]["source_chapter"] = int(iid.split("_")[1])
+                    items.append(entry)
     for item_type in ("rule", "mcq"):
-        items.extend(_primary_entry("sanmingtonghui", item_type, i)
-                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
+        for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
+            entry = _primary_entry("sanmingtonghui", item_type, iid)
+            entry["item"]["source_chapter"] = int(iid.split("_")[1])
+            items.append(entry)
     primary["items"] = items
     p_path = base / "primary_review_package_v1.json"
     fixtures.write_json(p_path, primary)
     fixtures.run_cli("classic_acceptance_review.py", "validate-primary",
-                     "--primary", str(p_path), "--sample-manifest", str(sm_path))
+                     "--primary", str(p_path), "--sample-manifest", str(sm_path),
+                     "--chapter-manifest", str(chman_path))
     r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
                         "validate-primary", "--primary", str(p_path)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -1924,7 +1954,8 @@ def required_item_keys(sample_manifest, expansion_manifests):
     return refs
 
 
-def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, expansion_shas):
+def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha,
+                     expansion_shas, chapter_manifest=None):
     c.require(primary.get("schema_version") == "1.0", "primary: schema_version != 1.0")
     c.require(primary.get("kind") == "primary_review_package", "primary: wrong kind")
     c.require(primary.get("sample_manifest_sha256") == sample_manifest_sha,
@@ -1936,6 +1967,16 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
               and all(isinstance(r, str) and r for r in reviewer_list),
               "primary reviewer_list missing/empty/invalid")
     reviewer_set = set(reviewer_list)
+    # F20/source-chapter identity: for sanmingtonghui items the primary must
+    # declare the SAME source_chapter the chapter manifest assigns to that id
+    # (design section 8.1 schema). A swapped chapter would silently change the
+    # boundary/stratum classification, so it fails closed whenever a chapter
+    # manifest is supplied (all CLI entry points supply it).
+    chapter_of = {}
+    if chapter_manifest is not None:
+        for ch in chapter_manifest["chapters"]:
+            for iid in ch["rule_ids"] + ch["mcq_ids"]:
+                chapter_of[iid] = ch["chapter_index"]
     required = required_item_keys(sample_manifest, expansions)
     actual = set()
     for entry in primary.get("items", []):
@@ -1945,6 +1986,13 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
                   f"primary item missing book/type/id: {item}")
         c.require(key not in actual, f"primary duplicate item: {key}")
         actual.add(key)
+        if chapter_of and item.get("book") == "sanmingtonghui":
+            expected_ch = chapter_of.get(item["id"])
+            c.require(expected_ch is not None,
+                      f"{key}: sanmingtonghui item not found in chapter manifest")
+            c.require(item.get("source_chapter") == expected_ch,
+                      f"{key}: primary source_chapter {item.get('source_chapter')!r} "
+                      f"!= chapter manifest {expected_ch!r} (chapter tampering)")
         verdict = entry.get("verdict")
         c.require(verdict in c.VERDICTS, f"{key}: invalid verdict {verdict!r}")
         findings = entry.get("findings")
@@ -1979,7 +2027,8 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha, 
     c.require(isinstance(primary.get("overall_stats"), dict), "primary overall_stats missing")
 
 
-VALIDATE_PRIMARY_FLAGS = {"primary", "sample-manifest", "expansion-manifest"}
+VALIDATE_PRIMARY_FLAGS = {"primary", "sample-manifest", "chapter-manifest",
+                          "expansion-manifest"}
 
 
 def cmd_validate_primary(argv):
@@ -1987,12 +2036,15 @@ def cmd_validate_primary(argv):
                              repeatable={"expansion-manifest"})
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
+    chman_path = c.flag1(flags, "chapter-manifest")
     expansion_paths = c.flagn(flags, "expansion-manifest")
     primary = load_json_file(primary_path)
     sample_manifest = load_json_file(sm_path)
+    chapter_manifest, _chman_sha = sampling.load_chapter_manifest(chman_path)
     expansions = [load_json_file(p) for p in expansion_paths]
     validate_primary(primary, sample_manifest, expansions,
-                     sha256_file(sm_path), [sha256_file(p) for p in expansion_paths])
+                     sha256_file(sm_path), [sha256_file(p) for p in expansion_paths],
+                     chapter_manifest)
     print("primary review package OK:", primary_path)
 ```
 
@@ -2537,6 +2589,30 @@ def test_check_receipt_requirements_gate():
         review.check_receipt_requirements(True, True, True, False)
 
 
+def _tiny_all_pass_primary(sm):
+    # all-PASS primary over the full tiny sample. sanmingtonghui items must
+    # carry their REAL chapter (the id embeds the chapter number) so the new
+    # source_chapter identity check in validate_primary passes; _primary_entry
+    # defaults to 1, which would fail once chapter 2/3/85 items are checked.
+    primary = _mini_primary()
+    items = []
+    for book in c.BOOKS:
+        for item_type in ("rule", "mcq"):
+            for ids in sm["samples"][book][item_type].values():
+                for iid in ids:
+                    entry = _primary_entry(book, item_type, iid)
+                    if book == "sanmingtonghui":
+                        entry["item"]["source_chapter"] = int(iid.split("_")[1])
+                    items.append(entry)
+    for item_type in ("rule", "mcq"):
+        for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
+            entry = _primary_entry("sanmingtonghui", item_type, iid)
+            entry["item"]["source_chapter"] = int(iid.split("_")[1])
+            items.append(entry)
+    primary["items"] = items
+    return primary
+
+
 def test_validate_decision_inputs_shared_path_and_f22_gate(tiny):
     # P0-2: the shared helper both computes the verdict and enforces the F22
     # receipt gate; cmd_decide and cmd_expand call the SAME function.
@@ -2544,17 +2620,8 @@ def test_validate_decision_inputs_shared_path_and_f22_gate(tiny):
     sm_path = base / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
     desc = {"kind": "dir", "root": str(data), "test_only": True}
-    items = []
-    for book in c.BOOKS:
-        for item_type in ("rule", "mcq"):
-            for ids in sm["samples"][book][item_type].values():
-                items.extend(_primary_entry(book, item_type, i) for i in ids)
-    for item_type in ("rule", "mcq"):
-        items.extend(_primary_entry("sanmingtonghui", item_type, i)
-                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
-    primary = _mini_primary()
+    primary = _tiny_all_pass_primary(sm)
     primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    primary["items"] = items
     p_path = base / "primary.json"
     fixtures.write_json(p_path, primary)
     ch_manifest, _ = sampling.load_chapter_manifest(chman_path)
@@ -2582,17 +2649,8 @@ def test_verify_producing_report_rejects_handcrafted_expand(tiny):
     sm_path = base / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
     desc = {"kind": "dir", "root": str(data), "test_only": True}
-    items = []
-    for book in c.BOOKS:
-        for item_type in ("rule", "mcq"):
-            for ids in sm["samples"][book][item_type].values():
-                items.extend(_primary_entry(book, item_type, i) for i in ids)
-    for item_type in ("rule", "mcq"):
-        items.extend(_primary_entry("sanmingtonghui", item_type, i)
-                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
-    primary = _mini_primary()
+    primary = _tiny_all_pass_primary(sm)
     primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    primary["items"] = items
     p_path = base / "primary.json"
     fixtures.write_json(p_path, primary)
     ch_manifest, _ = sampling.load_chapter_manifest(chman_path)
@@ -2868,7 +2926,8 @@ def validate_decision_inputs(sample_manifest, expansions, chapter_manifest,
     primary = load_json_file(primary_path)
     validate_primary(primary, sample_manifest, expansions,
                      c.sha256_file_raw(sm_path),
-                     [c.sha256_file_raw(p) for p in expansion_paths])
+                     [c.sha256_file_raw(p) for p in expansion_paths],
+                     chapter_manifest)
     criticals = critical_refs(primary)
     second = arbitration = None
     has_disagreement = False
@@ -3103,13 +3162,18 @@ def _all_pass_primary(sm, sm_path):
         for item_type in ("rule", "mcq"):
             for ids in sm["samples"][book][item_type].values():
                 for iid in ids:
+                    # sanmingtonghui items keep the REAL chapter (id embeds the
+                    # chapter number); source_chapter=1 would fail the new
+                    # validate_primary identity check before the recompute gate.
+                    sc = int(iid.split("_")[1]) if book == "sanmingtonghui" else 1
                     items.append({"item": {"book": book, "type": item_type, "id": iid,
-                                           "source_chapter": 1},
+                                           "source_chapter": sc},
                                   "verdict": "PASS", "findings": []})
     for item_type in ("rule", "mcq"):
         for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
             items.append({"item": {"book": "sanmingtonghui", "type": item_type,
-                                   "id": iid, "source_chapter": 1},
+                                   "id": iid,
+                                   "source_chapter": int(iid.split("_")[1])},
                           "verdict": "PASS", "findings": []})
     return {"schema_version": "1.0", "kind": "primary_review_package",
             "sample_manifest_sha256": c.sha256_file_raw(sm_path),
@@ -3504,10 +3568,17 @@ def _all_pass_primary(sm):
     for book in c.BOOKS:
         for item_type in ("rule", "mcq"):
             for ids in sm["samples"][book][item_type].values():
-                items.extend(_primary_entry(book, item_type, i) for i in ids)
+                for iid in ids:
+                    entry = _primary_entry(book, item_type, iid)
+                    if book == "sanmingtonghui":
+                        # keep the REAL chapter (id embeds the chapter number)
+                        entry["item"]["source_chapter"] = int(iid.split("_")[1])
+                    items.append(entry)
     for item_type in ("rule", "mcq"):
-        items.extend(_primary_entry("sanmingtonghui", item_type, i)
-                     for i in sm["boundary_samples"]["sanmingtonghui"][item_type])
+        for iid in sm["boundary_samples"]["sanmingtonghui"][item_type]:
+            entry = _primary_entry("sanmingtonghui", item_type, iid)
+            entry["item"]["source_chapter"] = int(iid.split("_")[1])
+            items.append(entry)
     primary["items"] = items
     return primary
 
@@ -3539,7 +3610,13 @@ def _production_primary(real_packet):
     packet, sm = real_packet
     items = []
     for e in packet["items"]:
-        items.append(_primary_entry(e["book"], e["type"], e["id"]))
+        entry = _primary_entry(e["book"], e["type"], e["id"])
+        # P0: keep the REAL source_chapter from the packet (design section 8.1
+        # schema); _primary_entry defaults to 1, which would silently move
+        # every sanmingtonghui item to chapter 1 and change boundary/stratum
+        # classification.
+        entry["item"]["source_chapter"] = e.get("source_chapter")
+        items.append(entry)
     primary = _mini_primary()
     primary["items"] = items
     primary["zero_output_report"] = packet["integrity"]["zero_output_chapters"]
@@ -3587,6 +3664,26 @@ def test_finalize_production_happy_path(tmp_path, real_packet):
                         "--second", str(other_second), "--out", str(tmp_path / "finalize_stray")],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode != 0 and "not allowed" in r.stdout + r.stderr
+    # P0: a tampered source_chapter on a real sanmingtonghui item fails closed
+    # in production decide (validate_primary receives the frozen chapter
+    # manifest and cross-checks every sanmingtonghui item's source_chapter).
+    import copy
+    tampered = copy.deepcopy(primary)
+    for entry in tampered["items"]:
+        if entry["item"]["book"] == "sanmingtonghui":
+            real_ch = entry["item"]["source_chapter"]
+            entry["item"]["source_chapter"] = 1 if real_ch != 1 else 2
+            break
+    tampered_path = tmp_path / "primary_tampered.json"
+    fixtures.write_json(tampered_path, tampered)
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "decide", "--primary", str(tampered_path),
+                        "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", fixtures.CHAPTER_MANIFEST,
+                        "--candidate-commit", fixtures.COMMIT,
+                        "--out", str(tmp_path / "prod_tampered")],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "source_chapter" in r.stdout + r.stderr
 
 
 def test_finalize_rejects_handcrafted_accept_report(tiny):
@@ -4425,8 +4522,10 @@ python scripts/classic_acceptance_review.py packet `
   --out .tmp/classic_acceptance_run/r1
 
 # 3) 人工填写 primary_review_package_v1.json 后校验
+#    （--chapter-manifest 用于核对三命通会条目的 source_chapter 章节归属）
 python scripts/classic_acceptance_review.py validate-primary `
-  --primary <path> --sample-manifest <path> [--expansion-manifest <path>]...
+  --primary <path> --sample-manifest <path> --chapter-manifest <path> `
+  [--expansion-manifest <path>]...
 
 # 4) 二审/仲裁回执 + 校验
 python scripts/classic_acceptance_review.py validate-second --second <path> --primary <path>
