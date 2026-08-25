@@ -56,7 +56,7 @@
 | F16 | **严格 CLI（设计 §12.4）**：未知 `--flag`、行尾缺值 flag、未声明 positional 一律非零退出并打印 usage；每个子命令显式声明允许的 flag 集合；必填缺失/路径不存在/SHA 非 64 位十六进制均 fail-closed | 设计 §12.4 |
 | F17 | **finalize 回执闭环（设计 §12.5）**：拒绝报告未绑定却通过 `--second/--arbitration` 传入的回执；拒绝报告绑定了回执 SHA 却未传或 SHA 不符；final 包每个 SHA 与磁盘实参一致，`final_verdict` ∈ {ACCEPT, REJECT} 且等于报告 verdict | 设计 §12.5 |
 | F18 | **冻结校验先于任何数据读取**：生产模式（`--candidate-commit`）在读取 chapter manifest、sample manifest、数据文件之前，必须先完成 `verify_frozen_inputs`；CLI 传入的 `--chapter-manifest` 必须等于冻结章节 manifest（LF SHA 精确匹配），不得是任意自洽文件。所有子命令入口统一先校验后读取 | 设计 §12.1 |
-| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`validate_primary` 会核对三命通会条目的 `source_chapter` 必须等于 chapter manifest 指定章节（§8.1 schema，篡改章节归属会改变 boundary/stratum 归类，fail-closed）；`validate-primary` CLI 必填 `--chapter-manifest`，`validate_decision_inputs` 由调用方传入冻结/校验过的 chapter manifest。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§8.1/§12.1/§12.2/§12.5 |
+| F19 | **sample/expansion manifest 全量验证 + 扩样授权证据包（重构比对）**：sample 验证以当前 chapter manifest/source 走同一代码路径重构期望 manifest 后做 canonical 字节全等比较。expansion 验证必须持有产生它的 decision report，并校验 report kind/同模式/绑定当前 sample/无前轮 expansion/`verdict=="EXPAND"`/`expanded_pairs==pending_expands`/`round==1`，再重构 expansion body 全等比较。**关键：消费者（`packet`/下一轮 `decide`/`finalize`）不能只校验 report 与 expansion 彼此自洽，必须携带 R1 完整证据包（`--producing-primary`，按需 `--producing-second`/`--producing-arbitration`），通过共享 `verify_producing_report()` 走 `validate_decision_inputs`（与 `decide` 同一路径，含 F22 门禁）重算 producing verdict，并要求磁盘 report **原始字节**与重算的 canonical 字节全等（`read_bytes() == serialize_json(recomputed)`，CRLF/额外空白/键重排/重复 JSON key 一律拒绝）——由此拒绝绕过 `expand` 直接构造的匹配 report+expansion。生产者 `expand` 同样调用 `verify_producing_report`（同一路径、同一字节比对）。`finalize` 不信任 report 字段：它重走冻结输入门禁→sample 验证→（有 expansion 时）producing report/证据验证→`validate_decision_inputs` 重算 terminal verdict→磁盘 report 原始字节全等→terminal 判定（ACCEPT/REJECT），因此手工 `verdict="ACCEPT"` + 自洽 SHA 的 report 无法收尾。设计只允许一次并行扩样，故最多一个 expansion；无 expansion 时传入 `--decision-report`/`--producing-*` 一律拒绝（避免证据被静默忽略）。`validate_primary` 强制要求非空 `chapter_manifest`（无 None/空旁路），并核对三命通会条目的 `source_chapter` 必须等于 chapter manifest 指定章节（§8.1 schema）；篡改该字段会破坏审核条目的章节身份与证据可追溯性（注意：当前决策指标的 boundary/stratum 来自冻结 sample/chapter 元数据的 `item_meta_map`，不直接使用 primary 该字段，但伪造章节归属仍必须 fail-closed）；`validate-primary` CLI 必填 `--chapter-manifest`，`validate_decision_inputs` 由调用方传入冻结/校验过的 chapter manifest。`chapter_manifest_sha256`：生产=冻结 SHA，fake=本次 fake chapter manifest 实际 LF SHA | 设计 §6.3/§6.4/§8.1/§12.1/§12.2/§12.5 |
 | F20 | **审核回执链用原始字节 SHA**：`primary`、`second`、`arbitration`、`decision_report` 等审核产物的绑定 SHA 一律用磁盘**原始字节** `sha256(read_bytes())`，**不做 LF 规范化**（CRLF 篡改必须改变绑定 SHA）。LF 规范化只用于身份/章节 manifest 等明确冻结为 LF 口径的文件 | 设计 §12.5 |
 | F21 | **仲裁 entry 精确绑定首审人**：`validate_arbitration` 按 `(book,type,id,finding_index)` 精确取 primary 中该 finding 的 `reviewer`（不得要求同 item 全部 findings 同一 reviewer），并校验 arbitration entry 的 `reviewer_first` 等于该值、属于 primary `reviewer_list`、与 `reviewer_second`/`arbitrator` 两两互异。顶层与每条 entry 的 `reviewed_at` 必须存在且为 ISO-8601 字符串 | 设计 §12.3 |
 | F22 | **拒绝非状态机要求的回执**：`decide` 只有在 primary 含 critical 时才接受 `--second`，只有在二审存在 disagree 时才接受 `--arbitration`；无 critical 却传 `--second`、无分歧却传 `--arbitration` 一律 fail-closed，且不得把未验证回执的 SHA 写入决策报告。`finalize` 同样拒绝未被报告绑定的额外回执 | 设计 §8.2/§12.5 |
@@ -1788,46 +1788,46 @@ def _mini_primary():
 
 
 def test_validate_primary_ok():
-    review.validate_primary(_mini_primary(), _mini_sample_manifest(), [], "0" * 64, [])
+    review.validate_primary(_mini_primary(), _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_sha_binding():
     p = _mini_primary()
     p["sample_manifest_sha256"] = "1" * 64
     with pytest.raises(RuntimeError, match="sample manifest"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_coverage_missing_and_extra():
     p = _mini_primary()
     p["items"] = p["items"][:-1]
     with pytest.raises(RuntimeError, match="coverage"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p = _mini_primary()
     p["items"].append(_primary_entry("qiongtongbaojian", "rule", "ghost"))
     with pytest.raises(RuntimeError, match="coverage"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p = _mini_primary()
     p["items"].append(_primary_entry("sanmingtonghui", "rule", "a"))
     with pytest.raises(RuntimeError, match="duplicate"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_verdict_consistency():
     p = _mini_primary()
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "PASS_WITH_MINOR",
                                    [fixtures.minor(), fixtures.minor()])
-    review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+    review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "PASS", [fixtures.minor()])
     with pytest.raises(RuntimeError, match="inconsistent"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "PASS",
                                    [fixtures.critical()])
     with pytest.raises(RuntimeError, match="inconsistent"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [fixtures.critical(), fixtures.minor()])
-    review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+    review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_category_and_field_enums():
@@ -1836,20 +1836,20 @@ def test_validate_primary_category_and_field_enums():
                                    [{"severity": "critical", "category": "wording",
                                      "evidence_text": "e"}])
     with pytest.raises(RuntimeError, match="critical category"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "MAYBE")
     with pytest.raises(RuntimeError, match="invalid verdict"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [{"severity": "critical", "category": "distortion",
                                      "evidence_text": "  "}])
     with pytest.raises(RuntimeError, match="evidence_text"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [fixtures.critical()])
     p.pop("reviewer_list")
     with pytest.raises(RuntimeError, match="reviewer_list"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_finding_reviewer_must_be_in_list():
@@ -1857,7 +1857,7 @@ def test_validate_primary_finding_reviewer_must_be_in_list():
     p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL",
                                    [fixtures.critical()], reviewer="outsider")
     with pytest.raises(RuntimeError, match="reviewer"):
-        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+        review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def test_validate_primary_finding_reviewed_at_must_be_iso8601():
@@ -1870,7 +1870,7 @@ def test_validate_primary_finding_reviewed_at_must_be_iso8601():
         f["reviewed_at"] = bad
         p["items"][0] = _primary_entry("sanmingtonghui", "rule", "a", "FAIL", [f])
         with pytest.raises(RuntimeError, match="ISO-8601|timezone|valid"):
-            review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [])
+            review.validate_primary(p, _mini_sample_manifest(), [], "0" * 64, [], _mini_chapter_manifest())
 
 
 def _mini_chapter_manifest():
@@ -1882,12 +1882,19 @@ def _mini_chapter_manifest():
 
 
 def test_validate_primary_source_chapter_ok_and_tamper():
-    # P0: with a chapter manifest supplied, sanmingtonghui items must carry
-    # the SAME source_chapter the manifest assigns to their id; swapping it to
-    # another chapter fails closed (would silently change boundary/stratum).
+    # P0: the chapter manifest is MANDATORY (no None/empty bypass), and with
+    # it supplied every sanmingtonghui item must carry the SAME source_chapter
+    # the manifest assigns to their id; swapping it to another chapter fails
+    # closed. Missing or empty chapter manifests are themselves rejected.
     chm = _mini_chapter_manifest()
     review.validate_primary(_mini_primary(), _mini_sample_manifest(),
                             [], "0" * 64, [], chm)
+    with pytest.raises(RuntimeError, match="chapter manifest is required"):
+        review.validate_primary(_mini_primary(), _mini_sample_manifest(),
+                                [], "0" * 64, [], None)
+    with pytest.raises(RuntimeError, match="chapter manifest is required"):
+        review.validate_primary(_mini_primary(), _mini_sample_manifest(),
+                                [], "0" * 64, [], {"chapters": []})
     bad = _mini_primary()
     bad["items"][0]["item"]["source_chapter"] = 2
     with pytest.raises(RuntimeError, match="source_chapter"):
@@ -1919,14 +1926,48 @@ def test_validate_primary_cli_strict(tiny):
     primary["items"] = items
     p_path = base / "primary_review_package_v1.json"
     fixtures.write_json(p_path, primary)
+    # F18: validate-primary runs the frozen/fake source lock and sample
+    # validation, exactly like packet/decide/finalize. Fake happy path:
     fixtures.run_cli("classic_acceptance_review.py", "validate-primary",
                      "--primary", str(p_path), "--sample-manifest", str(sm_path),
-                     "--chapter-manifest", str(chman_path))
+                     "--chapter-manifest", str(chman_path),
+                     "--data-root", str(data))
+    # Missing the mode flag is rejected (exactly one of candidate-commit/data-root):
     r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
-                        "validate-primary", "--primary", str(p_path)],
+                        "validate-primary", "--primary", str(p_path),
+                        "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(chman_path)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    assert r.returncode != 0 and ("exactly once" in r.stdout + r.stderr
-                                  or "requires" in r.stdout + r.stderr)
+    assert r.returncode != 0 and "exactly one" in r.stdout + r.stderr
+
+
+def test_validate_primary_cli_rejects_nonfrozen_chapter_manifest(tiny):
+    # P0-2 / F18: validate-primary runs the production frozen lock. A
+    # self-consistent but NON-frozen --chapter-manifest (even with the correct
+    # candidate commit and a matching sample/primary) must be rejected by the
+    # frozen chapter-manifest SHA gate, so an attacker cannot hand the
+    # subcommand three mutually-consistent forged files.
+    base, data, chman_path, man, source, sm = tiny
+    sm_path = base / "sample_manifest_v1.json"
+    sm_path.write_bytes(c.serialize_json(sm))
+    primary = _mini_primary()
+    primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
+    p_path = base / "primary.json"
+    fixtures.write_json(p_path, primary)
+    tampered_chman = base / "tampered_chapter_manifest.json"
+    tampered = dict(man)
+    tampered["chapters"] = list(tampered["chapters"]) + [{
+        "chapter_index": 9999, "title": "forged", "rule_ids": [], "mcq_ids": []}]
+    tampered_chman.write_bytes(c.serialize_json(tampered))
+    r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
+                        "validate-primary", "--primary", str(p_path),
+                        "--sample-manifest", str(sm_path),
+                        "--chapter-manifest", str(tampered_chman),
+                        "--candidate-commit", fixtures.COMMIT],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0
+    out = r.stdout + r.stderr
+    assert "frozen" in out.lower() and "chapter manifest" in out.lower()
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -1955,7 +1996,7 @@ def required_item_keys(sample_manifest, expansion_manifests):
 
 
 def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha,
-                     expansion_shas, chapter_manifest=None):
+                     expansion_shas, chapter_manifest):
     c.require(primary.get("schema_version") == "1.0", "primary: schema_version != 1.0")
     c.require(primary.get("kind") == "primary_review_package", "primary: wrong kind")
     c.require(primary.get("sample_manifest_sha256") == sample_manifest_sha,
@@ -1967,16 +2008,22 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha,
               and all(isinstance(r, str) and r for r in reviewer_list),
               "primary reviewer_list missing/empty/invalid")
     reviewer_set = set(reviewer_list)
-    # F20/source-chapter identity: for sanmingtonghui items the primary must
-    # declare the SAME source_chapter the chapter manifest assigns to that id
-    # (design section 8.1 schema). A swapped chapter would silently change the
-    # boundary/stratum classification, so it fails closed whenever a chapter
-    # manifest is supplied (all CLI entry points supply it).
+    # F20/source-chapter identity (design section 8.1 schema): for
+    # sanmingtonghui items the primary must declare the SAME source_chapter
+    # the chapter manifest assigns to that id. The chapter manifest is
+    # mandatory (no None/empty bypass) because a swapped chapter breaks the
+    # audit trail and evidence traceability for that review entry; it does
+    # not by itself change the decision metrics (boundary/stratum come from
+    # the frozen sample/chapter metadata via item_meta_map), but a forged
+    # chapter ownership must not validate.
+    c.require(isinstance(chapter_manifest, dict)
+              and isinstance(chapter_manifest.get("chapters"), list)
+              and chapter_manifest["chapters"],
+              "validate_primary: a non-empty chapter manifest is required")
     chapter_of = {}
-    if chapter_manifest is not None:
-        for ch in chapter_manifest["chapters"]:
-            for iid in ch["rule_ids"] + ch["mcq_ids"]:
-                chapter_of[iid] = ch["chapter_index"]
+    for ch in chapter_manifest["chapters"]:
+        for iid in ch["rule_ids"] + ch["mcq_ids"]:
+            chapter_of[iid] = ch["chapter_index"]
     required = required_item_keys(sample_manifest, expansions)
     actual = set()
     for entry in primary.get("items", []):
@@ -1986,7 +2033,7 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha,
                   f"primary item missing book/type/id: {item}")
         c.require(key not in actual, f"primary duplicate item: {key}")
         actual.add(key)
-        if chapter_of and item.get("book") == "sanmingtonghui":
+        if item.get("book") == "sanmingtonghui":
             expected_ch = chapter_of.get(item["id"])
             c.require(expected_ch is not None,
                       f"{key}: sanmingtonghui item not found in chapter manifest")
@@ -2028,19 +2075,29 @@ def validate_primary(primary, sample_manifest, expansions, sample_manifest_sha,
 
 
 VALIDATE_PRIMARY_FLAGS = {"primary", "sample-manifest", "chapter-manifest",
-                          "expansion-manifest"}
+                          "candidate-commit", "data-root", "expansion-manifest"}
 
 
 def cmd_validate_primary(argv):
+    # F18: every strict CLI entry point runs the frozen lock (production) or
+    # resolves the fake DirSource BEFORE any candidate/manifest data is read.
+    # validate-primary is not a trusted "is this JSON self-consistent" linter;
+    # it must lock the same frozen chain packet/decide/finalize use, otherwise
+    # an attacker could hand it three mutually-consistent forged files.
     flags, _ = c.parse_flags(argv, allowed=VALIDATE_PRIMARY_FLAGS,
                              repeatable={"expansion-manifest"})
     primary_path = c.flag1(flags, "primary")
     sm_path = c.flag1(flags, "sample-manifest")
     chman_path = c.flag1(flags, "chapter-manifest")
     expansion_paths = c.flagn(flags, "expansion-manifest")
-    primary = load_json_file(primary_path)
+    is_fake = "data-root" in flags
+    source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
+    chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
     sample_manifest = load_json_file(sm_path)
-    chapter_manifest, _chman_sha = sampling.load_chapter_manifest(chman_path)
+    sampling.validate_sample_manifest(sample_manifest, chapter_manifest, source,
+                                      source_desc, chman_sha,
+                                      expected_test_only=is_fake)
+    primary = load_json_file(primary_path)
     expansions = [load_json_file(p) for p in expansion_paths]
     validate_primary(primary, sample_manifest, expansions,
                      sha256_file(sm_path), [sha256_file(p) for p in expansion_paths],
@@ -3613,8 +3670,10 @@ def _production_primary(real_packet):
         entry = _primary_entry(e["book"], e["type"], e["id"])
         # P0: keep the REAL source_chapter from the packet (design section 8.1
         # schema); _primary_entry defaults to 1, which would silently move
-        # every sanmingtonghui item to chapter 1 and change boundary/stratum
-        # classification.
+        # every sanmingtonghui item to chapter 1 and break the per-entry
+        # chapter identity / evidence traceability (boundary/stratum metrics
+        # themselves come from the frozen sample/chapter metadata, not this
+        # field, but the forged ownership must not validate).
         entry["item"]["source_chapter"] = e.get("source_chapter")
         items.append(entry)
     primary = _mini_primary()
@@ -4522,9 +4581,10 @@ python scripts/classic_acceptance_review.py packet `
   --out .tmp/classic_acceptance_run/r1
 
 # 3) 人工填写 primary_review_package_v1.json 后校验
-#    （--chapter-manifest 用于核对三命通会条目的 source_chapter 章节归属）
+#    （与其它子命令同走 F18 冻结/数据源锁；--chapter-manifest 核对三命通会 source_chapter）
 python scripts/classic_acceptance_review.py validate-primary `
   --primary <path> --sample-manifest <path> --chapter-manifest <path> `
+  (--candidate-commit <sha> | --data-root <dir>) `
   [--expansion-manifest <path>]...
 
 # 4) 二审/仲裁回执 + 校验
