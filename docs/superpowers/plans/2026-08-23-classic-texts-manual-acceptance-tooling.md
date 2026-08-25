@@ -1370,6 +1370,7 @@ fixtures; the real-packet test reads the frozen candidate commit offline.
 import json
 import subprocess
 import sys
+import datetime
 from pathlib import Path
 
 import pytest
@@ -3511,28 +3512,62 @@ def _all_pass_primary(sm):
     return primary
 
 
-def test_finalize_chain_and_closure(tiny):
-    base, data, chman_path, man, source, sm = tiny
-    sm_path = base / "sample_manifest_v1.json"
+def test_finalize_build_package_pure():
+    # P0-1: finalize must refuse fake products, so the happy-path packaging is
+    # covered by the pure assembler build_final_package() (no frozen chain, no
+    # fake-refusal gate involved) plus a production CLI test below.
+    report = {"kind": "decision_report_v1", "verdict": "ACCEPT",
+              "primary_sha256": "a" * 64, "sample_manifest_sha256": "b" * 64,
+              "second_review_sha256": None, "arbitration_sha256": None,
+              "expansion_manifests_sha256": []}
+    primary = {"reviewer_list": ["reviewer-1"]}
+    package = review.build_final_package(
+        report, primary, "c" * 64, [], today=datetime.date(2026, 8, 25))
+    assert package["kind"] == "final_acceptance_package_v1"
+    assert package["final_verdict"] == "ACCEPT"
+    assert package["decision_report_sha256"] == "c" * 64
+    assert package["primary_sha256"] == "a" * 64
+    assert package["sample_manifest_sha256"] == "b" * 64
+    assert package["second_review_sha256"] is None
+    assert package["arbitration_sha256"] is None
+    assert package["expansion_manifests_sha256"] == []
+    assert package["reviewer_list"] == ["reviewer-1"]
+    assert package["generated_at"] == "2026-08-25"
+
+
+def _production_primary(real_packet):
+    packet, sm = real_packet
+    items = []
+    for e in packet["items"]:
+        items.append(_primary_entry(e["book"], e["type"], e["id"]))
+    primary = _mini_primary()
+    primary["items"] = items
+    primary["zero_output_report"] = packet["integrity"]["zero_output_chapters"]
+    return primary, sm
+
+
+def test_finalize_production_happy_path(tmp_path, real_packet):
+    # P0-1: the real finalize positive path runs against the REAL frozen data
+    # (production mode, test_only=False): decide over an all-PASS primary then
+    # finalize, asserting the assembled package and the F17/F22 receipt gate.
+    primary, sm = _production_primary(real_packet)
+    sm_path = tmp_path / "sample_manifest_v1.json"
     sm_path.write_bytes(c.serialize_json(sm))
-    primary = _all_pass_primary(sm)
     primary["sample_manifest_sha256"] = fixtures.sha256_file(sm_path)
-    p_path = base / "primary_ok.json"
+    p_path = tmp_path / "primary_ok.json"
     fixtures.write_json(p_path, primary)
-    out = base / "finalize_out"
+    out = tmp_path / "prod_out"
     fixtures.run_cli("classic_acceptance_review.py", "decide",
                      "--primary", str(p_path), "--sample-manifest", str(sm_path),
-                     "--chapter-manifest", str(chman_path),
-                     "--data-root", str(data), "--out", str(out))
+                     "--chapter-manifest", fixtures.CHAPTER_MANIFEST,
+                     "--candidate-commit", fixtures.COMMIT, "--out", str(out))
     report_path = out / "decision_report_v1.json"
     assert fixtures.read_json(report_path)["verdict"] == "ACCEPT"
-    # finalize re-runs the full chain (frozen lock, sample validation,
-    # validate_decision_inputs, on-disk byte equality) before assembling.
     fixtures.run_cli("classic_acceptance_review.py", "finalize",
                      "--decision-report", str(report_path), "--primary", str(p_path),
                      "--sample-manifest", str(sm_path),
-                     "--chapter-manifest", str(chman_path),
-                     "--data-root", str(data), "--out", str(out))
+                     "--chapter-manifest", fixtures.CHAPTER_MANIFEST,
+                     "--candidate-commit", fixtures.COMMIT, "--out", str(out))
     final = fixtures.read_json(out / "final_acceptance_package_v1.json")
     assert final["final_verdict"] == "ACCEPT"
     assert final["primary_sha256"] == fixtures.sha256_file(p_path)
@@ -3542,14 +3577,14 @@ def test_finalize_chain_and_closure(tiny):
     assert final["arbitration_sha256"] is None
     assert final["reviewer_list"] == ["reviewer-1"]
     # F17/F22: an unrequired receipt is rejected by the state-machine gate.
-    other_second = base / "stray_second.json"
+    other_second = tmp_path / "stray_second.json"
     fixtures.write_json(other_second, {"kind": "second_review_receipt_v1"})
     r = subprocess.run([sys.executable, str(fixtures.SCRIPTS / "classic_acceptance_review.py"),
                         "finalize", "--decision-report", str(report_path),
                         "--primary", str(p_path), "--sample-manifest", str(sm_path),
-                        "--chapter-manifest", str(chman_path),
-                        "--data-root", str(data),
-                        "--second", str(other_second), "--out", str(base / "finalize_stray")],
+                        "--chapter-manifest", fixtures.CHAPTER_MANIFEST,
+                        "--candidate-commit", fixtures.COMMIT,
+                        "--second", str(other_second), "--out", str(tmp_path / "finalize_stray")],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert r.returncode != 0 and "not allowed" in r.stdout + r.stderr
 
@@ -3651,6 +3686,28 @@ def check_finalize(report):
               "fake products must not enter final acceptance")
 
 
+def build_final_package(report, primary, report_sha, exp_shas, today=None):
+    """Pure assembler for final_acceptance_package_v1. `report` is the
+    already-verified (recomputed + byte-equal + terminal) decision report and
+    `primary` the verified primary package; all SHAs are raw on-disk values.
+    Split out so the assembly logic is unit-testable without the frozen
+    production chain or the fake-refusal gate."""
+    import datetime
+    return {
+        "schema_version": "1.0",
+        "kind": "final_acceptance_package_v1",
+        "final_verdict": report["verdict"],
+        "decision_report_sha256": report_sha,
+        "primary_sha256": report["primary_sha256"],
+        "second_review_sha256": report.get("second_review_sha256"),
+        "arbitration_sha256": report.get("arbitration_sha256"),
+        "sample_manifest_sha256": report["sample_manifest_sha256"],
+        "expansion_manifests_sha256": exp_shas,
+        "reviewer_list": primary.get("reviewer_list"),
+        "generated_at": (today or datetime.date.today()).isoformat(),
+    }
+
+
 FINALIZE_FLAGS = {"decision-report", "primary", "sample-manifest",
                   "chapter-manifest", "out", "candidate-commit", "data-root",
                   "second", "arbitration", "expansion-manifest",
@@ -3659,7 +3716,6 @@ FINALIZE_FLAGS = {"decision-report", "primary", "sample-manifest",
 
 
 def cmd_finalize(argv):
-    import datetime
     flags, _ = c.parse_flags(argv, allowed=FINALIZE_FLAGS)
     report_path = c.flag1(flags, "decision-report")
     primary_path = c.flag1(flags, "primary")
@@ -3676,10 +3732,11 @@ def cmd_finalize(argv):
     ps_path = c.flag_opt(flags, "producing-second")
     pa_path = c.flag_opt(flags, "producing-arbitration")
     # P0-1: finalize must NOT trust report fields. Re-run the EXACT chain the
-    # producer/consumers run, then require the on-disk report to be byte-
-    # identical to the recomputed verdict. Order: frozen lock -> sample
-    # validation -> expansion + producing report/evidence -> validate_decision
-    # _inputs -> RAW on-disk byte equality -> terminal verdict -> package.
+    # producer/consumers run. Order matters: recompute -> RAW on-disk byte
+    # equality -> check_finalize (terminal verdict + fake refusal) -> package.
+    # The byte-equality gate runs BEFORE check_finalize so a tampered fake
+    # report is rejected for byte mismatch (the real failure mode), while a
+    # canonical fake report is still rejected by the fake-refusal gate.
     is_fake = "data-root" in flags
     source, source_desc = c.build_source(flags, expected_test_only=(True if is_fake else False))
     chapter_manifest, chman_sha = sampling.load_chapter_manifest(chman_path)
@@ -3705,34 +3762,19 @@ def cmd_finalize(argv):
         sample_manifest, expansions, chapter_manifest, source, source_desc,
         sm_path, [expansion_path] if expansion_path else [],
         is_fake, primary_path, second_path, arbitration_path)
-    check_finalize(recomputed)
     # P0-2 / F20: the on-disk decision report must be byte-identical to the
     # verdict recomputed from the receipts (CRLF / whitespace / key reorder /
-    # duplicate keys all rejected).
+    # duplicate keys all rejected). Runs BEFORE the terminal/fake gate.
     actual_bytes = Path(report_path).read_bytes()
     expected_bytes = c.serialize_json(recomputed)
     c.require(actual_bytes == expected_bytes,
               "finalize: on-disk decision report bytes do not match the verdict "
               "recomputed from the receipts and frozen data (hand-crafted or "
               "re-serialized report rejected)")
-    report = recomputed
-    primary = _primary
-    report_second = report.get("second_review_sha256")
-    report_arb = report.get("arbitration_sha256")
+    check_finalize(recomputed)
     exp_shas = [c.sha256_file_raw(expansion_path)] if expansion_path else []
-    package = {
-        "schema_version": "1.0",
-        "kind": "final_acceptance_package_v1",
-        "final_verdict": report["verdict"],
-        "decision_report_sha256": c.sha256_file_raw(report_path),
-        "primary_sha256": report["primary_sha256"],
-        "second_review_sha256": report_second,
-        "arbitration_sha256": report_arb,
-        "sample_manifest_sha256": report["sample_manifest_sha256"],
-        "expansion_manifests_sha256": exp_shas,
-        "reviewer_list": primary.get("reviewer_list"),
-        "generated_at": datetime.date.today().isoformat(),
-    }
+    package = build_final_package(recomputed, _primary,
+                                  c.sha256_file_raw(report_path), exp_shas)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "final_acceptance_package_v1.json").write_bytes(c.serialize_json(package))
     print("final acceptance package:", out_dir / "final_acceptance_package_v1.json")
