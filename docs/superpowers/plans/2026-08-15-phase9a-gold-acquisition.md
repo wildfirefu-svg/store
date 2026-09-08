@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v19）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v20）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -17,14 +17,15 @@
 
 ---
 
-## v19 revision notes
+## v20 revision notes
 
-本次 v19 局部修订针对计划 v18 审计（第 18 轮）发现的 2 个 P0 阻塞项与 2 个中优问题（spec v1.8 保持 PASS，commit `ad97083`）：
+本次 v20 局部修订针对计划 v19 审计（第 19 轮）发现的 3 个 P0 阻塞项与 2 个中优问题（spec v1.8 继续 PASS，commit `ad97083`）：
 
-- **P0-1** 模块加载 TOCTOU 闭合：`_trusted_one` 唯一一次 `read_bytes` 冻结 `validated_bytes` → 按条目策略独立核验（raw_bytes / git_canonical_lf 归一化）→ `compile(validated_bytes) + exec` 注入新模块命名空间，绝不让 loader 二次打开源文件（受控复现 TOCTOU_EXECUTED EVIL 不再可能）；新增换字节窗口负向测试（首次读取后立即替换磁盘，断言执行的仍是核验字节 MARKER=GOOD）。
-- **P0-2** 两级可信加载覆盖全部生产入口：`gold_read_access` / `gold_search_exec` / `gold_blind_packet_builder` / `gold_unblind_mapper` 的 `_stage_gate` 不再普通 import helper 自证，改为内联 `_trusted_chain`（独立核验已冻结字节后事务加载）再由已核验 helper 校验调用方条目；Task 10 冻结脚本先可信加载 helper 与 `gold_validate`（已核验字节）再调用 `validate_proposals_snapshot()` 裁决与冻结——helper/validator 漂移时非法 snapshot 不会进入 append-only manifest。
-- **M-1** 信任链两级事务：`_trusted_chain` 任一级失败恢复两级 sys.modules 原缓存（dep_saved + _restore_dep）；新增第二级失败后第一级缓存恢复的负向测试。
-- **M-2** `gold_validate.py` 独立 CLI 保留为正式生产校验入口：`main()` 前置 `_cli_precheck`（信任链可信加载 + gold_validate_py/gold_item_definitions/gold_proposals_snapshot 冻结 SHA 校验）后再 `validate_dir`。
+- **P0-1** `gold_read_access.py` 运行即失败（_trusted_one 调 hashlib 但未 import）：补 `import hashlib`；新增六入口参数化加载器矩阵（冷启动/换字节/缓存投毒/事务恢复 × read_access/search_exec/builder/publisher/finalize/gold_validate），每个入口真实执行加载器——漏导入类运行时缺陷不再依赖 compile() 门。
+- **P0-2** 完整执行链绑定：新增 `_trusted_business`/`_trusted_business_gd`（从冻结 manifest 取条目→_trusted_one 返回已验证字节模块对象，调用方只用返回对象）。覆盖：read_access/search_exec/builder 的 `retriever`、gold_validate 的 retriever+builder+sampler（`_default_doc_text`/`_shared_bv_validator`/`validate_hn_sample` 改 gd 参数版）、mapper 的 `gold_read_access`、publisher 两处 `builder`、finalizer 的 `reconcile_gold`+`gold_validate`（模块级 `_TRUSTED_GV` 绑定，未绑定 fail-closed）、guard 的 `reconcile_gold`（局部 compile+exec，不入 sys.modules）、Task 11/12 脚本全部模块。镜像 E2E 适配：mirror 的 retriever 条目改写合成实现（可信加载执行的就是它），`_patch_retriever` 退役为 no-op。新增 retriever/builder/reconcile 同名假缓存投毒负向测试。
+- **P0-3** B 的 packet-only 隔离：`read_corpus` 允许集合改为 `{curator_A, publisher}`（spec v1.8 冻结的 curator_B = packet-only），新增 `curator_B → ROLE_NOT_ALLOWED` 测试（含不留访问日志断言）；输入 schema 与失败状态文档同步。
+- **M-1** `gold_validate` CLI 声明与实现一致：`_cli_precheck` 返回 `_trusted_one` 加载的已验证 gold_validate 模块对象，`main()` 调用该对象的 `validate_dir`（最小可信 launcher，不再执行 __main__ 自身函数）。
+- **M-2** 测试覆盖扩展到全部六个生产入口（参数化矩阵，见 P0-1）；换字节窗口在加载器层封死，业务模块经同一 `_trusted_one` 加载故窗口同样不存在。
 
 ---
 
@@ -767,7 +768,7 @@ git commit -m "feat(phase9a-gold): final config atomically frozen (config_frozen
 
 **输入 schema：**
 - `canonical_key: str`（如 `kb:gejue:hy_002`）
-- `role: str` ∈ {"curator_A", "curator_B", "publisher"}（publisher 仅供机械发布器使用，必须写独立日志，不得写入 A 的 attestation 日志）
+- `role: str` ∈ {"curator_A", "publisher"}（P20-P0-3：curator_B = packet-only，不得直接读原始语料；publisher 仅供机械发布器使用，必须写独立日志，不得写入 A 的 attestation 日志）
 - `log_path: Path`（access log 路径）
 
 **输出 schema（追加 JSONL 行）：**
@@ -778,11 +779,11 @@ git commit -m "feat(phase9a-gold): final config atomically frozen (config_frozen
 **失败状态：**
 - `NOT_STAGE_READY`：manifest stage 不在 {config_frozen, code_frozen}（Task 3–8 开发期 stage=config_frozen；Task 9 统一推进 code_frozen 后生产运行）
 - `CANONICAL_KEY_NOT_FOUND`：无法在冻结语料解析或正文为空
-- `ROLE_NOT_ALLOWED`：role 不是 A/B/publisher 之一
+- `ROLE_NOT_ALLOWED`：role 不是 A/publisher 之一（P20-P0-3：curator_B = packet-only，禁止直接读原始语料）
 
 **纯函数算法：**
-1. 阶段门：读 manifest，stage ∈ {config_frozen, code_frozen}；`pm.verify_frozen(..., required_stage=None)` 校验自身条目已冻结且 SHA 一致（阶段已在第一步手动门禁）
-2. `retriever.doc_text(canonical_key)` → {"text", "category", "fields"}；行不存在/正文为空 → fail-closed
+1. 阶段门（P19/P20）：读 manifest，stage ∈ {config_frozen, code_frozen}；两级可信加载（p8_freeze → helper，已核验字节）后由 helper 校验自身条目
+2. 可信加载已核验字节的 `retriever`（P20-P0-2，不再普通 import）；`retriever.doc_text(canonical_key)` → {"text", "category", "fields"}；行不存在/正文为空 → fail-closed
 3. 追加 JSONL 行到 log_path
 4. 返回 text
 
@@ -791,6 +792,125 @@ git commit -m "feat(phase9a-gold): final config atomically frozen (config_frozen
 - [ ] **Step 1: 写失败测试**
 
 ```python
+# P20-中优2: 六个生产入口的可信加载器参数化矩阵——每个入口都真实执行（暴露漏导入等运行时缺陷，
+# 证明 compile() 门不足）：冷启动、换字节窗口、同名缓存投毒、二级失败事务恢复
+TRUSTED_ENTRY_POINTS = [
+    ("gold_read_access", "docs/phase9a/gold/gold_read_access.py"),
+    ("gold_search_exec", "docs/phase9a/gold/gold_search_exec.py"),
+    ("gold_blind_packet_builder", "docs/phase9a/gold/gold_blind_packet_builder.py"),
+    ("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py"),
+    ("finalize_gold", "docs/phase9a/gold/finalize_gold.py"),
+    ("gold_validate", "docs/phase9a/gold/gold_validate.py"),
+]
+
+
+def _real_chain_entries():
+    helper = P9 / "phase9a_manifest.py"
+    dep = P8 / "p8_freeze.py"
+    return {
+        "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
+        "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
+    }
+
+
+@pytest.mark.parametrize("mod_name,mod_path", TRUSTED_ENTRY_POINTS)
+def test_loader_cold_start(mod_name, mod_path, monkeypatch):
+    # 无 P8/P9 sys.path、无预置缓存 → 信任链自足加载并绑定真实两级（同时暴露漏导入 NameError）
+    mod = _load_module(mod_name, mod_path)
+    monkeypatch.delitem(sys.modules, "phase9a_manifest", raising=False)
+    monkeypatch.delitem(sys.modules, "p8_freeze", raising=False)
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if "marriage-capability" not in p and "phase9a" not in p])
+    pm = mod._trusted_chain(_real_chain_entries(), REPO, "TEST")
+    assert Path(pm.__file__).resolve() == (P9 / "phase9a_manifest.py").resolve()
+    assert Path(sys.modules["p8_freeze"].__file__).resolve() == (P8 / "p8_freeze.py").resolve()
+
+
+@pytest.mark.parametrize("mod_name,mod_path", TRUSTED_ENTRY_POINTS)
+def test_loader_byte_swap_window(mod_name, mod_path, tmp_path, monkeypatch):
+    # 首次读取后立即换盘 → 执行的必须是核验字节（TOCTOU 闭合；换字节窗口在加载器层封死，
+    # 业务模块经同一 _trusted_one 加载，窗口同样不存在）
+    mod = _load_module(mod_name, mod_path)
+    probe = tmp_path / "trust_probe.py"
+    probe.write_text("MARKER = 'GOOD'\n", encoding="utf-8")
+    target = probe.resolve()
+    entry = {"path": str(probe), "strategy": "raw_bytes", "sha256": hashlib.sha256(probe.read_bytes()).hexdigest()}
+    real_read = Path.read_bytes
+    state = {"swapped": False}
+
+    def racing_read(self):
+        data = real_read(self)
+        if Path(self).resolve() == target and not state["swapped"]:
+            state["swapped"] = True
+            probe.write_text("MARKER = 'EVIL'\n", encoding="utf-8")
+        return data
+
+    monkeypatch.setattr(Path, "read_bytes", racing_read)
+    loaded = mod._trusted_one("trust_probe_py", entry, tmp_path, "TEST")
+    assert state["swapped"] and loaded.MARKER == "GOOD"
+
+
+@pytest.mark.parametrize("mod_name,mod_path", TRUSTED_ENTRY_POINTS)
+def test_loader_cache_poison_ignored(mod_name, mod_path, tmp_path, monkeypatch):
+    # 同路径假缓存（属性被替换）→ 不被复用，重新执行核验字节
+    import types
+    mod = _load_module(mod_name, mod_path)
+    probe = tmp_path / "trust_probe.py"
+    probe.write_text("MARKER = 'GOOD'\n", encoding="utf-8")
+    entry = {"path": str(probe), "strategy": "raw_bytes", "sha256": hashlib.sha256(probe.read_bytes()).hexdigest()}
+    fake = types.ModuleType("trust_probe")
+    fake.__file__ = str(probe.resolve())
+    fake.MARKER = "POISON"
+    monkeypatch.setitem(sys.modules, "trust_probe", fake)
+    loaded = mod._trusted_one("trust_probe_py", entry, tmp_path, "TEST")
+    assert loaded.MARKER == "GOOD"
+
+
+@pytest.mark.parametrize("mod_name,mod_path", TRUSTED_ENTRY_POINTS)
+def test_loader_chain_transaction_restore(mod_name, mod_path, tmp_path, monkeypatch):
+    # 第二级失败 → 第一级缓存也恢复（两级事务）
+    import types
+    mod = _load_module(mod_name, mod_path)
+    dep = tmp_path / "p8_freeze.py"
+    dep.write_text("DEP = 'loaded'\n", encoding="utf-8")
+    helper = tmp_path / "phase9a_manifest.py"
+    helper.write_text("raise RuntimeError('boom')\n", encoding="utf-8")
+    entries = {
+        "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
+        "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
+    }
+    sentinel = types.ModuleType("p8_freeze")
+    sentinel.MARK = "original"
+    monkeypatch.setitem(sys.modules, "p8_freeze", sentinel)
+    with pytest.raises(RuntimeError, match="boom"):
+        mod._trusted_chain(entries, tmp_path, "TEST")
+    assert sys.modules["p8_freeze"] is sentinel
+
+
+def test_business_module_poison_ignored(tmp_path, monkeypatch):
+    # P20-P0-2: retriever/builder/reconcile 的同名假缓存不被使用——可信加载执行冻结条目的已核验字节
+    import types
+    ra = _load_module("gold_read_access", "docs/phase9a/gold/gold_read_access.py")
+    fake_ret = types.ModuleType("retriever")
+    fake_ret.doc_text = lambda key: {"text": "POISON"}
+    monkeypatch.setitem(sys.modules, "retriever", fake_ret)
+    text = ra.read_corpus("kb:gejue:hy_002", role="curator_A", log_path=tmp_path / "a.jsonl")
+    assert text != "POISON" and text  # 端到端：执行的是冻结 retriever，非投毒缓存
+
+    bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
+    fake_b = types.ModuleType("gold_blind_packet_builder")
+    fake_b.POISON = True
+    monkeypatch.setitem(sys.modules, "gold_blind_packet_builder", fake_b)
+    bmod = bpub._trusted_business("gold_blind_packet_builder_py")
+    assert not getattr(bmod, "POISON", False) and hasattr(bmod, "validate_bv_labels")
+
+    fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+    fake_rc = types.ModuleType("reconcile_gold")
+    fake_rc.POISON = True
+    monkeypatch.setitem(sys.modules, "reconcile_gold", fake_rc)
+    rcmod = fin._trusted_business_gd(PG, "reconcile_gold_py")
+    assert not getattr(rcmod, "POISON", False) and hasattr(rcmod, "expected_artifact_set")
+
+
 class TestGoldReadAccess:
     def test_access_log_schema(self, tmp_path):
         ra = _load_module("gold_read_access", "docs/phase9a/gold/gold_read_access.py")
@@ -823,6 +943,13 @@ class TestGoldReadAccess:
             raised = True
         assert raised
 
+    def test_access_rejects_curator_b(self, tmp_path):
+        # P20-P0-3: curator_B = packet-only（spec v1.8 APPROVED 冻结的角色边界），直接读原始语料必须拒绝
+        ra = _load_module("gold_read_access", "docs/phase9a/gold/gold_read_access.py")
+        with pytest.raises(SystemExit, match="ROLE_NOT_ALLOWED"):
+            ra.read_corpus("kb:gejue:hy_002", role="curator_B", log_path=tmp_path / "access.jsonl")
+        assert not (tmp_path / "access.jsonl").exists()  # 拒绝时不留任何访问日志
+
     def test_access_rejects_unknown_key(self, tmp_path):
         ra = _load_module("gold_read_access", "docs/phase9a/gold/gold_read_access.py")
         try:
@@ -846,6 +973,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -922,6 +1050,16 @@ def _trusted_chain(entries: dict, repo_root: Path, err: str):
         raise
 
 
+def _trusted_business(logical: str):
+    """P20-P0-2: 业务模块可信加载——从冻结 manifest 取条目，_trusted_one 返回已验证字节的模块对象；
+    调用方只使用返回对象，绝不再普通 import（否则执行字节与校验字节脱钩）。"""
+    manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
 def _stage_gate(names: list[str]) -> None:
     """阶段门（P19-P0-2 两级可信加载）：stage ∈ {config_frozen, code_frozen}；信任链（p8_freeze → helper）
     独立核验已冻结字节并事务加载后，再由已核验 helper 校验自身条目。
@@ -934,12 +1072,12 @@ def _stage_gate(names: list[str]) -> None:
 
 
 def read_corpus(canonical_key: str, role: str, log_path: Path) -> str:
-    if role not in {"curator_A", "curator_B", "publisher"}:
+    # P20-P0-3: curator_B = packet-only（spec v1.8 APPROVED 冻结的角色边界），不得直接读原始语料
+    if role not in {"curator_A", "publisher"}:
         sys.exit("ROLE_NOT_ALLOWED")
     _stage_gate(["gold_read_access_py"])
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import retriever
+    # P20-P0-2: 执行的就是已核验字节的 retriever（可信加载返回对象，不再普通 import）
+    retriever = _trusted_business("retriever_py")
     try:
         doc = retriever.doc_text(canonical_key)
     except Exception:
@@ -1196,6 +1334,16 @@ def _stage_gate(names: list[str]) -> None:
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
+def _trusted_business(logical: str):
+    """P20-P0-2: 业务模块可信加载——从冻结 manifest 取条目，_trusted_one 返回已验证字节的模块对象；
+    调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
 def execute_step(step: dict, results_file: Path, entrypoints: dict | None = None, corpus_sha_override: str | None = None) -> dict:
     _stage_gate(["gold_search_exec_py"])
     # CORPUS_SHA_MISMATCH 门：重算 kb_snapshot.db raw SHA（override 仅供测试）
@@ -1227,8 +1375,8 @@ def execute_step(step: dict, results_file: Path, entrypoints: dict | None = None
 
 
 def _search_gejue(step: dict) -> list[str]:
-    """真实 API：retriever.pool_candidates S1 单策略（可复算）。"""
-    import retriever
+    """真实 API：retriever.pool_candidates S1 单策略（可复算）。P20-P0-2：可信加载已核验字节的 retriever。"""
+    retriever = _trusted_business("retriever_py")
     hits = retriever.pool_candidates({"entrypoint": step["entrypoint"], "args": step["args"]}, strategies=("s1",), depth=step.get("top_n", 10))
     return [h["canonical_key"] for h in hits]
 
@@ -1758,10 +1906,21 @@ def _stage_gate(names: list[str]) -> None:
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
+def _trusted_business(logical: str):
+    """P20-P0-2: 业务模块可信加载——从冻结 manifest 取条目，_trusted_one 返回已验证字节的模块对象；
+    调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
 def corpus_keys() -> list[str]:
     """冻结语料全量 canonical_key（真实 API：kb_snapshot.db 全表 + classic_texts_freeze.json 枚举）。"""
     import sqlite3
-    import retriever
+    # P20-P0-2: 可信加载已核验字节的 retriever（不再普通 import）
+    retriever = _trusted_business("retriever_py")
     keys = []
     conn = sqlite3.connect((P8 / "kb_snapshot.db").resolve().as_uri() + "?mode=ro", uri=True)
     try:
@@ -1972,8 +2131,8 @@ def build_r3_replacements(replacements_path: Path) -> dict[str, dict]:
 
 
 def _default_read_corpus(key: str) -> str:
-    """机械发布器：role=publisher，写独立日志，不污染 A attestation。"""
-    import gold_read_access as ra
+    """机械发布器：role=publisher，写独立日志，不污染 A attestation。P20-P0-2：可信加载已核验字节的 gold_read_access。"""
+    ra = _trusted_business("gold_read_access_py")
     return ra.read_corpus(key, role="publisher", log_path=PG / "gold_access_log_publisher.jsonl")
 
 
@@ -2215,6 +2374,16 @@ def _stage_gate(names: list[str]) -> None:
     # P19-P0-2: 两级可信加载（独立核验已冻结字节，TOCTOU 闭合），再由已核验 helper 校验调用方条目
     pm = _trusted_chain(manifest.get("entries", {}), REPO, "TRUST_CHAIN_NOT_FROZEN")
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
+
+
+def _trusted_business(logical: str):
+    """P20-P0-2: 业务模块可信加载——从冻结 manifest 取条目，_trusted_one 返回已验证字节的模块对象；
+    调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
 
 
 FOUR_STATE_MAP = {
@@ -2538,6 +2707,7 @@ gold_validate.py：
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -2625,10 +2795,10 @@ def validate_reviewed_coverage(item_id: str, plan_step_ids: list[str], results_b
             sys.exit(f"REVIEWED_SET_MISMATCH: {item_id} {step_id} reviewed={sorted(reviewed)} candidates={sorted(candidates)}")
 
 
-def _shared_bv_validator(packet_rows: list[dict], label_rows: list[dict]) -> None:
-    """P12-P0-2: 委托 gold_blind_packet_builder.validate_bv_labels，保证 publisher/READY/BLOCKED 三路径共用同一 validator。"""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import gold_blind_packet_builder as builder
+def _shared_bv_validator(gd: Path, packet_rows: list[dict], label_rows: list[dict]) -> None:
+    """P12-P0-2/P20-P0-2: 委托 gold_blind_packet_builder.validate_bv_labels（可信加载已核验字节，gd manifest 条目），
+    保证 publisher/READY/BLOCKED 三路径共用同一 validator。"""
+    builder = _trusted_business_gd(gd, "gold_blind_packet_builder_py")
     builder.validate_bv_labels(packet_rows, label_rows)
 
 
@@ -2958,10 +3128,9 @@ def validate_no_positive(item: dict, plan_step_ids: list[str], bv_step_ids: list
         sys.exit(f"B_VERIFICATION_AGGREGATION_FAILED: {item['item_id']} {sorted(labels)}")
 
 
-def validate_hn_sample(sample_list_path: Path, proposals_path: Path) -> None:
-    """HN sample 重算：与冻结算法输出精确相等。"""
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import gold_hn_sampler as sampler
+def validate_hn_sample(gd: Path, sample_list_path: Path, proposals_path: Path) -> None:
+    """HN sample 重算：与冻结算法输出精确相等。P20-P0-2：可信加载已核验字节的 gold_hn_sampler（不再普通 import）。"""
+    sampler = _trusted_business_gd(gd, "gold_hn_sampler_py")
     sample = json.loads(sample_list_path.read_text(encoding="utf-8"))
     proposals = json.loads(proposals_path.read_text(encoding="utf-8"))["items"]
     candidates = {item_id: [hn["canonical_key"] for hn in item.get("hard_negatives", [])] for item_id, item in proposals.items()}
@@ -2994,10 +3163,9 @@ def _load_search_results(gd: Path) -> dict[str, dict]:
     return results
 
 
-def _default_doc_text(key: str) -> str:
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import retriever
+def _default_doc_text(gd: Path, key: str) -> str:
+    # P20-P0-2: 可信加载已核验字节的 retriever（gd manifest 条目；镜像场景为镜像合成实现）
+    retriever = _trusted_business_gd(gd, "retriever_py")
     return retriever.doc_text(key)["text"]
 
 
@@ -3041,9 +3209,9 @@ def validate_dir(gd: Path, doc_text_fn=None, gold: dict | None = None, acquisiti
             actual_zero_candidates.add(item["item_id"])
     if actual_zero_candidates != zero_candidate_ids:
         sys.exit(f"ZERO_CANDIDATE_SET_MISMATCH: receipt={sorted(zero_candidate_ids)} actual={sorted(actual_zero_candidates)}")
-    doc_fn = doc_text_fn or _default_doc_text
+    doc_fn = doc_text_fn or (lambda k: _default_doc_text(gd, k))
     # P13-P0-4: 入口对完整 BV packet+labels 调用一次共享 validator（零候选残留 label、anchored 残留异常 label、packet 重复三元组均在此拦截）；分支函数只做聚合语义判断
-    _shared_bv_validator(bv_packet_rows, bv_labels)
+    _shared_bv_validator(gd, bv_packet_rows, bv_labels)
     unblind_maps = []
     for p in sorted(gd.glob("gold_blind_unblind_map_r*.json")):
         unblind_maps.append(json.loads(p.read_text(encoding="utf-8")))
@@ -3092,7 +3260,7 @@ def validate_dir(gd: Path, doc_text_fn=None, gold: dict | None = None, acquisiti
             validate_positives(item, results_by_step, doc_fn)
         elif item["status"] == "no_relevant_document_found_under_frozen_plan":
             validate_no_positive(item, pos_steps, bv_step_ids, results_by_step, bv_labels, zero_candidate_ids)
-    validate_hn_sample(gd / "gold_hn_qc_sample_list.json", gd / "gold_proposals_snapshot.json")
+    validate_hn_sample(gd, gd / "gold_hn_qc_sample_list.json", gd / "gold_proposals_snapshot.json")
     validate_disagreement_closed(gold, unblind_maps, c_adj)
 
 
@@ -3156,9 +3324,19 @@ def _trusted_chain(entries: dict, repo_root: Path, err: str):
         raise
 
 
-def _cli_precheck(gd: Path) -> None:
-    """P19-M-2: 独立 CLI 是正式生产校验入口——先执行与 finalizer 同源预检：
-    信任链两级可信加载（TOCTOU 闭合）+ 关键动态输入（自身/definitions/proposals）冻结 SHA 校验。"""
+def _trusted_business_gd(gd: Path, logical: str):
+    """P20-P0-2: 业务模块可信加载（gd 参数版：镜像 E2E 时从镜像 manifest 取条目）——
+    _trusted_one 返回已验证字节的模块对象；调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
+def _cli_precheck(gd: Path):
+    """P19-M-2/P20-M-1: 独立 CLI 是正式生产校验入口——信任链可信加载 + 关键动态输入冻结 SHA 校验，
+    并返回已验证字节的 gold_validate 模块对象（launcher 执行的就是核验字节，而非 __main__ 自身函数）。"""
     manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
     pm = _trusted_chain(manifest.get("entries", {}), REPO, "GOLD_VALIDATE_TRUST_CHAIN")
     for name in ("gold_validate_py", "gold_item_definitions", "gold_proposals_snapshot"):
@@ -3166,14 +3344,16 @@ def _cli_precheck(gd: Path) -> None:
             pm.verify_frozen(gd / "gold_manifest.json", [name], required_stage=None)
         except SystemExit as exc:
             sys.exit(f"DYNAMIC_INPUT_NOT_FROZEN: {name} ({exc})")
+    return _trusted_one("gold_validate_py", manifest["entries"]["gold_validate_py"], REPO, "GOLD_VALIDATE_TRUST_CHAIN")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold-dir", type=Path, default=Path("docs/phase9a/gold"))
     args = parser.parse_args()
-    _cli_precheck(args.gold_dir)
-    validate_dir(args.gold_dir)
+    # P20-M-1: 最小可信 launcher——执行已验证字节模块的 validate_dir，声明与实现一致
+    gv_mod = _cli_precheck(args.gold_dir)
+    gv_mod.validate_dir(args.gold_dir)
     print("gold_validate passed")
 
 
@@ -3773,11 +3953,15 @@ def _artifact_set(rounds: list[int]) -> set[str]:
     return base
 
 
+_TRUSTED_GV = None  # P20-P0-2: main 可信加载后绑定的 gold_validate 模块对象（生产路径唯一合法来源）
+
+
 def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification_labels: dict[str, list[dict]], c_adjudication: dict[tuple[str, str], str], sampled_r1: dict[str, list[str]], hn_replacements: dict[str, dict] | None = None, zero_candidate_ids: set[str] | None = None) -> list[dict]:
-    """P16-P0-4: 委托 gold_validate.derive_final_items——finalizer 与 validator 共用同一派生实现（单一纯函数）；
+    """P16-P0-4/P20-P0-2: 委托已可信加载的 gold_validate.derive_final_items（main 绑定对象优先；
+    未绑定时从冻结 manifest 可信加载——任何路径执行的都是已核验字节，绝不普通 import）；
     validator 用同一实现重算唯一 status+blocked_reason(+detail) 并与产物精确比较，拒绝低优先级/错误 reason。"""
-    import gold_validate as _gv
-    return _gv.derive_final_items(proposals, unblind_maps, b_verification_labels, c_adjudication, sampled_r1, hn_replacements, zero_candidate_ids)
+    gv = _TRUSTED_GV if _TRUSTED_GV is not None else _trusted_business_gd(PG, "gold_validate_py")
+    return gv.derive_final_items(proposals, unblind_maps, b_verification_labels, c_adjudication, sampled_r1, hn_replacements, zero_candidate_ids)
 
 
 def _load_inputs(gd: Path, rounds: list[int]) -> tuple[dict, list[dict], dict, dict, dict[str, dict]]:
@@ -3790,9 +3974,10 @@ def _load_inputs(gd: Path, rounds: list[int]) -> tuple[dict, list[dict], dict, d
             r = json.loads(row)
             # P0-2: 保留完整 label 记录（含 step_id），供三元组对账
             bv_labels.setdefault(r["item_id"], []).append(r)
-    # P14-M-2: C 裁决加载与 validator 共用同一实现（拒绝重复 pair + 枚举校验）
-    import gold_validate as _gv
-    c_adj = _gv.load_c_adjudication(gd)
+    # P14-M-2/P20-P0-2: C 裁决加载与 validator 共用同一实现（main 已可信加载绑定；未绑定 fail-closed）
+    if _TRUSTED_GV is None:
+        sys.exit("TRUSTED_GV_NOT_BOUND")
+    c_adj = _TRUSTED_GV.load_c_adjudication(gd)
     hn_replacements: dict[str, dict] = {}
     repl_path = gd / "gold_hn_replacement_map.json"
     if repl_path.exists():
@@ -3814,9 +3999,9 @@ def _rounds_from_manifest(manifest: dict) -> list[int]:
     return sorted({int(k.split("_r")[1].split(".")[0]) for k in manifest["entries"] if "gold_blind_review_packet_r" in k})
 
 
-def _verify_dynamic_inputs_frozen(gd: Path, manifest: dict, rounds: list[int]) -> None:
-    """P0-2/P0-4: verify all dynamic inputs (data + code + upstream tools) frozen before any read/import."""
-    import phase9a_manifest as pm
+def _verify_dynamic_inputs_frozen(gd: Path, manifest: dict, rounds: list[int], pm) -> None:
+    """P0-2/P0-4/P20-P0-2: verify all dynamic inputs (data + code + upstream tools) frozen before any read/import.
+    pm 为 main 两级可信加载返回的已核验 helper（不再普通 import）。"""
     required = [
         "gold_proposals_snapshot", "gold_hn_qc_sample_list",
         "gold_search_plans", "gold_b_verification_plans",
@@ -4076,8 +4261,19 @@ def _trusted_chain(entries: dict, repo_root: Path, err: str):
         raise
 
 
+def _trusted_business_gd(gd: Path, logical: str):
+    """P20-P0-2: 业务模块可信加载（gd 参数版：镜像 E2E 时从镜像 manifest 取条目）——
+    _trusted_one 返回已验证字节的模块对象；调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
 def _publish_receipt(gd: Path) -> None:
-    import reconcile_gold as rc
+    # P20-P0-2: 可信加载已核验字节的 reconcile_gold（不再普通 import）
+    rc = _trusted_business_gd(gd, "reconcile_gold_py")
     manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
     rounds = _rounds_from_manifest(manifest)
     artifacts = sorted(rc.expected_artifact_set(rounds))
@@ -4125,8 +4321,11 @@ def main(gold_dir: Path | None = None) -> None:
     if disk_rounds != manifest_rounds:
         sys.exit(f"MANIFEST_DISK_ROUND_MISMATCH: manifest={manifest_rounds} disk={disk_rounds}")
     # P0-2/P0-4: verify all dynamic inputs (including code files) frozen before any dynamic import
-    _verify_dynamic_inputs_frozen(gd, manifest, manifest_rounds)
-    import reconcile_gold as rc
+    _verify_dynamic_inputs_frozen(gd, manifest, manifest_rounds, pm)
+    # P20-P0-2: 可信加载已核验字节的 reconcile_gold 与 gold_validate；后续全流程只使用返回对象
+    rc = _trusted_business_gd(gd, "reconcile_gold_py")
+    global _TRUSTED_GV
+    _TRUSTED_GV = _trusted_business_gd(gd, "gold_validate_py")
     # 恢复分支（spec §8 恢复协议）：sealed 阶段只验证/补发 receipt；动态输入 SHA 已在预检阶段验证，此处不再重复读取
     if manifest["stage"] == "sealed":
         if (gd / "GOLD_RECEIPT.json").exists():
@@ -4154,7 +4353,6 @@ def main(gold_dir: Path | None = None) -> None:
         sys.exit(f"MANIFEST_NOT_CODE_FROZEN: {manifest['stage']}")
     if (gd / "gold_v1.json").exists():
         sys.exit("GOLD_V1_ALREADY_EXISTS")  # one-shot：partial publish fail-closed
-    import gold_validate
     proposals, unblind_maps, bv_labels, c_adj, hn_replacements = _load_inputs(gd, manifest_rounds)
     rounds = manifest_rounds
     sample = json.loads((gd / "gold_hn_qc_sample_list.json").read_text(encoding="utf-8"))
@@ -4170,7 +4368,7 @@ def main(gold_dir: Path | None = None) -> None:
     # P0-5: generate staging acquisition log (not frozen, not final path) and validate from it
     staging_log_path = _build_staging_acquisition_log(gd, final_items, rounds)
     try:
-        gold_validate.validate_dir(gd, gold=gold, acquisition_log_path=staging_log_path)
+        _TRUSTED_GV.validate_dir(gd, gold=gold, acquisition_log_path=staging_log_path)
     except SystemExit as exc:
         sys.exit(f"FINALIZE_VALIDATION_FAILED: {exc}")
     # P0-5: validation passed → atomically publish staging → final acquisition log and freeze
@@ -4225,17 +4423,31 @@ def load_gold_guard_config(receipt_path: Path, manifest_path: Path) -> dict | No
     gc_actual = hashlib.sha256(json.dumps(config, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n").hexdigest()
     if gc_actual != entry["sha256"]:
         sys.exit("GUARD_CONFIG_SHA_DRIFT")
-    # M-2: 导入 reconcile_gold 前先校验 reconcile_gold_py 已冻结且 SHA 一致
+    # M-2/P20-P0-2: reconcile_gold 可信加载——单次读字节、独立核验（按冻结策略）、compile+exec 注入局部模块对象；
+    # TOCTOU 闭合且不受 sys.modules 缓存投毒影响（不普通 import）
     repo = manifest_path.resolve().parent.parent.parent.parent
     code_entry = manifest.get("entries", {}).get("reconcile_gold_py")
     if code_entry is None:
         sys.exit("GUARD_CODE_NOT_FROZEN")
-    code_path = repo / code_entry["path"]
-    if hashlib.sha256(code_path.read_bytes()).hexdigest() != code_entry["sha256"]:
+    code_path = Path(code_entry["path"])
+    code_path = code_path.resolve() if code_path.is_absolute() else (repo / code_path).resolve()
+    if not code_path.exists():
         sys.exit("GUARD_CODE_NOT_FROZEN")
+    validated_bytes = code_path.read_bytes()
+    strategy = code_entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit("GUARD_CODE_NOT_FROZEN")
+    if digest != code_entry["sha256"]:
+        sys.exit("GUARD_CODE_NOT_FROZEN")
+    import types
+    reconcile_gold = types.ModuleType("reconcile_gold")
+    reconcile_gold.__file__ = str(code_path)
+    exec(compile(validated_bytes, str(code_path), "exec"), reconcile_gold.__dict__)
     # P0-1: receipt.artifacts 必须精确等于 expected_artifact_set(rounds)，而非完整 manifest entries
-    sys.path.insert(0, str(repo / "docs" / "phase9a" / "gold"))
-    import reconcile_gold
     rounds = sorted({int(k.split("_r")[1].split(".")[0]) for k in manifest["entries"] if "gold_blind_review_packet_r" in k})
     expected = reconcile_gold.expected_artifact_set(rounds)
     if set(receipt.get("artifacts", [])) != expected:
@@ -4446,15 +4658,88 @@ import hashlib
 import json
 import os
 import sys
+import types
 from pathlib import Path
-sys.path.insert(0, "docs/phase8/marriage-capability")
-sys.path.insert(0, "docs/phase9a/retrieval")
-sys.path.insert(0, "docs/phase9a/gold")
-import phase9a_manifest as pm
-import gold_hn_sampler as sampler
-import gold_blind_packet_builder as builder
-import gold_search_exec as se
-import gold_read_access as ra
+
+REPO = Path(".").resolve()  # 命令约定：仓库根执行（与本计划全部 inline 脚本一致）
+PG = Path("docs/phase9a/gold")
+ERR = "TASK11_TRUST_CHAIN"
+
+
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P20-P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验 → compile+exec 注入。"""
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
+# P20-P0-2: 全部生产模块经两级可信加载（执行的就是已核验字节），不再普通 import
+_manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+_entries = _manifest.get("entries", {})
+pm = _trusted_chain(_entries, REPO, ERR)
+
+
+def _tb(logical: str):
+    entry = _entries.get(logical)
+    if entry is None:
+        sys.exit(f"{ERR}: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, ERR)
+
+
+sampler = _tb("gold_hn_sampler_py")
+builder = _tb("gold_blind_packet_builder_py")
+se = _tb("gold_search_exec_py")
+ra = _tb("gold_read_access_py")
 
 # P0-1: Task 11 独立脚本内定义原子 JSON 发布 helper，避免跨代码块 NameError
 def _atomic_write_json(path: Path, payload: dict) -> None:
@@ -4463,7 +4748,6 @@ def _atomic_write_json(path: Path, payload: dict) -> None:
     json.loads(tmp.read_text(encoding="utf-8"))
     os.replace(tmp, path)
 
-PG = Path("docs/phase9a/gold")
 snapshot = json.loads((PG / "gold_proposals_snapshot.json").read_text(encoding="utf-8"))
 
 # 1. HN sample
@@ -4613,6 +4897,7 @@ B workspace 允许文件集合：`{packet}.jsonl`、`gold_b_labels_rN.jsonl`、`
 """Phase 9A-Gold：B workspace 发布器（B 隔离 + label receipt 原子校验链）。"""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -4690,10 +4975,20 @@ def _trusted_chain(entries: dict, repo_root: Path, err: str):
         raise
 
 
+def _trusted_business(logical: str):
+    """P20-P0-2: 业务模块可信加载——从冻结 manifest 取条目，_trusted_one 返回已验证字节的模块对象；
+    调用方只使用返回对象，绝不再普通 import。"""
+    manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+    entry = manifest.get("entries", {}).get(logical)
+    if entry is None:
+        sys.exit(f"TRUST_CHAIN_NOT_FROZEN: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, "TRUST_CHAIN_NOT_FROZEN")
+
+
 def _freeze_gate() -> None:
-    """P16-P0-2/P17-P0-1: freeze-before-use 门。helper 字节在导入前独立核验并绑定加载（见 _load_verified_helper：
-    仓库根解析 + 缓存来源检查 + 从核验路径执行）；helper 通过后才用它校验 publisher/builder 条目。
-    stage 必须已达 code_frozen（code_frozen 或 sealed；sealed 下仅幂等恢复且 SHA 仍需一致）。先于 gold_blind_packet_builder 导入执行。"""
+    """P16-P0-2/P19-P0-1/P20-P0-2: freeze-before-use 门。信任链（p8_freeze → helper）独立核验已冻结字节并
+    事务加载（TOCTOU 闭合，见 _trusted_one/_trusted_chain）；helper 通过后才用它校验 publisher/builder 条目。
+    stage 必须已达 code_frozen（code_frozen 或 sealed；sealed 下仅幂等恢复且 SHA 仍需一致）。先于 builder 可信加载执行。"""
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest.get("stage") not in {"code_frozen", "sealed"}:
         sys.exit(f"B_PUBLISHER_STAGE_NOT_CODE_FROZEN: {manifest.get('stage')}")
@@ -4791,10 +5086,9 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
     b) PG labels 已存在但无 receipt（crash 窗口）：仅当 canonical 字节与本次输入完全一致时补发 receipt；
     c) 字节不一致：fail-closed。正常路径：workspace 校验 → schema/coverage 校验 → canonical JSONL 原子发布 PG labels
     → 基于 PG labels 构造 receipt → receipt 最后原子发布。"""
-    sys.path.insert(0, str(PG))
-    # P14-P0-4: freeze-before-use 门，先于 gold_blind_packet_builder 导入执行
+    # P14-P0-4/P20-P0-2: freeze-before-use 门后可信加载 builder——执行的 builder 就是门校验的已核验字节
     _freeze_gate()
-    import gold_blind_packet_builder as builder
+    builder = _trusted_business("gold_blind_packet_builder_py")
     packet_receipt = json.loads(packet_receipt_path.read_text(encoding="utf-8"))
     # 1) workspace 精确集合校验（先于任何发布动作；盲审 round workspace 不含 receipt）
     if b_workspace is not None:
@@ -4838,11 +5132,9 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
 
 def verify_and_publish_bv_label_receipt(bv_labels_path: Path, bv_packet_path: Path, bv_packet_receipt_path: Path,
                                         bv_workspace: Path | None = None) -> None:
-    """P12-P0-4/P14-P0-4: B verification labels 返回后：freeze 门 → packet SHA 绑定 → 共用 validate_bv_labels 完整 validator → workspace 精确集合校验。"""
-    sys.path.insert(0, str(PG))
-    # P14-P0-4: freeze-before-use 门，先于 gold_blind_packet_builder 导入执行
+    """P12-P0-4/P14-P0-4/P20-P0-2: B verification labels 返回后：freeze 门 → 可信加载 builder → packet SHA 绑定 → 共用 validate_bv_labels 完整 validator → workspace 精确集合校验。"""
     _freeze_gate()
-    import gold_blind_packet_builder as builder
+    builder = _trusted_business("gold_blind_packet_builder_py")
     bv_receipt = json.loads(bv_packet_receipt_path.read_text(encoding="utf-8"))
     labels = [json.loads(l) for l in bv_labels_path.open(encoding="utf-8") if l.strip()]
     packets = [json.loads(l) for l in bv_packet_path.open(encoding="utf-8") if l.strip()]
@@ -5220,18 +5512,91 @@ print("b_workspace_publisher + label template frozen")
 - [ ] **Step 2: r1 完整命令链（人工打标 → receipt → 解盲 → 冻结 → commit）**
 
 ```python
+import hashlib
 import json
 import sys
+import types
 from pathlib import Path
-sys.path.insert(0, "docs/phase8/marriage-capability")
-sys.path.insert(0, "docs/phase9a/retrieval")
-sys.path.insert(0, "docs/phase9a/gold")
-import phase9a_manifest as pm
-import b_workspace_publisher as bpub
-import gold_blind_packet_builder as builder
-import gold_unblind_mapper as mapper
 
+REPO = Path(".").resolve()  # 命令约定：仓库根执行
 PG = Path("docs/phase9a/gold")
+ERR = "TASK12_TRUST_CHAIN"
+
+
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P20-P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验 → compile+exec 注入。"""
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
+# P20-P0-2: 全部生产模块经两级可信加载（执行的就是已核验字节），不再普通 import
+_manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+_entries = _manifest.get("entries", {})
+pm = _trusted_chain(_entries, REPO, ERR)
+
+
+def _tb(logical: str):
+    entry = _entries.get(logical)
+    if entry is None:
+        sys.exit(f"{ERR}: {logical} (entry missing)")
+    return _trusted_one(logical, entry, REPO, ERR)
+
+
+bpub = _tb("b_workspace_publisher_py")
+builder = _tb("gold_blind_packet_builder_py")
+mapper = _tb("gold_unblind_mapper_py")
+
 r = 1
 packet_path = PG / f"gold_blind_review_packet_r{r}.jsonl"
 pr_path = PG / f"BLIND_PACKET_RECEIPT_r{r}.json"
@@ -5350,8 +5715,7 @@ git commit -m "feat(phase9a-gold): rN blind review five-piece set frozen"
 B verification labels 冻结：
 ```python
 # P0-5: B verification 走独立 B verification workspace，发布→回收→校验精确文件集合
-import b_workspace_publisher as bpub
-
+# P20-P0-2: bpub/PG 沿用本 Task 主脚本两级可信加载的模块对象与常量（不再普通 import）
 bv_packet_path = PG / "gold_b_verification_packet.jsonl"
 bv_receipt_path = PG / "B_VERIFICATION_PACKET_RECEIPT.json"
 bv_workspace = PG / "b_workspace_verification"
@@ -5703,14 +6067,21 @@ class TestGoldDualTerminalMirror:
             "B_LABEL_RECEIPT_r1": (mirror / "B_LABEL_RECEIPT_r1.json", "json_canonical"),
             "gold_blind_unblind_map_r1": (mirror / "gold_blind_unblind_map_r1.json", "json_canonical"),
         }
-        # 上游工具条目从真实 manifest 复用（若存在）
-        for upstream in ("retriever_py", "p8_corpus_db"):
-            if upstream in real.get("entries", {}):
-                src = Path(real["entries"][upstream]["path"])
-                dst = mirror / src.name
-                if src.exists():
-                    dst.write_bytes(src.read_bytes())
-                dynamic_inputs[upstream] = (dst, real["entries"][upstream]["strategy"])
+        # P20-P0-2: mirror 的 retriever 条目写合成实现（可信加载执行的就是它；doc_text 语义与镜像数据一致），
+        # 不再复制真实字节后靠 monkeypatch sys.modules 打补丁（可信加载每次从条目字节重新执行，patch 不应生效）
+        mirror_retriever = mirror / "retriever.py"
+        mirror_retriever.write_text(
+            "def doc_text(key):\n"
+            "    return {'text': f'text of {key}'}\n",
+            encoding="utf-8")
+        dynamic_inputs["retriever_py"] = (mirror_retriever, "git_canonical_lf")
+        # p8_corpus_db 仍复制真实字节（仅 SHA 校验，不执行）
+        if "p8_corpus_db" in real.get("entries", {}):
+            src = Path(real["entries"]["p8_corpus_db"]["path"])
+            dst = mirror / src.name
+            if src.exists():
+                dst.write_bytes(src.read_bytes())
+            dynamic_inputs["p8_corpus_db"] = (dst, real["entries"]["p8_corpus_db"]["strategy"])
         # 工具条目已在 entries 中；用 pm.freeze 以正确策略注册全部动态输入
         (mirror / "gold_manifest.json").write_text(
             json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n",
@@ -5719,8 +6090,9 @@ class TestGoldDualTerminalMirror:
         return mirror
 
     def _patch_retriever(self, monkeypatch):
-        import retriever
-        monkeypatch.setattr(retriever, "doc_text", lambda key: {"text": f"text of {key}"}, raising=False)
+        # P20-P0-2: 镜像链路的可信加载执行 mirror/retriever.py 合成实现（_build_mirror 写入），
+        # 不再依赖 monkeypatch sys.modules；保留签名兼容既有调用点
+        return
 
     def test_ready_mirror_end_to_end(self, tmp_path, monkeypatch):
         self._patch_retriever(monkeypatch)
