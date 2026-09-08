@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v18）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v19）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -17,14 +17,14 @@
 
 ---
 
-## v18 revision notes
+## v19 revision notes
 
-本次 v18 局部修订针对计划 v17 审计（第 17 轮）发现的 3 个 P0 阻塞项与 1 个次要问题（spec v1.8 已 PASS，commit `ad97083`）：
+本次 v19 局部修订针对计划 v18 审计（第 18 轮）发现的 2 个 P0 阻塞项与 2 个中优问题（spec v1.8 保持 PASS，commit `ad97083`）：
 
-- **P0-1** helper 绑定加载冷启动失败：真实 `phase9a_manifest.py` 顶部 `import p8_freeze`（docs/phase8/marriage-capability），独立冷启动时该目录不在 sys.path → ModuleNotFoundError（测试文件全局加 P8 路径掩盖了生产失败）。修复：`p8_freeze_py` 作为信任链依赖在 Task 1a 冻结（raw_bytes）；gate/finalize 加载 helper 前先独立核验并从核验路径执行 p8_freeze、绑定 sys.modules，helper 执行时 `import p8_freeze` 命中已核验模块（不依赖 sys.path/cwd）。
-- **P0-2** 同路径缓存仍可绕过“执行已核验字节”：`_load_verified_helper` 改为**始终从已核验路径 importlib 重新执行**（不复用 sys.modules 缓存——同路径缓存的 verify_frozen 等属性可能已被替换）；执行前保存原缓存、失败/不一致时安全恢复；新增“同路径假缓存预置 → 仍重新执行真实字节、builder 漂移照拒”负向断言。
-- **P0-3** 四方 item 集合未绑定冻结 definitions：`gold_item_definitions` 加入 `_verify_dynamic_inputs_frozen` 必检清单；`validate_dir` 中 definitions 缺失直接失败（删除 `if exists` 跳过）；Task 10 使用 definitions 前先 `pm.verify_frozen` 其冻结 SHA；新增缺失、SHA 漂移、定义集合遗漏/额外 ID 三类负向测试。
-- **次要** 标题版本同步：`## v16 revision notes` → v18。
+- **P0-1** 模块加载 TOCTOU 闭合：`_trusted_one` 唯一一次 `read_bytes` 冻结 `validated_bytes` → 按条目策略独立核验（raw_bytes / git_canonical_lf 归一化）→ `compile(validated_bytes) + exec` 注入新模块命名空间，绝不让 loader 二次打开源文件（受控复现 TOCTOU_EXECUTED EVIL 不再可能）；新增换字节窗口负向测试（首次读取后立即替换磁盘，断言执行的仍是核验字节 MARKER=GOOD）。
+- **P0-2** 两级可信加载覆盖全部生产入口：`gold_read_access` / `gold_search_exec` / `gold_blind_packet_builder` / `gold_unblind_mapper` 的 `_stage_gate` 不再普通 import helper 自证，改为内联 `_trusted_chain`（独立核验已冻结字节后事务加载）再由已核验 helper 校验调用方条目；Task 10 冻结脚本先可信加载 helper 与 `gold_validate`（已核验字节）再调用 `validate_proposals_snapshot()` 裁决与冻结——helper/validator 漂移时非法 snapshot 不会进入 append-only manifest。
+- **M-1** 信任链两级事务：`_trusted_chain` 任一级失败恢复两级 sys.modules 原缓存（dep_saved + _restore_dep）；新增第二级失败后第一级缓存恢复的负向测试。
+- **M-2** `gold_validate.py` 独立 CLI 保留为正式生产校验入口：`main()` 前置 `_cli_precheck`（信任链可信加载 + gold_validate_py/gold_item_definitions/gold_proposals_snapshot 冻结 SHA 校验）后再 `validate_dir`。
 
 ---
 
@@ -862,15 +862,74 @@ def _append_jsonl(path: Path, record: dict) -> None:
         f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
 
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
 def _stage_gate(names: list[str]) -> None:
-    """阶段门：stage ∈ {config_frozen, code_frozen} 且自身条目已冻结、SHA 一致。
+    """阶段门（P19-P0-2 两级可信加载）：stage ∈ {config_frozen, code_frozen}；信任链（p8_freeze → helper）
+    独立核验已冻结字节并事务加载后，再由已核验 helper 校验自身条目。
     开发期（Task 3–8）stage=config_frozen；Task 9 统一推进 code_frozen 后生产运行。"""
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest["stage"] not in {"config_frozen", "code_frozen"}:
         sys.exit(f"NOT_STAGE_READY: {manifest['stage']}")
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import phase9a_manifest as pm
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "TRUST_CHAIN_NOT_FROZEN")
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
@@ -1068,13 +1127,72 @@ def _existing_step_ids(path: Path) -> set[str]:
     return ids
 
 
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
 def _stage_gate(names: list[str]) -> None:
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest["stage"] not in {"config_frozen", "code_frozen"}:
         sys.exit(f"NOT_STAGE_READY: {manifest['stage']}")
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import phase9a_manifest as pm
+    # P19-P0-2: 两级可信加载（独立核验已冻结字节，TOCTOU 闭合），再由已核验 helper 校验调用方条目
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "TRUST_CHAIN_NOT_FROZEN")
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
@@ -1571,13 +1689,72 @@ def _select_fillers(item_id: str, used_keys: set[str], all_keys: list[str], n: i
     return sorted(rng.sample(pool, n))
 
 
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
 def _stage_gate(names: list[str]) -> None:
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest["stage"] not in {"config_frozen", "code_frozen"}:
         sys.exit(f"NOT_STAGE_READY: {manifest['stage']}")
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import phase9a_manifest as pm
+    # P19-P0-2: 两级可信加载（独立核验已冻结字节，TOCTOU 闭合），再由已核验 helper 校验调用方条目
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "TRUST_CHAIN_NOT_FROZEN")
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
@@ -1970,13 +2147,73 @@ P9 = REPO / "docs" / "phase9a" / "retrieval"
 P8 = REPO / "docs" / "phase8" / "marriage-capability"
 PG = REPO / "docs" / "phase9a" / "gold"
 
+
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
 def _stage_gate(names: list[str]) -> None:
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest["stage"] not in {"config_frozen", "code_frozen"}:
         sys.exit(f"NOT_STAGE_READY: {manifest['stage']}")
-    sys.path.insert(0, str(P9))
-    sys.path.insert(0, str(P8))
-    import phase9a_manifest as pm
+    # P19-P0-2: 两级可信加载（独立核验已冻结字节，TOCTOU 闭合），再由已核验 helper 校验调用方条目
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "TRUST_CHAIN_NOT_FROZEN")
     pm.verify_frozen(PG / "gold_manifest.json", names, required_stage=None)
 
 
@@ -2859,10 +3096,83 @@ def validate_dir(gd: Path, doc_text_fn=None, gold: dict | None = None, acquisiti
     validate_disagreement_closed(gold, unblind_maps, c_adj)
 
 
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
+def _cli_precheck(gd: Path) -> None:
+    """P19-M-2: 独立 CLI 是正式生产校验入口——先执行与 finalizer 同源预检：
+    信任链两级可信加载（TOCTOU 闭合）+ 关键动态输入（自身/definitions/proposals）冻结 SHA 校验。"""
+    manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "GOLD_VALIDATE_TRUST_CHAIN")
+    for name in ("gold_validate_py", "gold_item_definitions", "gold_proposals_snapshot"):
+        try:
+            pm.verify_frozen(gd / "gold_manifest.json", [name], required_stage=None)
+        except SystemExit as exc:
+            sys.exit(f"DYNAMIC_INPUT_NOT_FROZEN: {name} ({exc})")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--gold-dir", type=Path, default=Path("docs/phase9a/gold"))
     args = parser.parse_args()
+    _cli_precheck(args.gold_dir)
     validate_dir(args.gold_dir)
     print("gold_validate passed")
 
@@ -3705,49 +4015,65 @@ def _atomic_write_text(path: Path, payload: str) -> None:
     os.replace(tmp, path)
 
 
-def _load_verified_module(logical: str, entry: dict, repo_root: Path, err_prefix: str):
-    """P18-P0-2: 始终从已核验路径 importlib 重新执行模块并绑定 sys.modules（不复用缓存，
-    同路径缓存属性可能已被替换）；独立 hashlib 核验字节（仓库根解析相对路径）；失败/不一致时安全恢复原缓存。
-    与 publisher 同逻辑，各自内联保持文件独立。"""
-    import importlib.util
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 按条目策略独立核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes) + exec 注入新模块命名空间，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。与 publisher 同逻辑，各自内联保持文件独立。"""
+    import types
     raw = entry["path"]
     path = Path(raw)
     path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
-    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-        sys.exit(f"{err_prefix}: {logical} (independent SHA mismatch)")
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
     mod_name = path.stem
     saved = sys.modules.get(mod_name)
-    spec = importlib.util.spec_from_file_location(mod_name, path)
-    mod = importlib.util.module_from_spec(spec)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
     sys.modules[mod_name] = mod
     try:
-        spec.loader.exec_module(mod)
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
     except BaseException:
         if saved is not None:
             sys.modules[mod_name] = saved
         else:
             sys.modules.pop(mod_name, None)
         raise
-    if Path(getattr(mod, "__file__", str(path))).resolve() != path:
-        if saved is not None:
-            sys.modules[mod_name] = saved
-        else:
-            sys.modules.pop(mod_name, None)
-        sys.exit(f"{err_prefix}: {logical} (loaded module source mismatch)")
     return mod
 
 
-def _load_verified_helper(entries: dict, repo_root: Path, err_prefix: str):
-    """P18-P0-1: 信任链加载：先独立核验并执行 p8_freeze（helper 顶部 import 它，预先绑定后不依赖 sys.path/cwd），
-    再核验并执行 phase9a_manifest。两者均须 raw_bytes 冻结条目。"""
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P18-P0-1/P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）：任一级失败恢复两级原缓存。"""
     dep_entry = entries.get("p8_freeze_py")
     if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
-        sys.exit(f"{err_prefix}: p8_freeze_py (entry missing or strategy not raw_bytes)")
-    _load_verified_module("p8_freeze_py", dep_entry, repo_root, err_prefix)
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
     helper_entry = entries.get("phase9a_manifest_py")
     if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    return _load_verified_module("phase9a_manifest_py", helper_entry, repo_root, err_prefix)
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
 
 
 def _publish_receipt(gd: Path) -> None:
@@ -3790,9 +4116,9 @@ def main(gold_dir: Path | None = None) -> None:
     sys.path.insert(0, str(P9))
     sys.path.insert(0, str(P8))
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # 工具目录自身（镜像 E2E 时 gd≠工具目录）
-    # P16-P0-2/P18-P0-1/P0-2: 信任链（p8_freeze → phase9a_manifest）在导入前独立核验并始终从核验路径重新执行
+    # P16-P0-2/P19-P0-1: 信任链（p8_freeze → phase9a_manifest）在任何依赖前独立核验已冻结字节并事务加载（TOCTOU 闭合）
     _pre = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
-    pm = _load_verified_helper(_pre.get("entries", {}), REPO, "DYNAMIC_INPUT_NOT_FROZEN")
+    pm = _trusted_chain(_pre.get("entries", {}), REPO, "DYNAMIC_INPUT_NOT_FROZEN")
     manifest = _pre
     manifest_rounds = _rounds_from_manifest(manifest)
     disk_rounds = _rounds(gd)
@@ -3994,15 +4320,83 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
 
 **A 采集完成后冻结快照（独立文件，非最终日志）：**
 ```python
+import hashlib
 import json
 import sys
 from pathlib import Path
-sys.path.insert(0, "docs/phase8/marriage-capability")
-sys.path.insert(0, "docs/phase9a/retrieval")
-sys.path.insert(0, "docs/phase9a/gold")
-import phase9a_manifest as pm
-import gold_validate as gv
+
+REPO = Path(".").resolve()  # 命令约定：仓库根执行（与本计划全部 inline 脚本一致）
 PG = Path("docs/phase9a/gold")
+
+
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1/P0-2: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 策略核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes)+exec 注入新模块，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
+    path = Path(entry["path"])
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
+    sys.modules[mod_name] = mod
+    try:
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）；任一级失败恢复两级原缓存。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
+
+
+# P19-P0-2: 先两级可信加载 helper，再可信加载 gold_validate（已核验字节），最后才裁决与冻结——
+# helper/validator 漂移时非法 snapshot 不会被冻结进 append-only manifest（冻结后无法在同一 manifest 修复）
+_manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
+pm = _trusted_chain(_manifest.get("entries", {}), REPO, "TASK10_TRUST_CHAIN")
+_gv_entry = _manifest.get("entries", {}).get("gold_validate_py")
+if _gv_entry is None:
+    sys.exit("TASK10_TRUST_CHAIN: gold_validate_py (entry missing)")
+gv = _trusted_one("gold_validate_py", _gv_entry, REPO, "TASK10_TRUST_CHAIN")
 # P16-P0-3/P17-P0-2: 冻结前 schema 校验（集合完整性 + 互斥 + producer 所有权）；非法 snapshot 不得进入 append-only manifest
 snapshot = json.loads((PG / "gold_proposals_snapshot.json").read_text(encoding="utf-8"))
 # P18-P0-3: 使用 definitions 前先验证其冻结 SHA（四方集合对账的基准必须来自冻结条目）
@@ -4234,50 +4628,66 @@ B_WORKSPACE_ALLOWED_FILES = {"{packet}.jsonl", "gold_b_labels_rN.jsonl", "gold_b
 _after_labels_published_hook = None
 
 
-def _load_verified_module(logical: str, entry: dict, repo_root: Path, err_prefix: str):
-    """P18-P0-2: 始终从已核验路径 importlib 重新执行模块并绑定 sys.modules（不复用缓存——
-    同路径缓存模块的属性可能已被替换，只验来源路径不保证执行刚核验的字节）；
-    独立 hashlib 核验字节（仓库根解析相对路径，不按 cwd）；执行失败/来源不一致时安全恢复原缓存。"""
-    import importlib.util
+def _trusted_one(logical: str, entry: dict, repo_root: Path, err: str):
+    """P19-P0-1: 单模块可信加载（TOCTOU 闭合）：唯一一次 read_bytes → 按条目策略独立核验
+    （raw_bytes / git_canonical_lf 归一化）→ compile(validated_bytes) + exec 注入新模块命名空间，
+    绝不让 loader 二次打开源文件；执行失败安全恢复原 sys.modules 条目。"""
+    import types
     raw = entry["path"]
     path = Path(raw)
     path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
-    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-        sys.exit(f"{err_prefix}: {logical} (independent SHA mismatch)")
+    if not path.exists():
+        sys.exit(f"{err}: {logical} (file missing)")
+    validated_bytes = path.read_bytes()
+    strategy = entry.get("strategy")
+    if strategy == "raw_bytes":
+        digest = hashlib.sha256(validated_bytes).hexdigest()
+    elif strategy == "git_canonical_lf":
+        digest = hashlib.sha256(validated_bytes.replace(b"\r\n", b"\n")).hexdigest()
+    else:
+        sys.exit(f"{err}: {logical} (unsupported strategy for trusted load: {strategy})")
+    if digest != entry["sha256"]:
+        sys.exit(f"{err}: {logical} (independent SHA mismatch)")
     mod_name = path.stem
     saved = sys.modules.get(mod_name)
-    spec = importlib.util.spec_from_file_location(mod_name, path)
-    mod = importlib.util.module_from_spec(spec)
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(path)
     sys.modules[mod_name] = mod
     try:
-        spec.loader.exec_module(mod)
+        exec(compile(validated_bytes, str(path), "exec"), mod.__dict__)
     except BaseException:
         if saved is not None:
             sys.modules[mod_name] = saved
         else:
             sys.modules.pop(mod_name, None)
         raise
-    if Path(getattr(mod, "__file__", str(path))).resolve() != path:
-        if saved is not None:
-            sys.modules[mod_name] = saved
-        else:
-            sys.modules.pop(mod_name, None)
-        sys.exit(f"{err_prefix}: {logical} (loaded module source mismatch)")
     return mod
 
 
-def _load_verified_helper(entries: dict, repo_root: Path, err_prefix: str):
-    """P18-P0-1: 信任链加载：先独立核验并执行 p8_freeze（phase9a_manifest 顶部 import 它；
-    预先绑定 sys.modules 后 helper 执行不依赖 sys.path/cwd，消除冷启动 ModuleNotFoundError），
-    再核验并执行 phase9a_manifest。两者均须 raw_bytes 冻结条目。"""
+def _trusted_chain(entries: dict, repo_root: Path, err: str):
+    """P18-P0-1/P19-M-1: 两级信任链事务加载（p8_freeze → phase9a_manifest）：
+    任一级失败恢复两级 sys.modules 原缓存后重抛/退出；helper 执行时 import p8_freeze 命中已核验模块。"""
     dep_entry = entries.get("p8_freeze_py")
     if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
-        sys.exit(f"{err_prefix}: p8_freeze_py (entry missing or strategy not raw_bytes)")
-    _load_verified_module("p8_freeze_py", dep_entry, repo_root, err_prefix)
+        sys.exit(f"{err}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    dep_saved = sys.modules.get("p8_freeze")
+
+    def _restore_dep() -> None:
+        if dep_saved is not None:
+            sys.modules["p8_freeze"] = dep_saved
+        else:
+            sys.modules.pop("p8_freeze", None)
+
+    _trusted_one("p8_freeze_py", dep_entry, repo_root, err)
     helper_entry = entries.get("phase9a_manifest_py")
     if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    return _load_verified_module("phase9a_manifest_py", helper_entry, repo_root, err_prefix)
+        _restore_dep()
+        sys.exit(f"{err}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    try:
+        return _trusted_one("phase9a_manifest_py", helper_entry, repo_root, err)
+    except BaseException:
+        _restore_dep()
+        raise
 
 
 def _freeze_gate() -> None:
@@ -4287,8 +4697,8 @@ def _freeze_gate() -> None:
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest.get("stage") not in {"code_frozen", "sealed"}:
         sys.exit(f"B_PUBLISHER_STAGE_NOT_CODE_FROZEN: {manifest.get('stage')}")
-    # P18-P0-1/P0-2: 信任链（p8_freeze → phase9a_manifest）独立核验并始终从核验路径重新执行
-    pm = _load_verified_helper(manifest.get("entries", {}), REPO, "B_PUBLISHER_INPUT_NOT_FROZEN")
+    # P18-P0-1/P19-P0-1: 信任链（p8_freeze → phase9a_manifest）独立核验已冻结字节并事务加载（TOCTOU 闭合）
+    pm = _trusted_chain(manifest.get("entries", {}), REPO, "B_PUBLISHER_INPUT_NOT_FROZEN")
     for name in ("b_workspace_publisher_py", "gold_blind_packet_builder_py"):
         try:
             pm.verify_frozen(PG / "gold_manifest.json", [name], required_stage=None)
@@ -4688,6 +5098,49 @@ class TestGoldBlindReview:
         import p8_freeze as bound_dep
         assert Path(bound_pm.__file__).resolve() == real_helper.resolve()
         assert Path(bound_dep.__file__).resolve() == real_dep.resolve()
+
+    def test_trusted_one_executes_validated_bytes_not_disk(self, tmp_path, monkeypatch):
+        # P19-P0-1: 核验与执行之间文件被替换（TOCTOU 窗口）→ 执行的必须是核验字节，不是磁盘新字节
+        # （旧实现 exec_module 二次读盘会执行 EVIL；新实现单次 read_bytes + compile(validated_bytes)）
+        bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
+        mod_file = tmp_path / "trust_probe.py"
+        mod_file.write_text("MARKER = 'GOOD'\n", encoding="utf-8")
+        target = mod_file.resolve()
+        good_sha = hashlib.sha256(mod_file.read_bytes()).hexdigest()  # monkeypatch 前取真实磁盘字节
+        entry = {"path": str(mod_file), "strategy": "raw_bytes", "sha256": good_sha}
+        real_read = Path.read_bytes
+        state = {"swapped": False}
+
+        def racing_read(self):
+            data = real_read(self)
+            if Path(self).resolve() == target and not state["swapped"]:
+                state["swapped"] = True
+                mod_file.write_text("MARKER = 'EVIL'\n", encoding="utf-8")  # 首次读取后立即换字节
+            return data
+
+        monkeypatch.setattr(Path, "read_bytes", racing_read)
+        mod = bpub._trusted_one("trust_probe_py", entry, tmp_path, "TEST")
+        assert state["swapped"]  # 窗口确实被触发
+        assert mod.MARKER == "GOOD"  # 执行的是核验字节，未被 EVIL 替换
+
+    def test_trusted_chain_restores_dep_cache_on_helper_failure(self, tmp_path, monkeypatch):
+        # P19-M-1: 第二级（helper）失败 → 第一级（p8_freeze）缓存也被恢复（两级事务）
+        import types
+        bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
+        dep = tmp_path / "p8_freeze.py"
+        dep.write_text("DEP = 'loaded'\n", encoding="utf-8")
+        helper = tmp_path / "phase9a_manifest.py"
+        helper.write_text("raise RuntimeError('boom')\n", encoding="utf-8")
+        entries = {
+            "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
+            "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
+        }
+        sentinel = types.ModuleType("p8_freeze")
+        sentinel.MARK = "original"
+        monkeypatch.setitem(sys.modules, "p8_freeze", sentinel)
+        with pytest.raises(RuntimeError, match="boom"):
+            bpub._trusted_chain(entries, tmp_path, "TEST")
+        assert sys.modules["p8_freeze"] is sentinel  # 第一级缓存已恢复，未被半成品污染
 
     def test_b_label_publish_crash_window_hook(self, tmp_path, monkeypatch):
         # P14-M-1: 注入 hook 证明真实函数路径经过“labels 已 replace、receipt 未发布”窗口并可受控恢复
