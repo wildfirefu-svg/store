@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v17）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v18）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -17,16 +17,14 @@
 
 ---
 
-## v16 revision notes
+## v18 revision notes
 
-本次 v17 局部修订针对计划 v16 审计（第 16 轮）发现的 2 个 P0 阻塞项与 1 个中等 issue；**spec v1.8 本轮设计审核通过（APPROVED，commit `ad97083`，取代 v1.7），计划不再阻塞于 spec 审核**：
+本次 v18 局部修订针对计划 v17 审计（第 17 轮）发现的 3 个 P0 阻塞项与 1 个次要问题（spec v1.8 已 PASS，commit `ad97083`）：
 
-- **P0-1** 核验的 helper 不一定是实际导入的 helper：新增 `_load_verified_helper`——独立按仓库根解析相对路径（不按 cwd，离开仓库根不误拒）、hashlib 核验字节、检查 sys.modules 缓存来源一致（__file__ resolve 必须等于已核验路径，不一致则拒绝）、从已核验路径 importlib 加载执行并二次确认 __file__ 绑定；publisher `_freeze_gate` 与 finalize `main()` 各自内联同一逻辑。drift 测试重构为 helper entry 指向真实模块（核验并执行同一真实文件），新增 helper 字节漂移、缓存来源不一致两段负向断言。
-- **P0-2** 112 项精确重算仍允许重复代替遗漏：`validate_structure` 与 `validate_dir` 拒绝重复 `item_id`（`DUPLICATE_ITEM_ID_IN_GOLD`）；冻结定义/proposal/重算/产物四方 item 集合精确相等（`ITEM_SET_MISMATCH_*`）；`validate_proposals_snapshot` 冻结前校验 snapshot 集合与定义相等（`SNAPSHOT_ITEM_SET_MISMATCH`）。新增“重复+遗漏、额外 ID”负向测试（冻结前与终态各一）。
-
-中等 issue：
-
-- **M-1** 生产者字段所有权改为无条件校验：`validate_proposals_snapshot` 与 `derive_final_items` 均拒绝非 BLOCKED 状态携带 `blocked_reason`/`blocked_detail_code`（`BLOCKED_FIELD_ON_NON_BLOCKED_STATUS`），不再受 status 前缀条件控制（实测 `status=anchored, blocked_reason=C_MISSING` 曾被接受）；新增负向测试。
+- **P0-1** helper 绑定加载冷启动失败：真实 `phase9a_manifest.py` 顶部 `import p8_freeze`（docs/phase8/marriage-capability），独立冷启动时该目录不在 sys.path → ModuleNotFoundError（测试文件全局加 P8 路径掩盖了生产失败）。修复：`p8_freeze_py` 作为信任链依赖在 Task 1a 冻结（raw_bytes）；gate/finalize 加载 helper 前先独立核验并从核验路径执行 p8_freeze、绑定 sys.modules，helper 执行时 `import p8_freeze` 命中已核验模块（不依赖 sys.path/cwd）。
+- **P0-2** 同路径缓存仍可绕过“执行已核验字节”：`_load_verified_helper` 改为**始终从已核验路径 importlib 重新执行**（不复用 sys.modules 缓存——同路径缓存的 verify_frozen 等属性可能已被替换）；执行前保存原缓存、失败/不一致时安全恢复；新增“同路径假缓存预置 → 仍重新执行真实字节、builder 漂移照拒”负向断言。
+- **P0-3** 四方 item 集合未绑定冻结 definitions：`gold_item_definitions` 加入 `_verify_dynamic_inputs_frozen` 必检清单；`validate_dir` 中 definitions 缺失直接失败（删除 `if exists` 跳过）；Task 10 使用 definitions 前先 `pm.verify_frozen` 其冻结 SHA；新增缺失、SHA 漂移、定义集合遗漏/额外 ID 三类负向测试。
+- **次要** 标题版本同步：`## v16 revision notes` → v18。
 
 ---
 
@@ -184,6 +182,8 @@ class TestGoldConfigBuilder:
         assert "upstream_inputs_sha" in m["entries"]
         # P15-P0-4: manifest helper 本体在 config 阶段冻结（publisher gate / finalize 预检的信任根）
         assert "phase9a_manifest_py" in m["entries"]
+        # P18-P0-1: 信任链依赖 p8_freeze 同样冻结
+        assert "p8_freeze_py" in m["entries"]
 
     def test_builder_generates_all_draft_configs(self, tmp_path):
         builder = _load_module("build_gold_config", "docs/phase9a/gold/build_gold_config.py")
@@ -361,6 +361,8 @@ pm.freeze(m, {
     # P15-P0-4/P16-P0-2: manifest helper 本体在 config 阶段冻结（策略 raw_bytes：publisher/finalize 在导入前用 hashlib 独立核验字节，消除自证循环）；
     # 首冻结是 config 阶段人工监督下的 bootstrap，此后运行期全部独立核验
     "phase9a_manifest_py": (Path("docs/phase9a/retrieval") / "phase9a_manifest.py", "raw_bytes"),
+    # P18-P0-1: 信任链依赖 p8_freeze.py（phase9a_manifest 顶部 import 它）同样冻结；加载 helper 前先独立核验并执行它
+    "p8_freeze_py": (Path("docs/phase8/marriage-capability") / "p8_freeze.py", "raw_bytes"),
 })
 print("gold_manifest initialized at config_frozen; builder + manifest helper frozen")
 ```
@@ -2107,6 +2109,7 @@ git commit -m "feat(phase9a-gold): unblind mapper frozen"
 
 **失败状态（gold_validate）：**
 - `ITEM_COUNT_NOT_112`
+- `ITEM_DEFINITIONS_MISSING`（P18-P0-3：四方集合对账的冻结基准缺失，直接失败不得跳过）
 - `DUPLICATE_ITEM_ID_IN_GOLD`（P17-P0-2：重复 item_id，重复不能代替遗漏）
 - `ITEM_SET_MISMATCH_DEFINITIONS` / `ITEM_SET_MISMATCH_PROPOSALS` / `ITEM_SET_MISMATCH_RECOMPUTED`（P17-P0-2：四方 item 集合不精确相等）
 - `TERMINAL_STATE_MISMATCH`（P16-P0-4：重算终态与产物不一致）
@@ -2817,15 +2820,17 @@ def validate_dir(gd: Path, doc_text_fn=None, gold: dict | None = None, acquisiti
     for r in bv_labels:
         bv_labels_by_item.setdefault(r["item_id"], []).append(r)
     recomputed = {i["item_id"]: i for i in derive_final_items(proposals, unblind_maps, bv_labels_by_item, c_adj, sample["sampled"], hn_repl_map, zero_candidate_ids)}
-    # P17-P0-2: 冻结定义/proposal/重算/产物四方 item_id 集合精确相等（拒绝重复代替遗漏、额外 ID）
+    # P17-P0-2/P18-P0-3: 冻结定义/proposal/重算/产物四方 item_id 集合精确相等（拒绝重复代替遗漏、额外 ID）；
+    # definitions 缺失直接失败（不得 if exists 跳过；其冻结 SHA 已由动态输入预检保证）
     gold_ids = [i["item_id"] for i in gold["items"]]
     if len(set(gold_ids)) != len(gold_ids):
         sys.exit(f"DUPLICATE_ITEM_ID_IN_GOLD: {sorted({x for x in gold_ids if gold_ids.count(x) > 1})[:5]}")
     defs_path = gd / "gold_item_definitions.json"
-    if defs_path.exists():
-        def_ids = {d["item_id"] for d in json.loads(defs_path.read_text(encoding="utf-8"))["items"]}
-        if def_ids != set(gold_ids):
-            sys.exit(f"ITEM_SET_MISMATCH_DEFINITIONS: missing={sorted(def_ids - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - def_ids)[:5]}")
+    if not defs_path.exists():
+        sys.exit("ITEM_DEFINITIONS_MISSING")
+    def_ids = {d["item_id"] for d in json.loads(defs_path.read_text(encoding="utf-8"))["items"]}
+    if def_ids != set(gold_ids):
+        sys.exit(f"ITEM_SET_MISMATCH_DEFINITIONS: missing={sorted(def_ids - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - def_ids)[:5]}")
     if set(proposals) != set(gold_ids):
         sys.exit(f"ITEM_SET_MISMATCH_PROPOSALS: missing={sorted(set(proposals) - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - set(proposals))[:5]}")
     if set(recomputed) != set(gold_ids):
@@ -3109,6 +3114,7 @@ git commit -m "feat(phase9a-gold): validator + reconcile frozen"
 **失败状态（finalize_gold）：**
 - `GOLD_V1_ALREADY_EXISTS`（one-shot：code_frozen 阶段 gold_v1 已存在 = partial publish，fail-closed）
 - `MANIFEST_NOT_CODE_FROZEN`：stage 不是 code_frozen（也不是 sealed 恢复分支）
+- `DYNAMIC_INPUT_NOT_FROZEN`：动态输入（含信任链 p8_freeze_py/phase9a_manifest_py 与 gold_item_definitions）未冻结、字节漂移或加载来源不一致（P18：导入前独立核验并始终从核验路径重新执行）
 - `ARTIFACT_BYTES_MISMATCH`：恢复分支中产物 SHA 与 manifest 不一致
 - `HN_SAMPLED_UNLABELED`：已抽中 HN 无派生结果（标签覆盖失败）
 
@@ -3354,11 +3360,13 @@ class TestGoldFinalizerAndGuard:
                 "sha256": hashlib.sha256((mirror / v).read_bytes()).hexdigest()}
             for k, v in logical.items()
         }
-        # P17-P0-1: helper entry 指向真实模块——核验并执行同一真实文件，避免“核验 stub、执行仓库 helper”；
-        # 缓存来源与核验路径一致 → 复用缓存；随后 builder 漂移被依赖方校验捕获
+        # P17-P0-1/P18-P0-1: helper 与信任链依赖 entry 指向真实模块——核验并执行同一真实文件，避免“核验 stub、执行仓库 helper”
         _real_helper = P9 / "phase9a_manifest.py"
+        _real_dep = P8 / "p8_freeze.py"
         entries["phase9a_manifest_py"] = {"path": str(_real_helper), "strategy": "raw_bytes",
                                           "sha256": hashlib.sha256(_real_helper.read_bytes()).hexdigest()}
+        entries["p8_freeze_py"] = {"path": str(_real_dep), "strategy": "raw_bytes",
+                                   "sha256": hashlib.sha256(_real_dep.read_bytes()).hexdigest()}
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
         # 冻结后篡改 builder 字节 → 动态输入预检必须拒绝
         (mirror / "gold_blind_packet_builder.py").write_text("# tampered\n", encoding="utf-8")
@@ -3521,7 +3529,9 @@ def _verify_dynamic_inputs_frozen(gd: Path, manifest: dict, rounds: list[int]) -
     if 3 in rounds:
         required.append("gold_hn_replacement_map")
     # P0-4: retriever_py 与 p8_corpus_db 必须无条件冻结
-    required.extend(["retriever_py", "p8_corpus_db"])
+    # P18-P0-3: gold_item_definitions（四方 item 集合对账的冻结基准）必须无条件冻结，缺失/漂移直接失败
+    # P18-P0-1: 信任链依赖 p8_freeze_py 同样必检
+    required.extend(["retriever_py", "p8_corpus_db", "gold_item_definitions", "p8_freeze_py"])
     for name in required:
         try:
             pm.verify_frozen(gd / "gold_manifest.json", [name], required_stage=None)
@@ -3695,28 +3705,49 @@ def _atomic_write_text(path: Path, payload: str) -> None:
     os.replace(tmp, path)
 
 
-def _load_verified_helper(entry: dict, repo_root: Path, err_prefix: str):
-    """P17-P0-1: 信任根 helper 绑定加载（与 publisher 同逻辑，各自内联保持文件独立）。
-    仓库根解析相对路径 → hashlib 核验字节 → sys.modules 缓存来源一致检查 → 从核验路径 importlib 加载执行 → __file__ 绑定。"""
+def _load_verified_module(logical: str, entry: dict, repo_root: Path, err_prefix: str):
+    """P18-P0-2: 始终从已核验路径 importlib 重新执行模块并绑定 sys.modules（不复用缓存，
+    同路径缓存属性可能已被替换）；独立 hashlib 核验字节（仓库根解析相对路径）；失败/不一致时安全恢复原缓存。
+    与 publisher 同逻辑，各自内联保持文件独立。"""
     import importlib.util
     raw = entry["path"]
     path = Path(raw)
     path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
     if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (independent SHA mismatch)")
-    cached = sys.modules.get("phase9a_manifest")
-    if cached is not None:
-        cached_file = getattr(cached, "__file__", None)
-        if cached_file is None or Path(cached_file).resolve() != path:
-            sys.exit(f"{err_prefix}: phase9a_manifest_py (cached module source mismatch)")
-        return cached
-    spec = importlib.util.spec_from_file_location("phase9a_manifest", path)
+        sys.exit(f"{err_prefix}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    spec = importlib.util.spec_from_file_location(mod_name, path)
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["phase9a_manifest"] = mod
-    spec.loader.exec_module(mod)
+    sys.modules[mod_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
     if Path(getattr(mod, "__file__", str(path))).resolve() != path:
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (loaded module source mismatch)")
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        sys.exit(f"{err_prefix}: {logical} (loaded module source mismatch)")
     return mod
+
+
+def _load_verified_helper(entries: dict, repo_root: Path, err_prefix: str):
+    """P18-P0-1: 信任链加载：先独立核验并执行 p8_freeze（helper 顶部 import 它，预先绑定后不依赖 sys.path/cwd），
+    再核验并执行 phase9a_manifest。两者均须 raw_bytes 冻结条目。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err_prefix}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    _load_verified_module("p8_freeze_py", dep_entry, repo_root, err_prefix)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    return _load_verified_module("phase9a_manifest_py", helper_entry, repo_root, err_prefix)
 
 
 def _publish_receipt(gd: Path) -> None:
@@ -3759,12 +3790,9 @@ def main(gold_dir: Path | None = None) -> None:
     sys.path.insert(0, str(P9))
     sys.path.insert(0, str(P8))
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # 工具目录自身（镜像 E2E 时 gd≠工具目录）
-    # P16-P0-2/P17-P0-1: helper 字节在导入前独立核验并绑定加载（仓库根解析 + 缓存来源检查 + 从核验路径执行）
+    # P16-P0-2/P18-P0-1/P0-2: 信任链（p8_freeze → phase9a_manifest）在导入前独立核验并始终从核验路径重新执行
     _pre = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
-    _helper_entry = _pre.get("entries", {}).get("phase9a_manifest_py")
-    if _helper_entry is None or _helper_entry.get("strategy") != "raw_bytes":
-        sys.exit("DYNAMIC_INPUT_NOT_FROZEN: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    pm = _load_verified_helper(_helper_entry, REPO, "DYNAMIC_INPUT_NOT_FROZEN")
+    pm = _load_verified_helper(_pre.get("entries", {}), REPO, "DYNAMIC_INPUT_NOT_FROZEN")
     manifest = _pre
     manifest_rounds = _rounds_from_manifest(manifest)
     disk_rounds = _rounds(gd)
@@ -3977,6 +4005,8 @@ import gold_validate as gv
 PG = Path("docs/phase9a/gold")
 # P16-P0-3/P17-P0-2: 冻结前 schema 校验（集合完整性 + 互斥 + producer 所有权）；非法 snapshot 不得进入 append-only manifest
 snapshot = json.loads((PG / "gold_proposals_snapshot.json").read_text(encoding="utf-8"))
+# P18-P0-3: 使用 definitions 前先验证其冻结 SHA（四方集合对账的基准必须来自冻结条目）
+pm.verify_frozen(PG / "gold_manifest.json", ["gold_item_definitions"], required_stage=None)
 _defs = json.loads((PG / "gold_item_definitions.json").read_text(encoding="utf-8"))["items"]
 gv.validate_proposals_snapshot(snapshot, expected_item_ids={d["item_id"] for d in _defs})
 pm.freeze(PG / "gold_manifest.json", {
@@ -4204,29 +4234,50 @@ B_WORKSPACE_ALLOWED_FILES = {"{packet}.jsonl", "gold_b_labels_rN.jsonl", "gold_b
 _after_labels_published_hook = None
 
 
-def _load_verified_helper(entry: dict, repo_root: Path, err_prefix: str):
-    """P17-P0-1: 信任根 helper 绑定加载。独立按仓库根解析路径（相对路径不按 cwd）→ hashlib 核验字节 →
-    检查 sys.modules 缓存来源一致 → 从已核验路径 importlib 加载并执行 → 二次确认 __file__ 绑定。
-    消除“核验 stub、执行仓库 helper”与“离开仓库根误拒绝”两个缺口。"""
+def _load_verified_module(logical: str, entry: dict, repo_root: Path, err_prefix: str):
+    """P18-P0-2: 始终从已核验路径 importlib 重新执行模块并绑定 sys.modules（不复用缓存——
+    同路径缓存模块的属性可能已被替换，只验来源路径不保证执行刚核验的字节）；
+    独立 hashlib 核验字节（仓库根解析相对路径，不按 cwd）；执行失败/来源不一致时安全恢复原缓存。"""
     import importlib.util
     raw = entry["path"]
     path = Path(raw)
     path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
     if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (independent SHA mismatch)")
-    cached = sys.modules.get("phase9a_manifest")
-    if cached is not None:
-        cached_file = getattr(cached, "__file__", None)
-        if cached_file is None or Path(cached_file).resolve() != path:
-            sys.exit(f"{err_prefix}: phase9a_manifest_py (cached module source mismatch)")
-        return cached
-    spec = importlib.util.spec_from_file_location("phase9a_manifest", path)
+        sys.exit(f"{err_prefix}: {logical} (independent SHA mismatch)")
+    mod_name = path.stem
+    saved = sys.modules.get(mod_name)
+    spec = importlib.util.spec_from_file_location(mod_name, path)
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["phase9a_manifest"] = mod
-    spec.loader.exec_module(mod)
+    sys.modules[mod_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        raise
     if Path(getattr(mod, "__file__", str(path))).resolve() != path:
-        sys.exit(f"{err_prefix}: phase9a_manifest_py (loaded module source mismatch)")
+        if saved is not None:
+            sys.modules[mod_name] = saved
+        else:
+            sys.modules.pop(mod_name, None)
+        sys.exit(f"{err_prefix}: {logical} (loaded module source mismatch)")
     return mod
+
+
+def _load_verified_helper(entries: dict, repo_root: Path, err_prefix: str):
+    """P18-P0-1: 信任链加载：先独立核验并执行 p8_freeze（phase9a_manifest 顶部 import 它；
+    预先绑定 sys.modules 后 helper 执行不依赖 sys.path/cwd，消除冷启动 ModuleNotFoundError），
+    再核验并执行 phase9a_manifest。两者均须 raw_bytes 冻结条目。"""
+    dep_entry = entries.get("p8_freeze_py")
+    if dep_entry is None or dep_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err_prefix}: p8_freeze_py (entry missing or strategy not raw_bytes)")
+    _load_verified_module("p8_freeze_py", dep_entry, repo_root, err_prefix)
+    helper_entry = entries.get("phase9a_manifest_py")
+    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
+    return _load_verified_module("phase9a_manifest_py", helper_entry, repo_root, err_prefix)
 
 
 def _freeze_gate() -> None:
@@ -4236,10 +4287,8 @@ def _freeze_gate() -> None:
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest.get("stage") not in {"code_frozen", "sealed"}:
         sys.exit(f"B_PUBLISHER_STAGE_NOT_CODE_FROZEN: {manifest.get('stage')}")
-    helper_entry = manifest.get("entries", {}).get("phase9a_manifest_py")
-    if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
-        sys.exit("B_PUBLISHER_INPUT_NOT_FROZEN: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    pm = _load_verified_helper(helper_entry, REPO, "B_PUBLISHER_INPUT_NOT_FROZEN")
+    # P18-P0-1/P0-2: 信任链（p8_freeze → phase9a_manifest）独立核验并始终从核验路径重新执行
+    pm = _load_verified_helper(manifest.get("entries", {}), REPO, "B_PUBLISHER_INPUT_NOT_FROZEN")
     for name in ("b_workspace_publisher_py", "gold_blind_packet_builder_py"):
         try:
             pm.verify_frozen(PG / "gold_manifest.json", [name], required_stage=None)
@@ -4562,9 +4611,10 @@ class TestGoldBlindReview:
         bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
         mirror = tmp_path / "gold"
         mirror.mkdir()
-        # P17-P0-1: helper entry 指向真实模块（核验并执行同一真实文件，与 sys.modules 缓存来源一致）
+        # P17-P0-1/P18-P0-1: helper 与信任链依赖 entry 指向真实模块（核验并执行同一真实文件）
         real_helper = P9 / "phase9a_manifest.py"
         real_helper_sha = hashlib.sha256(real_helper.read_bytes()).hexdigest()
+        real_dep = P8 / "p8_freeze.py"
         builder_stub = mirror / "gold_blind_packet_builder.py"
         builder_stub.write_text("# tampered on disk\n", encoding="utf-8")
         pub_stub = mirror / "b_workspace_publisher.py"
@@ -4574,6 +4624,7 @@ class TestGoldBlindReview:
             "gold_blind_packet_builder_py": {"path": str(builder_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(b"# frozen original\n").hexdigest()},
             "b_workspace_publisher_py": {"path": str(pub_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(pub_stub.read_bytes()).hexdigest()},
             "phase9a_manifest_py": {"path": str(real_helper), "strategy": "raw_bytes", "sha256": real_helper_sha},
+            "p8_freeze_py": {"path": str(real_dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(real_dep.read_bytes()).hexdigest()},
         }
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
         monkeypatch.setattr(bpub, "PG", mirror)
@@ -4594,15 +4645,49 @@ class TestGoldBlindReview:
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": bad_helper}), encoding="utf-8")
         with pytest.raises(SystemExit, match="independent SHA mismatch"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
-        # 段4: 缓存来源不一致（核验真实 helper 字节、但 sys.modules 预置同名假模块）→ 拒绝，不执行假模块
+        # 段4（P18-P0-2）: 同路径假缓存预置（__file__ 指向真实 helper、verify_frozen 被替换为静默放行）
+        # → 旧逻辑会复用缓存并放行；新逻辑始终从核验路径重新执行真实字节，假缓存不被使用，builder 漂移照拒
         import types
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
+        fake_calls = []
         fake = types.ModuleType("phase9a_manifest")
-        fake.__file__ = str(tmp_path / "evil_phase9a_manifest.py")
-        fake.verify_frozen = lambda *a, **k: None  # 若被执行会静默通过——必须被缓存来源检查拦截
+        fake.__file__ = str(real_helper)  # 同路径缓存（旧逻辑的来源检查会通过）
+        fake.verify_frozen = lambda *a, **k: fake_calls.append(1)  # 若被复用会静默放行 builder 漂移
         monkeypatch.setitem(sys.modules, "phase9a_manifest", fake)
-        with pytest.raises(SystemExit, match="cached module source mismatch"):
+        with pytest.raises(SystemExit, match="B_PUBLISHER_INPUT_NOT_FROZEN: gold_blind_packet_builder_py"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
+        assert not fake_calls  # 假缓存模块的 verify_frozen 从未被执行
+
+    def test_b_publisher_gate_cold_start_self_sufficient(self, tmp_path, monkeypatch):
+        # P18-P0-1: 冷启动（sys.path 无 P8/P9、sys.modules 无 p8_freeze/phase9a_manifest）→ 信任链自足加载，
+        # 证明生产冷启动不会 ModuleNotFoundError: p8_freeze（测试全局 sys.path 不能掩盖）
+        bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
+        real_helper = P9 / "phase9a_manifest.py"
+        real_dep = P8 / "p8_freeze.py"
+        mirror = tmp_path / "gold"
+        mirror.mkdir()
+        pub_stub = mirror / "b_workspace_publisher.py"
+        pub_stub.write_text("# stub\n", encoding="utf-8")
+        builder_stub = mirror / "gold_blind_packet_builder.py"
+        builder_stub.write_text("# stub\n", encoding="utf-8")
+        entries = {
+            "phase9a_manifest_py": {"path": str(real_helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(real_helper.read_bytes()).hexdigest()},
+            "p8_freeze_py": {"path": str(real_dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(real_dep.read_bytes()).hexdigest()},
+            "b_workspace_publisher_py": {"path": str(pub_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(pub_stub.read_bytes()).hexdigest()},
+            "gold_blind_packet_builder_py": {"path": str(builder_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(builder_stub.read_bytes()).hexdigest()},
+        }
+        (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
+        monkeypatch.setattr(bpub, "PG", mirror)
+        # 模拟独立冷启动：清除缓存模块 + 移除 P8/P9/PG 目录路径
+        monkeypatch.delitem(sys.modules, "phase9a_manifest", raising=False)
+        monkeypatch.delitem(sys.modules, "p8_freeze", raising=False)
+        monkeypatch.setattr(sys, "path", [p for p in sys.path if "marriage-capability" not in p and "phase9a" not in p])
+        bpub._freeze_gate()  # 不得抛 ModuleNotFoundError / NOT_FROZEN
+        # 执行的就是核验的真实文件（信任链两级均绑定）
+        import phase9a_manifest as bound_pm
+        import p8_freeze as bound_dep
+        assert Path(bound_pm.__file__).resolve() == real_helper.resolve()
+        assert Path(bound_dep.__file__).resolve() == real_dep.resolve()
 
     def test_b_label_publish_crash_window_hook(self, tmp_path, monkeypatch):
         # P14-M-1: 注入 hook 证明真实函数路径经过“labels 已 replace、receipt 未发布”窗口并可受控恢复
@@ -4966,7 +5051,7 @@ class TestGoldDualTerminalMirror:
         tool_names = {
             "finalize_gold_py", "gold_validate_py", "reconcile_gold_py",
             "gold_hn_sampler_py", "gold_blind_packet_builder_py",
-            "gold_unblind_mapper_py", "b_workspace_publisher_py", "phase9a_manifest_py",
+            "gold_unblind_mapper_py", "b_workspace_publisher_py", "phase9a_manifest_py", "p8_freeze_py",
         }
         entries = {k: v for k, v in real["entries"].items() if k in tool_names}
 
@@ -5242,6 +5327,52 @@ class TestGoldDualTerminalMirror:
         assert len(gold["items"]) == 112 and len({i["item_id"] for i in gold["items"]}) == 112
         gold["items"][-1] = dict(gold["items"][0])  # 重复首项、遗漏末项
         with pytest.raises(SystemExit, match="DUPLICATE_ITEM_ID_IN_GOLD"):
+            gv.validate_dir(mirror, gold=gold)
+
+    def test_finalize_rejects_missing_definitions(self, tmp_path, monkeypatch):
+        # P18-P0-3: gold_item_definitions 缺失 → 动态输入预检直接失败（不得 if exists 跳过）
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        (mirror / "gold_item_definitions.json").unlink()
+        with pytest.raises(SystemExit, match="DYNAMIC_INPUT_NOT_FROZEN: gold_item_definitions"):
+            fin.main(gold_dir=mirror)
+
+    def test_finalize_rejects_definitions_drift(self, tmp_path, monkeypatch):
+        # P18-P0-3: gold_item_definitions 冻结后字节漂移 → 预检拒绝
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        defs = json.loads((mirror / "gold_item_definitions.json").read_text(encoding="utf-8"))
+        defs["items"][0]["item_description"] = "tampered"
+        (mirror / "gold_item_definitions.json").write_text(json.dumps(defs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        with pytest.raises(SystemExit, match="DYNAMIC_INPUT_NOT_FROZEN: gold_item_definitions"):
+            fin.main(gold_dir=mirror)
+
+    def test_validate_dir_rejects_missing_definitions(self, tmp_path, monkeypatch):
+        # P18-P0-3: validate_dir 中 definitions 缺失直接失败
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        gv = _load_module("gold_validate", "docs/phase9a/gold/gold_validate.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        fin.main(gold_dir=mirror)
+        gold = _load_json(mirror / "gold_v1.json")
+        (mirror / "gold_item_definitions.json").unlink()
+        with pytest.raises(SystemExit, match="ITEM_DEFINITIONS_MISSING"):
+            gv.validate_dir(mirror, gold=gold)
+
+    def test_validate_dir_rejects_definitions_set_mismatch(self, tmp_path, monkeypatch):
+        # P18-P0-3: definitions 含额外 ID（与产物集合不一致）→ 拒绝
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        gv = _load_module("gold_validate", "docs/phase9a/gold/gold_validate.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        fin.main(gold_dir=mirror)
+        gold = _load_json(mirror / "gold_v1.json")
+        defs = json.loads((mirror / "gold_item_definitions.json").read_text(encoding="utf-8"))
+        defs["items"].append({"item_id": "i999"})
+        (mirror / "gold_item_definitions.json").write_text(json.dumps(defs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        with pytest.raises(SystemExit, match="ITEM_SET_MISMATCH_DEFINITIONS"):
             gv.validate_dir(mirror, gold=gold)
 
     def test_partial_publish_fail_closed(self, tmp_path, monkeypatch):
