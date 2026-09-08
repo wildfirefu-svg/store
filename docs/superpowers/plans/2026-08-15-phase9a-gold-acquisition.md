@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v16）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v17）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+、sqlite3（只读 URI）、git object 读取、pytest、ruff（E9/F821 基线）。
 
-**设计依据：** `docs/superpowers/specs/2026-08-14-phase9a-gold-data-spec.md` v1.8（commit `0977b35`，DRAFT/PENDING_REVIEW：C 裁决四态状态机与优先级、六枚举 blocked_reason 与生产者所有权、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界）。**本计划阻塞于 spec v1.8 设计审核通过；审核否决任何语义（尤其 C=irrelevant 归属、完整性/锚定优先级、生产者矩阵）时须同步修订本计划。**
+**设计依据：** `docs/superpowers/specs/2026-08-14-phase9a-gold-data-spec.md` v1.8（commit `ad97083`，APPROVED（第 16 轮设计审核通过，取代 v1.7）：C 裁决四态状态机与优先级、六枚举 blocked_reason 与生产者所有权、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界）。
 **前置冻结：** Phase 9A（manifest_v4 sealed）+ Phase 9A-R1（manifest_v5 sealed）。
 
 **命令约定：** PowerShell；路径基于 `__file__`；commit 用显式 pathspec；pre-commit stash 冲突可原样重试一次，禁止 `--no-verify`。
@@ -19,17 +19,14 @@
 
 ## v16 revision notes
 
-本次 v16 局部修订针对 spec v1.8 第二轮审计（第 15 轮）发现的 4 个 P0 阻塞项与 2 个中等 issue；spec 已同步增补（commit `0977b35`）：
+本次 v17 局部修订针对计划 v16 审计（第 16 轮）发现的 2 个 P0 阻塞项与 1 个中等 issue；**spec v1.8 本轮设计审核通过（APPROVED，commit `ad97083`，取代 v1.7），计划不再阻塞于 spec 审核**：
 
-- **P0-1** blocked_reason 生产者所有权冻结（spec v1.8）：A snapshot 仅允许 `ACQUISITION_BLOCKED + blocked_detail_code`（B/C 结果未知，禁止填写 HN/BV/C 类 reason）；finalizer 是五类派生 reason 的唯一生产者（实现为 finalizer/validator 共用的单一纯函数）；C 人工输入只写四态 `c_label`；validator 不生产 reason、只重算比较。derive A-direct 分支收缩为仅接受 ACQUISITION_BLOCKED；新增 `validate_proposals_snapshot` 冻结前校验（与 derive 双重门）。
-- **P0-2** 消除 manifest helper 自证循环：`phase9a_manifest_py` 冻结策略改为 `raw_bytes`；publisher `_freeze_gate` 在导入 helper 前用 publisher 内部最小独立 SHA 逻辑（hashlib 直读字节比对 manifest 条目）核验 helper，通过后才导入并用其校验 publisher/builder；finalize `main()` 同样在导入前独立核验。首冻结（Task 1a）是 config 阶段人工监督下的 bootstrap，此后运行期全部独立核验。
-- **P0-3** 互斥门前置：`gold_validate.validate_proposals_snapshot`（互斥 + producer 所有权 + detail code 校验）在 Task 10 冻结 gold_proposals_snapshot **之前**执行，非法 snapshot 不得进入 append-only manifest；derive 内对应检查保留为二次防御门。
-- **P0-4** validator 精确重算唯一终态：`derive_final_items` 整体移入 gold_validate.py（单一纯函数），finalize 保留委托包装；validate_dir 用同一实现重算全部 112 项终态，逐 item 与 gold_v1 精确比较 `status + blocked_reason + blocked_detail_code`（`TERMINAL_STATE_MISMATCH`）——低优先级/错误 reason、confirmed+irrelevant 却非 anchored 均被拒绝。
+- **P0-1** 核验的 helper 不一定是实际导入的 helper：新增 `_load_verified_helper`——独立按仓库根解析相对路径（不按 cwd，离开仓库根不误拒）、hashlib 核验字节、检查 sys.modules 缓存来源一致（__file__ resolve 必须等于已核验路径，不一致则拒绝）、从已核验路径 importlib 加载执行并二次确认 __file__ 绑定；publisher `_freeze_gate` 与 finalize `main()` 各自内联同一逻辑。drift 测试重构为 helper entry 指向真实模块（核验并执行同一真实文件），新增 helper 字节漂移、缓存来源不一致两段负向断言。
+- **P0-2** 112 项精确重算仍允许重复代替遗漏：`validate_structure` 与 `validate_dir` 拒绝重复 `item_id`（`DUPLICATE_ITEM_ID_IN_GOLD`）；冻结定义/proposal/重算/产物四方 item 集合精确相等（`ITEM_SET_MISMATCH_*`）；`validate_proposals_snapshot` 冻结前校验 snapshot 集合与定义相等（`SNAPSHOT_ITEM_SET_MISMATCH`）。新增“重复+遗漏、额外 ID”负向测试（冻结前与终态各一）。
 
 中等 issue：
 
-- **M-1** validate_blocked_evidence 增加 `blocked_recs` 一致性：记录的 blocked_reason 必须与最终 item reason 精确相等。
-- **M-2** spec 状态头更新为“由实施计划 v13–v16 审计触发”（审核通过后改为 APPROVED 并记录最终 commit）。
+- **M-1** 生产者字段所有权改为无条件校验：`validate_proposals_snapshot` 与 `derive_final_items` 均拒绝非 BLOCKED 状态携带 `blocked_reason`/`blocked_detail_code`（`BLOCKED_FIELD_ON_NON_BLOCKED_STATUS`），不再受 status 前缀条件控制（实测 `status=anchored, blocked_reason=C_MISSING` 曾被接受）；新增负向测试。
 
 ---
 
@@ -2110,6 +2107,11 @@ git commit -m "feat(phase9a-gold): unblind mapper frozen"
 
 **失败状态（gold_validate）：**
 - `ITEM_COUNT_NOT_112`
+- `DUPLICATE_ITEM_ID_IN_GOLD`（P17-P0-2：重复 item_id，重复不能代替遗漏）
+- `ITEM_SET_MISMATCH_DEFINITIONS` / `ITEM_SET_MISMATCH_PROPOSALS` / `ITEM_SET_MISMATCH_RECOMPUTED`（P17-P0-2：四方 item 集合不精确相等）
+- `TERMINAL_STATE_MISMATCH`（P16-P0-4：重算终态与产物不一致）
+- `BLOCKED_FIELD_ON_NON_BLOCKED_STATUS`（P17-中优：非 BLOCKED 状态携带阻塞字段）
+- `BLOCKED_REASON_NOT_PRODUCIBLE_BY_A`（P16-P0-1：A snapshot 填写非 ACQUISITION_BLOCKED 的派生 reason）
 - `STATUS_INVALID`
 - `HARD_NEGATIVE_STATUS_INVALID`
 - `BLOCKED_WITHOUT_REASON`
@@ -2323,6 +2325,10 @@ def _load_jsonl(path: Path) -> list[dict]:
 def validate_structure(gold: dict) -> None:
     if gold.get("item_count") != 112 or len(gold.get("items", [])) != 112:
         sys.exit("ITEM_COUNT_NOT_112")
+    # P17-P0-2: 拒绝重复 item_id（重复不能代替遗漏；112 行但唯一集 <112 即失败）
+    ids = [i["item_id"] for i in gold["items"]]
+    if len(set(ids)) != len(ids):
+        sys.exit(f"DUPLICATE_ITEM_ID_IN_GOLD: {sorted({x for x in ids if ids.count(x) > 1})[:5]}")
     for item in gold["items"]:
         if item["status"] not in VALID_STATUS:
             sys.exit(f"STATUS_INVALID: {item['status']}")
@@ -2404,13 +2410,22 @@ def load_c_adjudication(gd: Path) -> dict[tuple[str, str], str]:
     return c_adj
 
 
-def validate_proposals_snapshot(snapshot: dict) -> None:
-    """P16-P0-3/P0-1: proposal snapshot 冻结前 schema 校验（Task 10 调用，先于 append-only manifest 冻结）：
-    positives/no_positive_evidence 互斥；A 声明 BLOCKED 仅允许 ACQUISITION_BLOCKED + 冻结 detail code
-    （producer 所有权：HN/BV/C 类 reason 依赖 B/C 结果，A 冻结 snapshot 时不可知）；derive 内对应检查为二次防御门。"""
-    for item_id, item in snapshot.get("items", {}).items():
+def validate_proposals_snapshot(snapshot: dict, expected_item_ids: set[str] | None = None) -> None:
+    """P16-P0-3/P0-1/P17-P0-2: proposal snapshot 冻结前 schema 校验（Task 10 调用，先于 append-only manifest 冻结）：
+    item 集合与冻结定义精确相等（拒绝遗漏/额外 ID）；positives/no_positive_evidence 互斥；
+    无条件字段所有权（非 BLOCKED 状态不得携带阻塞字段；A 声明 BLOCKED 仅允许 ACQUISITION_BLOCKED + 冻结 detail code）；
+    derive 内对应检查为二次防御门。"""
+    items = snapshot.get("items", {})
+    # P17-P0-2: 冻结前 item 集合完整性（与 gold_item_definitions 精确相等）
+    if expected_item_ids is not None and set(items) != expected_item_ids:
+        sys.exit(f"SNAPSHOT_ITEM_SET_MISMATCH: missing={sorted(expected_item_ids - set(items))[:5]} extra={sorted(set(items) - expected_item_ids)[:5]}")
+    for item_id, item in items.items():
         if item.get("positives") and item.get("no_positive_evidence"):
             sys.exit(f"POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT: {item_id}")
+        # P17-中优: 无条件校验字段所有权——非 BLOCKED 状态不得携带阻塞字段
+        blocked_fields = [f for f in ("blocked_reason", "blocked_detail_code") if item.get(f) is not None]
+        if not item.get("status", "").startswith("BLOCKED") and blocked_fields:
+            sys.exit(f"BLOCKED_FIELD_ON_NON_BLOCKED_STATUS: {item_id} {blocked_fields}")
         if item.get("status", "").startswith("BLOCKED"):
             reason = item.get("blocked_reason")
             if reason != "ACQUISITION_BLOCKED":
@@ -2451,6 +2466,9 @@ def derive_final_items(proposals: dict, unblind_maps: list[dict], b_verification
             out["blocked_detail_code"] = detail
             items.append(out)
             continue
+        # P17-中优: 非 BLOCKED 状态不得携带阻塞字段（无条件字段所有权；冻结前 validate_proposals_snapshot 已拦，此为二次防御）
+        if item.get("blocked_reason") is not None or item.get("blocked_detail_code") is not None:
+            sys.exit(f"BLOCKED_FIELD_ON_NON_BLOCKED_STATUS: {item_id}")
         positives = []
         c_missing = False  # P14-P0-1: 存在无 C 裁决的 disagreement pair（对齐 spec v1.8 状态机）
         c_inconclusive = False  # P14-P0-1: 存在 C=partial/uncertain 裁决的 pair（独立 reason）
@@ -2799,6 +2817,19 @@ def validate_dir(gd: Path, doc_text_fn=None, gold: dict | None = None, acquisiti
     for r in bv_labels:
         bv_labels_by_item.setdefault(r["item_id"], []).append(r)
     recomputed = {i["item_id"]: i for i in derive_final_items(proposals, unblind_maps, bv_labels_by_item, c_adj, sample["sampled"], hn_repl_map, zero_candidate_ids)}
+    # P17-P0-2: 冻结定义/proposal/重算/产物四方 item_id 集合精确相等（拒绝重复代替遗漏、额外 ID）
+    gold_ids = [i["item_id"] for i in gold["items"]]
+    if len(set(gold_ids)) != len(gold_ids):
+        sys.exit(f"DUPLICATE_ITEM_ID_IN_GOLD: {sorted({x for x in gold_ids if gold_ids.count(x) > 1})[:5]}")
+    defs_path = gd / "gold_item_definitions.json"
+    if defs_path.exists():
+        def_ids = {d["item_id"] for d in json.loads(defs_path.read_text(encoding="utf-8"))["items"]}
+        if def_ids != set(gold_ids):
+            sys.exit(f"ITEM_SET_MISMATCH_DEFINITIONS: missing={sorted(def_ids - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - def_ids)[:5]}")
+    if set(proposals) != set(gold_ids):
+        sys.exit(f"ITEM_SET_MISMATCH_PROPOSALS: missing={sorted(set(proposals) - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - set(proposals))[:5]}")
+    if set(recomputed) != set(gold_ids):
+        sys.exit(f"ITEM_SET_MISMATCH_RECOMPUTED: missing={sorted(set(recomputed) - set(gold_ids))[:5]} extra={sorted(set(gold_ids) - set(recomputed))[:5]}")
     for item in gold["items"]:
         search_steps = search_steps_by_item.get(item["item_id"], [])
         bv_steps = bv_steps_by_item.get(item["item_id"], [])
@@ -3208,10 +3239,16 @@ class TestGoldFinalizerAndGuard:
             fin.derive_final_items(proposals, [{"map": {}}], {}, {}, sampled_r1={})
 
     def test_validate_proposals_snapshot_gates(self):
-        # P16-P0-3: 冻结前 schema 校验——互斥 + producer 所有权 + detail code
+        # P16-P0-3/P17: 冻结前 schema 校验——集合完整性 + 互斥 + producer 所有权 + detail code + 字段所有权
         gv = _load_module("gold_validate", "docs/phase9a/gold/gold_validate.py")
         ok = {"items": {"i1": {"positives": [{"canonical_key": "p1", "evidence_quote": "e", "trace_step_refs": ["s1@p1"]}]}}}
         gv.validate_proposals_snapshot(ok)
+        # P17-P0-2: item 集合与冻结定义不精确相等（遗漏 i2）→ 拒绝
+        with pytest.raises(SystemExit, match="SNAPSHOT_ITEM_SET_MISMATCH"):
+            gv.validate_proposals_snapshot(ok, expected_item_ids={"i1", "i2"})
+        # 额外 ID → 拒绝
+        with pytest.raises(SystemExit, match="SNAPSHOT_ITEM_SET_MISMATCH"):
+            gv.validate_proposals_snapshot({"items": {"i1": {}, "iX": {}}}, expected_item_ids={"i1", "i2"})
         bad_both = {"items": {"i1": {"positives": [{"canonical_key": "p1"}], "no_positive_evidence": {"executed_step_ids": ["s1"]}}}}
         with pytest.raises(SystemExit, match="POSITIVES_NO_POSITIVE_EVIDENCE_CONFLICT"):
             gv.validate_proposals_snapshot(bad_both)
@@ -3221,6 +3258,10 @@ class TestGoldFinalizerAndGuard:
         bad_detail = {"items": {"i1": {"status": "BLOCKED_ACQUISITION", "blocked_reason": "ACQUISITION_BLOCKED"}}}
         with pytest.raises(SystemExit, match="BLOCKED_DETAIL_CODE_UNKNOWN"):
             gv.validate_proposals_snapshot(bad_detail)
+        # P17-中优: 非 BLOCKED 状态携带阻塞字段 → 拒绝（实测 status=anchored + blocked_reason=C_MISSING 曾被接受）
+        bad_field = {"items": {"i1": {"status": "anchored", "blocked_reason": "C_MISSING"}}}
+        with pytest.raises(SystemExit, match="BLOCKED_FIELD_ON_NON_BLOCKED_STATUS"):
+            gv.validate_proposals_snapshot(bad_field)
 
     def test_derive_sampled_but_unlabeled_fails(self):
         fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
@@ -3279,7 +3320,7 @@ class TestGoldFinalizerAndGuard:
         mirror.mkdir()
         names = [
             "finalize_gold.py", "gold_validate.py", "gold_blind_packet_builder.py",
-            "gold_hn_sampler.py", "reconcile_gold.py", "phase9a_manifest.py",
+            "gold_hn_sampler.py", "reconcile_gold.py",
             "gold_proposals_snapshot.json", "gold_hn_qc_sample_list.json",
             "gold_search_plans.json", "gold_b_verification_plans.json",
             "gold_search_results_a.jsonl", "gold_search_results_bv.jsonl",
@@ -3294,7 +3335,6 @@ class TestGoldFinalizerAndGuard:
             "finalize_gold_py": "finalize_gold.py", "gold_validate_py": "gold_validate.py",
             "gold_blind_packet_builder_py": "gold_blind_packet_builder.py",
             "gold_hn_sampler_py": "gold_hn_sampler.py", "reconcile_gold_py": "reconcile_gold.py",
-            "phase9a_manifest_py": "phase9a_manifest.py",
             "gold_proposals_snapshot": "gold_proposals_snapshot.json",
             "gold_hn_qc_sample_list": "gold_hn_qc_sample_list.json",
             "gold_search_plans": "gold_search_plans.json",
@@ -3314,6 +3354,11 @@ class TestGoldFinalizerAndGuard:
                 "sha256": hashlib.sha256((mirror / v).read_bytes()).hexdigest()}
             for k, v in logical.items()
         }
+        # P17-P0-1: helper entry 指向真实模块——核验并执行同一真实文件，避免“核验 stub、执行仓库 helper”；
+        # 缓存来源与核验路径一致 → 复用缓存；随后 builder 漂移被依赖方校验捕获
+        _real_helper = P9 / "phase9a_manifest.py"
+        entries["phase9a_manifest_py"] = {"path": str(_real_helper), "strategy": "raw_bytes",
+                                          "sha256": hashlib.sha256(_real_helper.read_bytes()).hexdigest()}
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
         # 冻结后篡改 builder 字节 → 动态输入预检必须拒绝
         (mirror / "gold_blind_packet_builder.py").write_text("# tampered\n", encoding="utf-8")
@@ -3650,6 +3695,30 @@ def _atomic_write_text(path: Path, payload: str) -> None:
     os.replace(tmp, path)
 
 
+def _load_verified_helper(entry: dict, repo_root: Path, err_prefix: str):
+    """P17-P0-1: 信任根 helper 绑定加载（与 publisher 同逻辑，各自内联保持文件独立）。
+    仓库根解析相对路径 → hashlib 核验字节 → sys.modules 缓存来源一致检查 → 从核验路径 importlib 加载执行 → __file__ 绑定。"""
+    import importlib.util
+    raw = entry["path"]
+    path = Path(raw)
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (independent SHA mismatch)")
+    cached = sys.modules.get("phase9a_manifest")
+    if cached is not None:
+        cached_file = getattr(cached, "__file__", None)
+        if cached_file is None or Path(cached_file).resolve() != path:
+            sys.exit(f"{err_prefix}: phase9a_manifest_py (cached module source mismatch)")
+        return cached
+    spec = importlib.util.spec_from_file_location("phase9a_manifest", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["phase9a_manifest"] = mod
+    spec.loader.exec_module(mod)
+    if Path(getattr(mod, "__file__", str(path))).resolve() != path:
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (loaded module source mismatch)")
+    return mod
+
+
 def _publish_receipt(gd: Path) -> None:
     import reconcile_gold as rc
     manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
@@ -3690,15 +3759,13 @@ def main(gold_dir: Path | None = None) -> None:
     sys.path.insert(0, str(P9))
     sys.path.insert(0, str(P8))
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # 工具目录自身（镜像 E2E 时 gd≠工具目录）
-    # P16-P0-2: helper 字节在导入前用 finalize 内部最小独立 SHA 逻辑（hashlib raw_bytes）核验，消除自证循环
+    # P16-P0-2/P17-P0-1: helper 字节在导入前独立核验并绑定加载（仓库根解析 + 缓存来源检查 + 从核验路径执行）
     _pre = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
     _helper_entry = _pre.get("entries", {}).get("phase9a_manifest_py")
     if _helper_entry is None or _helper_entry.get("strategy") != "raw_bytes":
         sys.exit("DYNAMIC_INPUT_NOT_FROZEN: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    if not Path(_helper_entry["path"]).exists() or hashlib.sha256(Path(_helper_entry["path"]).read_bytes()).hexdigest() != _helper_entry["sha256"]:
-        sys.exit("DYNAMIC_INPUT_NOT_FROZEN: phase9a_manifest_py (independent SHA mismatch)")
-    import phase9a_manifest as pm
-    manifest = json.loads((gd / "gold_manifest.json").read_text(encoding="utf-8"))
+    pm = _load_verified_helper(_helper_entry, REPO, "DYNAMIC_INPUT_NOT_FROZEN")
+    manifest = _pre
     manifest_rounds = _rounds_from_manifest(manifest)
     disk_rounds = _rounds(gd)
     if disk_rounds != manifest_rounds:
@@ -3881,7 +3948,7 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
 
 **P16-P0-1 生产者所有权（spec v1.8 冻结）：** A snapshot（B/C 审核前冻结）仅允许 `ACQUISITION_BLOCKED + blocked_detail_code`（采集期可知的阻塞）；HN/BV/C 类 reason 依赖 B/C 结果，A 冻结时不可知，禁止填写——冻结前 `validate_proposals_snapshot` 与 derive 双重 fail-closed（`BLOCKED_REASON_NOT_PRODUCIBLE_BY_A`）。C 人工输入只写四态 `c_label`；validator 不生产 reason，用共用派生实现重算并与产物精确比较。
 
-**P0-2 冻结契约：** `blocked_reason` 全集为上述六个机器枚举（spec v1.8，commit `0977b35`）；`A_B_DISAGREEMENT_UNRESOLVED` 已删除（P15-P0-3）：proposal snapshot 冻结先于 B 盲审，人工不可预知 A/B 分歧；未裁决分歧一律 `C_MISSING`。
+**P0-2 冻结契约：** `blocked_reason` 全集为上述六个机器枚举（spec v1.8 APPROVED，commit `ad97083`）；`A_B_DISAGREEMENT_UNRESOLVED` 已删除（P15-P0-3）：proposal snapshot 冻结先于 B 盲审，人工不可预知 A/B 分歧；未裁决分歧一律 `C_MISSING`。
 
 **P14-P0-1/P15-P0-1 C 裁决四态状态机与优先级（spec v1.8 冻结）：** 无裁决 → `C_MISSING`；relevant → third_party_adjudicated；irrelevant → pair 闭合拒绝，锚定优先（有其他 confirmed positives → anchored，否则 `C_ADJUDICATED_REJECTED`，不进 no_positive 流程）；partial/uncertain → `C_ADJUDICATION_INCONCLUSIVE`。**完整性优先**：无裁决与 partial/uncertain 任一存在即 item 无条件 BLOCKED（已确认 positives 仍记录在 item 内）；多 pair 优先级：`C_ADJUDICATION_INCONCLUSIVE > C_MISSING > HARD_NEGATIVE_REJECTED > C_ADJUDICATED_REJECTED`。
 
@@ -3889,7 +3956,7 @@ git commit -m "feat(phase9a-gold): finalizer + guard frozen; code_frozen"
 
 **P12-P0-4 冻结契约：** `blocked_reason=ACQUISITION_BLOCKED` 时必须同时填写 `blocked_detail_code`，仅允许两个机器枚举（定义于 `gold_validate.BLOCKED_DETAIL_CODES`，人工输入/derive/validator 共用）；每个 code 的来源证据由 validator 机械核验：`SEARCH_EXECUTED_NO_CANDIDATE` = 冻结计划全部 positive_search step 均已执行（logged == planned）且候选清单均为空；`CANDIDATE_REVIEW_INCOMPLETE` = 至少一个已执行 positive_search step 的 reviewed 集合与候选集合不相等，且 logged 不超出冻结计划。无 detail code 的 generic reason 一律 fail-closed。
 
-**P13-M-2 spec 同步（P16 已更新）：** 本计划依赖的 schema 变更已提交 spec v1.8（commit `0977b35`，DRAFT/PENDING_REVIEW）：C 裁决四态状态机与完整性/锚定优先级、六枚举 blocked_reason 与生产者所有权（`A_B_DISAGREEMENT_UNRESOLVED` 已删除）、positives/no_positive_evidence 互斥、blocked_detail_code、阶段级 BLOCKED 只 fail-closed 退出不入 gold_v1。**本计划阻塞于 spec v1.8 审核通过；审核否决任何语义时须同步修订本计划。**
+**P13-M-2 spec 同步（已 APPROVED）：** 本计划依赖的 schema 变更已由 spec v1.8 冻结（commit `ad97083`，APPROVED，取代 v1.7）：C 裁决四态状态机与完整性/锚定优先级、六枚举 blocked_reason 与生产者所有权（`A_B_DISAGREEMENT_UNRESOLVED` 已删除）、positives/no_positive_evidence 互斥、blocked_detail_code、阶段级 BLOCKED 只 fail-closed 退出不入 gold_v1。
 
 **⏸ 暂停点（人工主体）：** curator_A 使用冻结工具执行：
 1. 对每 item 执行搜索计划：`gold_search_exec.py --plan-file ... --step-id ... --results-file gold_search_results_a.jsonl`
@@ -3908,9 +3975,10 @@ sys.path.insert(0, "docs/phase9a/gold")
 import phase9a_manifest as pm
 import gold_validate as gv
 PG = Path("docs/phase9a/gold")
-# P16-P0-3: 冻结前 schema 校验（互斥 + producer 所有权 + detail code）；非法 snapshot 不得进入 append-only manifest
+# P16-P0-3/P17-P0-2: 冻结前 schema 校验（集合完整性 + 互斥 + producer 所有权）；非法 snapshot 不得进入 append-only manifest
 snapshot = json.loads((PG / "gold_proposals_snapshot.json").read_text(encoding="utf-8"))
-gv.validate_proposals_snapshot(snapshot)
+_defs = json.loads((PG / "gold_item_definitions.json").read_text(encoding="utf-8"))["items"]
+gv.validate_proposals_snapshot(snapshot, expected_item_ids={d["item_id"] for d in _defs})
 pm.freeze(PG / "gold_manifest.json", {
     "gold_proposals_snapshot": (PG / "gold_proposals_snapshot.json", "json_canonical"),
     "gold_search_results_a": (PG / "gold_search_results_a.jsonl", "jsonl_canonical"),
@@ -4136,23 +4204,42 @@ B_WORKSPACE_ALLOWED_FILES = {"{packet}.jsonl", "gold_b_labels_rN.jsonl", "gold_b
 _after_labels_published_hook = None
 
 
+def _load_verified_helper(entry: dict, repo_root: Path, err_prefix: str):
+    """P17-P0-1: 信任根 helper 绑定加载。独立按仓库根解析路径（相对路径不按 cwd）→ hashlib 核验字节 →
+    检查 sys.modules 缓存来源一致 → 从已核验路径 importlib 加载并执行 → 二次确认 __file__ 绑定。
+    消除“核验 stub、执行仓库 helper”与“离开仓库根误拒绝”两个缺口。"""
+    import importlib.util
+    raw = entry["path"]
+    path = Path(raw)
+    path = path.resolve() if path.is_absolute() else (repo_root / path).resolve()
+    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (independent SHA mismatch)")
+    cached = sys.modules.get("phase9a_manifest")
+    if cached is not None:
+        cached_file = getattr(cached, "__file__", None)
+        if cached_file is None or Path(cached_file).resolve() != path:
+            sys.exit(f"{err_prefix}: phase9a_manifest_py (cached module source mismatch)")
+        return cached
+    spec = importlib.util.spec_from_file_location("phase9a_manifest", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["phase9a_manifest"] = mod
+    spec.loader.exec_module(mod)
+    if Path(getattr(mod, "__file__", str(path))).resolve() != path:
+        sys.exit(f"{err_prefix}: phase9a_manifest_py (loaded module source mismatch)")
+    return mod
+
+
 def _freeze_gate() -> None:
-    """P16-P0-2: freeze-before-use 门。helper（phase9a_manifest.py）字节在导入前由 publisher 内部
-    最小独立 SHA 逻辑（hashlib raw_bytes 直读字节比对 manifest 条目）核验，消除“被校验代码控制校验结果”
-    的自证循环；helper 通过后才导入，并用它校验 publisher/builder 条目。stage 必须已达 code_frozen
-    （code_frozen 或 sealed；sealed 下仅幂等恢复且 SHA 仍需一致）。先于 gold_blind_packet_builder 导入执行。"""
+    """P16-P0-2/P17-P0-1: freeze-before-use 门。helper 字节在导入前独立核验并绑定加载（见 _load_verified_helper：
+    仓库根解析 + 缓存来源检查 + 从核验路径执行）；helper 通过后才用它校验 publisher/builder 条目。
+    stage 必须已达 code_frozen（code_frozen 或 sealed；sealed 下仅幂等恢复且 SHA 仍需一致）。先于 gold_blind_packet_builder 导入执行。"""
     manifest = json.loads((PG / "gold_manifest.json").read_text(encoding="utf-8"))
     if manifest.get("stage") not in {"code_frozen", "sealed"}:
         sys.exit(f"B_PUBLISHER_STAGE_NOT_CODE_FROZEN: {manifest.get('stage')}")
     helper_entry = manifest.get("entries", {}).get("phase9a_manifest_py")
     if helper_entry is None or helper_entry.get("strategy") != "raw_bytes":
         sys.exit("B_PUBLISHER_INPUT_NOT_FROZEN: phase9a_manifest_py (entry missing or strategy not raw_bytes)")
-    helper_path = Path(helper_entry["path"])
-    if not helper_path.exists() or hashlib.sha256(helper_path.read_bytes()).hexdigest() != helper_entry["sha256"]:
-        sys.exit("B_PUBLISHER_INPUT_NOT_FROZEN: phase9a_manifest_py (independent SHA mismatch)")
-    sys.path.insert(0, str(REPO / "docs" / "phase9a" / "retrieval"))
-    sys.path.insert(0, str(REPO / "docs" / "phase8" / "marriage-capability"))
-    import phase9a_manifest as pm
+    pm = _load_verified_helper(helper_entry, REPO, "B_PUBLISHER_INPUT_NOT_FROZEN")
     for name in ("b_workspace_publisher_py", "gold_blind_packet_builder_py"):
         try:
             pm.verify_frozen(PG / "gold_manifest.json", [name], required_stage=None)
@@ -4475,35 +4562,46 @@ class TestGoldBlindReview:
         bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
         mirror = tmp_path / "gold"
         mirror.mkdir()
-        helper_stub = mirror / "phase9a_manifest.py"
-        helper_stub.write_text("# stub\n", encoding="utf-8")
+        # P17-P0-1: helper entry 指向真实模块（核验并执行同一真实文件，与 sys.modules 缓存来源一致）
+        real_helper = P9 / "phase9a_manifest.py"
+        real_helper_sha = hashlib.sha256(real_helper.read_bytes()).hexdigest()
         builder_stub = mirror / "gold_blind_packet_builder.py"
         builder_stub.write_text("# tampered on disk\n", encoding="utf-8")
         pub_stub = mirror / "b_workspace_publisher.py"
         pub_stub.write_text("# stub\n", encoding="utf-8")
         entries = {
-            # manifest 登记冻结时（未篡改）的 SHA → 与磁盘字节漂移
+            # builder 登记冻结时（未篡改）的 SHA → 与磁盘字节漂移
             "gold_blind_packet_builder_py": {"path": str(builder_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(b"# frozen original\n").hexdigest()},
             "b_workspace_publisher_py": {"path": str(pub_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(pub_stub.read_bytes()).hexdigest()},
-            "phase9a_manifest_py": {"path": str(helper_stub), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper_stub.read_bytes()).hexdigest()},
+            "phase9a_manifest_py": {"path": str(real_helper), "strategy": "raw_bytes", "sha256": real_helper_sha},
         }
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
         monkeypatch.setattr(bpub, "PG", mirror)
         pg_labels = tmp_path / "pg_gold_b_labels_r1.jsonl"
         label_receipt = tmp_path / "B_LABEL_RECEIPT_r1.json"
+        # 段1: helper 核验通过（真实模块、缓存来源一致）→ builder 漂移被依赖方校验捕获
         with pytest.raises(SystemExit, match="B_PUBLISHER_INPUT_NOT_FROZEN: gold_blind_packet_builder_py"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
         assert not pg_labels.exists()
         assert not label_receipt.exists()
-        # stage 非 code_frozen → 同样拒绝
+        # 段2: stage 非 code_frozen → 拒绝
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "config_frozen", "entries": entries}), encoding="utf-8")
         with pytest.raises(SystemExit, match="B_PUBLISHER_STAGE_NOT_CODE_FROZEN"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
-        # P15-P0-4: helper（phase9a_manifest.py）冻结后漂移 → 同样拒绝（先于依赖方校验）
+        # 段3: helper 字节漂移（entry SHA 与真实文件不符）→ 独立核验拒绝（不依赖被校验代码）
+        bad_helper = dict(entries)
+        bad_helper["phase9a_manifest_py"] = {"path": str(real_helper), "strategy": "raw_bytes", "sha256": "0" * 64}
+        (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": bad_helper}), encoding="utf-8")
+        with pytest.raises(SystemExit, match="independent SHA mismatch"):
+            bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
+        # 段4: 缓存来源不一致（核验真实 helper 字节、但 sys.modules 预置同名假模块）→ 拒绝，不执行假模块
+        import types
         (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
-        (mirror / "gold_blind_packet_builder.py").write_text("# frozen original\n", encoding="utf-8")
-        (mirror / "phase9a_manifest.py").write_text("# tampered helper\n", encoding="utf-8")
-        with pytest.raises(SystemExit, match="B_PUBLISHER_INPUT_NOT_FROZEN: phase9a_manifest_py"):
+        fake = types.ModuleType("phase9a_manifest")
+        fake.__file__ = str(tmp_path / "evil_phase9a_manifest.py")
+        fake.verify_frozen = lambda *a, **k: None  # 若被执行会静默通过——必须被缓存来源检查拦截
+        monkeypatch.setitem(sys.modules, "phase9a_manifest", fake)
+        with pytest.raises(SystemExit, match="cached module source mismatch"):
             bpub.verify_and_publish_b_label_receipt(tmp_path / "labels.jsonl", tmp_path / "template.jsonl", tmp_path / "packet.jsonl", tmp_path / "pr.json", 1, label_receipt, None, pg_labels_path=pg_labels)
 
     def test_b_label_publish_crash_window_hook(self, tmp_path, monkeypatch):
@@ -5133,6 +5231,19 @@ class TestGoldDualTerminalMirror:
         with pytest.raises(SystemExit, match="TERMINAL_STATE_MISMATCH"):
             gv.validate_dir(mirror, gold=gold)
 
+    def test_validate_dir_rejects_duplicate_item(self, tmp_path, monkeypatch):
+        # P17-P0-2: 重复不能代替遗漏——112 行但唯一集 111（末项替换为首项副本）→ 拒绝
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        gv = _load_module("gold_validate", "docs/phase9a/gold/gold_validate.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        fin.main(gold_dir=mirror)
+        gold = _load_json(mirror / "gold_v1.json")
+        assert len(gold["items"]) == 112 and len({i["item_id"] for i in gold["items"]}) == 112
+        gold["items"][-1] = dict(gold["items"][0])  # 重复首项、遗漏末项
+        with pytest.raises(SystemExit, match="DUPLICATE_ITEM_ID_IN_GOLD"):
+            gv.validate_dir(mirror, gold=gold)
+
     def test_partial_publish_fail_closed(self, tmp_path, monkeypatch):
         self._patch_retriever(monkeypatch)
         fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
@@ -5247,7 +5358,7 @@ git commit -m "test(phase9a-gold): dual-terminal mirror E2E + recovery chain tes
 
 ## 完成定义（对齐规约 v1.8 §11）
 
-1. 规约通过审核（spec v1.8 已提交：commit `0977b35`，DRAFT/PENDING_REVIEW；**本计划阻塞于 spec v1.8 审核通过**——含 C 裁决四态状态机与优先级、生产者所有权、blocked_detail_code 枚举、positives/no_positive_evidence 互斥、阶段级 BLOCKED 不入 gold_v1，见 Task 10 P16 契约）
+1. 规约通过审核（spec v1.8 已 APPROVED：commit `ad97083`，第 16 轮设计审核通过，取代 v1.7；含 C 裁决四态状态机与优先级、生产者所有权、blocked_detail_code 枚举、positives/no_positive_evidence 互斥、阶段级 BLOCKED 不入 gold_v1，见 Task 10 P16/P17 契约）
 2. gold_roles.json 指定 A、B 两名互不相同人类身份（C 可选但须采集前冻结；未冻结时首个分歧即 BLOCKED）
 3. config 冻结链正确：builder 草稿 → validator 校验 → 人工修改 → validator 重校验 → Task 2 原子冻结全部最终 config；code 阶段全部工具条目冻结（含各轮盲审包 SHA 与 B verification packet SHA 先于 B 查看；HN 抽样先于 r1 构造冻结）
 4. 采集完成或明确阻塞：112 项全部有终态状态记录
