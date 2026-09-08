@@ -1,7 +1,7 @@
 # Phase 9A-Gold 设计：item-centered 人工 Gold 数据规约（零 API 采集协议）
 
 **日期：** 2026-08-15
-**状态：** v1.8（DRAFT，PENDING_REVIEW——由实施计划 v13–v16 审计触发的增补：C 裁决四态状态机与优先级、六枚举 blocked_reason 与生产者所有权、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界；待设计审核后取代 v1.7）
+**状态：** v1.8（APPROVED，可进入执行）——由实施计划 v13–v16 审计触发的增补：C 裁决四态状态机与优先级、六枚举 blocked_reason 与生产者所有权、blocked_detail_code、positives/no_positive_evidence 互斥、阶段级 BLOCKED 边界。**第 16 轮设计审核通过（本提交即审核记录 commit）；取代 v1.7。**
 **裁决依据：** R1.5 关闭；路线为 **Gold 规约与采集 → Gold 密封 → R2 候选覆盖实验**（选项 2+3 组合）
 **前置冻结：** Phase 9A（manifest_v4 sealed，QC_FAIL）+ Phase 9A-R1（manifest_v5 sealed，SILVER_LABEL_NOT_CALIBRATED，25/61）
 
