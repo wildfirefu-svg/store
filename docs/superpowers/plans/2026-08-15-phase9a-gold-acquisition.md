@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v24）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v25）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -13,27 +13,66 @@
 
 **命令约定：** PowerShell；路径基于 `__file__`；commit 用显式 pathspec；pre-commit stash 冲突可原样重试一次，禁止 `--no-verify`。
 
-**CLI 生产入口约定（P24-P0-2）：** 所有 gold CLI 统一经外部最小 bootstrap 启动：
-`.venv/Scripts/python.exe -c "$BOOTSTRAP" <logical_name> [--gold-dir DIR] [--stage STAGE] [impl args...]`
-`$BOOTSTRAP` 全文即测试常量 `BOOTSTRAP_CMD`（与 Task 1a Step 3b 说明一致），语义：读 gd 的 manifest →
-按条目策略核验 `gold_launch_py` 字节 → 对同一 validated bytes `compile+exec` → `bootstrap_main(argv)`。
-bootstrap 是无文件可篡改的信任锚（人工监督的固定命令，与 helper/launcher 首冻结同级）；
-`gold_launch.py` 与四个目标文件的直接执行均已禁用（DIRECT_EXECUTION_DISABLED）。
+**CLI 生产入口约定（P24-P0-2/P25-P0-1/P25-P0-2）：** 所有 gold CLI 统一经外部最小 bootstrap 启动。
+每个新 PowerShell 会话先执行一次初始化（单引号 here-string 原样赋值、无变量展开；全文与测试常量 `BOOTSTRAP_CMD` 逐字一致）：
+
+```powershell
+$BOOTSTRAP = @'
+import hashlib,json,subprocess,sys,types
+from pathlib import Path
+R=Path('.').resolve()
+argv=sys.argv[1:]
+gi=(argv.index('--gold-dir') if '--gold-dir' in argv else None)
+gd=(Path(argv[gi+1]) if gi is not None else R/'docs/phase9a/gold')
+m=json.loads((gd/'gold_manifest.json').read_bytes())
+e=m['entries']['gold_launch_py']
+if e['strategy']!='git_canonical_lf':
+    raise SystemExit('BOOTSTRAP_LAUNCHER_STRATEGY_UNEXPECTED')
+p=Path(e['path'])
+p=(p.resolve() if p.is_absolute() else (R/p).resolve())
+b=p.read_bytes()
+d=hashlib.sha256(b.replace(b'\r\n',b'\n')).hexdigest()
+g=subprocess.run(['git','-C',str(R),'show','HEAD:docs/phase9a/gold/gold_launch.py'],capture_output=True)
+if g.returncode!=0 or not g.stdout:
+    raise SystemExit('BOOTSTRAP_GIT_ANCHOR_UNAVAILABLE')
+a=hashlib.sha256(g.stdout.replace(b'\r\n',b'\n')).hexdigest()
+if d!=a:
+    raise SystemExit('BOOTSTRAP_LAUNCHER_GIT_DRIFT')
+if e['sha256']!=a:
+    raise SystemExit('BOOTSTRAP_LAUNCHER_SHA_MISMATCH')
+mod=types.ModuleType('gold_launch')
+mod.__file__=str(p)
+sys.modules['gold_launch']=mod
+exec(compile(b,str(p),'exec'),mod.__dict__)
+mod.bootstrap_main(argv)
+'@
+```
+
+然后：`.venv/Scripts/python.exe -c "$BOOTSTRAP" <logical_name> [--gold-dir DIR] [--stage STAGE] [impl args...]`
+
+**输出断言纪律（P25-P0-1）：** `$BOOTSTRAP` 未初始化时 `python -c ""` 会 exit 0 静默空跑——每条生产命令执行后
+必须核对 Expected 的业务输出行（如 `gold config validation passed` / `reconcile_gold passed` /
+`finalize_gold: acquisition_verdict=...`）；exit 0 但无预期输出 = bootstrap 未生效，视为失败。
+**bootstrap 信任锚（P25-P0-2）：** launcher 完整性由 git HEAD blob 独立锚绑定（三方一致：磁盘字节 == git 提交字节 ==
+manifest 条目 SHA，git_canonical_lf 口径）——协调篡改 manifest + 工作区 launcher 无法通过（git 历史重写超出威胁模型，
+可由远程/审计发现）；安全门一律 if/raise，禁用 assert（`python -O`/PYTHONOPTIMIZE 会删除 assert）。
+`gold_launch.py` 与五个目标文件（含 finalize_gold）的直接执行均已禁用（DIRECT_EXECUTION_DISABLED）。
 **提交纪律：** 每个 commit 前先 `git status --porcelain` + `git diff --cached --name-only` 核对暂存清单，防止卷入并行蒸馏线 churn。
 **测试纪律：** 所有测试用 tmp fixture/镜像，真实调用生产函数验证本 Task 行为；禁止依赖未来任务产物；no-network monkeypatch 禁止工具链意外读取网络或 LLM API。
 
 ---
 
-## v24 revision notes
+## v25 revision notes
 
-本次 v24 局部修订针对计划 v23 审计（第 23 轮）的 6 个执行级 P0（spec v1.8 继续 PASS，commit `ad97083`）：
+本次 v25 局部修订针对计划 v24 审计（第 24 轮）的 6 个执行级 P0 与 1 个同步项（spec v1.8 继续 PASS，commit `ad97083`）：
 
-- **P0-1** Task 0 基线测试同步 list 结构：`TestGoldBaseline` 改用与生成脚本同一 path 索引口径（断言 path 唯一 + required_knowledge/knowledge_audit 按真实路径取条目）；kb_snapshot 测试补断言 p8 条目存在且 strategy=raw_bytes、与 raw 重算值单源一致；修正“Phase 8 manifest 未含该条目”错误注释。
-- **P0-2** 外部最小 bootstrap 信任锚：新增测试常量/命令约定 `BOOTSTRAP_CMD`（固定 `python -c` 内联命令，无文件可篡改）：读 gd manifest → 按条目策略核验 `gold_launch_py` 字节 → 对同一 validated bytes `compile+exec` → `bootstrap_main(argv)`。`gold_launch.py` 增 `bootstrap_main`，其 `__main__` 改为 DIRECT_EXECUTION_DISABLED（自证循环不再上移）；全部生产命令（Task 1b/2/13 与命令约定段）与全部 subprocess 测试（drift ×3、成功镜像 ×2、镜像 E2E ×2、Task 13 终态测试）统一改经 bootstrap；新增 launcher 顶层 marker 篡改测试（bootstrap 在 exec 前拒绝，marker 从未产生）。
-- **P0-3** `freeze_prevalidated` 升级为多文件事务（journal + resume）：阶段0 入口先 resume 未完成 journal；阶段1 全量三元组冲突检查；阶段2 journal（意图清单 + 全部 validated bytes 副本）完整落盘后才动目标；阶段3+4 复用 `_freeze_resume`（逐目标 tmp→核验→replace，全部就位后原子追加 manifest，最后删 journal；副本 digest 不符 → FREEZE_JOURNAL_CORRUPT）。崩溃语义：manifest 只在全部目标就位后更新，中途失败现场由下次调用幂等收敛。两个崩溃测试：第二目标发布中崩溃（manifest 未更新 + journal 留存 + 重跑收敛）、manifest 提交前崩溃（目标已新 + 重跑补齐）。
-- **P0-4** seal 前重核对覆盖实际语料：`_recheck_inputs_on_disk` 除 validated 数据外，同步重核对 p8_corpus_db/retriever_py/upstream_inputs_sha/全部工具与信任链条目，并按 upstream 记录重算 classic freeze 当前磁盘 digest（`CLASSIC_DRIFT_BEFORE_SEAL`）。两个窗口测试：validation 后篡改 KB 副本 → INPUT_DRIFT_BEFORE_SEAL；recheck 时 classic 身份漂移 → CLASSIC_DRIFT_BEFORE_SEAL（均断言无 receipt、stage 不变）。
-- **P0-5** receipt 不为漂移输出签发：`_publish_receipt` 对每个 artifact 单次读取→按 manifest 条目核验 digest（漂移 → ARTIFACT_BYTES_MISMATCH）→ meta.size 与 gold_v1 的 verdict/stats 全部从同一份已核验字节解析（不再磁盘 stat + 重读）。窗口测试：seal 后、receipt 前篡改 gold_v1 → 拒签且无 receipt。
-- **P0-6** Task 13 终态测试改统一 bootstrap 命令（直接入口已禁用，原测试必红）；断言补 `reconcile_gold passed`。
+- **P0-1** `$BOOTSTRAP` 未赋值会静默空跑（`python -c ""` exit 0）：命令约定段新增可直接执行的 PowerShell 初始化（单引号 here-string 原样赋值，全文与测试常量 `BOOTSTRAP_CMD` 逐字一致）；新增**输出断言纪律**：每条生产命令必须核对 Expected 业务输出行，exit 0 但无预期输出 = bootstrap 未生效视为失败（Task 13 Step 3 已示范）；新增空值特征测试（锁定静默空跑模式 + 断言 BOOTSTRAP_CMD 非空、含 git 锚与 if/raise、不含 assert）。
+- **P0-2** bootstrap 形成真实信任锚：launcher 完整性改由 **git HEAD blob 独立锚**绑定（`git show HEAD:docs/phase9a/gold/gold_launch.py`）——三方一致（磁盘字节 == git 提交字节 == manifest 条目 SHA，git_canonical_lf 口径；launcher 冻结策略相应改为 git_canonical_lf），协调篡改 manifest+工作区 launcher 无法通过；安全门全部改 `if … raise SystemExit`（禁用 assert，`python -O`/PYTHONOPTIMIZE 不失效）。新增协调篡改 × 优化模式参数化负向测试（BOOTSTRAP_LAUNCHER_GIT_DRIFT）。
+- **P0-3** `finalize_gold.py` 纳入信任门面：新增 `_main_impl(gd, argv)`（委托 main(gold_dir=gd)），`__main__` 改 DIRECT_EXECUTION_DISABLED；Task 13 Step 3 命令改 bootstrap 形式（含输出断言）；drift/marker 参数化矩阵增 finalize_gold_py 行（篡改顶层 marker 未产生）。
+- **P0-4** journal 创建阶段崩溃不再形成不可恢复现场：阶段2 先在独立 `freeze_journal.staging` 完整写入并核验（全部副本 digest 匹配），再目录级原子 `os.rename` 激活；入口阶段0a 安全丢弃未激活 staging 残留（未激活 = 未生效）。新增两个崩溃测试：首个副本写入中崩溃、journal.json 写入中断——均断言只留未激活 staging、从未激活、重跑收敛。
+- **P0-5** resume 冲突门前置：`_freeze_resume` 在任何目标/manifest 修改之前校验——journal 副本 digest（FREEZE_JOURNAL_CORRUPT）+ manifest 既有条目只能缺失或与 journal 三元组完全一致（同名异绑定 → FREEZE_RESUME_CONFLICT，manifest 与目标均不修改）。新增“journal 留存后 manifest 被写入冲突条目”负向测试（断言 manifest 字节未被覆盖）。
+- **P0-6** classic seal 门 TOCTOU 闭合：`upstream_inputs_sha` 加入 `_verify_dynamic_inputs_frozen` 与 `verify_and_read_inputs` 必检清单并入 validated；`_recheck_inputs_on_disk` 的 classic 预期 SHA 改从 `validated["upstream_inputs_sha"]`（预检已核验字节）解析，不再二次打开文件；upstream 磁盘字节由 _check 重核对、classic 当前字节单独重算。新增第二次读取窗口换字节测试（预检首读后篡改 classic 记录 → INPUT_DRIFT_BEFORE_SEAL）。
+- **同步项** 文末“任务总览（v9 结构）”→ v25 结构。
 
 ---
 
@@ -108,29 +147,41 @@ def _load_module(name: str, rel: str):
     return mod
 
 
-# P24-P0-2: 外部最小 bootstrap（固定命令，无文件可篡改）：读 manifest → 校验 gold_launch_py 条目 →
-# 对同一 validated bytes compile+exec → 调用 bootstrap_main。全部 CLI 生产命令与测试统一经此入口
-# （与计划“命令约定”段的 $BOOTSTRAP 逐字一致）。
-BOOTSTRAP_CMD = (
-    "import hashlib,json,sys,types;"
-    "from pathlib import Path;"
-    "R=Path('.').resolve();"
-    "argv=sys.argv[1:];"
-    "gi=(argv.index('--gold-dir') if '--gold-dir' in argv else None);"
-    "gd=(Path(argv[gi+1]) if gi is not None else R/'docs/phase9a/gold');"
-    "m=json.loads((gd/'gold_manifest.json').read_bytes());"
-    "e=m['entries']['gold_launch_py'];"
-    "p=Path(e['path']);"
-    "p=(p.resolve() if p.is_absolute() else (R/p).resolve());"
-    "b=p.read_bytes();"
-    "d=hashlib.sha256(b if e['strategy']=='raw_bytes' else b.replace(b'\\r\\n',b'\\n')).hexdigest();"
-    "assert d==e['sha256'],'BOOTSTRAP_LAUNCHER_SHA_MISMATCH';"
-    "mod=types.ModuleType('gold_launch');"
-    "mod.__file__=str(p);"
-    "sys.modules['gold_launch']=mod;"
-    "exec(compile(b,str(p),'exec'),mod.__dict__);"
-    "mod.bootstrap_main(argv)"
-)
+# P24-P0-2/P25-P0-2: 外部最小 bootstrap（固定命令，无文件可篡改）：
+# 1) 读 gd manifest 取 gold_launch_py 条目；2) 磁盘字节按 git_canonical_lf 口径核验；
+# 3) manifest 身份由独立锚绑定——git HEAD blob（协调篡改 manifest+工作区 launcher 无法通过）；
+# 4) 三方一致（磁盘 == git == 条目）后对同一 validated bytes compile+exec → bootstrap_main。
+# 安全门一律 if/raise（禁用 assert：python -O/PYTHONOPTIMIZE 会删除 assert）。
+# 与命令约定段 $BOOTSTRAP here-string 逐字一致。
+BOOTSTRAP_CMD = """
+import hashlib,json,subprocess,sys,types
+from pathlib import Path
+R=Path('.').resolve()
+argv=sys.argv[1:]
+gi=(argv.index('--gold-dir') if '--gold-dir' in argv else None)
+gd=(Path(argv[gi+1]) if gi is not None else R/'docs/phase9a/gold')
+m=json.loads((gd/'gold_manifest.json').read_bytes())
+e=m['entries']['gold_launch_py']
+if e['strategy']!='git_canonical_lf':
+    raise SystemExit('BOOTSTRAP_LAUNCHER_STRATEGY_UNEXPECTED')
+p=Path(e['path'])
+p=(p.resolve() if p.is_absolute() else (R/p).resolve())
+b=p.read_bytes()
+d=hashlib.sha256(b.replace(b'\\r\\n',b'\\n')).hexdigest()
+g=subprocess.run(['git','-C',str(R),'show','HEAD:docs/phase9a/gold/gold_launch.py'],capture_output=True)
+if g.returncode!=0 or not g.stdout:
+    raise SystemExit('BOOTSTRAP_GIT_ANCHOR_UNAVAILABLE')
+a=hashlib.sha256(g.stdout.replace(b'\\r\\n',b'\\n')).hexdigest()
+if d!=a:
+    raise SystemExit('BOOTSTRAP_LAUNCHER_GIT_DRIFT')
+if e['sha256']!=a:
+    raise SystemExit('BOOTSTRAP_LAUNCHER_SHA_MISMATCH')
+mod=types.ModuleType('gold_launch')
+mod.__file__=str(p)
+sys.modules['gold_launch']=mod
+exec(compile(b,str(p),'exec'),mod.__dict__)
+mod.bootstrap_main(argv)
+"""
 
 
 class TestGoldBaseline:
@@ -443,10 +494,12 @@ if __name__ == "__main__":
 P23-P0-4: 同文件 launcher 无法阻止被篡改目标脚本的顶层代码先执行（Python 必先执行磁盘文件才能到达
 其 __main__ 块）。本文件是独立信任入口：顶层只有 import/常量/def；执行任何目标前完成两级信任链
 可信加载与目标条目冻结核验——目标磁盘字节漂移时，其顶层代码从不被执行。
-本文件自身在 Task 1a 以 raw_bytes 冻结（gold_launch_py），完整性由 manifest 条目 + git 审计保证
-（与 helper 首冻结同级的人工监督 bootstrap）。
+本文件自身在 Task 1a 以 git_canonical_lf 冻结（gold_launch_py）；完整性由外部 bootstrap 的
+git HEAD 独立锚绑定（P25-P0-2：磁盘字节 == git 提交字节 == manifest 条目三方一致才可执行；
+协调篡改 manifest + 工作区文件无法通过；安全门 if/raise，python -O 不失效）。
 
-用法：python gold_launch.py <logical_name> [--gold-dir DIR] [--stage STAGE] [impl args...]
+用法（经外部 bootstrap，直接执行已禁用）：
+  python -c "$BOOTSTRAP" <logical_name> [--gold-dir DIR] [--stage STAGE] [impl args...]
 目标模块必须提供 _main_impl(gd: Path, argv: list[str])。
 """
 from __future__ import annotations
@@ -580,8 +633,9 @@ pm.freeze(m, {
     "phase9a_manifest_py": (Path("docs/phase9a/retrieval") / "phase9a_manifest.py", "raw_bytes"),
     # P18-P0-1: 信任链依赖 p8_freeze.py（phase9a_manifest 顶部 import 它）同样冻结；加载 helper 前先独立核验并执行它
     "p8_freeze_py": (Path("docs/phase8/marriage-capability") / "p8_freeze.py", "raw_bytes"),
-    # P23-P0-4: 独立可信 launcher 同样冻结（全部 CLI 生产入口的唯一信任门面）
-    "gold_launch_py": (PG / "gold_launch.py", "raw_bytes"),
+    # P23-P0-4/P25-P0-2: 独立可信 launcher 同样冻结（全部 CLI 生产入口的唯一信任门面；
+    # 策略 git_canonical_lf：bootstrap 的 git HEAD 独立锚与条目/磁盘三方同口径比对）
+    "gold_launch_py": (PG / "gold_launch.py", "git_canonical_lf"),
 })
 print("gold_manifest initialized at config_frozen; builder + manifest helper + launcher frozen")
 ```
@@ -1172,6 +1226,7 @@ def test_business_module_poison_ignored(tmp_path, monkeypatch):
     ("docs/phase9a/gold/reconcile_gold.py", "reconcile_gold_py", "sealed", []),
     ("docs/phase9a/gold/gold_hn_sampler.py", "gold_hn_sampler_py", "sealed", ["--proposals", "x.json", "--output", "y.json"]),
     ("docs/phase9a/gold/validate_gold_config.py", "validate_gold_config_py", "config_frozen", []),
+    ("docs/phase9a/gold/finalize_gold.py", "finalize_gold_py", "code_frozen", []),
 ])
 def test_launcher_rejects_tampered_target_before_toplevel_exec(script_rel, logical, stage, extra_argv, tmp_path):
     # P23-P0-4: 篡改目标脚本（顶层植入 marker 写入副作用）→ 独立 launcher 在加载目标前拒绝，
@@ -1189,8 +1244,8 @@ def test_launcher_rejects_tampered_target_before_toplevel_exec(script_rel, logic
     entries = {
         "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
         "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
-        "gold_launch_py": {"path": str(REPO / "docs" / "phase9a" / "gold" / "gold_launch.py"), "strategy": "raw_bytes",
-                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes()).hexdigest()},
+        "gold_launch_py": {"path": str(REPO / "docs" / "phase9a" / "gold" / "gold_launch.py"), "strategy": "git_canonical_lf",
+                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()},
         logical: {"path": str(script), "strategy": "git_canonical_lf", "sha256": hashlib.sha256(real.replace(b"\r\n", b"\n")).hexdigest()},
     }
     (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": stage, "entries": entries}), encoding="utf-8")
@@ -1216,8 +1271,8 @@ def test_launcher_runs_untampered_sampler_mirror(tmp_path):
     entries = {
         "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
         "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
-        "gold_launch_py": {"path": "docs/phase9a/gold/gold_launch.py", "strategy": "raw_bytes",
-                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes()).hexdigest()},
+        "gold_launch_py": {"path": "docs/phase9a/gold/gold_launch.py", "strategy": "git_canonical_lf",
+                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()},
         "gold_hn_sampler_py": {"path": real_rel, "strategy": "git_canonical_lf", "sha256": hashlib.sha256(real_bytes.replace(b"\r\n", b"\n")).hexdigest()},
     }
     (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "code_frozen", "entries": entries}), encoding="utf-8")
@@ -1249,8 +1304,8 @@ def test_launcher_runs_untampered_validator_mirror(tmp_path):
     entries = {
         "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
         "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
-        "gold_launch_py": {"path": "docs/phase9a/gold/gold_launch.py", "strategy": "raw_bytes",
-                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes()).hexdigest()},
+        "gold_launch_py": {"path": "docs/phase9a/gold/gold_launch.py", "strategy": "git_canonical_lf",
+                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()},
         "validate_gold_config_py": {"path": real_rel, "strategy": "git_canonical_lf", "sha256": hashlib.sha256(real_bytes.replace(b"\r\n", b"\n")).hexdigest()},
     }
     (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "config_frozen", "entries": entries}), encoding="utf-8")
@@ -1278,15 +1333,53 @@ def test_bootstrap_rejects_tampered_launcher_toplevel(tmp_path):
     entries = {
         "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
         "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
-        # 条目记原始（未篡改）sha → 篡改后的 launcher 字节被 bootstrap 检出
-        "gold_launch_py": {"path": str(script), "strategy": "raw_bytes", "sha256": hashlib.sha256(real).hexdigest()},
+        # 条目记原始（未篡改）字节的 git_canonical_lf digest（== git HEAD 锚）→ 篡改后的 launcher 磁盘字节被 git 锚检出
+        "gold_launch_py": {"path": str(script), "strategy": "git_canonical_lf",
+                           "sha256": hashlib.sha256((REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()},
     }
     (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "sealed", "entries": entries}), encoding="utf-8")
     proc = subprocess.run([sys.executable, "-c", BOOTSTRAP_CMD, "reconcile_gold_py", "--gold-dir", str(mirror)],
                           capture_output=True, text=True, cwd=str(REPO))
     assert proc.returncode != 0
-    assert "BOOTSTRAP_LAUNCHER_SHA_MISMATCH" in (proc.stdout + proc.stderr)
+    assert "BOOTSTRAP_LAUNCHER_GIT_DRIFT" in (proc.stdout + proc.stderr)
     assert not marker.exists()  # 篡改 launcher 的顶层副作用从未执行
+
+
+def test_bootstrap_empty_command_is_silent_noop():
+    # P25-P0-1: 未初始化 $BOOTSTRAP（空 -c）会 exit 0 静默空跑——锁定该失败模式：
+    # 空命令无任何业务输出；因此每条生产命令的 Expected 必须断言具体业务输出行（命令约定的输出断言纪律）
+    proc = subprocess.run([sys.executable, "-c", ""], capture_output=True, text=True)
+    assert proc.returncode == 0 and proc.stdout == ""  # 静默空跑特征
+    # 对照：真实 BOOTSTRAP_CMD 非空且含 git 独立锚与 if/raise 安全门
+    assert "BOOTSTRAP_LAUNCHER_GIT_DRIFT" in BOOTSTRAP_CMD and "raise SystemExit" in BOOTSTRAP_CMD
+    assert "assert " not in BOOTSTRAP_CMD  # 安全门禁用 assert（python -O 会删除）
+
+
+@pytest.mark.parametrize("optimize", [False, True])
+def test_bootstrap_rejects_coordinated_tamper(optimize, tmp_path):
+    # P25-P0-2: 协调篡改 manifest + launcher（条目 sha == 篡改后字节 digest，旧实现会通过）
+    # → git HEAD 独立锚检出磁盘字节 != 提交字节；且在 python -O 优化模式下同样拒绝（if/raise 不被删除）
+    import subprocess
+    real = (REPO / "docs" / "phase9a" / "gold" / "gold_launch.py").read_bytes()
+    tampered = real + b"\n# coordinated tamper\n"
+    script = tmp_path / "gold_launch.py"
+    script.write_bytes(tampered)
+    mirror = tmp_path / "gold"
+    mirror.mkdir()
+    helper = P9 / "phase9a_manifest.py"
+    dep = P8 / "p8_freeze.py"
+    entries = {
+        "p8_freeze_py": {"path": str(dep), "strategy": "raw_bytes", "sha256": hashlib.sha256(dep.read_bytes()).hexdigest()},
+        "phase9a_manifest_py": {"path": str(helper), "strategy": "raw_bytes", "sha256": hashlib.sha256(helper.read_bytes()).hexdigest()},
+        # 协调一致：条目 sha == 篡改后字节的 LF digest（manifest 与 launcher 同时篡改）
+        "gold_launch_py": {"path": str(script), "strategy": "git_canonical_lf",
+                           "sha256": hashlib.sha256(tampered.replace(b"\r\n", b"\n")).hexdigest()},
+    }
+    (mirror / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": "sealed", "entries": entries}), encoding="utf-8")
+    cmd = [sys.executable] + (["-O"] if optimize else []) + ["-c", BOOTSTRAP_CMD, "reconcile_gold_py", "--gold-dir", str(mirror)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(REPO))
+    assert proc.returncode != 0
+    assert "BOOTSTRAP_LAUNCHER_GIT_DRIFT" in (proc.stdout + proc.stderr)
 
 
 def test_read_corpus_cold_start_integration(monkeypatch, tmp_path):
@@ -4031,7 +4124,7 @@ def verify_and_read_inputs(gd: Path) -> dict[str, bytes]:
         "gold_search_plans", "gold_b_verification_plans",
         "gold_search_results_a", "gold_search_results_bv",
         "gold_b_verification_labels", "gold_b_verification_packet",
-        "B_VERIFICATION_PACKET_RECEIPT", "gold_item_definitions",
+        "B_VERIFICATION_PACKET_RECEIPT", "gold_item_definitions", "upstream_inputs_sha",
     ]
     for r in rounds:
         required.append(f"gold_blind_unblind_map_r{r}")
@@ -4057,24 +4150,36 @@ def _rel_path(p: Path) -> str:
 
 
 def _freeze_resume(journal_dir: Path, manifest_path: Path) -> None:
-    """P24-P0-3: 崩溃恢复/发布阶段（同一实现）——从 journal 字节副本幂等重放：
-    目标 digest 已匹配则跳过；否则 tmp→核验→replace；全部就位后原子追加 manifest（条目已一致则不写），
-    最后删除 journal。journal 副本自身 digest 不符 → FREEZE_JOURNAL_CORRUPT fail-closed。"""
+    """P24-P0-3/P25-P0-5: 崩溃恢复/发布阶段（同一实现）——
+    冲突门前置（任何修改之前）：manifest 既有条目只能缺失或与 journal 三元组完全一致，
+    同名异绑定 fail-closed（FREEZE_RESUME_CONFLICT，manifest 与目标均不修改，append-only 不被 resume 绕过）；
+    journal 副本自身 digest 不符 → FREEZE_JOURNAL_CORRUPT。
+    然后从 journal 字节副本幂等重放：目标 digest 已匹配则跳过；否则 tmp→核验→replace；
+    全部就位后原子追加 manifest（条目已一致则不写），最后删除 journal。"""
     journal = json.loads((journal_dir / "journal.json").read_bytes().decode("utf-8"))
+    manifest = json.loads(manifest_path.read_bytes().decode("utf-8")) if manifest_path.exists() else {"schema_version": "1.0", "stage": None, "entries": {}}
+    # P25-P0-5: 冲突门 + 副本核验（全部在目标/manifest 修改之前）
     for item in journal["items"]:
-        raw = (journal_dir / f"{item['name']}.bytes").read_bytes()
-        if _strategy_digest(raw, item["strategy"]) != item["digest"]:
+        copy_path = journal_dir / f"{item['name']}.bytes"
+        if not copy_path.exists() or _strategy_digest(copy_path.read_bytes(), item["strategy"]) != item["digest"]:
             sys.exit(f"FREEZE_JOURNAL_CORRUPT: {item['name']} (journal copy digest mismatch)")
+        want = {"path": item["manifest_path"], "strategy": item["strategy"], "sha256": item["digest"]}
+        existing = manifest["entries"].get(item["name"])
+        if existing is not None and existing != want:
+            sys.exit(f"FREEZE_RESUME_CONFLICT: {item['name']} existing entry differs from journal (append-only violated)")
+    # 发布目标（幂等）
+    for item in journal["items"]:
         target = Path(item["target"])
         if target.exists() and _strategy_digest(target.read_bytes(), item["strategy"]) == item["digest"]:
             continue  # 已发布（幂等跳过）
+        raw = (journal_dir / f"{item['name']}.bytes").read_bytes()
         tmp = target.with_name(target.name + ".tmp")
         tmp.write_bytes(raw)
         if _strategy_digest(tmp.read_bytes(), item["strategy"]) != item["digest"]:
             tmp.unlink(missing_ok=True)
             sys.exit(f"FREEZE_PREVALIDATED_PUBLISH_FAILED: {item['name']} (published bytes digest mismatch)")
         os.replace(tmp, target)
-    manifest = json.loads(manifest_path.read_bytes().decode("utf-8")) if manifest_path.exists() else {"schema_version": "1.0", "stage": None, "entries": {}}
+    # manifest 追加（幂等：条目已一致则不写）
     changed = False
     for item in journal["items"]:
         want = {"path": item["manifest_path"], "strategy": item["strategy"], "sha256": item["digest"]}
@@ -4099,6 +4204,11 @@ def freeze_prevalidated(manifest_path: Path, items: dict[str, tuple[Path, str, s
     + journal 存在 → 下次调用 resume 从副本幂等收敛，不存在“部分发布且不可恢复”终态。
     items: {logical: (path, strategy, validated_digest, validated_bytes)}。"""
     journal_dir = manifest_path.parent / "freeze_journal.tmp"
+    staging_dir = manifest_path.parent / "freeze_journal.staging"
+    # 阶段0a（P25-P0-4）: 未激活 staging 残留（上次阶段2崩溃）→ 安全丢弃（未激活 = 未生效，不会阻塞恢复）
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir)
+    # 阶段0b: 已激活 journal → resume（幂等收敛上次崩溃现场）
     if journal_dir.exists():
         _freeze_resume(journal_dir, manifest_path)
     manifest = json.loads(manifest_path.read_bytes().decode("utf-8")) if manifest_path.exists() else {"schema_version": "1.0", "stage": None, "entries": {}}
@@ -4114,15 +4224,25 @@ def freeze_prevalidated(manifest_path: Path, items: dict[str, tuple[Path, str, s
             sys.exit(f"FREEZE_PREVALIDATED_CONFLICT: {name} existing entry differs (append-only violated)")
     if sealed:
         return  # 幂等核验通过，不写盘
-    # 阶段2：journal（意图 + bytes 副本）完整落盘
-    journal_dir.mkdir(parents=True)
+    # 阶段2（P25-P0-4）: 先在独立 staging 目录完整写入并核验 journal，再目录级原子 rename 激活——
+    # 副本/journal.json 写入中崩溃只留未激活 staging（下次调用安全丢弃），不会出现“目录存在但 journal.json 缺失”的永久阻塞
+    staging_dir.mkdir(parents=True)
     journal_items = []
     for name, (p, strategy, digest, raw) in items.items():
-        (journal_dir / f"{name}.bytes").write_bytes(raw)
+        (staging_dir / f"{name}.bytes").write_bytes(raw)
         journal_items.append({"name": name, "target": str(p), "manifest_path": _rel_path(p), "strategy": strategy, "digest": digest})
-    jtmp = journal_dir / "journal.json.tmp"
+    jtmp = staging_dir / "journal.json.tmp"
     jtmp.write_bytes(json.dumps({"schema_version": "1.0", "items": journal_items}, ensure_ascii=False, indent=1).encode("utf-8") + b"\n")
-    os.replace(jtmp, journal_dir / "journal.json")
+    os.replace(jtmp, staging_dir / "journal.json")
+    # 激活前核验 staging 完整性（全部副本 digest 匹配才激活）
+    _staged = json.loads((staging_dir / "journal.json").read_bytes().decode("utf-8"))
+    for item in _staged["items"]:
+        copy_path = staging_dir / f"{item['name']}.bytes"
+        if not copy_path.exists() or _strategy_digest(copy_path.read_bytes(), item["strategy"]) != item["digest"]:
+            shutil.rmtree(staging_dir)
+            sys.exit(f"FREEZE_JOURNAL_STAGING_CORRUPT: {item['name']}")
+    # 目录级原子激活（此刻 journal_dir 必不存在：阶段0 已清理）
+    os.rename(staging_dir, journal_dir)
     # 阶段3+4：发布目标 + 追加 manifest + 清 journal（与崩溃恢复同一实现，幂等）
     _freeze_resume(journal_dir, manifest_path)
 
@@ -4755,6 +4875,81 @@ class TestGoldFinalizerAndGuard:
         assert len([k for k in m["entries"] if k.startswith("gold_")]) == 4
         assert not (pg / "freeze_journal.tmp").exists()
 
+    def test_freeze_journal_staging_crash_recovers(self, tmp_path, monkeypatch):
+        # P25-P0-4: 首个 journal 副本写入中崩溃 → 只留未激活 staging；下次调用安全丢弃并重跑收敛（不永久阻塞）
+        gv, pg, defs_ids = self._make_freeze_fixture(tmp_path)
+        real_wb = Path.write_bytes
+        calls = {"n": 0}
+
+        def flaky_wb(self, data):
+            if self.parent.name == "freeze_journal.staging" and self.name.endswith(".bytes"):
+                calls["n"] += 1
+                if calls["n"] == 1:
+                    raise OSError("crash during first journal copy write")
+            return real_wb(self, data)
+
+        monkeypatch.setattr(Path, "write_bytes", flaky_wb)
+        with pytest.raises(OSError):
+            gv.freeze_validated_snapshot(pg, defs_ids)
+        monkeypatch.undo()
+        assert (pg / "freeze_journal.staging").exists()  # 未激活残留
+        assert not (pg / "freeze_journal.tmp").exists()  # 从未激活
+        assert not (pg / "gold_manifest.json").exists()
+        # 重跑：staging 被安全丢弃，事务完整收敛
+        gv.freeze_validated_snapshot(pg, defs_ids)
+        m = json.loads((pg / "gold_manifest.json").read_bytes().decode("utf-8"))
+        assert "gold_proposals_snapshot" in m["entries"]
+        assert not (pg / "freeze_journal.staging").exists() and not (pg / "freeze_journal.tmp").exists()
+
+    def test_freeze_journal_activation_crash_recovers(self, tmp_path, monkeypatch):
+        # P25-P0-4: journal.json 写入中断（staging 内 replace 崩溃）→ 未激活 staging 丢弃重跑收敛
+        import os as os_mod
+        gv, pg, defs_ids = self._make_freeze_fixture(tmp_path)
+        real_replace = os_mod.replace
+
+        def flaky(src, dst):
+            if Path(dst).parent.name == "freeze_journal.staging":
+                raise OSError("crash writing journal.json")
+            return real_replace(src, dst)
+
+        monkeypatch.setattr(os_mod, "replace", flaky)
+        with pytest.raises(OSError):
+            gv.freeze_validated_snapshot(pg, defs_ids)
+        monkeypatch.undo()
+        assert (pg / "freeze_journal.staging").exists()
+        assert not (pg / "freeze_journal.tmp").exists()
+        gv.freeze_validated_snapshot(pg, defs_ids)
+        assert "gold_proposals_snapshot" in json.loads((pg / "gold_manifest.json").read_bytes().decode("utf-8"))["entries"]
+        assert not (pg / "freeze_journal.staging").exists()
+
+    def test_freeze_resume_rejects_conflicting_manifest_entry(self, tmp_path, monkeypatch):
+        # P25-P0-5: journal 留存期间 manifest 被写入同名异绑定条目 → resume 冲突门 fail-closed，
+        # manifest 与目标均不被修改（append-only 不被 resume 绕过）
+        import os as os_mod
+        gv, pg, defs_ids = self._make_freeze_fixture(tmp_path)
+        real_replace = os_mod.replace
+        calls = {"n": 0}
+
+        def flaky(src, dst):
+            calls["n"] += 1
+            if calls["n"] == 6:  # journal 激活后、manifest 提交前崩溃 → journal 留存
+                raise OSError("crash before manifest commit")
+            return real_replace(src, dst)
+
+        monkeypatch.setattr(os_mod, "replace", flaky)
+        with pytest.raises(OSError):
+            gv.freeze_validated_snapshot(pg, defs_ids)
+        monkeypatch.undo()
+        assert (pg / "freeze_journal.tmp" / "journal.json").exists()
+        # 事故/攻击：manifest 被写入同名但不同绑定的条目
+        (pg / "gold_manifest.json").write_text(json.dumps({"schema_version": "1.0", "stage": None, "entries": {
+            "gold_proposals_snapshot": {"path": "docs/phase9a/gold/gold_proposals_snapshot.json", "strategy": "json_canonical", "sha256": "0" * 64},
+        }}), encoding="utf-8")
+        before = (pg / "gold_manifest.json").read_bytes()
+        with pytest.raises(SystemExit, match="FREEZE_RESUME_CONFLICT"):
+            gv.freeze_validated_snapshot(pg, defs_ids)
+        assert (pg / "gold_manifest.json").read_bytes() == before  # resume 未覆盖冲突条目
+
     def test_derive_sampled_but_unlabeled_fails(self):
         fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
         proposals = {"i1": {"positives": [{"canonical_key": "p1", "evidence_quote": "e", "trace_step_refs": ["s1@p1"]}], "hard_negatives": [{"canonical_key": "h1"}]}}
@@ -5039,7 +5234,8 @@ def _verify_dynamic_inputs_frozen(gd: Path, manifest: dict, rounds: list[int]) -
     # P0-4: retriever_py 与 p8_corpus_db 必须无条件冻结
     # P18-P0-3: gold_item_definitions（四方 item 集合对账的冻结基准）必须无条件冻结，缺失/漂移直接失败
     # P18-P0-1: 信任链依赖 p8_freeze_py 同样必检
-    required.extend(["retriever_py", "p8_corpus_db", "gold_item_definitions", "p8_freeze_py"])
+    # P25-P0-6: upstream_inputs_sha 入必检清单并入 validated（classic 预期身份从已验证字节解析）
+    required.extend(["retriever_py", "p8_corpus_db", "gold_item_definitions", "p8_freeze_py", "upstream_inputs_sha"])
     # P21-P0-1: 可选输入（C 裁决/合并日志）条目存在则同样单次读取+核验入 validated
     validated: dict[str, bytes] = {}
     entries = manifest.get("entries", {})
@@ -5082,11 +5278,12 @@ def _recheck_inputs_on_disk(gd: Path, manifest: dict, validated: dict[str, bytes
                     "reconcile_gold_py", "gold_blind_packet_builder_py", "gold_hn_sampler_py",
                     "phase9a_manifest_py", "p8_freeze_py"):
         _check(logical)
-    # classic freeze：upstream 记录的 raw-byte 身份 vs 当前磁盘（不在 manifest，单独重算）
-    up_entry = entries["upstream_inputs_sha"]
-    up_path = Path(up_entry["path"])
-    up_path = up_path.resolve() if up_path.is_absolute() else (REPO / up_path).resolve()
-    up = json.loads(up_path.read_bytes().decode("utf-8"))
+    # P25-P0-6: classic 预期 SHA 从 validated["upstream_inputs_sha"]（预检已核验字节）解析——
+    # 不再二次打开 upstream 文件（两次读取间替换可让预期身份来自未冻结字节的 TOCTOU 闭合）；
+    # upstream 磁盘字节由上方 _check 重核对，classic 当前字节单独重算比对
+    if "upstream_inputs_sha" not in validated:
+        sys.exit("INPUT_DRIFT_BEFORE_SEAL: upstream_inputs_sha (not in validated set)")
+    up = json.loads(validated["upstream_inputs_sha"].decode("utf-8"))
     classic = P8 / "classic_texts_freeze.json"
     if not classic.exists() or hashlib.sha256(classic.read_bytes()).hexdigest() != up.get("classic_texts_freeze_sha256"):
         sys.exit("CLASSIC_DRIFT_BEFORE_SEAL: classic_texts_freeze.json")
@@ -5472,11 +5669,16 @@ def main(gold_dir: Path | None = None) -> None:
     print(f"finalize_gold: acquisition_verdict={verdict}, manifest sealed, GOLD_RECEIPT published")
 
 
+def _main_impl(gd: Path, argv: list[str]) -> None:
+    """P25-P0-3: CLI 业务入口——由外部 bootstrap → launcher 从已验证字节模块调用（gd 显式传入）；
+    发布/seal/receipt 的最终执行者同样不得绕过信任门面直接执行。"""
+    main(gold_dir=gd)
+
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--gold-dir", type=Path, default=PG)
-    args = parser.parse_args()
-    main(args.gold_dir)
+    # P25-P0-3: 直接执行已禁用——生产入口统一走外部 bootstrap：
+    # python -c "$BOOTSTRAP" finalize_gold_py --gold-dir docs/phase9a/gold
+    sys.exit("DIRECT_EXECUTION_DISABLED: use bootstrap finalize_gold_py --gold-dir DIR")
 ```
 
 guard_data_artifacts.py 修改（在现有 hook 中新增，自验 receipt→manifest 绑定 + guard config 条目 SHA）：
@@ -6898,10 +7100,11 @@ class TestGoldSealed:
 Run: `.venv/Scripts/python.exe -m pytest tests/test_phase9a_gold.py::TestGoldSealed -q`
 Expected: FAIL。
 
-- [ ] **Step 3: 运行 finalize_gold.py（双终态发布）**
+- [ ] **Step 3: 运行 finalize（双终态发布；P25-P0-3：经外部 bootstrap → launcher → 冻结字节模块）**
 
-Run: `.venv/Scripts/python.exe docs/phase9a/gold/finalize_gold.py`
+Run: `.venv/Scripts/python.exe -c "$BOOTSTRAP" finalize_gold_py --gold-dir docs/phase9a/gold`（$BOOTSTRAP 见命令约定）
 Expected: `finalize_gold: acquisition_verdict=GOLD_READY|GOLD_BLOCKED_ACQUISITION, manifest sealed, GOLD_RECEIPT published`。
+（输出断言纪律：exit 0 但无该行 = bootstrap 未生效，视为失败；finalize_gold.py 直接执行已禁用。）
 
 - [ ] **Step 4: reconcile_gold exit 0 → 测试转绿 → Commit**
 
@@ -7285,6 +7488,31 @@ class TestGoldDualTerminalMirror:
             fin.main(gold_dir=mirror)
         assert not (mirror / "GOLD_RECEIPT.json").exists()
 
+    def test_seal_recheck_upstream_second_read_window(self, tmp_path, monkeypatch):
+        # P25-P0-6: classic 预期身份取自 validated 字节——预检首读 upstream 后换盘（篡改 classic 记录），
+        # recheck 的磁盘重核对检出漂移 → INPUT_DRIFT_BEFORE_SEAL（预期身份不被未冻结字节替换，旧二次读取会被绕过）
+        self._patch_retriever(monkeypatch)
+        fin = _load_module("finalize_gold", "docs/phase9a/gold/finalize_gold.py")
+        mirror = self._build_mirror(tmp_path, "ready")
+        target = (mirror / "upstream_inputs_sha.json").resolve()
+        real_read = Path.read_bytes
+        state = {"swapped": False}
+
+        def racing_read(self):
+            data = real_read(self)
+            if Path(self).resolve() == target and not state["swapped"]:
+                state["swapped"] = True
+                evil = json.loads(data.decode("utf-8"))
+                evil["classic_texts_freeze_sha256"] = "f" * 64  # 若预期身份取自二次读取，将指向不存在的 classic 身份
+                target.write_text(json.dumps(evil, ensure_ascii=False), encoding="utf-8")
+            return data
+
+        monkeypatch.setattr(Path, "read_bytes", racing_read)
+        with pytest.raises(SystemExit, match="INPUT_DRIFT_BEFORE_SEAL"):
+            fin.main(gold_dir=mirror)
+        assert state["swapped"]
+        assert not (mirror / "GOLD_RECEIPT.json").exists()
+
     def test_receipt_rejects_gold_v1_drift_after_seal(self, tmp_path, monkeypatch):
         # P24-P0-5: seal 后、receipt 发布前篡改 gold_v1 → 不得为漂移输出签发完成标记
         self._patch_retriever(monkeypatch)
@@ -7469,7 +7697,7 @@ git commit -m "test(phase9a-gold): dual-terminal mirror E2E + recovery chain tes
 
 ---
 
-## 任务总览（v9 结构）
+## 任务总览（v25 结构）
 
 | Task | 内容 | 阶段 |
 |---|---|---|
