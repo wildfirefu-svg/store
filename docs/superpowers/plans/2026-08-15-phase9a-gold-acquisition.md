@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v31）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v32）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -81,12 +81,11 @@ manifest 条目 SHA，git_canonical_lf 口径）——协调篡改 manifest + �
 
 ---
 
-## v31 revision notes
+## v32 revision notes
 
-本次 v31 局部修订针对计划 v30 审计（第 30 轮）的 1 个执行级 P0 与 1 处非阻断措辞（spec v1.8 继续 PASS，commit `ad97083`）：
+本次 v32 局部修订针对计划 v31 复审（第 31 轮）的 1 项非阻断加固建议（spec v1.8 继续 PASS，commit `ad97083`）：
 
-- **P0-1** 复用搜索行只绑定候选与摘要、未绑定 `item_id`/`candidate_count`：v30 的 `validate_reusable_bv_rows` 核验了 `step_id`、`step_binding_sha256` 与候选集，但「保持正确候选与计划摘要、只把 `item_id` 改成 `WRONG_ITEM`（或把 `candidate_count` 改成 999）」的残留仍被接受（已复现）；随后 BV packet 直接消费该行 `item_id`，会把正确条文绑定到错误知识项并进入事务冻结。修复：新增 `canonical_exec_row(step, keys)` 作为 `execute_step` 写盘与复用校验的**唯一规范行构造**，`validate_reusable_bv_rows` 以「冻结 step + `recompute_candidates` 重算候选」重建规范执行行后**逐字段比较** `step_id` / `step_binding_sha256` / `item_id` / `ordered_candidate_keys` / `candidate_count`，任一不符即在 packet 发布与事务冻结之前 fail-closed（行内 `candidate_keys_sha256` 由前置自洽门 `BV_RESULTS_ROW_INTEGRITY_BROKEN` 覆盖，不设独立分支）。新增负向测试 `test_reuse_gate_binds_item_and_count`（只改 item / 只改 count / 只改 sha），并扩展 `test_producer_rejects_forged_bv_result_rows`（两类篡改残留端到端断言 BV 与 r1 产物均不发布）。
-- **措辞（非阻断）** `step_binding` 注释与 schema 说明原本称该摘要可证明「结果确实由这份计划 + 这份语料产生」，实为**计划身份**摘要（现场文件修改者可一并重算）。已改为「不构成真实执行证据；执行证据来自 `recompute_candidates` 重算」。
+- **中优** `validate_reusable_bv_rows` 中 `recomputed.get(sid, [])` 把「缺少重算证据」当成「真实零候选」：现场空候选行配合 `recomputed={}` 会被互相印证而放行（已复现）。当前 Task 11 为全部 expected steps 生成该映射，故不阻断现有调用链，但缺证据即等于失去独立证据。修复：缺 key 改为明确拒绝（`BV_RESULTS_RECOMPUTE_MISSING`），并以 `recomputed[sid]` 直取；`test_reuse_gate_binds_item_and_count` 补两个负向/正向断言——「空候选行 + 空 recomputed」被拒，「真实零候选 + 明确零重算证据」仍可复用。
 
 ---
 
@@ -2135,6 +2134,8 @@ git commit -m "feat(phase9a-gold): read-access wrapper frozen"
 > **P30-P0-3：摘要绑定不足以证明真实执行。** 行内 `candidate_keys_sha256` 与 `step_binding_sha256` 都能被现场文件的修改者一并重算，故二者只作自洽性门槛；**复用的独立证据**是 `recompute_candidates(step)`（冻结检索器 + 冻结语料重算的候选集），须与现场行 `ordered_candidate_keys` 逐项相等。
 >
 > **P31-P0-1：复用校验必须重建规范执行行后逐字段比较。** 只比候选集与绑定摘要仍会放过「候选与摘要都正确、但 `item_id`/`candidate_count` 被改」的行——该行的 `item_id` 会被 BV packet 直接消费，把正确条文绑到错误知识项。故 `validate_reusable_bv_rows` 以冻结 step + 重算候选重建规范执行行（`canonical_exec_row`，与 `execute_step` 写盘共用同一构造），再逐字段比较 `step_id` / `step_binding_sha256` / `item_id` / `ordered_candidate_keys` / `candidate_count`，任一不符即在 packet 发布与事务冻结之前 fail-closed（行内 `candidate_keys_sha256` 由前置自洽门核验）。
+>
+> **P32-中优：缺重算证据 ≠ 真实零候选。** `recomputed` 缺该 step 的 key 时不得用空列表兜底（否则「空候选行 + 空重算证据」会互相印证而放行）——缺证据即 `BV_RESULTS_RECOMPUTE_MISSING` fail-closed。
 
 **失败状态（生产入口）：**
 - `STEP_ALREADY_EXECUTED`：同一 step_id 已存在
@@ -2146,6 +2147,7 @@ git commit -m "feat(phase9a-gold): read-access wrapper frozen"
 - `BV_RESULTS_DUPLICATE_STEP`：现场行与期望步骤中存在重复 step_id
 - `BV_RESULTS_ROW_INTEGRITY_BROKEN`：行的 `candidate_keys_sha256` 与 `ordered_candidate_keys` 不自洽（伪造/截断/只改摘要）
 - `BV_RESULTS_UNEXPECTED_STEP`：现场存在计划外的 step_id
+- `BV_RESULTS_RECOMPUTE_MISSING`（P32-中优）：`recomputed` 缺该 step 的独立重算证据（不得当作零候选）
 - `BV_RESULTS_STEP_ID_MISMATCH`（P31-P0-1）：行的 `step_id` 与冻结 step 不符（执行行契约兜底）
 - `BV_RESULTS_BINDING_DRIFT`：同 step_id 但 `step_binding_sha256` 与当前冻结计划不符
 - `BV_RESULTS_ITEM_MISMATCH`（P31-P0-1）：行的 `item_id` 与冻结 step 不符（防止正确条文绑到错误知识项）
@@ -2268,6 +2270,11 @@ class TestGoldSearchExec:
         # 只改 sha（与行内候选不自洽）由前置自洽门拦截
         with pytest.raises(SystemExit, match="BV_RESULTS_ROW_INTEGRITY_BROKEN"):
             se.validate_reusable_bv_rows([dict(genuine, candidate_keys_sha256="f" * 64)], [step], recomputed)
+        # P32-中优: 缺重算证据不得当成零候选——空候选行 + 空 recomputed 必须被拒，而
+        # 「真实零候选 + 明确零重算证据」仍可复用
+        with pytest.raises(SystemExit, match="BV_RESULTS_RECOMPUTE_MISSING"):
+            se.validate_reusable_bv_rows([se.canonical_exec_row(step, [])], [step], {})
+        assert set(se.validate_reusable_bv_rows([se.canonical_exec_row(step, [])], [step], {"bind_s1": []})) == {"bind_s1"}
 ```
 
 - [ ] **Step 2: 运行确认失败**
@@ -2376,10 +2383,11 @@ _BV_ROW_FIELD_CODES = (
 
 
 def validate_reusable_bv_rows(prior_rows: list[dict], expected_steps: list[dict], recomputed: dict[str, list[str]]) -> dict[str, dict]:
-    """P29-P0-4/P30-P0-3/P31-P0-1: 现场残留搜索结果的可复用性校验（纯函数，fail-closed）。
+    """P29-P0-4/P30-P0-3/P31-P0-1/P32-中优: 现场残留搜索结果的可复用性校验（纯函数，fail-closed）。
 
     只有同时满足下列条件的既有记录才可复用：行内候选摘要自洽、step 集合精确等于本次计划
-    （拒绝重复与额外步骤）、且**现场行与「冻结 step + 重算候选」重建的规范执行行逐字段相等**
+    （拒绝重复与额外步骤）、`recomputed` 含该 step 的重算证据（缺证据即拒绝，不得当成零候选）、
+    且**现场行与「冻结 step + 重算候选」重建的规范执行行逐字段相等**
     （step_id / step_binding_sha256 / item_id / ordered_candidate_keys / candidate_count；
     行内 candidate_keys_sha256 由前置的自洽门核验）。
     行内摘要与绑定摘要可被现场文件修改者同步重算，故仅靠它们不足以证明真实执行；
@@ -2404,7 +2412,10 @@ def validate_reusable_bv_rows(prior_rows: list[dict], expected_steps: list[dict]
         row = by_step.get(sid)
         if row is None:
             continue
-        want = canonical_exec_row(step, recomputed.get(sid, []))
+        # P32-中优: 缺重算证据 ≠ 真实零候选——`recomputed` 缺 key 时不得把空列表当成独立证据放行
+        if sid not in recomputed:
+            sys.exit(f"BV_RESULTS_RECOMPUTE_MISSING: {sid}")
+        want = canonical_exec_row(step, recomputed[sid])
         for field, code in _BV_ROW_FIELD_CODES:
             if row.get(field) != want[field]:
                 sys.exit(f"{code}: {sid} ({field})")
@@ -6719,7 +6730,7 @@ git commit -m "feat(phase9a-gold): A acquisition snapshots frozen"
 4. 任一事中断 → 该事务 manifest 未追加、journal 留存，重跑幂等 resume 收敛；
    样本已由事务 A 落定则不会被回滚，恢复后顺序仍满足「样本先于 r1」
 5. **P29-P0-3**：无 no-positive item 时 BV 搜索零执行、`gold_search_results_bv.jsonl` 不产生——空结果显式表示为 `b""` 并纳入事务 B 冻结（不得无条件 `read_bytes` 抛错）
-6. **P29-P0-4/P30-P0-3/P31-P0-1**：崩溃重跑复用现场 `gold_search_results_bv.jsonl` 前必须经 `se.validate_reusable_bv_rows`——行内摘要自洽 + 步骤集合精确 + **现场行与「冻结 step + `se.recompute_candidates` 重算候选」重建的规范执行行（`se.canonical_exec_row`）逐字段相等**（`step_id`/`step_binding_sha256`/`item_id`/`ordered_candidate_keys`/`candidate_count`；行内 `candidate_keys_sha256` 由自洽门核验）；行内/绑定摘要都能被现场文件修改者同步重算，不足以自证真实执行，而只比候选集会让改过的 `item_id` 把正确条文绑到错误知识项；拒绝重复/额外/绑定漂移/item 不符/候选不符/计数不符行
+6. **P29-P0-4/P30-P0-3/P31-P0-1/P32-中优**：崩溃重跑复用现场 `gold_search_results_bv.jsonl` 前必须经 `se.validate_reusable_bv_rows`——行内摘要自洽 + 步骤集合精确 + **`recomputed` 含该 step 的重算证据**（缺证据即 `BV_RESULTS_RECOMPUTE_MISSING`，不得把缺 key 当成零候选）+ **现场行与「冻结 step + `se.recompute_candidates` 重算候选」重建的规范执行行（`se.canonical_exec_row`）逐字段相等**（`step_id`/`step_binding_sha256`/`item_id`/`ordered_candidate_keys`/`candidate_count`；行内 `candidate_keys_sha256` 由自洽门核验）；行内/绑定摘要都能被现场文件修改者同步重算，不足以自证真实执行，而只比候选集会让改过的 `item_id` 把正确条文绑到错误知识项；拒绝重复/额外/缺重算证据/绑定漂移/item 不符/候选不符/计数不符行
 7. **P30-P0-2**：现场结果**单次读取**——解析、复核、复用判定与 `_stage()` 全部由同一份字节派生（旧实现校验 `final_rows` 后再 `read_bytes()` 入事务，两次读取之间换盘会让 packet 与冻结搜索证据来自不同结果）；空集以 `b""` 入事务
 
 **生产脚本——持久化 producer `gold_build_packets.py`（P27-P0-3：取代未落盘 inline 脚本；完整生产版）：**
