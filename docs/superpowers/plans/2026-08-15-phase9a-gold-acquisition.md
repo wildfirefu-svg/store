@@ -1,4 +1,4 @@
-# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v29）
+# Phase 9A-Gold item-centered 人工 Gold 采集 Implementation Plan（v30）
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -81,16 +81,13 @@ manifest 条目 SHA，git_canonical_lf 口径）——协调篡改 manifest + �
 
 ---
 
-## v29 revision notes
+## v30 revision notes
 
-本次 v29 局部修订针对计划 v28 审计（第 28 轮）的 5 个执行级 P0 与 1 个中优（spec v1.8 继续 PASS，commit `ad97083`）。全部为执行级修订，不触发 spec 变更（P0-5 依据的 spec §11.3 L324「HN 抽查样本先于 r1 构造冻结」只是被执行层纠正，规约本身不改）：
+本次 v30 局部修订针对计划 v29 审计（第 29 轮）的 3 个执行级 P0（spec v1.8 继续 PASS，commit `ad97083`）。全部为执行级修订，不触发 spec 变更：
 
-- **P0-1** r1 解盲类型校验的绑定源缺失：v28 的 `build_label_receipt` 未返回 `types_sha256`，而 `unblind` 侧强制比对该字段 → 任何合法单条 label 行都会必然触发 `TYPES_SHA_MISMATCH`（已用计划自带函数串联复现）。修复：packet receipt 已验证的类型摘要回绑定进 label receipt（`build_label_receipt_from_bytes` 从已验证 packet receipt 取 `types_sha256`），新增 publisher → unblind 完整正向链测试 `test_publisher_to_unblind_positive_chain`。
-- **P0-2** 常规 B labels 仍未单读：v28 只把返回值从 `Path` 改成 `bytes`——publisher 内部先调用路径版校验器、再重开 labels 取 payload、发布后又重读以构造 receipt，Task 12 finalize 亦重读 receipt/unblind map。修复：labels / packet / packet receipt / 类型 sidecar **各恰好读取一次**，校验、receipt 派生、解盲全部消费同一份字节（纯字节入口 `build_label_receipt_from_bytes` / `build_unblind_map`），最后单事务发布；调用方不再事后重读。
-- **P0-3** 无 no-positive item 时 Task 11 抛 `FileNotFoundError`：搜索循环不执行 → `gold_search_results_bv.jsonl` 根本不产生，而代码无条件 `read_bytes()`。修复：空结果显式表示为 `b""` 并纳入事务 B（`bv_results_file.read_bytes() if bv_results_file.exists() else b""`）；新增生产者正向测试 `test_task11_empty_bv_results_frozen_as_empty_bytes`（全部 anchored / BV 空集）。
-- **P0-4** 崩溃恢复路径把未校验的现场搜索结果冻成正式证据：v28 仅按 `step_id` 复用现场 JSONL，且 dict 构造静默吞掉重复 step——既未证明结果来自冻结参数，也未证明来自冻结语料或真实执行，随后还把整个现场文件冻结。修复：以 `step_binding_sha256`（step 身份 + entrypoint/args/top_n + `corpus_snapshot_sha256` 规范化派生）绑定计划参数与语料身份，`validate_reusable_bv_rows` 拒绝重复（`BV_RESULTS_DUPLICATE_STEP`）/额外（`BV_RESULTS_UNEXPECTED_STEP`）/绑定漂移（`BV_RESULTS_BINDING_DRIFT`）/行内摘要不自洽（`BV_RESULTS_ROW_INTEGRITY_BROKEN`）的行；追加后单次读取复核（`BV_RESULTS_ROW_SET_MISMATCH`），冻结的即复核过的字节。新增 `test_producer_rejects_forged_bv_result_rows`（植入「同 step_id、候选被伪造」残留确认无法入档）。
-- **P0-5** HN 抽查样本冻结顺序违反 APPROVED spec：v28 只把样本放进内存事务集，随后才构造 r1 packet，直到最后一次事务才一起冻结——spec §11.3 L324 明确要求样本先于 r1 构造冻结。修复：拆两个 journal 事务——**事务 A** 单独发布 `gold_hn_qc_sample_list`（发布后经 `_read_validated` 重读取得冻结字节），**事务 B** 再基于该冻结字节构造并发布 packet / 类型 sidecar / r1 receipt / BV packet / BV receipt / BV 结果（共 6 项）。新增中断恢复测试 `test_task11_producer_crash_between_transactions_then_resume`，证明崩溃点落于两事务之间（样本在档、B 缺失、journal 保留）、重跑收敛且样本 SHA 不变。
-- **中优** `load_c_adjudication()` 校验不足：v28 只查重复 pair 与四态枚举，「完整 schema 校验后冻结」的表述过强。修复：共用加载器补齐 **目标字段齐全**（`C_ADJUDICATION_TARGET_INVALID`）、**rationale 非空**（`C_ADJUDICATION_RATIONALE_EMPTY`）、**裁决目标必须属于待裁决集合**（`C_ADJUDICATION_NOT_PENDING`）三道门；待裁决集合由纯函数 `pending_c_adjudication_keys(unblind_maps)` 按 `derive_final_items` 的 `last_derived` 覆盖语义派生（仅「B 判 disagreement 的 `positive_proposal`」入集）。三处调用点（`validate_dir` / `finalize_gold._load_inputs` / `gold_blind_round.py` `c-freeze`）统一注入 `pending_keys`；测试补 `test_pending_c_adjudication_keys_from_unblind_maps` 并扩展 `test_load_c_adjudication_rejects_conflicts_and_bad_labels`。
+- **P0-1** receipt 绑定的字节与实际发布/解盲消费的字节可能不是同一份：v29 在 publisher 里从人工文件的原始 `labels_raw` 派生 receipt（内部对 JSON 键排序构造 `payload_raw`），而发布、返回与下游解盲消费的是未排序的 `labels_raw`——人工书写时键序或空白只要与规范化形式不同，就必然触发 `LABEL_SHA_MISMATCH`（已用计划自带函数串联复现）。修复：读取 labels **后立即**形成规范化 JSONL 字节（逐行 `json.dumps(..., sort_keys=True)`），schema 校验、receipt 派生、发布、返回值与解盲全部消费这一份字节，从根上消除「receipt 绑定字节 ≠ 消费字节」这一整类缺陷。新增正向测试 `test_b_label_publish_canonicalizes_noncanonical_labels`（键序/空白非规范化的合法 labels 仍全链一致）。
+- **P0-2** BV 搜索结果在校验之后仍被二次读盘：v29 先 `read_bytes()` 解析并复核 `final_rows`，到事务构造处又 `read_bytes()` 一次；两次读取之间目标文件被替换，会使 packet 与最终冻结的搜索证据来自不同结果。修复：单次读取派生 `final_raw`，解析、复核与 `_stage()` 入事务共用这一份内存字节（空集显式为 `b""`），不再二次读盘。新增换字节测试 `test_task11_bv_results_single_read_then_frozen`（断言首次写入后被替换的字节无法进入 manifest，且入档 SHA 等于冻结字节的 `jsonl_canonical` 摘要）。
+- **P0-3** 恢复行的自洽摘要无法证明真实执行：v29 的 `validate_reusable_bv_rows` 只比对候选清单与行内摘要、以及计划摘要——两者都能被现场文件编辑者重算，因此「伪造候选 + 同步重算双摘要」且完全自洽的行仍被接受（已复现）。修复：复用现场搜索结果前，以「冻结检索器 + 冻结语料」重算该步骤候选并逐项比对（`recompute_candidates`，与 `execute_step` 共用唯一搜索实现 `_run_search`，故重算结果与真实执行同源），不一致即 `BV_RESULTS_CANDIDATE_MISMATCH`；「独立重算证据」与「每步终态只记录一次」分离。新增负向测试 `test_reuse_gate_requires_recomputed_evidence`（伪造候选与摘要同步篡改仍被拒），并扩展 `test_producer_rejects_forged_bv_result_rows`。
 
 ---
 
@@ -2135,6 +2132,8 @@ git commit -m "feat(phase9a-gold): read-access wrapper frozen"
 ```
 
 > `step_binding_sha256`（P29-P0-4）：由冻结计划参数（step 身份 + entrypoint/args/top_n）与该 step 冻结的 `corpus_snapshot_sha256` 规范化派生。崩溃重跑复用现场结果前，Task 11 必须用 `validate_reusable_bv_rows` 按此摘要核验；任何"同 step_id 但参数/语料被改写"的残留都会被拒。
+>
+> **P30-P0-3：摘要绑定不足以证明真实执行。** 行内 `candidate_keys_sha256` 与 `step_binding_sha256` 都能被现场文件的修改者一并重算，故二者只作自洽性门槛；**复用的独立证据**是 `recompute_candidates(step)`（冻结检索器 + 冻结语料重算的候选集），须与现场行 `ordered_candidate_keys` 逐项相等。
 
 **失败状态（生产入口）：**
 - `STEP_ALREADY_EXECUTED`：同一 step_id 已存在
@@ -2147,6 +2146,7 @@ git commit -m "feat(phase9a-gold): read-access wrapper frozen"
 - `BV_RESULTS_ROW_INTEGRITY_BROKEN`：行的 `candidate_keys_sha256` 与 `ordered_candidate_keys` 不自洽（伪造/截断）
 - `BV_RESULTS_UNEXPECTED_STEP`：现场存在计划外的 step_id
 - `BV_RESULTS_BINDING_DRIFT`：同 step_id 但 `step_binding_sha256` 与当前冻结计划不符
+- `BV_RESULTS_CANDIDATE_MISMATCH`（P30-P0-3）：候选集与 `recompute_candidates` 重算结果不相等（候选及其摘要被同步篡改）
 
 **纯函数算法：**
 1. 阶段门（同 Task 3 `_stage_gate`，内联拷贝）
@@ -2156,6 +2156,8 @@ git commit -m "feat(phase9a-gold): read-access wrapper frozen"
 5. 按字典序排序，再去重
 6. 计算 `sha256(json.dumps(keys, ensure_ascii=False, separators=(",", ":")).encode() + b"\n")`
 7. **原子追加：读取已有全部内容 + 新行 → 写 tmp → replace（历史行不丢）**
+
+> 复用路径（P30-P0-3）：`recompute_candidates` 与 `execute_step` 共用 `_run_search`，故重算结果必然等于真实执行结果；只有与现场行逐项相等才复用。
 
 **生产入口：** `gold_search_exec.py --plan-file PATH --results-file PATH --step-id ID`
 
@@ -2220,6 +2222,29 @@ class TestGoldSearchExec:
         import retriever
         expected = sorted({h["canonical_key"] for h in retriever.pool_candidates({"entrypoint": "search_gejue", "args": step["args"]}, strategies=("s1",), depth=10)})
         assert row["ordered_candidate_keys"] == expected
+
+    def test_reuse_gate_requires_recomputed_evidence(self, tmp_path):
+        # P30-P0-3: 候选与其行内摘要被**同步篡改**（现场文件修改者能重算行内摘要与绑定摘要）→ 仍必须因与
+        # 冻结检索器 + 冻结语料的重算结果不符而被拒；只有与重算逐项相等的行才可复用
+        se = _load_module("gold_search_exec", "docs/phase9a/gold/gold_search_exec.py")
+        step = {"step_id": "reuse_s1", "item_id": "reuse#i1", "entrypoint": "search_gejue",
+                "args": {"query": "a", "category": "婚姻"}, "query_terms": ["a"], "filters": {},
+                "corpus_snapshot_sha256": "*"}
+        eps = {"search_gejue": lambda s: ["kb:real:1", "kb:real:1", "kb:real:2"]}
+        # 重算证据与 execute_step 共用 _run_search，故等于真实执行结果（排序去重）
+        assert se.recompute_candidates(step, entrypoints=eps, corpus_sha_override="*") == ["kb:real:1", "kb:real:2"]
+        recomputed = {"reuse_s1": ["kb:real:1", "kb:real:2"]}
+        # 伪造行：同 step_id、绑定摘要正确（按真实 step 重算）、行内摘要自洽（按伪造候选重算）——摘要层面完全自洽
+        invented = ["invented:document"]
+        forged = {"step_id": "reuse_s1", "item_id": "reuse#i1", "ordered_candidate_keys": invented,
+                  "candidate_keys_sha256": se._canonical_sha(invented), "candidate_count": 1,
+                  "step_binding_sha256": se.step_binding(step)}
+        with pytest.raises(SystemExit, match="BV_RESULTS_CANDIDATE_MISMATCH"):
+            se.validate_reusable_bv_rows([forged], [step], recomputed)
+        # 与重算逐项相等的真实行可复用
+        genuine = dict(forged, ordered_candidate_keys=["kb:real:1", "kb:real:2"], candidate_count=2,
+                       candidate_keys_sha256=se._canonical_sha(["kb:real:1", "kb:real:2"]))
+        assert set(se.validate_reusable_bv_rows([genuine], [step], recomputed)) == {"reuse_s1"}
 ```
 
 - [ ] **Step 2: 运行确认失败**
@@ -2278,11 +2303,34 @@ def step_binding(step: dict) -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
-def validate_reusable_bv_rows(prior_rows: list[dict], expected_steps: list[dict]) -> dict[str, dict]:
-    """P29-P0-4: 现场残留搜索结果的可复用性校验（纯函数，fail-closed）。
+def _run_search(step: dict, entrypoints: dict | None = None) -> list[str]:
+    """entrypoint 解析 + 规范化候选集（execute 与复用重算共用的唯一搜索实现）。"""
+    eps = entrypoints or {"search_gejue": _search_gejue}
+    fn = eps.get(step["entrypoint"])
+    if fn is None:
+        sys.exit(f"UNKNOWN_ENTRYPOINT: {step['entrypoint']}")
+    return sorted(set(fn(step)))
 
-    只有同时满足下列条件的既有记录才可复用：行内候选摘要自洽（拒绝被替换候选的伪造行）、
-    step 集合精确等于本次计划（拒绝重复与额外步骤）、绑定摘要与冻结计划步骤一致（拒绝绑定漂移）。
+
+def recompute_candidates(step: dict, entrypoints: dict | None = None, corpus_sha_override: str | None = None) -> list[str]:
+    """P30-P0-3: 独立执行证据——复用现场搜索结果前，用冻结检索器 + 冻结语料重算该步骤候选。
+
+    现场文件的行内候选摘要与 step 绑定摘要**都能被现场文件的修改者一并重算**，因此不能证明
+    「候选确实来自冻结检索器与冻结语料」；唯一独立证据是本函数的重算结果，复用前逐项比对。"""
+    _stage_gate(["gold_search_exec_py"])
+    actual_corpus_sha = corpus_sha_override if corpus_sha_override is not None else hashlib.sha256((P8 / "kb_snapshot.db").read_bytes()).hexdigest()
+    if step["corpus_snapshot_sha256"] != actual_corpus_sha:
+        sys.exit(f"CORPUS_SHA_MISMATCH: {step['step_id']}")
+    return _run_search(step, entrypoints)
+
+
+def validate_reusable_bv_rows(prior_rows: list[dict], expected_steps: list[dict], recomputed: dict[str, list[str]]) -> dict[str, dict]:
+    """P29-P0-4/P30-P0-3: 现场残留搜索结果的可复用性校验（纯函数，fail-closed）。
+
+    只有同时满足下列条件的既有记录才可复用：行内候选摘要自洽、step 集合精确等于本次计划
+    （拒绝重复与额外步骤）、绑定摘要与冻结计划步骤一致（拒绝绑定漂移）、且——
+    **候选集与 `recomputed`（冻结检索器 + 冻结语料重算的独立证据）逐项相等**。
+    行内摘要与绑定摘要可被现场文件修改者同步重算，故仅靠它们不足以证明真实执行；
     任何违规直接退出——绝不把未经校验的现场结果静默折叠进正式证据。"""
     by_step: dict[str, dict] = {}
     for row in prior_rows:
@@ -2302,8 +2350,12 @@ def validate_reusable_bv_rows(prior_rows: list[dict], expected_steps: list[dict]
         sys.exit(f"BV_RESULTS_UNEXPECTED_STEP: {extra[:5]}")
     for sid, step in expected.items():
         row = by_step.get(sid)
-        if row is not None and row.get("step_binding_sha256") != step_binding(step):
+        if row is None:
+            continue
+        if row.get("step_binding_sha256") != step_binding(step):
             sys.exit(f"BV_RESULTS_BINDING_DRIFT: {sid}")
+        if row.get("ordered_candidate_keys") != recomputed.get(sid):
+            sys.exit(f"BV_RESULTS_CANDIDATE_MISMATCH: {sid}")
     return by_step
 
 
@@ -2394,12 +2446,7 @@ def execute_step(step: dict, results_file: Path, entrypoints: dict | None = None
         sys.exit(f"CORPUS_SHA_MISMATCH: {step['step_id']}")
     if step["step_id"] in _existing_step_ids(results_file):
         sys.exit(f"STEP_ALREADY_EXECUTED: {step['step_id']}")
-    eps = entrypoints or {"search_gejue": _search_gejue}
-    fn = eps.get(step["entrypoint"])
-    if fn is None:
-        sys.exit(f"UNKNOWN_ENTRYPOINT: {step['entrypoint']}")
-    raw_keys = fn(step)
-    keys = sorted(set(raw_keys))
+    keys = _run_search(step, entrypoints)
     row = {
         "step_id": step["step_id"],
         "item_id": step["item_id"],
@@ -6626,7 +6673,8 @@ git commit -m "feat(phase9a-gold): A acquisition snapshots frozen"
 4. 任一事中断 → 该事务 manifest 未追加、journal 留存，重跑幂等 resume 收敛；
    样本已由事务 A 落定则不会被回滚，恢复后顺序仍满足「样本先于 r1」
 5. **P29-P0-3**：无 no-positive item 时 BV 搜索零执行、`gold_search_results_bv.jsonl` 不产生——空结果显式表示为 `b""` 并纳入事务 B 冻结（不得无条件 `read_bytes` 抛错）
-6. **P29-P0-4**：崩溃重跑复用现场 `gold_search_results_bv.jsonl` 前必须经 `se.validate_reusable_bv_rows`（行内摘要自洽 + 步骤集合精确 + 计划参数/语料绑定），拒绝重复/额外/绑定漂移/伪造行；追加后再单次读取复核，冻结的就是复核过的字节
+6. **P29-P0-4/P30-P0-3**：崩溃重跑复用现场 `gold_search_results_bv.jsonl` 前必须经 `se.validate_reusable_bv_rows`——行内摘要自洽 + 步骤集合精确 + 计划参数/语料绑定，且候选集与 `se.recompute_candidates`（冻结检索器 + 冻结语料重算）**逐项相等**（行内/绑定摘要都能被现场文件修改者同步重算，不足以自证真实执行）；拒绝重复/额外/绑定漂移/候选不符行
+7. **P30-P0-2**：现场结果**单次读取**——解析、复核、复用判定与 `_stage()` 全部由同一份字节派生（旧实现校验 `final_rows` 后再 `read_bytes()` 入事务，两次读取之间换盘会让 packet 与冻结搜索证据来自不同结果）；空集以 `b""` 入事务
 
 **生产脚本——持久化 producer `gold_build_packets.py`（P27-P0-3：取代未落盘 inline 脚本；完整生产版）：**
 
@@ -6727,6 +6775,10 @@ def _main_impl(gd: Path, argv: list[str]) -> None:
     P29-P0-5: 按 spec §11.3「HN 抽查样本先于 r1 构造冻结」拆成两个事务——事务 A 单独发布
     样本，事务 B 发布 r1/BV 产物；r1 构造只消费事务 A 落定后回读的冻结样本字节。两个事务
     之间的中断（A 已落定、B 未完成）由重跑幂等收敛，且恢复后顺序仍满足「样本先于 r1」。
+
+    P30-P0-2/P0-3: 现场 BV 搜索结果**单次读取**（解析、复核、复用判定与 `_stage()` 共用该份
+    字节派生出的最终行），复用前以 `se.recompute_candidates`（冻结检索器 + 冻结语料）逐项复核
+    ——行内/绑定摘要可被现场文件修改者同步重算，不足以自证真实执行。
     """
     manifest = json.loads((gd / "gold_manifest.json").read_bytes().decode("utf-8"))
     entries = manifest.get("entries", {})
@@ -6810,20 +6862,25 @@ def _main_impl(gd: Path, argv: list[str]) -> None:
     # P29-P0-4: 期望步骤集合由冻结 bv_plans 展开（前序循环内逐个 next() 改为一次性展开，复用/执行共用同一集合）
     expected_steps = [step for item_id in no_positive_items
                       for step in next(p for p in bv_plans if p["item_id"] == item_id)["steps"]]
-    # P29-P0-4: 现场残留先按「行自洽 + 步骤集合精确 + 计划参数/语料绑定」核验，通过才允许复用；
-    # 未验证的残留（伪造候选、额外/重复步骤、绑定漂移）一律 fail-closed，绝不静默冻进正式证据
-    prior_rows = [json.loads(l) for l in bv_results_file.read_text(encoding="utf-8").splitlines() if l.strip()] if bv_results_file.exists() else []
-    prior_by_step = se.validate_reusable_bv_rows(prior_rows, expected_steps)
-    executed: dict[str, dict] = {}
+    # P30-P0-3: 复用的**独立证据**——用冻结检索器 + 冻结语料重算每个期望步骤候选。现场行的行内摘要与
+    # 绑定摘要都能被现场文件修改者一并重算，不能自证真实执行；未通过逐项比对的残留一律 fail-closed
+    recomputed = {step["step_id"]: se.recompute_candidates(step) for step in expected_steps}
+    # P30-P0-2: 现场结果**单次读取**——解析、复核、复用判定与入事务（_stage）全部由这一份字节派生。
+    # 旧实现「读一次校验 final_rows → 再 read_bytes 入事务」，两次读取之间换盘会让 packet 与冻结证据来自不同结果
+    existing_raw = bv_results_file.read_bytes() if bv_results_file.exists() else b""
+    prior_rows = [json.loads(l) for l in existing_raw.decode("utf-8").splitlines() if l.strip()]
+    prior_by_step = se.validate_reusable_bv_rows(prior_rows, expected_steps, recomputed)
+    rows_by_step: dict[str, dict] = dict(prior_by_step)
     for step in expected_steps:
         # P28-P0-2: 已执行步骤复用既有行（execute_step 对重复 step_id 硬退出，复用使崩溃重跑可收敛）
-        prior = prior_by_step.get(step["step_id"])
-        executed[step["step_id"]] = prior if prior is not None else se.execute_step(step, bv_results_file)
-    # P29-P0-4: 追加后单次读取并再次核验——冻结的字节 == 被校验的字节，且步骤集合恰好等于计划（无缺无余）
-    final_rows = [json.loads(l) for l in bv_results_file.read_text(encoding="utf-8").splitlines() if l.strip()] if bv_results_file.exists() else []
-    final_by_step = se.validate_reusable_bv_rows(final_rows, expected_steps)
-    if set(final_by_step) != set(executed) or len(final_rows) != len(expected_steps):
+        if step["step_id"] not in rows_by_step:
+            rows_by_step[step["step_id"]] = se.execute_step(step, bv_results_file)
+    # 最终行由已校验行 + 本次执行行在内存成形；复核后冻结的字节即此处成形的字节（无第二次读取）
+    final_rows = [rows_by_step[step["step_id"]] for step in expected_steps]
+    final_by_step = se.validate_reusable_bv_rows(final_rows, expected_steps, recomputed)
+    if len(final_by_step) != len(expected_steps):
         sys.exit("BV_RESULTS_ROW_SET_MISMATCH")
+    final_raw = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in final_rows).encode("utf-8")
     verification_results = [final_by_step[step["step_id"]] for step in expected_steps]
     # verification packet 仅含 candidate text，不含 A 结论；publisher 角色 + 独立日志
     # P0-2: packet 必须包含 step_id，供下游 labels/receipt 三元组对账
@@ -6845,7 +6902,8 @@ def _main_impl(gd: Path, argv: list[str]) -> None:
     # （P28-中优1: gold_access_log_publisher 不在此冻结——r2/r3 追加后由 Task 12 c-freeze 冻结）
     # P29-P0-3: 无 no-positive item（全部 anchored）时搜索循环不执行、文件不存在 → 空结果显式表示为 b""，
     # 仍纳入事务发布（冻结零字节），消除无条件 read_bytes 触发的 FileNotFoundError
-    _stage(items, "gold_search_results_bv", bv_results_file.read_bytes() if bv_results_file.exists() else b"")
+    # P30-P0-2: 入事务的就是上面复核过的 final_raw（单次读取派生），不再二次 read_bytes
+    _stage(items, "gold_search_results_bv", final_raw)
 
     # 4. 单一 journal 事务 B：原子发布 r1 + BV 产物 + 追加 manifest（崩溃 → manifest 无新条目，重跑幂等 resume）
     #    P29-P0-5: 样本已由事务 A 先冻结——本事务崩溃不会回滚样本，重跑 resume 后顺序天然仍是「样本先于 r1」
@@ -7027,9 +7085,57 @@ class TestGoldPackets:
         assert bv.exists() and bv.read_bytes() == b""
         assert m["entries"]["gold_search_results_bv"]["sha256"] == hashlib.sha256(b"").hexdigest()
 
+    def test_task11_bv_results_single_read_then_frozen(self, tmp_path, monkeypatch):
+        # P30-P0-2: 冻结的搜索结果必须与构造 BV packet 的行来自**同一份**已校验字节。旧实现在「读一次
+        # 校验 final_rows + 构造 packet」之后仍会 read_bytes 入事务——该次读取若已被换盘，packet 与冻结证据
+        # 将来自不同结果。这里让「结果文件首次写入之后的任何读取」返回被替换字节：替换物绝不能进入 manifest。
+        import os
+        _load_module("gold_launch", "docs/phase9a/gold/gold_launch.py")
+        producer = _load_module("gold_build_packets", "docs/phase9a/gold/gold_build_packets.py")
+        mirror = tmp_path / "gold"
+        mirror.mkdir()
+        self._mirror_manifest(producer, mirror)
+        bv_path = mirror / "gold_search_results_bv.jsonl"
+        tampered = (json.dumps({"step_id": "swapped", "item_id": "swapped", "ordered_candidate_keys": ["kb:SWAP:1"],
+                                "candidate_keys_sha256": "0" * 64, "candidate_count": 1,
+                                "step_binding_sha256": "0" * 64}, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+        state = {"written": False}
+        real_read_bytes, real_replace = Path.read_bytes, os.replace
+
+        def marking_replace(src, dst):
+            if Path(dst) == bv_path:
+                state["written"] = True
+            return real_replace(src, dst)
+
+        def swapping_read_bytes(self):
+            if Path(self) == bv_path and state["written"]:
+                return tampered
+            return real_read_bytes(self)
+
+        monkeypatch.setattr(os, "replace", marking_replace)
+        monkeypatch.setattr(Path, "read_bytes", swapping_read_bytes)
+        producer._main_impl(mirror, [])
+        monkeypatch.undo()
+        frozen = bv_path.read_bytes()
+        assert frozen and tampered != frozen          # 换盘字节未落盘
+        assert b"SWAP" not in frozen
+        m = _load_json(mirror / "gold_manifest.json")
+        assert m["entries"]["gold_search_results_bv"]["sha256"] == producer._strategy_digest(frozen, "jsonl_canonical")
+        assert m["entries"]["gold_search_results_bv"]["sha256"] != producer._strategy_digest(tampered, "jsonl_canonical")
+        # 同源性：冻结 BV packet 的候选必须全部出现在冻结结果文件对应 step 的候选集中
+        # （packet 由被校验行构造；结果文件被冻结的字节即同一批行——换盘字节两者都对不上）
+        res_by_step = {json.loads(l)["step_id"]: json.loads(l)["ordered_candidate_keys"]
+                       for l in frozen.decode("utf-8").splitlines() if l.strip()}
+        assert res_by_step
+        for l in (mirror / "gold_b_verification_packet.jsonl").read_text(encoding="utf-8").splitlines():
+            if l.strip():
+                prow = json.loads(l)
+                assert prow["canonical_key"] in res_by_step[prow["step_id"]]
+        assert all(v != ["kb:SWAP:1"] for v in res_by_step.values())
+
     def test_producer_rejects_forged_bv_result_rows(self, tmp_path, monkeypatch):
-        # P29-P0-4: 崩溃重跑不得把未验证的现场搜索结果冻成正式证据。植入「相同 step_id、候选被伪造」的
-        # 残留（行内摘要自洽以绕过自洽门），必须因绑定漂移被拒，且不得进入 manifest/正式产物。
+        # P29-P0-4/P30-P0-3: 崩溃重跑不得把未验证的现场搜索结果冻成正式证据。植入「相同 step_id、候选被伪造」
+        # 的残留（含候选与其行内摘要**同步篡改**、绑定摘要重算正确的版本），必须被拒且不得进入 manifest/正式产物。
         _load_module("gold_launch", "docs/phase9a/gold/gold_launch.py")
         producer = _load_module("gold_build_packets", "docs/phase9a/gold/gold_build_packets.py")
         se = _load_module("gold_search_exec", "docs/phase9a/gold/gold_search_exec.py")
@@ -7048,15 +7154,22 @@ class TestGoldPackets:
             "step_binding_sha256": se.step_binding({**step, "args": {"query": "HACKED"}}),
         }
         assert forged["step_binding_sha256"] != se.step_binding(step)
-        # 纯函数门：四类残留各自被独立拒绝
+        # P30-P0-3: 全自洽伪造行（绑定摘要按真实 step 重算、行内摘要按伪造候选重算）——摘要层面无破绽，
+        # 只能靠与冻结检索器 + 冻结语料的重算证据区分。此处用真实 step 的重算结果作为证据。
+        recomputed = {step["step_id"]: se.recompute_candidates(step)}
+        sync_tampered = dict(forged, step_binding_sha256=se.step_binding(step))
+        assert sync_tampered["candidate_keys_sha256"] == se._canonical_sha(sync_tampered["ordered_candidate_keys"])
+        with pytest.raises(SystemExit, match="BV_RESULTS_CANDIDATE_MISMATCH"):
+            se.validate_reusable_bv_rows([sync_tampered], [step], recomputed)
+        # 纯函数门：残留各自被独立拒绝（recomputed 为冻结检索器 + 冻结语料的重算证据）
         with pytest.raises(SystemExit, match="BV_RESULTS_BINDING_DRIFT"):
-            se.validate_reusable_bv_rows([forged], [step])
+            se.validate_reusable_bv_rows([forged], [step], recomputed)
         with pytest.raises(SystemExit, match="BV_RESULTS_DUPLICATE_STEP"):
-            se.validate_reusable_bv_rows([forged, dict(forged)], [step])
+            se.validate_reusable_bv_rows([forged, dict(forged)], [step], recomputed)
         with pytest.raises(SystemExit, match="BV_RESULTS_UNEXPECTED_STEP"):
-            se.validate_reusable_bv_rows([forged], [])
+            se.validate_reusable_bv_rows([forged], [], recomputed)
         with pytest.raises(SystemExit, match="BV_RESULTS_ROW_INTEGRITY_BROKEN"):
-            se.validate_reusable_bv_rows([dict(forged, candidate_keys_sha256="f" * 64)], [step])
+            se.validate_reusable_bv_rows([dict(forged, candidate_keys_sha256="f" * 64)], [step], recomputed)
         # 端到端：producer 命中该残留 → fail-closed，r1/BV 产物一律不发布（残留不得入档）
         real_read_validated = producer._read_validated
 
@@ -7347,7 +7460,9 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
     P29-P0-1/P0-2: labels / packet / packet receipt /（可选）类型 sidecar 各恰好读取一次；
     校验（`builder.build_label_receipt_from_bytes`）、receipt 派生与解盲全部消费这几份字节；
     label receipt 绑定已验证 packet receipt 的 `types_sha256`（缺失则 `LABEL_RECEIPT_TYPES_UNBOUND`）。
-    返回本次校验/发布/冻结所用的字节映射 `{"labels", "packet", "types", "receipt"}`——
+    P30-P0-1: labels 读取后**先**规范化为 canonical JSONL 字节，receipt 绑定、发布与返回的都是这份
+    字节——旧实现 receipt 绑定人工文件原始字节而解盲消费 canonical 字节，合法标签只要键序/空白不同即
+    `LABEL_SHA_MISMATCH`。返回本次校验/发布/冻结所用的字节映射 `{"labels", "packet", "types", "receipt"}`——
     调用方据此单事务冻结 + 解盲，不再事后重读任何输入。"""
     # P14-P0-4/P20-P0-2: freeze-before-use 门后可信加载 builder——执行的 builder 就是门校验的已核验字节
     _freeze_gate()
@@ -7366,17 +7481,19 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
     types_raw = types_path.read_bytes() if types_path is not None else None
     if types_raw is not None and hashlib.sha256(types_raw).hexdigest() != packet_receipt.get("types_sha256"):
         sys.exit(f"LABEL_RECEIPT_TYPES_MISMATCH: r{round_num}")
-    # 3) schema/coverage 校验 + receipt 派生（同一份字节；P29-P0-1 类型摘要绑定在此闭合）
-    label_receipt = builder.build_label_receipt_from_bytes(labels_raw, packet_raw, packet_receipt, round_num)
-    # 4) canonical payload（逐行 sort_keys JSONL）——由已读取字节派生
+    # 3) P30-P0-1: 读取后立即形成 canonical JSONL 字节（逐行 sort_keys）——schema 校验、receipt 派生、
+    #    发布、返回与解盲全部消费这份 canonical 字节。人工文件的键序/空白不得造成
+    #    「receipt 绑定的字节 != 解盲消费的字节」（旧实现 receipt 绑定 labels_raw、返回 payload_raw → LABEL_SHA_MISMATCH）
     rows = [json.loads(l) for l in labels_raw.decode("utf-8").splitlines() if l.strip()]
-    payload_raw = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows).encode("utf-8")
+    labels_canonical = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows).encode("utf-8")
+    # 4) schema/coverage 校验 + receipt 派生（同一份 canonical 字节；P29-P0-1 类型摘要绑定在此闭合）
+    label_receipt = builder.build_label_receipt_from_bytes(labels_canonical, packet_raw, packet_receipt, round_num)
     target = pg_labels_path if pg_labels_path is not None else labels_path
     # P13-P0-5 a) receipt 已存在 → 幂等返回，禁止覆盖
     if receipt_path.exists():
         if not target.exists():
             sys.exit("B_LABEL_RECOVERY_INCONSISTENT: receipt exists but PG labels missing")
-        if target.read_bytes() != payload_raw:
+        if target.read_bytes() != labels_canonical:
             sys.exit(f"B_LABELS_BYTE_DRIFT: {target}")
         existing = json.loads(receipt_path.read_bytes().decode("utf-8"))
         if existing != label_receipt:
@@ -7384,16 +7501,16 @@ def verify_and_publish_b_label_receipt(labels_path: Path, labels_template_path: 
     else:
         # P13-P0-5 b/c) PG labels 已存在但无 receipt（crash 窗口）：字节一致才补发，否则 fail-closed
         if target.exists():
-            if target.read_bytes() != payload_raw:
+            if target.read_bytes() != labels_canonical:
                 sys.exit(f"B_LABELS_BYTE_DRIFT: {target}")
         else:
-            _atomic_write_text(target, payload_raw.decode("utf-8"))
+            _atomic_write_text(target, labels_canonical.decode("utf-8"))
             # P14-M-1: crash 窗口回调（仅测试注入）：此刻 labels 已 replace、receipt 未发布
             if _after_labels_published_hook is not None:
                 _after_labels_published_hook(target, receipt_path)
         # 5) receipt 最后原子发布（receipt 存在 ⇔ 发布链全部成功或已受控恢复）
         _atomic_write_json(receipt_path, label_receipt)
-    return {"labels": payload_raw, "packet": packet_raw, "types": types_raw, "receipt": _json_bytes(label_receipt)}
+    return {"labels": labels_canonical, "packet": packet_raw, "types": types_raw, "receipt": _json_bytes(label_receipt)}
 
 
 def verify_and_publish_bv_label_receipt(bv_labels_path: Path, bv_packet_path: Path, bv_packet_receipt_path: Path,
@@ -7665,6 +7782,42 @@ class TestGoldBlindReview:
         um = mapper.build_unblind_map(1, res["packet"], res["labels"], res["types"], lr)
         assert um["map"]["b1"]["derived"] == "rejected"
         assert um["types_sha256"] == lr["types_sha256"]
+
+    def test_b_label_publish_canonicalizes_noncanonical_labels(self, tmp_path):
+        # P30-P0-1: 人工 labels 键序/空白非 canonical 时，receipt 绑定、发布、返回与解盲必须消费同一份
+        # canonical 字节——旧实现 receipt 绑定原始字节而解盲消费 canonical 字节，合法标签也 LABEL_SHA_MISMATCH
+        bpub = _load_module("b_workspace_publisher", "docs/phase9a/gold/b_workspace_publisher.py")
+        mapper = _load_module("gold_unblind_mapper", "docs/phase9a/gold/gold_unblind_mapper.py")
+        packet = tmp_path / "gold_blind_review_packet_r1.jsonl"
+        packet.write_text(json.dumps({"blind_id": "b1", "item_id": "i1", "canonical_key": "k1", "document_text": "t"}) + "\n", encoding="utf-8")
+        packet_raw = packet.read_bytes()
+        packet_sha = hashlib.sha256(packet_raw).hexdigest()
+        types = tmp_path / "gold_blind_packet_types_r1.json"
+        types.write_text(json.dumps({"round": 1, "packet_sha256": packet_sha,
+                                     "types": {"b1": {"proposal_type": "hard_negative", "source_positive_ref": None,
+                                                      "reused": None, "round": 1}}}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        types_raw = types.read_bytes()
+        packet_receipt = tmp_path / "BLIND_PACKET_RECEIPT_r1.json"
+        packet_receipt.write_text(json.dumps({"packet_sha256": packet_sha, "packet_lines": 1, "candidate_keys_sha256": "",
+                                              "types_sha256": hashlib.sha256(types_raw).hexdigest(), "round": 1},
+                                             ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        template = tmp_path / "gold_b_label_template.jsonl"
+        template.write_text("", encoding="utf-8")
+        # 合法标签，但键序非 canonical 且含多余空白（人工文件常态）
+        labels = tmp_path / "gold_b_labels_r1.jsonl"
+        labels.write_text('  {"note": "n",  "label": "relevant",   "blind_id": "b1"}  \n', encoding="utf-8")
+        pg_labels = tmp_path / "pg_gold_b_labels_r1.jsonl"
+        receipt_out = tmp_path / "B_LABEL_RECEIPT_r1.json"
+        res = bpub.verify_and_publish_b_label_receipt(labels, template, packet, packet_receipt, 1, receipt_out, None,
+                                                     pg_labels_path=pg_labels, types_path=types)
+        lr = json.loads(res["receipt"].decode("utf-8"))
+        canonical = (json.dumps({"blind_id": "b1", "label": "relevant", "note": "n"}, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
+        # receipt 绑定 / 返回 / 落盘三者是同一份 canonical 字节
+        assert lr["label_sha256"] == hashlib.sha256(canonical).hexdigest()
+        assert res["labels"] == canonical == pg_labels.read_bytes()
+        # 解盲消费返回字节 → 不再 LABEL_SHA_MISMATCH
+        um = mapper.build_unblind_map(1, res["packet"], res["labels"], res["types"], lr)
+        assert um["map"]["b1"]["derived"] == "rejected"
 
     def test_b_publisher_freeze_gate_rejects_builder_drift(self, tmp_path, monkeypatch):
         # P14-P0-4: builder 冻结后漂移 → B labels 尚未发布即拒绝（门先于 builder 导入执行，不依赖 workspace fixture）
