@@ -115,7 +115,7 @@ Run:
 ```powershell
 .venv/Scripts/python.exe docs/phase9a/retrieval/reconcile9a.py
 .venv/Scripts/python.exe docs/phase9a/r1/reconcile_r1.py
-.venv/Scripts/python.exe docs/phase8/marriage-capability/reconcile8.py
+.venv/Scripts/python.exe docs/phase8/marriage-capability/p8_reconcile.py
 Test-Path docs/phase9a/retrieval/item_query_map.json
 Test-Path docs/phase8/marriage-capability/required_knowledge.jsonl
 Test-Path docs/phase8/marriage-capability/knowledge_audit.jsonl
