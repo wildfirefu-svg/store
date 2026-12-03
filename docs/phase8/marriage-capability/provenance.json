@@ -88,7 +88,7 @@
    },
    {
     "path": "docs/phase8/marriage-capability/computability_probe.json",
-    "sha256": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "sha256": "0f7e22ac5ea81421afe8b345964ce8cfba42e49b90d744fdb6745feab1245693",
     "strategy": "json_canonical"
    },
    {
@@ -98,7 +98,7 @@
    },
    {
     "path": "docs/phase8/marriage-capability/kb_equivalence.json",
-    "sha256": "0203cc742e6b93d4a47b4cbf7333bf6a6405f624bfeb08388e27d344aa4ebf09",
+    "sha256": "ff7e548f1b17d88713edc00f5e4c63e1e3a1802ce8cca1fab05f7042afbbbd97",
     "strategy": "json_canonical"
    },
    {
@@ -142,12 +142,12 @@
   "raw_bytes": [
    {
     "path": "docs/phase8/marriage-capability/kb_snapshot.db",
-    "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "sha256": "8b013245b6092261d8d9163bcbc0b9d571bdd0c6bc5d2253e6e5a3e9a9de7985",
     "strategy": "raw_bytes"
    },
    {
     "path": "knowledge-base/bazi_kb.db",
-    "sha256": "115bace4efa66fd82455dc4e8c79610d7f6c751585e47769583caaf1ab7fb83e",
+    "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
     "strategy": "raw_bytes"
    }
   ]
