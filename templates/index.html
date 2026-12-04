@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>玄机子 · 八字命理分析</title>
     <link rel="stylesheet" href="/static/css/fonts.css?v=20260618a">
-    <link rel="stylesheet" href="/static/css/base.css?v=20260615d">
+    <link rel="stylesheet" href="/static/css/base.css?v=20261023b">
     <link rel="stylesheet" href="/static/css/charts.css?v=20260615a">
 </head>
 <body>
@@ -30,7 +30,8 @@
         <div class="chat-header">
             <span class="chat-title">玄机子</span>
             <span class="chat-subtitle" id="current-mingzhu-label"></span>
-            <a href="/static/clients.html" style="margin-left:auto;color:var(--text-secondary);font-size:13px;text-decoration:none">客户管理</a>
+            <a href="#" id="data-tools-link" style="margin-left:auto;color:var(--text-secondary);font-size:13px;text-decoration:none">数据备份</a>
+            <a href="/static/clients.html" style="margin-left:12px;color:var(--text-secondary);font-size:13px;text-decoration:none">客户管理</a>
             <a href="/static/card.html" style="margin-left:12px;color:var(--text-secondary);font-size:13px;text-decoration:none">命理卡片</a>
         </div>
         <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="对话消息">
@@ -122,8 +123,10 @@
             <span class="report-tab active" data-tab="overview" role="tab" aria-selected="true">总览</span>
             <span class="report-correct-count hidden" id="correct-count"></span>
         </div>
+        <span class="report-version-badge hidden" id="report-version-badge"></span>
         <div class="report-status done" id="report-status"></div>
         <button class="report-pdf-btn hidden" id="report-pdf-btn" title="下载PDF报告">📥 PDF</button>
+        <button class="report-pdf-btn hidden" id="report-version-btn" title="查看历史版本">🕘 版本</button>
         <button class="report-pdf-btn" id="visualization-btn" title="查看可视化">📊 图表</button>
         <button class="report-pdf-btn" id="share-card-btn" title="生成分享卡片">🧧 卡片</button>
         <div class="report-content" id="report-content">
@@ -161,6 +164,30 @@
         </div>
     </div>
 
+    <!-- 报告版本弹窗 -->
+    <div class="modal hidden" id="archive-version-modal" role="dialog" aria-modal="true" aria-labelledby="archive-version-title">
+        <div class="modal-content">
+            <h3 id="archive-version-title">报告版本</h3>
+            <div id="chart-version-list"></div>
+            <div id="archive-version-list"></div>
+            <div id="archive-revision-list"></div>
+            <button id="archive-version-close">关闭</button>
+        </div>
+    </div>
+
+    <!-- 数据备份与导出弹窗 -->
+    <div class="modal hidden" id="data-tools-modal" role="dialog" aria-modal="true" aria-labelledby="data-tools-title">
+        <div class="modal-content">
+            <h3 id="data-tools-title">数据备份与导出</h3>
+            <button class="data-tool-btn" id="data-backup-btn">备份数据库（下载 .db）</button>
+            <button class="data-tool-btn" id="data-restore-btn">从备份恢复…</button>
+            <input type="file" id="data-restore-file" accept=".db,.sqlite,.bak" style="display:none">
+            <button class="data-tool-btn" id="data-export-btn">导出当前命主（JSON）</button>
+            <p id="data-tools-msg" class="report-placeholder" style="margin-top:10px"></p>
+            <button id="data-tools-close">关闭</button>
+        </div>
+    </div>
+
     <!-- Mobile bottom nav -->
     <nav class="mobile-nav" id="mobile-nav">
         <button class="mnav-btn active" data-panel="chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> 对话</button>
@@ -170,6 +197,6 @@
     </nav>
 </div>
 <script src="/static/vendor/echarts.min.js?v=5"></script>
-<script type="module" src="/static/app.js?v=20260615e"></script>
+<script type="module" src="/static/app.js?v=20261027"></script>
 </body>
 </html>

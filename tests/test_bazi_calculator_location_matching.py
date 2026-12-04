@@ -2,7 +2,7 @@ import bazi_calculator as bc
 
 
 def test_malaysia_chinese_location_matches_kuala_lumpur():
-    hour, minute, delta, method = bc.calculate_true_solar_time(8, 12, "马来西亚", 1)
+    hour, minute, delta, method, _day_offset = bc.calculate_true_solar_time(8, 12, "马来西亚", 1)
 
     assert (hour, minute) == (6, 50)
     assert delta == -81

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from bazi_features import extract
+from benchmark.runners.option_parsing import resolve_options
 from case_index import CaseIndex
 
 MAX_TOTAL_CHARS = 8000
@@ -122,11 +123,18 @@ def _format_option_evidence_block(option_evidence: dict[str, list[dict[str, Any]
         "2. 再逐项判断每个选项的证据支持强度：强支持 / 弱支持 / 无证据 / 弱反驳 / 强反驳",
         "3. 最后结合独立分析与证据参考，选出最可能的答案",
     ]
-    labels = ["A", "B", "C", "D"]
-    for i, label in enumerate(labels):
-        option_text = str(options[i]) if i < len(options or []) else label
-        lines.append(f"{label}. {option_text}")
-        items = option_evidence.get(label) or []
+    # r193 §4.2 I3：渲染标签（位置 A–D）与检索身份（选项原文标签）必须分开映射。
+    # 证据按身份绑定到承载该正文的位置，避免标签/位置混用与「A. A 升迁」双前缀。
+    resolved = resolve_options(options, strict=False)
+    for i, label in enumerate(["A", "B", "C", "D"]):
+        if i < len(resolved.parsed):
+            identity = resolved.identities[i]
+            body = resolved.parsed[i].body or "（空选项）"
+            items = option_evidence.get(identity) or []
+        else:
+            body = "（缺项）"
+            items = []
+        lines.append(f"{label}. {body}")
         if not items:
             lines.append("  - 暂无强证据")
         else:

@@ -5,6 +5,7 @@
 """
 import copy
 import json
+import sys
 from pathlib import Path
 
 import bazi_calculator as bc
@@ -22,8 +23,19 @@ SNAPSHOT_CASES = [
 
 
 def freeze_lunar_backend(monkeypatch):
-    """强制内置农历后端，快照跨机器不漂移（lunar_calendar.py:46 导入时探测 iztro）。"""
-    monkeypatch.setattr(lunar_calendar, '_IZTRO_PYTHON', None)
+    """钉定生产 iztro 后端（R1 退役后唯一后端），并实测断言版本与可用性。
+
+    R1（2026-10-23 裁定 1.1）：不得只硬编码元数据假称已钉定——
+    这里实际检查 iztro-py==0.3.5 与探针可用，失败即测试报错。
+    """
+    import importlib.metadata
+
+    monkeypatch.setattr(lunar_calendar, '_IZTRO_PYTHON', sys.executable)
+    pinned = '0.3.5'
+    actual = importlib.metadata.version('iztro-py')
+    assert actual == pinned, f'iztro-py 钉定 {pinned}，实际 {actual}'
+    assert lunar_calendar._call_iztro('s2l', 2000, 1, 1) is not None, \
+        'iztro 后端探针不可用（R1 后无回退，快照测试要求生产后端可用）'
 
 
 def strip_volatile(chart):
@@ -54,8 +66,10 @@ def compute_ziwei(case):
 
 
 def save_snapshot(path, data):
+    import importlib.metadata
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {'_meta': {'lunar_backend': 'builtin',
+    payload = {'_meta': {'lunar_backend': f'iztro_py=={importlib.metadata.version("iztro-py")}',
                          'generator': 'tests/fixtures/bazi_calculator_snapshots/regenerate.py'},
                'data': data}
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True), encoding='utf-8')

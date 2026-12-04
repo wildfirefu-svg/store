@@ -13,6 +13,11 @@ def rrf_fuse(
 
     得分 = sum(1 / (k + rank))，rank 从 1 开始。
     返回统一排序后的列表，返回的 dict 是输入中首次出现项的浅拷贝。
+
+    合同（r181 §2.3）：融合结果把融合分显式写在 `_rrf_score`、融合位次写在
+    `fusion_rank`；**不改写输入项的 `_score`**（那是各源自身的相似度分）。
+    调用方若按 `_score` 排序，融合位次会被上游分数覆盖——需要融合语义时必须
+    按 `_rrf_score` 排序，不得继续沿用 `_score`。
     """
     if not rankings:
         return []
@@ -35,7 +40,13 @@ def rrf_fuse(
         scores.keys(),
         key=lambda iid: (-scores[iid], first_rank[iid], iid),
     )
-    return [first_seen[iid] for iid in ranked_ids]
+    fused: list[dict[str, Any]] = []
+    for fusion_rank, iid in enumerate(ranked_ids, start=1):
+        item = first_seen[iid]
+        item["_rrf_score"] = scores[iid]
+        item["fusion_rank"] = fusion_rank
+        fused.append(item)
+    return fused
 
 
 def hybrid_retrieve(

@@ -7,6 +7,22 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+PATTERNS_PATH = os.path.join(os.path.dirname(__file__), 'test_patterns.json')
+MILESTONE = 90
+
+
+def _load_patterns():
+    with open(PATTERNS_PATH, encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def consistency_score(results):
+    """一致率（百分数）：每条用例满分 5，错误扣 2、警告扣 1。"""
+    total = results['total']
+    penalty = len(results['errors']) * 2 + len(results['warnings'])
+    return ((total * 5) - penalty) / (total * 5) * 100
+
+
 def validate_consistency(patterns_data):
     cases = patterns_data['test_cases']
     rules = patterns_data['consistency_rules']
@@ -108,7 +124,7 @@ def run():
     total = results['total']
     errors = len(results['errors'])
     warnings = len(results['warnings'])
-    consistency = ((total * 5) - errors * 2 - warnings) / (total * 5) * 100
+    consistency = consistency_score(results)
 
     print('=== 格局一致性测试 ===')
     print(f'Total cases: {total}')
@@ -137,6 +153,19 @@ def run():
     out = os.path.join(os.path.dirname(__file__), 'consistency_report.json')
     json.dump(results, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(f'Report: {out}')
+
+def test_patterns_corpus_loads():
+    data = _load_patterns()
+    assert data['test_cases']
+    assert data['consistency_rules']
+
+
+def test_no_rule_errors_and_consistency_meets_milestone():
+    results = validate_consistency(_load_patterns())
+    assert results['errors'] == [], results['errors'][:3]
+    score = consistency_score(results)
+    assert score >= MILESTONE, f'一致性 {score:.1f}% 低于里程碑 {MILESTONE}%'
+
 
 if __name__ == '__main__':
     run()

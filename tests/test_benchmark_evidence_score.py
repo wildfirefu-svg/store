@@ -33,10 +33,24 @@ def test_score_evidence_coverage_empty_provided():
 
 
 def test_score_evidence_coverage_empty_expected():
-    from benchmark.scorers.evidence_score import score_evidence_coverage
+    from benchmark.scorers.evidence_score import (
+        aggregate_evidence_score,
+        score_evidence_coverage,
+        summarize_evidence_score,
+    )
 
+    # 空期望没有覆盖信号：不得记满分，必须标记排除并退出分母（缺口 I8）。
     result = score_evidence_coverage(expected=[], provided=["任何文本"])
-    assert result["coverage"] == 1.0
+    assert result["coverage"] is None
+    assert result["excluded"] == "no_expected_evidence"
+
+    summary = summarize_evidence_score(
+        [result, {"coverage": 0.5, "matched": [], "missing": [], "extra": []}]
+    )
+    assert summary["scored_cases"] == 1
+    assert summary["excluded_cases"] == 1
+    assert summary["mean_coverage"] == 0.5
+    assert aggregate_evidence_score([result]) is None
 
 
 def test_score_case_evidence():

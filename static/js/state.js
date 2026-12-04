@@ -101,11 +101,13 @@ export const PersistenceSync = {
         } catch(e) { return null; }
     },
 
-    async saveReport(chartId, tabId, content) {
+    async saveReport(chartId, tabId, content, archiveId) {
         try {
+            var body = {chart_id: chartId, tab_id: tabId, content: content};
+            if (archiveId) body.archive_id = archiveId;
             await fetch(API + '/charts/reports/save', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({chart_id: chartId, tab_id: tabId, content: content})
+                body: JSON.stringify(body)
             });
         } catch(e) { console.warn('同步失败，数据暂存本地，将在下次连接时重试', e); }
     },
@@ -116,6 +118,35 @@ export const PersistenceSync = {
             if (!resp.ok) return {};
             return await resp.json();
         } catch(e) { return {}; }
+    },
+
+    async loadReportArchives(chartId) {
+        try {
+            var resp = await fetch(API + '/charts/' + chartId + '/reports/archives');
+            if (!resp.ok) return {};
+            return await resp.json();
+        } catch(e) { return {}; }
+    }
+};
+
+// ── ReportArchive：页面/PDF 与聊天发布档案同源（服务端 reports.archive_id 为权威，内存为索引） ──
+export const ReportArchive = {
+    _map: {},
+    set(chartId, tabId, archiveId) {
+        if (!chartId || !tabId || !archiveId) return;
+        if (!this._map[chartId]) this._map[chartId] = {};
+        this._map[chartId][tabId] = archiveId;
+    },
+    get(chartId, tabId) {
+        return (this._map[chartId] || {})[tabId] || null;
+    },
+    hydrate(chartId, byTab) {
+        if (!chartId || !byTab) return;
+        this._map[chartId] = {};
+        for (var tab in byTab) {
+            var entry = byTab[tab] || {};
+            if (entry.archive_id) this._map[chartId][tab] = entry.archive_id;
+        }
     }
 };
 

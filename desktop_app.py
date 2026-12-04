@@ -21,26 +21,33 @@ logging.basicConfig(
 logger = logging.getLogger('desktop')
 
 
+import user_data
+
+
 def _get_base_path():
-    """Get application root dir — works both for dev and PyInstaller bundle."""
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(sys.executable)
+    """Get application root dir — dev mode uses the source dir."""
     return os.path.dirname(os.path.abspath(__file__))
 
 
-BASE_PATH = _get_base_path()
+if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+    # D05/D08：资源释放到用户目录（安装目录只读也可运行，升级不覆盖旧资源）
+    try:
+        BASE_PATH = user_data.bundle_resource_dir(sys._MEIPASS)
+    except OSError as exc:  # R-62：窗口版没有控制台，失败必须说清路径与下一步
+        user_data.report_startup_failure(
+            '释放运行资源到用户目录', exc, detail=user_data.user_data_dir())
+        raise SystemExit(1) from exc
+    # 临时文件与 matplotlib 缓存都写用户目录，安装目录不落任何运行产物
+    import tempfile
+    _tmp = user_data.app_temp_dir()
+    for _key in ('TMPDIR', 'TEMP', 'TMP'):
+        os.environ[_key] = _tmp
+    tempfile.tempdir = _tmp
+    os.environ['MPLCONFIGDIR'] = user_data.mpl_config_dir()
+else:
+    BASE_PATH = _get_base_path()
 os.chdir(BASE_PATH)
 sys.path.insert(0, BASE_PATH)
-
-# For PyInstaller: extract bundled data to MEIPASS if available
-if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
-    import shutil
-    meipass = sys._MEIPASS
-    for subdir in ('templates', 'static', 'knowledge-base', 'prompts'):
-        src = os.path.join(meipass, subdir)
-        dst = os.path.join(BASE_PATH, subdir)
-        if os.path.exists(src) and not os.path.exists(dst):
-            shutil.copytree(src, dst)
 
 import uvicorn
 import webview
@@ -57,6 +64,11 @@ def start_server():
 
 
 def main():
+    # 安装包/CI 验证用：只起本地服务，不打开窗口（P11 frozen 验收）
+    if '--server-only' in sys.argv:
+        start_server()
+        return
+
     # Start server in background
     server_thread = threading.Thread(target=start_server, daemon=True)
     server_thread.start()

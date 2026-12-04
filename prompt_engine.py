@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import sys
 
 SYSTEM_PROMPTS = {
     "sihechu": """你是一位严谨的命理分析助手。输出必须包含：核心判断、证据链、反证据与不确定性、分项分析、实用建议。每个重要判断都要给出八字证据和置信度。""",
@@ -110,6 +111,10 @@ class PromptEngine:
     def _load_case_retrieval_module(self):
         base_dir = os.path.dirname(os.path.abspath(__file__))
         module_path = os.path.join(base_dir, "knowledge-base", "case_retrieval.py")
+        # Frozen bundle: the module is compiled into the exe, no loose file exists.
+        if getattr(sys, "frozen", False) or not os.path.isfile(module_path):
+            import importlib
+            return importlib.import_module("case_retrieval")
         spec = importlib.util.spec_from_file_location("case_retrieval_for_prompt", module_path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

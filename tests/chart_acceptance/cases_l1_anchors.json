@@ -1,0 +1,31 @@
+{
+  "_provenance": {
+    "name": "L1 official-almanac anchors (手写锚点，官方历书来源)",
+    "created": "2026-10-21",
+    "policy": "每个锚点必须可溯源到官方历书/政府公告；runner 对锚点硬断言。锚点数量刻意少而硬。",
+    "sources": {
+      "pmo": "紫金山天文台《1900—2025年日历》历表（pmo.cas.cn 公开）",
+      "hko": "香港天文台公农历对照表开放数据（data.gov.hk，含 API）",
+      "gov": "国务院办公厅节假日安排公告（春节日期）",
+      "almanac": "公开历书纪日干支（《新编万年历》类）"
+    },
+    "note_2033": "2033年问题：部分民间算法把闰月放在七月；紫台/HKO 官方口径为闰十一月。本锚点采用官方口径，runner 若 fail 即为学派分歧点，需人工裁定。"
+  },
+  "lunar_anchors": [
+    {"solar": [1900, 1, 31], "lunar": [1900, 1, 1, false], "label": "1900 春节（庚子年正月初一）", "source": "pmo+hko"},
+    {"solar": [1949, 10, 1], "lunar": [1949, 8, 10, false], "label": "1949-10-01 开国大典日（农历八月初十）", "source": "almanac+hko"},
+    {"solar": [2017, 7, 23], "lunar": [2017, 6, 1, true], "label": "2017 闰六月初一", "source": "hko"},
+    {"solar": [2023, 1, 22], "lunar": [2023, 1, 1, false], "label": "2023 春节（癸卯年正月初一）", "source": "gov+hko"},
+    {"solar": [2024, 2, 10], "lunar": [2024, 1, 1, false], "label": "2024 春节（甲辰年正月初一）", "source": "gov+hko"},
+    {"solar": [2025, 1, 29], "lunar": [2025, 1, 1, false], "label": "2025 春节（乙巳年正月初一）", "source": "gov+hko"},
+    {"solar": [2025, 7, 25], "lunar": [2025, 6, 1, true], "label": "2025 闰六月初一", "source": "hko"},
+    {"solar": [2026, 2, 17], "lunar": [2026, 1, 1, false], "label": "2026 春节（丙午年正月初一）", "source": "gov+hko"},
+    {"solar": [2033, 12, 22], "lunar": [2033, 11, 1, true], "label": "2033 闰十一月初一（2033年问题，官方口径）", "source": "hko+pmo"}
+  ],
+  "day_ganzhi_anchors": [
+    {"solar": [1900, 1, 1], "ganzhi": "甲戌", "label": "1900-01-01 日柱（引擎锚点同源核对）", "source": "almanac"},
+    {"solar": [1949, 10, 1], "ganzhi": "甲子", "label": "1949-10-01 日柱", "source": "almanac"},
+    {"solar": [2000, 1, 1], "ganzhi": "戊午", "label": "2000-01-01 日柱", "source": "almanac"},
+    {"solar": [2024, 2, 10], "ganzhi": "甲辰", "label": "2024 春节当日日柱", "source": "almanac"}
+  ]
+}

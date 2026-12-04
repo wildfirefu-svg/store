@@ -604,3 +604,44 @@ class TestConversationSummaries:
         assert 'key_facts_json' in columns
         assert 'preference_json' in columns
         assert 'source_output_ids_json' in columns
+
+
+class _RaceLoserConn:
+    """模拟跨进程 TOCTOU 败者：PRAGMA 检查时列缺失，ALTER 执行时已被另一进程加上
+    （R-13：tests/mp_archive_server.py 双进程并发 init_db 实测复现）。"""
+
+    def __init__(self):
+        self.pragma_done = False
+
+    class _Cursor:
+        def fetchall(self):
+            return []
+
+    def execute(self, sql, *args, **kwargs):
+        if sql.startswith('PRAGMA table_info'):
+            self.pragma_done = True
+            return _RaceLoserConn._Cursor()
+        if sql.startswith('ALTER TABLE'):
+            assert self.pragma_done, 'PRAGMA check must run before ALTER'
+            raise sqlite3.OperationalError('duplicate column name: chart_version')
+        raise AssertionError(f'unexpected sql: {sql}')
+
+
+class TestEnsureColumnsRace:
+    def test_tolerates_duplicate_column_from_concurrent_process(self):
+        conn = _RaceLoserConn()
+        data_store._ensure_columns(conn, 'analysis_archives', {'chart_version': 'INTEGER NOT NULL DEFAULT 1'})
+
+    def test_reraises_other_operational_errors(self):
+        class _Conn:
+            class _Cursor:
+                def fetchall(self):
+                    return []
+
+            def execute(self, sql, *args, **kwargs):
+                if sql.startswith('PRAGMA table_info'):
+                    return _Conn._Cursor()
+                raise sqlite3.OperationalError('no such table: nowhere')
+
+        with pytest.raises(sqlite3.OperationalError, match='no such table'):
+            data_store._ensure_columns(_Conn(), 'nowhere', {'x': 'INTEGER'})

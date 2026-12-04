@@ -5,13 +5,17 @@
 // ================================================================
 
 import { API, apiCreateChart, apiChatStream } from './js/api.js';
-import { MingzhuManager, PersistenceSync, ChatHistory, CorrectionManager } from './js/state.js';
+import { MingzhuManager, PersistenceSync, ChatHistory, CorrectionManager, ReportArchive } from './js/state.js';
 import { renderMarkdown, _escHtml } from './js/markdown.js';
 import { renderBaziTable } from './js/render-bazi.js';
 import { renderZiweiTable, renderFullChart } from './js/render-ziwei.js';
 import { ReportTabs, addChatMsg, refreshPanel, switchMingzhu, deleteMingzhu, showModal } from './js/ui.js';
-import { _sendWithStream, showReportFinal } from './js/stream.js';
+import { _sendWithStream, showReportFinal, setVersionBadge } from './js/stream.js';
 import { BaZiCharts } from './js/charts.js';
+import { initAuth } from './js/auth.js';
+
+// R-27：开启服务鉴权时，页面用同源登录换 HttpOnly 会话；未开启时本调用无副作用。
+initAuth();
 
 // ── 辅助函数 ──
 function _hideToolBars() {
@@ -167,25 +171,327 @@ document.getElementById('add-mingzhu-modal').addEventListener('click', function(
     if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
 });
 
-// ── PDF 下载 ──
+// R-P06-7：确认修订 → SSE 重生成（走既有模型链路）→ 发布新版替代原档案
+async function _confirmRevision(archiveId, revisionId) {
+    var cur = MingzhuManager.getCurrent();
+    document.getElementById('archive-version-modal').classList.add('hidden');
+    var statusEl = document.getElementById('report-status');
+    var contentEl = document.getElementById('report-content');
+    window._viewingArchiveId = null;
+    statusEl.classList.remove('done');
+    statusEl.textContent = '⏳ 修订重生成中 · 未校验';
+    setVersionBadge('⏳ 修订重生成中 · 未校验');
+    contentEl.innerHTML = '<div class="report-loading"><div class="skeleton-line"></div><div class="skeleton-line w70"></div><div class="skeleton-line w50"></div></div>';
+
+    var text = '';
+    var done = null;
+    var error = null;
+    try {
+        var r = await fetch(API + '/archives/' + encodeURIComponent(archiveId)
+            + '/revisions/' + encodeURIComponent(revisionId) + '/regenerate/stream');
+        if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+        var reader = r.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        var evName = '';
+        var dataLines = [];
+        function handle() {
+            if (!evName || !dataLines.length) return;
+            var d;
+            try { d = JSON.parse(dataLines.join('\n')); } catch (e) { d = null; }
+            if (evName === 'reply' && d && d.text) {
+                text += d.text;
+                contentEl.innerHTML = renderMarkdown(text) + '<span class="streaming-cursor">▌</span>';
+            } else if (evName === 'error') {
+                error = d || {error: 'unknown'};
+            } else if (evName === 'done') {
+                done = d || {};
+            }
+        }
+        for (;;) {
+            var res = await reader.read();
+            if (res.done) break;
+            buffer += decoder.decode(res.value, {stream: true});
+            var lines = buffer.split(/\r?\n/);
+            buffer = lines.pop();
+            for (var i = 0; i < lines.length; i++) {
+                var line = lines[i];
+                if (line === '') { handle(); evName = ''; dataLines = []; }
+                else if (line.indexOf('event:') === 0) evName = line.slice(6).trim();
+                else if (line.indexOf('data:') === 0) dataLines.push(line.slice(5).trimStart());
+            }
+        }
+    } catch (e) {
+        error = {error: 'network', detail: String((e && e.message) || e)};
+    }
+
+    statusEl.classList.add('done');
+    if (done && done.archive_id) {
+        var verTag = done.chart_version ? ' · 命盘 v' + done.chart_version : '';
+        statusEl.textContent = '✅ 修订已发布档案 ' + String(done.archive_id).slice(-8) + verTag;
+        setVersionBadge('📄 修订已发布档案 ' + String(done.archive_id).slice(-8) + verTag);
+        if (cur) {
+            ReportArchive.set(cur.chart_id, ReportTabs.getActive(), done.archive_id);
+            try { PersistenceSync.saveReport(cur.chart_id, ReportTabs.getActive(), text, done.archive_id); } catch (e) { /* 持久化失败不影响展示 */ }
+        }
+    } else {
+        var msg = error ? ('❌ 修订重生成失败：' + (error.error || 'unknown'))
+                        : '❌ 修订重生成未完成，修订保持待确认';
+        statusEl.textContent = msg;
+        setVersionBadge(msg);
+    }
+}
+
+// ── PDF 下载（异步 job：按当前报告页绑定的已发布档案取数，保证聊天/页面/PDF 同源） ──
+async function _openArchiveVersion(chartId, archiveId) {    try {
+        var r = await fetch(API + '/archives/' + encodeURIComponent(archiveId));
+        if (!r.ok) { alert('档案读取失败: HTTP ' + r.status); return; }
+        var a = await r.json();
+        var text = a.narrative_text || '';
+        if (!text) {
+            text = '> 该档案未保存聊天正文，请用「PDF」按此版本导出结构化报告，或在该版本的页面报告中查看。';
+        }
+        document.getElementById('report-content').innerHTML = renderMarkdown(text);
+        var statusEl = document.getElementById('report-status');
+        var verTag = a.chart_version ? ' · 命盘 v' + a.chart_version : '';
+        var degTag = '';
+        var evs = a.evidence_json || [];
+        for (var ei = 0; ei < evs.length; ei++) {
+            if (evs[ei] && evs[ei].kind === 'knowledge_retrieval') {
+                if (evs[ei].state === 'failed') degTag = ' · ⚠️ 知识检索失败';
+                else if (evs[ei].state === 'empty') degTag = ' · ⚠️ 知识检索为空';
+                break;
+            }
+        }
+        var conTag = '';
+        for (var ci = 0; ci < evs.length; ci++) {
+            if (evs[ci] && evs[ci].kind === 'rule_set' && (evs[ci].conflicts || []).length) {
+                conTag = ' · ⚖️ 流派冲突（两法并列保留）';
+                break;
+            }
+        }
+        var badgeText = (a.status === 'published' ? '📄 已发布档案 ' : '🗂️ 历史版本（' + (a.status || '未知') + '）') + String(archiveId).slice(-8) + verTag + degTag + conTag;
+        statusEl.className = 'report-status done';
+        statusEl.textContent = badgeText;
+        setVersionBadge(badgeText);
+        window._viewingArchiveId = archiveId;
+        document.getElementById('report-pdf-btn').classList.remove('hidden');
+        document.getElementById('archive-version-modal').classList.add('hidden');
+    } catch(e) { alert('档案读取失败: ' + e.message); }
+}
+
+// F2：按版本只读查看历史命盘（重进「🕘 版本」点当前版本可切回）
+async function _viewChartVersion(chartId, version) {
+    try {
+        var r = await fetch(API + '/charts/' + encodeURIComponent(chartId) + '/versions/' + version);
+        if (!r.ok) { alert('命盘版本读取失败: HTTP ' + r.status); return; }
+        var v = await r.json();
+        var data = v.chart_data || {};
+        if (!data.four_pillars) { alert('该版本命盘数据缺失'); return; }
+        renderBaziTable(data);
+        try { if (data.ziwei) { renderZiweiTable(data); } } catch (e) { /* 紫微盘仅展示 */ }
+        setVersionBadge('🔭 正在查看命盘 v' + version + (v.is_current ? '（当前）' : '（历史版本 · 只读）'));
+        window._viewingArchiveId = null;
+        window._viewingChartVersion = version;
+        document.getElementById('archive-version-modal').classList.add('hidden');
+    } catch (e) { alert('命盘版本读取失败: ' + e.message); }
+}
+
+document.getElementById('report-version-btn').addEventListener('click', async function() {
+    var cur = MingzhuManager.getCurrent();
+    if (!cur) { alert('请先添加命主'); return; }
+    var listEl = document.getElementById('archive-version-list');
+    document.getElementById('archive-version-modal').classList.remove('hidden');
+    listEl.innerHTML = '<p class="report-placeholder">加载中…</p>';
+    try {
+        var r = await fetch(API + '/archives?chart_id=' + encodeURIComponent(cur.chart_id) + '&status=');
+        var data = await r.json();
+        var archives = data.archives || [];
+        if (!archives.length) { listEl.innerHTML = '<p class="report-placeholder">暂无分析档案</p>'; return; }
+        listEl.innerHTML = archives.map(function(a) {
+            var id = a.id || '';
+            var when = String(a.created_at || '').replace('T', ' ').slice(0, 16);
+            return '<button class="archive-version-item" data-archive-id="' + _escHtml(id) + '">'
+                + '<span class="archive-version-meta">' + _escHtml((a.status || '') + ' · ' + when) + '</span>'
+                + '<span class="archive-version-topic">' + _escHtml(a.topic || a.analysis_type || '分析') + ' · ' + _escHtml(id.slice(-8)) + ' · v' + _escHtml(String(a.chart_version || 1)) + '</span>'
+                + '</button>';
+        }).join('');
+        listEl.querySelectorAll('.archive-version-item').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                _openArchiveVersion(cur.chart_id, btn.getAttribute('data-archive-id'));
+            });
+        });
+    } catch(e) { listEl.innerHTML = '<p class="report-placeholder">加载失败：' + _escHtml(e.message) + '</p>'; }
+    // R-P06-7：待确认修订列表（确认后走既有流式链路重新生成并替代原档案）
+    var revListEl = document.getElementById('archive-revision-list');
+    revListEl.innerHTML = '<p class="report-placeholder">检查修订中…</p>';
+    try {
+        var publishedArchives = (data.archives || []).filter(function(a) { return a.status === 'published'; });
+        var revItems = [];
+        for (var pi = 0; pi < publishedArchives.length; pi++) {
+            var rr = await fetch(API + '/archives/' + encodeURIComponent(publishedArchives[pi].id) + '/revisions');
+            if (!rr.ok) continue;
+            var rd = await rr.json();
+            (rd.revisions || []).forEach(function(rv) {
+                if (rv.status === 'proposed') {
+                    revItems.push({archive_id: publishedArchives[pi].id, revision: rv});
+                }
+            });
+        }
+        if (!revItems.length) {
+            revListEl.innerHTML = '<p class="report-placeholder">暂无待确认修订</p>';
+        } else {
+            revListEl.innerHTML = '<div class="archive-version-meta" style="padding:4px 8px">待确认修订（确认后将重新生成并替代原档案）</div>'
+                + revItems.map(function(it, ix) {
+                    return '<button class="archive-version-item" data-rev-ix="' + ix + '">'
+                        + '<span class="archive-version-meta">' + _escHtml(it.revision.reason || '修订') + ' · ' + _escHtml(String(it.revision.created_at || '').replace('T', ' ').slice(0, 16)) + '</span>'
+                        + '<span class="archive-version-topic">针对档案 ' + _escHtml(String(it.archive_id).slice(-8)) + ' · 点击确认并重新生成</span>'
+                        + '</button>';
+                }).join('');
+            revListEl.querySelectorAll('[data-rev-ix]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var it = revItems[parseInt(btn.getAttribute('data-rev-ix'), 10)];
+                    _confirmRevision(it.archive_id, it.revision.id);
+                });
+            });
+        }
+    } catch(e) { revListEl.innerHTML = '<p class="report-placeholder">修订加载失败</p>'; }
+    // F2：命盘版本列表（旧版本原样读回，只读查看；点当前版本可切回）
+    var cvListEl = document.getElementById('chart-version-list');
+    cvListEl.innerHTML = '<p class="report-placeholder">加载中…</p>';
+    try {
+        var cvr = await fetch(API + '/charts/' + encodeURIComponent(cur.chart_id) + '/versions');
+        var cv = await cvr.json();
+        var cvItems = (cv.versions || []).slice().reverse();
+        if (!cvItems.length) {
+            cvListEl.innerHTML = '<p class="report-placeholder">暂无命盘版本</p>';
+        } else {
+            cvListEl.innerHTML = '<div class="archive-version-meta" style="padding:4px 8px">命盘版本（当前 v'
+                + _escHtml(String(cv.current_version)) + '，点击只读查看）</div>'
+                + cvItems.map(function(v) {
+                    return '<button class="archive-version-item" data-cv="' + v.version + '">'
+                        + '<span class="archive-version-meta">v' + v.version + (v.is_current ? ' · 当前' : ' · 历史') + '</span>'
+                        + '<span class="archive-version-topic">' + _escHtml(v.name || '') + ' · ' + _escHtml(String(v.content_hash || '')) + '</span>'
+                        + '</button>';
+                }).join('');
+            cvListEl.querySelectorAll('[data-cv]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    _viewChartVersion(cur.chart_id, parseInt(btn.getAttribute('data-cv'), 10));
+                });
+            });
+        }
+    } catch(e) { cvListEl.innerHTML = '<p class="report-placeholder">命盘版本加载失败</p>'; }
+});
+
+document.getElementById('archive-version-close').addEventListener('click', function() {
+    document.getElementById('archive-version-modal').classList.add('hidden');
+});
+
+// R-P10-1：数据备份与恢复（桌面/网页共用入口，走 /api/admin/* 与导出 bundle）
+var dataToolsModal = document.getElementById('data-tools-modal');
+document.getElementById('data-tools-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    dataToolsModal.classList.remove('hidden');
+});
+document.getElementById('data-tools-close').addEventListener('click', function() {
+    dataToolsModal.classList.add('hidden');
+});
+dataToolsModal.addEventListener('click', function(e) {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+});
+
+document.getElementById('data-backup-btn').addEventListener('click', async function() {
+    var btn = this;
+    btn.disabled = true;
+    try {
+        var r = await fetch(API + '/admin/backup/download', { method: 'POST' });
+        if (!r.ok) { alert('备份失败: HTTP ' + r.status); return; }
+        var blob = await r.blob();
+        var m = (r.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/);
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = m ? m[1] : 'bazi-backup.db';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        var sha = r.headers.get('x-backup-sha256') || '';
+        alert('备份已生成并开始下载' + (sha ? ('，SHA-256: ' + sha) : ''));
+    } catch (e) { alert('备份失败: ' + e.message); }
+    finally { btn.disabled = false; }
+});
+
+document.getElementById('data-restore-btn').addEventListener('click', function() {
+    document.getElementById('data-restore-file').click();
+});
+document.getElementById('data-restore-file').addEventListener('change', async function() {
+    var file = this.files && this.files[0];
+    this.value = '';
+    if (!file) return;
+    if (!confirm('恢复将用所选备份覆盖当前本地数据（恢复前会自动备份当前库）。确定继续？')) return;
+    try {
+        var fd = new FormData();
+        fd.append('file', file);
+        var r = await fetch(API + '/admin/restore/upload', { method: 'POST', body: fd });
+        if (!r.ok) {
+            var detail = '';
+            try { detail = (await r.json()).detail || ''; } catch (e) {}
+            alert('恢复失败: HTTP ' + r.status + (detail ? ('，' + detail) : ''));
+            return;
+        }
+        var result = await r.json();
+        alert('恢复完成（恢复前备份: ' + (result.pre_restore_backup || '已保留') + '）。请刷新页面查看数据。');
+    } catch (e) { alert('恢复失败: ' + e.message); }
+});
+
+document.getElementById('data-export-btn').addEventListener('click', async function() {
+    var cur = MingzhuManager.getCurrent();
+    if (!cur) { alert('请先添加命主并完成排盘'); return; }
+    try {
+        var r = await fetch(API + '/charts/' + encodeURIComponent(cur.chart_id) + '/export');
+        if (!r.ok) { alert('导出失败: HTTP ' + r.status); return; }
+        var blob = await r.blob();
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'bazi_export_' + cur.chart_id + '.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    } catch (e) { alert('导出失败: ' + e.message); }
+});
+
 document.getElementById('report-pdf-btn').addEventListener('click', async function() {
     var cur = MingzhuManager.getCurrent();
     if (!cur) { alert('请先添加命主'); return; }
     var modeMap = {sihechu: 5, wealth: 1, marriage: 1, career: 1, health: 1, name: 1, hehun: 6};
-    var mode = modeMap[ReportTabs.getActive()] || 1;
+    var activeTab = ReportTabs.getActive();
+    var mode = modeMap[activeTab] || 1;
+    var archiveId = window._viewingArchiveId || ReportArchive.get(cur.chart_id, activeTab);
+    var btn = this;
+    btn.disabled = true;
     try {
+        var payload = {chart_id: cur.chart_id, mode: mode};
+        if (archiveId) payload.archive_id = archiveId;
         var r = await fetch(API + '/analyze/pdf', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({chart_id: cur.chart_id, mode: mode})
+            body: JSON.stringify(payload)
         });
-        if (!r.ok) { alert('PDF生成失败'); return; }
-        var blob = await r.blob();
-        var url = window.URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url; a.download = 'report_' + cur.chart_id + '.pdf';
-        a.click();
-        window.URL.revokeObjectURL(url);
+        if (!r.ok) { alert('PDF生成失败: HTTP ' + r.status); return; }
+        var job = await r.json();
+        for (var i = 0; i < 150; i++) {
+            await new Promise(function(res) { setTimeout(res, 400); });
+            var s = await fetch(API + '/jobs/' + job.job_id);
+            if (!s.ok) break;
+            var st = await s.json();
+            if (st.status === 'done') {
+                var a = document.createElement('a');
+                a.href = API + '/jobs/' + job.job_id + '/download';
+                a.download = 'report_' + cur.chart_id + '.pdf';
+                a.click();
+                return;
+            }
+            if (st.status === 'error') { alert('PDF生成失败：' + (st.error || '未知错误')); return; }
+        }
+        alert('PDF生成超时，请稍后重试');
     } catch(e) { alert('下载失败: ' + e.message); }
+    finally { btn.disabled = false; }
 });
 
 document.getElementById('visualization-btn').addEventListener('click', function() {
@@ -537,6 +843,8 @@ document.querySelectorAll('.mnav-btn').forEach(function(btn) {
                         el.innerHTML = renderMarkdown(content);
                         document.getElementById('report-status').className = 'report-status done';
                         document.getElementById('report-status').textContent = '✓ 已加载';
+                        document.getElementById('report-pdf-btn').classList.remove('hidden');
+                        document.getElementById('report-version-btn').classList.remove('hidden');
                     }
                 }
             }

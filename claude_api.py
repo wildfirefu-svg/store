@@ -15,6 +15,8 @@ import time
 import urllib.error
 import urllib.request
 
+from deepseek_profile import FLASH_MODEL, flash_generation_settings
+
 from config import (
     ANTHROPIC_API_KEY,
     ANTHROPIC_BASE_URL,
@@ -168,8 +170,12 @@ def call_model_messages_sync_with_meta(messages, provider=None, model=None, syst
 
     if thinking_mode is not None and provider != "deepseek":
         raise ValueError("thinking_mode is only supported for deepseek")
-    if provider == "deepseek" and thinking_mode is not None and thinking_mode not in ("disabled", "auto"):
+    if provider == "deepseek" and thinking_mode is not None and thinking_mode not in ("disabled", "auto", "enabled"):
         raise ValueError(f"unsupported deepseek thinking_mode: {thinking_mode}")
+    if provider == "deepseek" and model == FLASH_MODEL:
+        if thinking_mode == "disabled":
+            raise ValueError("Flash profile requires enabled thinking")
+        thinking_mode = "enabled"
 
     # 统一使用 ANTHROPIC_API_KEY（_load_api_key 加载的当前激活 key，非 Anthropic 专属）。
     # url 取 _detect_provider 返回的 detected_url（基于 key 前缀匹配 provider 对应的 base_url）。
@@ -211,13 +217,17 @@ def call_model_messages_sync_with_meta(messages, provider=None, model=None, syst
             if provider == "kimi":
                 _t = 1.0
             payload["temperature"] = _t
-        if provider == "deepseek" and thinking_mode == "auto":
+        if provider == "deepseek" and model == FLASH_MODEL:
+            payload.update(flash_generation_settings())
+        elif provider == "deepseek" and thinking_mode == "auto":
             payload["model"] = "deepseek-reasoner"
             payload["max_tokens"] = 65536
             if "temperature" in payload:
                 del payload["temperature"]
         elif provider == "deepseek" and thinking_mode == "disabled":
             payload["thinking"] = {"type": "disabled"}
+        elif provider == "deepseek" and thinking_mode == "enabled":
+            payload["thinking"] = {"type": "enabled"}
         headers = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
@@ -445,6 +455,9 @@ def _build_deepseek_payload(system_prompt, chart_json, user_message, model):
         "stream": True,
         "temperature": temperature,
     }
+    if model == FLASH_MODEL:
+        payload.update(flash_generation_settings())
+        return payload
     thinking = os.environ.get("DEEPSEEK_THINKING", DEEPSEEK_THINKING).strip().lower()
     if thinking in ("enabled", "disabled"):
         payload["thinking"] = {"type": thinking}
@@ -484,7 +497,7 @@ def stream_chat(chart_json: dict, user_message: str, conversation_history: list 
     """Generator: yields simplified SSE dicts from Anthropic or DeepSeek API."""
     key = api_key or ANTHROPIC_API_KEY
     if not key:
-        yield {"type": "error", "text": "未配置 AI API Key。请设置 DEEPSEEK_API_KEY，或在项目根目录创建 .deepseek_key / .anthropic_key 文件。"}
+        yield {"type": "error", "text": "未配置 AI API Key。请设置 DEEPSEEK_API_KEY 或 ANTHROPIC_API_KEY 等 provider 环境变量（见 .env.example）。"}
         return
 
     provider, url, default_model = _detect_provider(key)
@@ -501,6 +514,9 @@ def stream_chat(chart_json: dict, user_message: str, conversation_history: list 
         parser = _parse_anthropic_event
     else:
         payload = _build_deepseek_payload(system, chart_json, user_message, mdl)
+        if provider == "deepseek" and mdl == FLASH_MODEL:
+            if not url.endswith("/chat/completions"):
+                url = url.rstrip("/") + "/chat/completions"
         headers = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",

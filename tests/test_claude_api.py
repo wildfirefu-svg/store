@@ -10,7 +10,7 @@ def test_detects_deepseek_for_non_anthropic_key():
     provider, url, model = claude_api._detect_provider("sk-test")
     assert provider == "deepseek"
     assert url == DEEPSEEK_BASE_URL
-    assert model == os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-pro")
+    assert model == os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
 
 
 def test_get_ai_config_exposes_safe_metadata():
@@ -21,8 +21,8 @@ def test_get_ai_config_exposes_safe_metadata():
     assert "key" not in cfg
 
 
-def test_deepseek_payload_disables_thinking_by_default(monkeypatch):
-    monkeypatch.delenv("DEEPSEEK_THINKING", raising=False)
+def test_non_flash_payload_can_explicitly_disable_thinking(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_THINKING", "disabled")
     payload = claude_api._build_deepseek_payload("system", {"chart": "data"}, "hello", "deepseek-v4-pro")
     assert payload["thinking"] == {"type": "disabled"}
     assert "reasoning_effort" not in payload

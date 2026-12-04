@@ -1,7 +1,7 @@
 {
   "_meta": {
     "generator": "tests/fixtures/bazi_calculator_snapshots/regenerate.py",
-    "lunar_backend": "builtin"
+    "lunar_backend": "iztro_py==0.3.5"
   },
   "data": {
     "birth_info": {
@@ -15,147 +15,146 @@
     },
     "branch_relations": [
       {
-        "detail": "亥午刑",
+        "detail": "子午冲",
         "pillars": "day-year",
-        "type": "三刑"
-      },
-      {
-        "detail": "亥巳冲",
-        "pillars": "day-month",
         "type": "六冲"
       },
       {
         "detail": "子午冲",
         "pillars": "hour-year",
         "type": "六冲"
+      },
+      {
+        "detail": "子子合局",
+        "pillars": "day-hour",
+        "type": "三合"
       }
     ],
+    "calc_version": "chart-core-2026.10",
     "changsheng": {
-      "day": "死",
-      "day_master": "死",
+      "day": "胎",
+      "day_master": "胎",
       "hour": "胎",
       "month": "死",
       "year": "沐浴"
     },
     "da_yun": [
       {
-        "end_age": 18,
+        "end_age": 17,
         "gan": "壬",
         "index": 1,
-        "shi_shen_gan": "正印",
-        "shi_shen_zhi": "食神",
-        "start_age": 9,
+        "shi_shen_gan": "七杀",
+        "shi_shen_zhi": "劫财",
+        "start_age": 8,
         "zhi": "午"
       },
       {
-        "end_age": 28,
+        "end_age": 27,
         "gan": "癸",
         "index": 2,
-        "shi_shen_gan": "偏印",
-        "shi_shen_zhi": "偏财",
-        "start_age": 19,
+        "shi_shen_gan": "正官",
+        "shi_shen_zhi": "伤官",
+        "start_age": 18,
         "zhi": "未"
       },
       {
-        "end_age": 38,
+        "end_age": 37,
         "gan": "甲",
         "index": 3,
-        "shi_shen_gan": "劫财",
-        "shi_shen_zhi": "正官",
-        "start_age": 29,
+        "shi_shen_gan": "偏印",
+        "shi_shen_zhi": "偏财",
+        "start_age": 28,
         "zhi": "申"
       },
       {
-        "end_age": 48,
+        "end_age": 47,
         "gan": "乙",
         "index": 4,
-        "shi_shen_gan": "比肩",
-        "shi_shen_zhi": "七杀",
-        "start_age": 39,
+        "shi_shen_gan": "正印",
+        "shi_shen_zhi": "正财",
+        "start_age": 38,
         "zhi": "酉"
       },
       {
-        "end_age": 58,
+        "end_age": 57,
         "gan": "丙",
         "index": 5,
-        "shi_shen_gan": "伤官",
-        "shi_shen_zhi": "正财",
-        "start_age": 49,
+        "shi_shen_gan": "比肩",
+        "shi_shen_zhi": "食神",
+        "start_age": 48,
         "zhi": "戌"
       },
       {
-        "end_age": 68,
+        "end_age": 67,
         "gan": "丁",
         "index": 6,
-        "shi_shen_gan": "食神",
-        "shi_shen_zhi": "正印",
-        "start_age": 59,
+        "shi_shen_gan": "劫财",
+        "shi_shen_zhi": "七杀",
+        "start_age": 58,
         "zhi": "亥"
       },
       {
-        "end_age": 78,
+        "end_age": 77,
         "gan": "戊",
         "index": 7,
-        "shi_shen_gan": "正财",
-        "shi_shen_zhi": "偏印",
-        "start_age": 69,
+        "shi_shen_gan": "食神",
+        "shi_shen_zhi": "正官",
+        "start_age": 68,
         "zhi": "子"
       },
       {
-        "end_age": 88,
+        "end_age": 87,
         "gan": "己",
         "index": 8,
-        "shi_shen_gan": "偏财",
-        "shi_shen_zhi": "偏财",
-        "start_age": 79,
+        "shi_shen_gan": "伤官",
+        "shi_shen_zhi": "伤官",
+        "start_age": 78,
         "zhi": "丑"
       },
       {
-        "end_age": 98,
+        "end_age": 97,
         "gan": "庚",
         "index": 9,
-        "shi_shen_gan": "正官",
-        "shi_shen_zhi": "劫财",
-        "start_age": 89,
+        "shi_shen_gan": "偏财",
+        "shi_shen_zhi": "偏印",
+        "start_age": 88,
         "zhi": "寅"
       },
       {
-        "end_age": 108,
+        "end_age": 107,
         "gan": "辛",
         "index": 10,
-        "shi_shen_gan": "七杀",
-        "shi_shen_zhi": "比肩",
-        "start_age": 99,
+        "shi_shen_gan": "正财",
+        "shi_shen_zhi": "正印",
+        "start_age": 98,
         "zhi": "卯"
       }
     ],
     "day_master": {
-      "gan": "乙",
-      "shier_changsheng": "死",
-      "wuxing": "木",
-      "yinyang": "阴"
+      "gan": "丙",
+      "shier_changsheng": "胎",
+      "wuxing": "火",
+      "yinyang": "阳"
     },
     "dayun_summary": {
       "direction": "顺排",
-      "starting_age": 9.5
+      "starting_age": 8.8
     },
     "four_pillars": {
       "day": {
         "cang_gan": [
-          "壬",
-          "甲"
+          "癸"
         ],
         "cang_gan_shi_shen": [
-          "正印",
-          "劫财"
+          "正官"
         ],
-        "gan": "乙",
-        "gan_wuxing": "木",
+        "gan": "丙",
+        "gan_wuxing": "火",
         "kong_wang": false,
-        "nayin": "山头火",
+        "nayin": "涧下水",
         "shi_shen_gan": "比肩",
-        "shi_shen_zhi_main": "正印",
-        "zhi": "亥",
+        "shi_shen_zhi_main": "正官",
+        "zhi": "子",
         "zhi_wuxing": "水"
       },
       "hour": {
@@ -163,14 +162,14 @@
           "癸"
         ],
         "cang_gan_shi_shen": [
-          "偏印"
+          "正官"
         ],
         "gan": "戊",
         "gan_wuxing": "土",
         "kong_wang": false,
         "nayin": "霹雳火",
-        "shi_shen_gan": "正财",
-        "shi_shen_zhi_main": "偏印",
+        "shi_shen_gan": "食神",
+        "shi_shen_zhi_main": "正官",
         "zhi": "子",
         "zhi_wuxing": "水"
       },
@@ -181,16 +180,16 @@
           "戊"
         ],
         "cang_gan_shi_shen": [
-          "伤官",
-          "正官",
-          "正财"
+          "比肩",
+          "偏财",
+          "食神"
         ],
         "gan": "辛",
         "gan_wuxing": "金",
         "kong_wang": false,
         "nayin": "白蜡金",
-        "shi_shen_gan": "七杀",
-        "shi_shen_zhi_main": "伤官",
+        "shi_shen_gan": "正财",
+        "shi_shen_zhi_main": "比肩",
         "zhi": "巳",
         "zhi_wuxing": "火"
       },
@@ -200,26 +199,27 @@
           "己"
         ],
         "cang_gan_shi_shen": [
-          "食神",
-          "偏财"
+          "劫财",
+          "伤官"
         ],
         "gan": "庚",
         "gan_wuxing": "金",
         "kong_wang": false,
         "nayin": "路旁土",
-        "shi_shen_gan": "正官",
-        "shi_shen_zhi_main": "食神",
+        "shi_shen_gan": "偏财",
+        "shi_shen_zhi_main": "劫财",
         "zhi": "午",
         "zhi_wuxing": "火"
       }
     },
+    "lunar_backend": "iztro_py==0.3.5",
     "ming_gong": {
       "gan": "辛",
       "nayin": "白蜡金",
       "zhi": "巳"
     },
     "nayin_wuxing": {
-      "day": "火",
+      "day": "水",
       "hour": "火",
       "month": "金",
       "year": "土"
@@ -235,18 +235,8 @@
     },
     "shensha": [
       {
-        "meaning": "聪明好学，利于科考文书",
-        "name": "文昌贵人",
-        "position": "year_zhi"
-      },
-      {
-        "meaning": "",
-        "name": "太极贵人",
-        "position": "year_zhi"
-      },
-      {
-        "meaning": "",
-        "name": "学堂",
+        "meaning": "个性刚强，但易有血光外伤",
+        "name": "羊刃",
         "position": "year_zhi"
       },
       {
@@ -256,17 +246,27 @@
       },
       {
         "meaning": "",
+        "name": "灾煞",
+        "position": "year_zhi"
+      },
+      {
+        "meaning": "",
         "name": "月德贵人",
         "position": "year_zhi"
       },
       {
         "meaning": "",
-        "name": "金舆",
+        "name": "禄神",
         "position": "month_zhi"
       },
       {
-        "meaning": "走动奔波，利于外出发展",
-        "name": "驿马",
+        "meaning": "",
+        "name": "词馆",
+        "position": "month_zhi"
+      },
+      {
+        "meaning": "",
+        "name": "劫煞",
         "position": "month_zhi"
       },
       {
@@ -286,75 +286,89 @@
       },
       {
         "meaning": "",
-        "name": "国印贵人",
+        "name": "飞刃",
         "position": "day_zhi"
       },
       {
         "meaning": "",
-        "name": "劫煞",
+        "name": "将星",
         "position": "day_zhi"
       },
       {
-        "meaning": "遇之主逢凶化吉，贵人提携",
-        "name": "天乙贵人",
+        "meaning": "",
+        "name": "灾煞",
+        "position": "day_zhi"
+      },
+      {
+        "meaning": "",
+        "name": "阴差阳错",
+        "position": "day_zhi"
+      },
+      {
+        "meaning": "",
+        "name": "飞刃",
         "position": "hour_zhi"
       },
       {
         "meaning": "",
-        "name": "太极贵人",
-        "position": "hour_zhi"
-      },
-      {
-        "meaning": "异性缘佳，但也主感情波动",
-        "name": "桃花",
+        "name": "将星",
         "position": "hour_zhi"
       },
       {
         "meaning": "",
         "name": "灾煞",
         "position": "hour_zhi"
-      },
-      {
-        "meaning": "",
-        "name": "紫微",
-        "position": "hour_zhi"
       }
     ],
     "shishen_stats": {
       "counts": {
-        "七杀": 1,
+        "七杀": 0,
         "伤官": 1,
-        "偏印": 1,
-        "偏财": 1,
+        "偏印": 0,
+        "偏财": 2,
         "劫财": 1,
-        "正印": 1,
+        "正印": 0,
         "正官": 2,
-        "正财": 2,
-        "比肩": 1,
-        "食神": 1
+        "正财": 1,
+        "比肩": 2,
+        "食神": 2
       },
-      "missing": [],
+      "missing": [
+        "七杀",
+        "偏印",
+        "正印"
+      ],
       "missing_human": {
-        "七杀": false,
+        "七杀": true,
         "伤官": false,
-        "偏印": false,
+        "偏印": true,
         "偏财": false,
         "劫财": false,
-        "正印": false,
+        "正印": true,
         "正官": false,
         "正财": false,
         "比肩": false,
         "食神": false
       },
       "most_frequent_count": 2,
-      "strongest": "正财"
+      "strongest": "比肩"
     },
     "solar_time": {
-      "adjusted_time": "1990-05-10T23:34:00",
-      "adjustment_minutes": 4,
+      "adjusted_time": "1990-05-10T23:19:00",
+      "adjustment_minutes": -10,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_canonical": "北京",
+      "location_input": "Beijing",
       "location_matched": true,
+      "location_source": "chinese_city",
+      "location_status": "matched",
+      "longitude": 116.4,
       "method": "longitude_correction",
-      "original_time": "1990-05-10T23:30:00"
+      "original_time": "1990-05-10T23:30:00",
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "time_basis": "civil",
+      "tz_offset": 8
     },
     "status": "success",
     "tai_yuan": {
@@ -363,21 +377,33 @@
       "zhi": "申"
     },
     "true_solar_info": {
-      "adjusted_time": "1990-05-10T23:34:00",
-      "adjustment_minutes": 4,
+      "adjusted_time": "1990-05-10T23:19:00",
+      "adjustment_minutes": -10,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_canonical": "北京",
+      "location_input": "Beijing",
       "location_matched": true,
+      "location_source": "chinese_city",
+      "location_status": "matched",
+      "longitude": 116.4,
       "method": "longitude_correction",
-      "original_time": "1990-05-10T23:30:00"
+      "original_time": "1990-05-10T23:30:00",
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "time_basis": "civil",
+      "tz_offset": 8
     },
     "wuxing_stats": {
-      "huo": 2,
+      "huo": 3,
       "jin": 2,
-      "missing": [],
-      "mu": 1,
+      "missing": [
+        "木"
+      ],
+      "mu": 0,
       "shui": 2,
-      "strongest": "金",
+      "strongest": "火",
       "tu": 1,
-      "weakest": "土"
+      "weakest": "木"
     },
     "wuyun_liuqi": {
       "主事脏腑": "肺/大肠",
@@ -397,19 +423,19 @@
       },
       "si_hua": {
         "化忌": {
-          "palace_idx": 2,
+          "palace_idx": 0,
           "star": "天同"
         },
         "化权": {
-          "palace_idx": 3,
+          "palace_idx": 1,
           "star": "武曲"
         },
         "化禄": {
-          "palace_idx": 4,
+          "palace_idx": 2,
           "star": "太阳"
         },
         "化科": {
-          "palace_idx": 10,
+          "palace_idx": 0,
           "star": "太阴"
         }
       },
@@ -418,7 +444,16 @@
           "auxiliary_stars": [],
           "daxian": "4-13",
           "is_shengong": true,
-          "main_stars": [],
+          "main_stars": [
+            {
+              "brightness": "旺",
+              "name": "紫微"
+            },
+            {
+              "brightness": "平",
+              "name": "七杀"
+            }
+          ],
           "name": "命宫",
           "position": "巳",
           "tian_gan": "辛"
@@ -438,8 +473,12 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "旺",
-              "name": "太阳"
+              "brightness": "得",
+              "name": "天机"
+            },
+            {
+              "brightness": "庙",
+              "name": "天梁"
             }
           ],
           "name": "兄弟",
@@ -461,12 +500,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "得",
-              "name": "武曲"
-            },
-            {
-              "brightness": "旺",
-              "name": "七杀"
+              "brightness": "陷",
+              "name": "天相"
             }
           ],
           "name": "夫妻",
@@ -479,12 +514,12 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "得",
-              "name": "天同"
+              "brightness": "旺",
+              "name": "太阳"
             },
             {
               "brightness": "庙",
-              "name": "天梁"
+              "name": "巨门"
             }
           ],
           "name": "子女",
@@ -507,7 +542,11 @@
           "main_stars": [
             {
               "brightness": "庙",
-              "name": "天相"
+              "name": "武曲"
+            },
+            {
+              "brightness": "庙",
+              "name": "贪狼"
             }
           ],
           "name": "财帛",
@@ -521,7 +560,11 @@
           "main_stars": [
             {
               "brightness": "旺",
-              "name": "巨门"
+              "name": "天同"
+            },
+            {
+              "brightness": "庙",
+              "name": "太阴"
             }
           ],
           "name": "疾厄",
@@ -543,12 +586,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "陷",
-              "name": "廉贞"
-            },
-            {
-              "brightness": "陷",
-              "name": "贪狼"
+              "brightness": "得",
+              "name": "天府"
             }
           ],
           "name": "迁移",
@@ -564,12 +603,7 @@
           ],
           "daxian": "54-63",
           "is_shengong": false,
-          "main_stars": [
-            {
-              "brightness": "庙",
-              "name": "太阴"
-            }
-          ],
+          "main_stars": [],
           "name": "仆役",
           "position": "戌",
           "tian_gan": "丙"
@@ -589,8 +623,12 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "旺",
-              "name": "天府"
+              "brightness": "平",
+              "name": "廉贞"
+            },
+            {
+              "brightness": "陷",
+              "name": "破军"
             }
           ],
           "name": "官禄",
@@ -636,16 +674,7 @@
           ],
           "daxian": "24-33",
           "is_shengong": false,
-          "main_stars": [
-            {
-              "brightness": "庙",
-              "name": "紫微"
-            },
-            {
-              "brightness": "旺",
-              "name": "破军"
-            }
-          ],
+          "main_stars": [],
           "name": "福德",
           "position": "未",
           "tian_gan": "癸"
@@ -654,12 +683,7 @@
           "auxiliary_stars": [],
           "daxian": "14-23",
           "is_shengong": false,
-          "main_stars": [
-            {
-              "brightness": "庙",
-              "name": "天机"
-            }
-          ],
+          "main_stars": [],
           "name": "父母",
           "position": "午",
           "tian_gan": "壬"

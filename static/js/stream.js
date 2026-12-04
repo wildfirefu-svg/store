@@ -3,7 +3,7 @@
 // ================================================================
 
 import { apiChatStream } from './api.js';
-import { ChatHistory, CorrectionManager, MingzhuManager, PersistenceSync } from './state.js';
+import { ChatHistory, CorrectionManager, MingzhuManager, PersistenceSync, ReportArchive } from './state.js';
 import { renderMarkdown } from './markdown.js';
 import { addChatMsg, ReportTabs } from './ui.js';
 
@@ -11,7 +11,22 @@ export function showReport(content) {
     document.getElementById('report-content').innerHTML = renderMarkdown(content);
 }
 
+// 报告状态徽标：区分「生成中·未校验」流式内容与「已发布档案」正式正文
+export function setVersionBadge(text) {
+    var el = document.getElementById('report-version-badge');
+    if (!el) return;
+    if (text) {
+        el.textContent = text;
+        el.classList.remove('hidden');
+    } else {
+        el.textContent = '';
+        el.classList.add('hidden');
+    }
+}
+
 export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
+    window._viewingArchiveId = null;
+    setVersionBadge('');
     document.getElementById('report-status').classList.remove('done');
     document.getElementById('report-content').innerHTML =
         '<div class="report-loading"><div class="skeleton-line"></div><div class="skeleton-line w70"></div><div class="skeleton-line w50"></div></div>';
@@ -75,11 +90,29 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
             sender.appendChild(tag);
             reportStatus.textContent = '⏳ 玄机子正在' + toolName + '…';
         },
-        function(corrections) {
+        function(doneData) {
+            var done = (doneData && typeof doneData === 'object') ? doneData : { corrections: doneData || 0 };
+            var archiveId = done.archive_id || null;
+            var curChart = MingzhuManager.getCurrent();
+            if (archiveId && curChart) {
+                ReportArchive.set(curChart.chart_id, currentTab, archiveId);
+            }
+            var versionTag = done.chart_version ? ' · 命盘 v' + done.chart_version : '';
+            var degradedTag = done.degraded ? ' · ⚠️ ' + done.degraded : '';
+            var conflictTag = done.conflict_note ? ' · ⚖️ ' + done.conflict_note : '';
             bubble.textContent = replyText || '分析完成，请查看右侧报告。';
             bubble._streamReady = false;
-            reportStatus.textContent = trusted ? '✅ 可信推理完成' : '✅ 分析完成';
-            if (reportBuf) showReportFinal(currentTab, reportBuf);
+            if (archiveId) {
+                reportStatus.textContent = (done.reused ? '♻️ 复用已发布档案 ' : '✅ 已发布档案 ') + archiveId.slice(-8) + versionTag + degradedTag + conflictTag;
+            } else {
+                reportStatus.textContent = (trusted ? '✅ 可信推理完成（未发布档案）' : '✅ 分析完成（未发布档案）') + versionTag + degradedTag + conflictTag;
+            }
+            if (reportBuf) showReportFinal(currentTab, reportBuf, archiveId);
+            if (archiveId) {
+                setVersionBadge((done.reused ? '♻️ 复用档案 ' : '📄 已发布档案 ') + archiveId.slice(-8) + versionTag + degradedTag + conflictTag);
+            } else if (versionTag || degradedTag) {
+                setVersionBadge('未发布档案' + versionTag + degradedTag + conflictTag);
+            }
             if (currentTool) {
                 const sender = msgEl.querySelector('.sender');
                 sender.textContent = '玄机子 ';
@@ -106,7 +139,10 @@ function showReportStreaming(tab, content) {
     ReportTabs._renderTabs();
     document.getElementById('report-content').innerHTML =
         renderMarkdown(content) + '<span class="streaming-cursor">▌</span>';
-    document.getElementById('report-status').classList.remove('done');
+    var statusEl = document.getElementById('report-status');
+    statusEl.classList.remove('done');
+    statusEl.textContent = '⏳ 生成中 · 未校验（尚未发布为正式档案）';
+    setVersionBadge('⏳ 生成中 · 未校验');
 }
 
 function _buildOverview() {
@@ -131,7 +167,7 @@ function _buildOverview() {
     return '# 分析总览\n\n' + parts.join('\n');
 }
 
-export function showReportFinal(tab, content) {
+export function showReportFinal(tab, content, archiveId) {
     var store = ReportTabs._getStore();
     store[tab] = content;
     store['overview'] = _buildOverview();
@@ -140,8 +176,12 @@ export function showReportFinal(tab, content) {
     document.getElementById('report-content').innerHTML = renderMarkdown(content);
     document.getElementById('report-status').classList.add('done');
     document.getElementById('report-pdf-btn').classList.remove('hidden');
+    setVersionBadge(archiveId ? '📄 已发布档案 ' + String(archiveId).slice(-8) : '✅ 分析完成 · 未发布档案');
+    var versionBtn = document.getElementById('report-version-btn');
+    if (versionBtn) versionBtn.classList.remove('hidden');
     var cur = MingzhuManager.getCurrent();
-    if (cur) { PersistenceSync.saveReport(cur.chart_id, tab, content); }
+    if (cur) { PersistenceSync.saveReport(cur.chart_id, tab, content, archiveId || null); }
+    if (cur && archiveId) { ReportArchive.set(cur.chart_id, tab, archiveId); }
 }
 
 function _hideToolBars() {

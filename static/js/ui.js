@@ -3,7 +3,7 @@
 // ReportTabs / addChatMsg / refreshPanel / switchMingzhu / deleteMingzhu / showModal
 // ================================================================
 
-import { MingzhuManager, PersistenceSync, ChatHistory } from './state.js';
+import { MingzhuManager, PersistenceSync, ChatHistory, ReportArchive } from './state.js';
 import { API } from './api.js';
 import { renderMarkdown, _escHtml } from './markdown.js';
 import { renderBaziTable } from './render-bazi.js';
@@ -31,6 +31,10 @@ export const ReportTabs = {
         if (content) {
             if (el) el.innerHTML = renderMarkdown(content);
             if (statusEl) { statusEl.className = 'report-status done'; statusEl.textContent = '✓ 已加载'; }
+            var pdfBtn = document.getElementById('report-pdf-btn');
+            if (pdfBtn) pdfBtn.classList.remove('hidden');
+            var verBtn = document.getElementById('report-version-btn');
+            if (verBtn) verBtn.classList.remove('hidden');
         } else {
             if (el) el.innerHTML = '<p class="report-placeholder">输入出生信息后，报告将在此显示</p>';
             if (statusEl) { statusEl.className = 'report-status'; statusEl.textContent = ''; }
@@ -123,6 +127,10 @@ export const ReportTabs = {
             this._renderVisualization();
         } else if (content !== undefined) {
             document.getElementById('report-content').innerHTML = renderMarkdown(content);
+            var pdfBtn = document.getElementById('report-pdf-btn');
+            if (pdfBtn) pdfBtn.classList.remove('hidden');
+            var verBtn = document.getElementById('report-version-btn');
+            if (verBtn) verBtn.classList.remove('hidden');
         }
     },
 
@@ -222,6 +230,9 @@ export function switchMingzhu(chartId) {
                     if (tid !== 'overview' && store[tid] !== undefined) { firstTab = tid; break; }
                 }
                 ReportTabs.switchTo(firstTab);
+            }),
+            PersistenceSync.loadReportArchives(chartId).then(function(byTab) {
+                ReportArchive.hydrate(chartId, byTab);
             })
         ]).catch(function() {});
     } else {

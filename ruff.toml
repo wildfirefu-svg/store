@@ -16,6 +16,13 @@ extend-exclude = [
     ".codegraph",
     "benchmark/outputs",
     "reports",
+    "pytest-of-*",
+    # R-46：验收证据树里存的是评审副本（docs/acceptance/**/codex-review-*/），
+    # 不是产品源码；有些副本本身就是「故意写坏的探针」（未定义名、语法片段），
+    # 扫进来只会让 CI 的 Lint 步骤常红。产品源码仍在扫描面内。
+    "docs/acceptance",
+    # 候选运行时/构建产物快照（含整份 torch 源码副本）；不是本仓库的代码。
+    "evidence",
 ]
 
 [lint]

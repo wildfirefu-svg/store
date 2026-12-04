@@ -7,6 +7,8 @@ Import this module and use the uppercase names directly.
 import os
 import sys
 
+from deepseek_profile import FLASH_MODEL
+
 
 def _load_dotenv():
     """Lightweight .env loader. Reads KEY=VALUE pairs from
@@ -38,7 +40,12 @@ _load_dotenv()
 
 # ---- Server ports ----
 API_PORT = int(os.environ.get("BAZI_API_PORT", "8000"))
+API_HOST = os.environ.get("BAZI_API_HOST", "127.0.0.1")
 MCP_PORT = int(os.environ.get("BAZI_MCP_PORT", "8001"))
+# 只在显式设置时才监听非本机地址：该端口不受 BAZI_API_KEY 保护（R-28）。
+# 未设置 → 127.0.0.1；显式设为空串 → 保持空，由 mcp_server 启动时拒绝（不静默回退）。
+_MCP_HOST_RAW = os.environ.get("BAZI_MCP_HOST")
+MCP_HOST = (_MCP_HOST_RAW if _MCP_HOST_RAW is not None else "127.0.0.1").strip()
 
 # ---- CORS ----
 CORS_ORIGINS = os.environ.get("BAZI_CORS_ORIGINS", "")
@@ -51,7 +58,9 @@ CORS_ORIGIN_LIST = [o.strip() for o in (CORS_ORIGINS or _DEFAULT_ORIGINS).split(
 # Default applied when no specific prefix matches.
 _RATE_LIMIT_RAW = os.environ.get(
     "BAZI_RATE_LIMITS",
-    "default:120,60 /api/chat/stream:30,60 /api/analyze/pdf:10,60"
+    # /api/auth/login gets its own (tighter) budget: it is the one public,
+    # unauthenticated endpoint where an attacker can guess the API key.
+    "default:120,60 /api/chat/stream:30,60 /api/analyze/pdf:10,60 /api/auth/login:10,60"
 )
 RATE_LIMITS = {}
 for entry in _RATE_LIMIT_RAW.split():
@@ -76,7 +85,7 @@ CHART_CACHE_SIZE = int(os.environ.get("BAZI_CHART_CACHE_SIZE", "128"))
 # ---- LLM / AI ----
 MAX_TOKENS = int(os.environ.get("BAZI_MAX_TOKENS", "16384"))
 DEFAULT_TEMPERATURE = float(os.environ.get("BAZI_TEMPERATURE", "0.3"))
-DEEPSEEK_THINKING = os.environ.get("DEEPSEEK_THINKING", "disabled")
+DEEPSEEK_THINKING = os.environ.get("DEEPSEEK_THINKING", "enabled")
 API_RETRIES = int(os.environ.get("BAZI_API_RETRIES", "2"))
 
 # ---- LLM Provider Config ----
@@ -88,7 +97,7 @@ GLM_API_KEY = os.environ.get("GLM_API_KEY", "")
 QWEN_API_KEY = os.environ.get("QWEN_API_KEY", "")
 
 # Default models per provider
-DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-v4-pro")
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", FLASH_MODEL)
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-6")
 KIMI_MODEL = os.environ.get("KIMI_MODEL", "kimi-k2.6")
 GLM_MODEL = os.environ.get("GLM_MODEL", "glm-5.2")

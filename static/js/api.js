@@ -14,6 +14,8 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
     options = options || {};
     if (options.reasoning_mode) params.set('reasoning_mode', options.reasoning_mode);
     if (options.memory_mode) params.set('memory_mode', options.memory_mode);
+    // F5：带档案锚的追问以该已发布档案冻结的旺衰/格局为准（不传则维持新的条件身份）
+    if (options.archive_id) params.set('archive_id', options.archive_id);
     var url = '/api/chat/stream?' + params;
     var gotContent = false;
     var aborted = false;
@@ -37,7 +39,7 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
                 onReportDelta(data.text, data.tab || 'overview');
             } else if (eventType === 'done') {
                 gotContent = true;
-                onDone(data.corrections || 0);
+                onDone(data);
                 aborted = true;
                 if (reader) { try { reader.cancel(); } catch(e) {} }
             }

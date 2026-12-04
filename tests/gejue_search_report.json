@@ -1,5 +1,7 @@
 {
+  "threshold": 80,
   "total": 50,
+  "hits": 50,
   "cat_accuracy": 96.0,
   "tag_accuracy": 44.0,
   "practical": 100.0,
@@ -17,7 +19,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "婚期查询"
+      "note": "婚期查询",
+      "hit": true
     },
     {
       "query": "配偶是什么样的人",
@@ -32,7 +35,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "配偶特征"
+      "note": "配偶特征",
+      "hit": true
     },
     {
       "query": "会不会离婚",
@@ -47,7 +51,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "离婚标志"
+      "note": "离婚标志",
+      "hit": true
     },
     {
       "query": "晚婚还是早婚",
@@ -62,7 +67,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "结婚时间"
+      "note": "结婚时间",
+      "hit": true
     },
     {
       "query": "夫妻关系怎么样",
@@ -77,7 +83,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "夫妻关系"
+      "note": "夫妻关系",
+      "hit": true
     },
     {
       "query": "二婚的命",
@@ -92,7 +99,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "再婚标志"
+      "note": "再婚标志",
+      "hit": true
     },
     {
       "query": "配偶家有没有钱",
@@ -107,7 +115,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "配偶家境"
+      "note": "配偶家境",
+      "hit": true
     },
     {
       "query": "女命婚姻",
@@ -122,7 +131,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "女命婚姻"
+      "note": "女命婚姻",
+      "hit": true
     },
     {
       "query": "克夫吗",
@@ -137,7 +147,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "克夫判断"
+      "note": "克夫判断",
+      "hit": true
     },
     {
       "query": "怎么发财",
@@ -152,7 +163,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "求财方式"
+      "note": "求财方式",
+      "hit": true
     },
     {
       "query": "什么时候有钱",
@@ -167,7 +179,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "得财时间"
+      "note": "得财时间",
+      "hit": true
     },
     {
       "query": "会不会破财",
@@ -182,7 +195,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "破财预警"
+      "note": "破财预警",
+      "hit": true
     },
     {
       "query": "适合做投资吗",
@@ -197,7 +211,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "投资建议"
+      "note": "投资建议",
+      "hit": true
     },
     {
       "query": "能存住钱吗",
@@ -212,7 +227,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "守财能力"
+      "note": "守财能力",
+      "hit": true
     },
     {
       "query": "偏财运怎么样",
@@ -227,7 +243,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "偏财判断"
+      "note": "偏财判断",
+      "hit": true
     },
     {
       "query": "正财运好不好",
@@ -242,7 +259,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "正财判断"
+      "note": "正财判断",
+      "hit": true
     },
     {
       "query": "富屋贫人什么意思",
@@ -257,7 +275,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "术语解释"
+      "note": "术语解释",
+      "hit": true
     },
     {
       "query": "合伙做生意能赚钱吗",
@@ -272,7 +291,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "合伙财"
+      "note": "合伙财",
+      "hit": true
     },
     {
       "query": "什么时候能升职",
@@ -287,7 +307,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "升职时机"
+      "note": "升职时机",
+      "hit": true
     },
     {
       "query": "适合当官吗",
@@ -302,7 +323,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "仕途判断"
+      "note": "仕途判断",
+      "hit": true
     },
     {
       "query": "会不会有官灾",
@@ -317,7 +339,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "官灾预警"
+      "note": "官灾预警",
+      "hit": true
     },
     {
       "query": "适合创业还是打工",
@@ -332,7 +355,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "职业选择"
+      "note": "职业选择",
+      "hit": true
     },
     {
       "query": "公务员适合吗",
@@ -347,7 +371,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "职业建议"
+      "note": "职业建议",
+      "hit": true
     },
     {
       "query": "什么时候退休",
@@ -362,7 +387,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "退休时机"
+      "note": "退休时机",
+      "hit": true
     },
     {
       "query": "身体哪里容易出问题",
@@ -377,7 +403,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "健康五行"
+      "note": "健康五行",
+      "hit": true
     },
     {
       "query": "肝胆不好是什么原因",
@@ -392,7 +419,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "肝胆五行"
+      "note": "肝胆五行",
+      "hit": true
     },
     {
       "query": "心脏要注意什么",
@@ -407,7 +435,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "心脏五行"
+      "note": "心脏五行",
+      "hit": true
     },
     {
       "query": "什么时候容易生病",
@@ -422,7 +451,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "发病时间"
+      "note": "发病时间",
+      "hit": true
     },
     {
       "query": "会不会有血光之灾",
@@ -437,7 +467,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "血光预警"
+      "note": "血光预警",
+      "hit": true
     },
     {
       "query": "失眠是什么命理原因",
@@ -452,7 +483,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "失眠原因"
+      "note": "失眠原因",
+      "hit": true
     },
     {
       "query": "今年运势怎么样",
@@ -467,7 +499,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "流年运势"
+      "note": "流年运势",
+      "hit": true
     },
     {
       "query": "本命年要注意什么",
@@ -482,7 +515,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "本命年"
+      "note": "本命年",
+      "hit": true
     },
     {
       "query": "犯太岁怎么办",
@@ -497,7 +531,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "太岁"
+      "note": "太岁",
+      "hit": true
     },
     {
       "query": "明年能换工作吗",
@@ -512,7 +547,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "工作变动"
+      "note": "工作变动",
+      "hit": true
     },
     {
       "query": "驿马年是什么意思",
@@ -527,7 +563,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "驿马"
+      "note": "驿马",
+      "hit": true
     },
     {
       "query": "岁运并临会怎样",
@@ -542,7 +579,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "术语"
+      "note": "术语",
+      "hit": true
     },
     {
       "query": "小孩要注意什么健康问题",
@@ -557,7 +595,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "儿童健康"
+      "note": "儿童健康",
+      "hit": true
     },
     {
       "query": "宝宝百日关是什么意思",
@@ -572,7 +611,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "百日关"
+      "note": "百日关",
+      "hit": true
     },
     {
       "query": "孩子容易溺水吗",
@@ -587,7 +627,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "水厄"
+      "note": "水厄",
+      "hit": true
     },
     {
       "query": "甲午日柱的人做什么职业",
@@ -602,7 +643,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "带象职业"
+      "note": "带象职业",
+      "hit": true
     },
     {
       "query": "丁亥日柱好不好",
@@ -617,7 +659,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "带象解读"
+      "note": "带象解读",
+      "hit": true
     },
     {
       "query": "铁口直断怎么用",
@@ -632,7 +675,8 @@
       ],
       "got_tags_match": true,
       "cat_match": false,
-      "note": "技法"
+      "note": "技法",
+      "hit": true
     },
     {
       "query": "理象融合是什么",
@@ -647,7 +691,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "心法"
+      "note": "心法",
+      "hit": true
     },
     {
       "query": "宾来生主好不好",
@@ -662,7 +707,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "宾主"
+      "note": "宾主",
+      "hit": true
     },
     {
       "query": "看病找药怎么找",
@@ -677,7 +723,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "病药说"
+      "note": "病药说",
+      "hit": true
     },
     {
       "query": "做功是什么意思",
@@ -692,7 +739,8 @@
       ],
       "got_tags_match": true,
       "cat_match": false,
-      "note": "做功概念"
+      "note": "做功概念",
+      "hit": true
     },
     {
       "query": "怎么排八字",
@@ -707,7 +755,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "排盘方法"
+      "note": "排盘方法",
+      "hit": true
     },
     {
       "query": "五虎遁是什么",
@@ -722,7 +771,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "基础口诀"
+      "note": "基础口诀",
+      "hit": true
     },
     {
       "query": "节气怎么分月",
@@ -737,7 +787,8 @@
       ],
       "got_tags_match": true,
       "cat_match": true,
-      "note": "节气口诀"
+      "note": "节气口诀",
+      "hit": true
     },
     {
       "query": "地支藏干怎么记",
@@ -752,7 +803,8 @@
       ],
       "got_tags_match": false,
       "cat_match": true,
-      "note": "藏干口诀"
+      "note": "藏干口诀",
+      "hit": true
     }
   ]
 }

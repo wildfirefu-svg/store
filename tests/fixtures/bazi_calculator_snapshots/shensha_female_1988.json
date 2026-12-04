@@ -1,7 +1,7 @@
 {
   "_meta": {
     "generator": "tests/fixtures/bazi_calculator_snapshots/regenerate.py",
-    "lunar_backend": "builtin"
+    "lunar_backend": "iztro_py==0.3.5"
   },
   "data": [
     {

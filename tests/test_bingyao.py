@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""P5 病药说自洽测试 — 30+命例，病药配对自洽率 ≥ 95%"""
+"""P5 病药说 — 人工标注汇总（不是产品质量门，见 runbook §114）。
+
+说明：本脚本把案例数据里预填的 `self_consistent` 直接当成判定结果，因此输出的是
+「这批案例标签里有多少条被标注为自洽」，不是系统实际答案的质量。要升级为产品门，
+必须分别取得系统实际输出与独立参考逐例比对。
+"""
 
 import json
 import os
@@ -11,8 +16,8 @@ def load_kb():
     path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'knowledge-base', 'bingyao.json')
     return json.load(open(path, encoding='utf-8'))['entries']
 
-def run():
-    cases = [
+# 人工标注的样本（不是系统输出；run() 只做标签汇总）
+CASES = [
         {"id":"B001","year":1989,"month":1,"day":15,"hour":8,"gender":"male",
          "five_elements":{"jin":0,"mu":3,"shui":1,"huo":0,"tu":4},"wangshuai":"身弱",
          "disease":"杀重攻身","medicine":"印星化杀","self_consistent":True,
@@ -145,6 +150,10 @@ def run():
          "check":"全局无官星→需大运补官=正确"},
     ]
 
+
+def run():
+    cases = CASES
+
     # Validation rules
     kb_entries = load_kb()
     kb_diseases = {e['disease'] for e in kb_entries}
@@ -164,10 +173,10 @@ def run():
 
     rate = (results['consistent'] / results['total'] * 100) if results['total'] > 0 else 0
 
-    print('=== 病药说自洽测试 ===')
+    print('=== 病药说样本标签汇总（人工标注，不是系统输出评测） ===')
     print(f'总用例: {results["total"]}')
     print(f'自洽: {results["consistent"]} | 不自洽: {results["inconsistent"]}')
-    print(f'自洽率: {rate:.1f}%')
+    print(f'样本标注自洽比例: {rate:.1f}%')
     print()
 
     if results['inconsistent'] > 0:
@@ -178,13 +187,28 @@ def run():
         print()
 
     if rate >= 95:
-        print(f'PASS: 病药自洽率 {rate:.1f}% >= 95%')
+        print(f'PASS: 样本标注自洽比例 {rate:.1f}% >= 95%（只描述这批案例的标签）')
     else:
-        print(f'BELOW: 病药自洽率 {rate:.1f}% < 95%')
+        print(f'BELOW: 样本标注自洽比例 {rate:.1f}% < 95%')
 
     out = os.path.join(os.path.dirname(__file__), 'bingyao_report.json')
     json.dump(results, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(f'Report: {out}')
+
+def test_knowledge_base_entries_have_disease_and_medicine():
+    entries = load_kb()
+    assert entries
+    for entry in entries:
+        assert entry.get('disease'), entry
+        assert entry.get('medicine'), entry
+
+
+def test_sample_cases_are_fully_annotated():
+    assert CASES
+    for case in CASES:
+        assert case['disease'] and case['medicine'] and case['check'], case['id']
+        assert isinstance(case['self_consistent'], bool), case['id']
+
 
 if __name__ == '__main__':
     run()

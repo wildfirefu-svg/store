@@ -19,6 +19,8 @@ from bazi_calculator import (
     get_shishen,
 )
 
+import rule_registry
+
 
 def _judgment(name, conclusion, confidence, evidence, counter_evidence=None):
     """Build a structured judgment dict."""
@@ -264,9 +266,12 @@ def auto_analyze(chart):
              "反证3：检查财多身弱（富屋贫人）", "大运流年引动前仅为静态判断"]),
     ]
 
+    judgments = rule_registry.annotate_judgments(judgments)
+
     return {
         'wangshuai': wangshuai,
         'judgments': judgments,
+        'rule_version': rule_registry.RULES_VERSION,
         'pattern': pattern,
         'yongshen': yongshen,
         'liunian': liunian,

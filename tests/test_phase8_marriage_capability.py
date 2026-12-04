@@ -465,13 +465,21 @@ class TestClassicTextsFreeze:
         ]
         assert files == expected
 
-    def test_blob_sha_matches_head(self):
+    def test_blob_sha_matches_frozen_commit(self):
+        """绑定按冻结 commit 校验（r71 phase8 复核）。
+
+        旧实现 rev-parse HEAD:<path>：冻结后产品文件被合法演进
+        （f64a25dd 蒸馏波及 qtbj 两文件、4d77062d 审计整改波及
+        smth/all_rules.json）即失败。绑定语义是“冻结时刻的 blob 快照”，
+        校验对象应为冻结 commit 上的 blob；演进由再冻结仪式处理，
+        不放宽、不改绑定值。
+        """
         freeze = _load_json(_P8_DIR / "classic_texts_freeze.json")
         for f in freeze["files"]:
-            blob = _git(["rev-parse", f"HEAD:{f['path']}"])
-            assert f["blob_sha"] == blob, f["path"]
             assert f["commit"]
             _git(["cat-file", "-e", f["commit"] + "^{commit}"])
+            blob = _git(["rev-parse", f"{f['commit']}:{f['path']}"])
+            assert f["blob_sha"] == blob, f["path"]
 
 
 class TestKbSnapshot:

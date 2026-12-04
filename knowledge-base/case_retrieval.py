@@ -28,6 +28,50 @@ from bazi_calculator import (
     ZHI_WUXING,
 )
 
+class CaseBenchmarkResourcesMissing(RuntimeError):
+    """基准盘目录缺失：与「合法零命中」区分开（R-72）。"""
+
+    benchmark_resources_missing = True
+
+
+def benchmark_dir():
+    """基准盘目录：冻结态以 sys._MEIPASS 为资源根，源码态用模块所在仓库根。
+
+    冻结（onedir）时模块位于 <app>/_internal/knowledge-base/，用模块路径两级 dirname
+    会越过 _internal 指向 <app>/tests/benchmark_charts，那里没有数据；因此冻结态必须
+    用 sys._MEIPASS（PyInstaller 在 onedir 下指向 _internal）。
+    """
+    if getattr(sys, 'frozen', False) and getattr(sys, '_MEIPASS', None):
+        base = sys._MEIPASS
+    else:
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, 'tests', 'benchmark_charts')
+
+
+def benchmark_resources():
+    """基准盘资源状态：供诊断「缺资源」与「零命中」使用。"""
+    directory = benchmark_dir()
+    exists = os.path.isdir(directory)
+    files = 0
+    if exists:
+        files = len([n for n in os.listdir(directory) if n.endswith('.json')])
+    return {
+        'benchmark_dir': directory,
+        'exists': exists,
+        'chart_files': files,
+        'expected_cases': len(BENCHMARK_CASES),
+    }
+
+
+def require_benchmark_dir():
+    """返回基准盘目录；缺失时抛 CaseBenchmarkResourcesMissing（带路径）。"""
+    directory = benchmark_dir()
+    if not os.path.isdir(directory):
+        raise CaseBenchmarkResourcesMissing(
+            f'benchmark charts not found: {directory}')
+    return directory
+
+
 # =============================================================================
 # 1. 金标案例库 — 20个名人命例 + 已知生平事实
 # =============================================================================
@@ -554,8 +598,9 @@ def simple_match(query_features, top_n=5):
     bench_map = {c['id']: c for c in BENCHMARK_CASES}
     scores = []
 
+    directory = require_benchmark_dir()
     for bm in BENCHMARK_CASES:
-        chart_path = f'tests/benchmark_charts/{bm["id"]}_{bm["name"]}.json'
+        chart_path = os.path.join(directory, f'{bm["id"]}_{bm["name"]}.json')
         if not os.path.exists(chart_path):
             continue
         bf = extract_case_features(chart_path)
@@ -665,10 +710,9 @@ class CaseRetriever:
             print('[ERROR] chromadb not installed.')
             return False
         documents, metadatas, ids = [], [], []
+        directory = benchmark_dir()
         for bm in BENCHMARK_CASES:
-            chart_path = os.path.join(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                'tests', 'benchmark_charts', f'{bm["id"]}_{bm["name"]}.json')
+            chart_path = os.path.join(directory, f'{bm["id"]}_{bm["name"]}.json')
             if not os.path.exists(chart_path):
                 continue
             features = extract_case_features(chart_path)

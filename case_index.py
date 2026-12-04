@@ -22,6 +22,7 @@ import case_dense_index
 import case_reranker
 import hybrid_retrieval
 from bazi_features import extract as extract_bazi_features
+from benchmark.runners.option_parsing import parse_option
 
 HOLDOUT_MARKERS = ("holdout", "_holdout")
 
@@ -164,6 +165,7 @@ class CaseIndex:
         use_hybrid: bool = False,
         rrf_k: int = 60,
         reranker_model: str | None = None,
+        forbid_case_ids: set[str] | None = None,
     ):
         path = Path(corpus_path)
         name = path.name.lower()
@@ -178,6 +180,20 @@ class CaseIndex:
         self.path = path
         self._embed_fn = embed_fn
         self._cases: list[dict[str, Any]] = self._load(path)
+        if forbid_case_ids:
+            leaked = sorted(
+                {
+                    str(c.get("person_id") or "")
+                    for c in self._cases
+                    if str(c.get("person_id") or "") in set(forbid_case_ids)
+                }
+            )
+            if leaked:
+                raise ValueError(
+                    f"Refusing to index corpus containing holdout case(s): {leaked[:5]} "
+                    f"({len(leaked)} of {len(forbid_case_ids)} holdout cases). "
+                    "case_index must never index holdout data (R-22)."
+                )
         self._doc_tokens = [_tokenize(c["text_blob"]) for c in self._cases]
         self._idf = self._build_idf(self._doc_tokens)
         self._build_vector_index()
@@ -619,9 +635,10 @@ class CaseIndex:
 
     @staticmethod
     def _option_label(index: int, option_text: str) -> str:
-        text = str(option_text or "").strip()
-        if text[:1].upper() in {"A", "B", "C", "D"}:
-            return text[:1].upper()
+        # 统一选项解析（r193 §4.2 I1）：`A)`/`A．`/`A:`/`A ` 同义；无标签退回位置字母。
+        parsed = parse_option(option_text)
+        if parsed.label:
+            return parsed.label
         return "ABCD"[index]
 
     @staticmethod
@@ -635,7 +652,8 @@ class CaseIndex:
 
     @staticmethod
     def _clean_option_text(option_text: str) -> str:
-        return re.sub(r"^[A-D][\.、\s]*", "", str(option_text or "").strip(), flags=re.IGNORECASE)
+        # 只剩标签/标点（如 "A)"）时返回空串：没有可检索正文（I1 残余修复）。
+        return parse_option(option_text).body
 
     @staticmethod
     def _source_answer_option_text(case: dict[str, Any]) -> str:
@@ -759,15 +777,29 @@ class CaseIndex:
         else:
             fact_excerpt = self._fact_excerpt(case)
             match_reasons = list(case.get("match_reasons") or [])
+        def _rounded(key: str):
+            value = case.get(key)
+            return None if value is None else round(float(value), 6)
+
         return {
             "case_id": case.get("case_id") or case.get("person_id"),
             "person_id": case.get("person_id"),
+            # score 与 final_score 同值：保留旧键供既有消费方使用（I7 可解释分）。
             "score": case.get("_score", 0.0),
             "stance": "related",
             "match_reasons": match_reasons,
             "fact_excerpt": fact_excerpt,
             "source_domain": self._primary_domain(case, domain),
             "source_answer_option_text": self._source_answer_option_text(case),
+            "source_score": _rounded("_source_score"),
+            "option_score": _rounded("_option_score"),
+            "rrf_score": _rounded("_rrf_score"),
+            "fused_score": _rounded("_fused_score"),
+            "final_score": round(float(case.get("_score") or 0.0), 6),
+            "sort_basis": case.get("_sort_basis") or "source_score_plus_option_score",
+            "rank": case.get("_rank"),
+            "tie": (case.get("_tie_size") or 1) > 1,
+            "tie_size": case.get("_tie_size") or 1,
         }
 
     def top_k_cases_dense(
@@ -850,7 +882,15 @@ class CaseIndex:
         for case in pool:
             item = dict(case)
             option_score, option_reasons = self._score_option_evidence(item, option_text)
-            item["_score"] = round(float(item.get("_score") or 0.0) + option_score, 6)
+            # 合同（r181 §2.3）：最终排序沿用「源 _score + option_score」，融合位次仅作
+            # 候选池顺序记录（`_rrf_score`/`fusion_rank` 由 rrf_fuse 写入）。改成按融合分
+            # 排序会改变产品排序语义，须单独授权（见 R-21）。
+            source_score = float(item.get("_score") or 0.0)
+            item["_sort_basis"] = "source_score_plus_option_score"
+            item["_source_score"] = round(source_score, 6)
+            item["_option_score"] = round(float(option_score), 6)
+            item["_fused_score"] = round(float(item.get("_rrf_score") or 0.0) + option_score, 6)
+            item["_score"] = round(source_score + option_score, 6)
             item["match_reasons"] = list(item.get("match_reasons") or []) + option_reasons
             scored.append(item)
 
@@ -865,7 +905,7 @@ class CaseIndex:
                 top_k=k_per_option,
                 text_key="rerank_passage",
             )
-            return reranked
+            return self._annotate_ranking(reranked)
 
         scored.sort(
             key=lambda case: (
@@ -875,7 +915,26 @@ class CaseIndex:
                 str(case.get("name") or ""),
             )
         )
-        return scored[:k_per_option]
+        return self._annotate_ranking(scored[:k_per_option])
+
+    @staticmethod
+    def _annotate_ranking(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """标注名次与同分规模（r193 §4.2 I7/I9）。
+
+        同分不靠 A→D 稳定排序伪装成「独有证据支持」：同分项显式带 ``_tie_size``，
+        消费侧据此报告 tie/未定，而不是只报一个第一名。
+        """
+        idx = 0
+        while idx < len(items):
+            end = idx
+            score = round(float(items[idx].get("_score") or 0.0), 6)
+            while end + 1 < len(items) and round(float(items[end + 1].get("_score") or 0.0), 6) == score:
+                end += 1
+            for pos in range(idx, end + 1):
+                items[pos]["_rank"] = idx + 1
+                items[pos]["_tie_size"] = end - idx + 1
+            idx = end + 1
+        return items
 
     def option_evidence(
         self,
@@ -890,6 +949,14 @@ class CaseIndex:
         labels = [self._option_label(i, option) for i, option in enumerate((options or [])[:4])]
         while len(labels) < 4:
             labels.append("ABCD"[len(labels)])
+        # 空选项（缺项或只剩标签）不参与检索：空正文没有支持信号，
+        # 既不能产生证据条目，也不能被算作覆盖（r181 §2.3 空值合同 / 缺口 I1）。
+        option_texts = [
+            str(options[i]) if i < len(options or []) else "" for i in range(len(labels[:4]))
+        ]
+        is_empty_option = [
+            not self._clean_option_text(option_texts[i]) for i in range(len(labels[:4]))
+        ]
 
         base_text = str((features or {}).get("text_blob") or "")
         base_structured = dict((features or {}).get("structured") or {})
@@ -899,7 +966,10 @@ class CaseIndex:
         option_candidates: dict[str, list[dict[str, Any]]] = {}
         candidate_count = max(k_per_option * 4, len(self._cases))
         for i, label in enumerate(labels[:4]):
-            option_text = str(options[i]) if i < len(options or []) else ""
+            option_text = option_texts[i]
+            if is_empty_option[i]:
+                option_candidates[label] = []
+                continue
             query_text = " ".join(part for part in [str(question or ""), option_text] if part)
             option_structured = dict(base_structured)
             option_structured["query_text"] = query_text
@@ -921,8 +991,15 @@ class CaseIndex:
                 ranked = []
                 for case in self.top_k_cases(option_features, k=candidate_count):
                     item = dict(case)
+                    source_score = float(item.get("_score") or 0.0)
                     option_score, option_reasons = self._score_option_evidence(item, option_text)
-                    item["_score"] = round(float(item.get("_score") or 0.0) + option_score, 6)
+                    item["_sort_basis"] = "source_score_plus_option_score"
+                    item["_source_score"] = round(source_score, 6)
+                    item["_option_score"] = round(float(option_score), 6)
+                    # 稀疏路没有融合分：显式置空，不伪造 RRF 贡献（I7）。
+                    item["_rrf_score"] = None
+                    item["_fused_score"] = None
+                    item["_score"] = round(source_score + option_score, 6)
                     item["match_reasons"] = list(item.get("match_reasons") or []) + option_reasons
                     ranked.append(item)
                 ranked.sort(
@@ -933,14 +1010,38 @@ class CaseIndex:
                         str(case.get("name") or ""),
                     )
                 )
+                ranked = self._annotate_ranking(ranked)
             if exclude_case_id:
                 ranked = [c for c in ranked if c.get("case_id") != exclude_case_id]
             option_candidates[label] = ranked
 
         evidence: dict[str, list[dict[str, Any]]] = {}
         used_top_sources: set = set()
-        for i, label in enumerate(labels[:4]):
-            option_text = str(options[i]) if i < len(options or []) else ""
+
+        # 跨选项来源去重的遍历顺序必须与选项排列无关（r181 §2.3「核对跨选项
+        # 来源去重的固定遍历顺序」/ 缺口 I2）：先按「首选强度降序 → 候选数降序
+        # → 规范化正文升序」固定，同一正文无论落在哪个位置都先分配到同一来源；
+        # 标签仅在正文完全相同时兜底，保持确定性。
+        def _strength(label: str) -> tuple:
+            candidates = option_candidates.get(label) or []
+            top = float((candidates[0].get("_score") if candidates else 0.0) or 0.0)
+            return (top, len(candidates))
+
+        order = sorted(
+            range(len(labels[:4])),
+            key=lambda idx: (
+                -_strength(labels[idx])[0],
+                -_strength(labels[idx])[1],
+                self._clean_option_text(option_texts[idx]),
+                labels[idx],
+            ),
+        )
+        for i in order:
+            label = labels[i]
+            option_text = option_texts[i]
+            if is_empty_option[i]:
+                evidence[label] = []
+                continue
             candidates = option_candidates.get(label, [])
             selected: list[dict[str, Any]] = []
             for case in candidates:

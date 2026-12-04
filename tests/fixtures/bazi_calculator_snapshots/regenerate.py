@@ -8,8 +8,14 @@ sys.path.insert(0, _REPO)
 sys.path.insert(0, os.path.dirname(os.path.dirname(_HERE)))            # tests/
 
 import lunar_calendar
+import importlib.metadata
 
-lunar_calendar._IZTRO_PYTHON = None  # 固定内置后端（spec §5）
+# R1 退役（2026-10-23 裁定 1.1）：钉定生产 iztro 后端并实测断言版本，不再使用内置表。
+lunar_calendar._IZTRO_PYTHON = sys.executable
+_pinned = '0.3.5'
+_actual = importlib.metadata.version('iztro-py')
+assert _actual == _pinned, f'iztro-py 钉定 {_pinned}，实际 {_actual}'
+assert lunar_calendar._call_iztro('s2l', 2000, 1, 1) is not None, 'iztro 后端探针不可用'
 
 try:
     from bazi_snapshot_helper import (

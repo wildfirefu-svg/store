@@ -233,12 +233,22 @@
       "expected": {
         "year": "甲申",
         "month": "丁丑",
-        "day": "己丑",
+        "day": "庚寅",
         "hour": "丙子",
-        "day_master": "己",
+        "day_master": "庚",
         "dayun_dir": "顺排"
       },
-      "note": "小寒日-夜子时"
+      "note": "小寒日-夜子时",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "己丑 / 己",
+          "to": "庚寅 / 庚",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC015",
@@ -301,12 +311,22 @@
       "expected": {
         "year": "庚戌",
         "month": "戊子",
-        "day": "乙酉",
+        "day": "丙戌",
         "hour": "戊子",
-        "day_master": "乙",
+        "day_master": "丙",
         "dayun_dir": "逆排"
       },
-      "note": "年末-夜子时"
+      "note": "年末-夜子时",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "乙酉 / 乙",
+          "to": "丙戌 / 丙",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC019",
@@ -386,12 +406,22 @@
       "expected": {
         "year": "己卯",
         "month": "丙子",
-        "day": "丁巳",
+        "day": "戊午",
         "hour": "壬子",
-        "day_master": "丁",
+        "day_master": "戊",
         "dayun_dir": "顺排"
       },
-      "note": "世纪末-夜子时"
+      "note": "世纪末-夜子时",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "丁巳 / 丁",
+          "to": "戊午 / 戊",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC024",
@@ -436,13 +466,23 @@
       "gender": "female",
       "expected": {
         "year": "壬申",
-        "month": "庚戌",
+        "month": "己酉",
         "day": "丁巳",
         "hour": "甲辰",
         "day_master": "丁",
         "dayun_dir": "逆排"
       },
-      "note": "寒露节气"
+      "note": "寒露节气",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.month",
+          "from": "庚戌",
+          "to": "己酉",
+          "reason": "1992 寒露 = 10-08 08:51（lunar_python/寿星天文历），出生 07:00 在寒露前 → 酉月己酉；原期望按日期级节气（10-08 之前算戌月）得出",
+          "evidence": "docs/acceptance/golden-adjudication-2026-10-22.md"
+        }
+      ]
     },
     {
       "id": "TC027",
@@ -760,12 +800,22 @@
       "expected": {
         "year": "辛丑",
         "month": "辛丑",
-        "day": "甲申",
+        "day": "乙酉",
         "hour": "丙子",
-        "day_master": "甲",
+        "day_master": "乙",
         "dayun_dir": "顺排"
       },
-      "note": "2022除夕-夜子时"
+      "note": "2022除夕-夜子时",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "甲申 / 甲",
+          "to": "乙酉 / 乙",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC046",
@@ -1082,13 +1132,23 @@
       "gender": "male",
       "expected": {
         "year": "甲戌",
-        "month": "丁卯",
+        "month": "戊辰",
         "day": "辛酉",
         "hour": "甲午",
         "day_master": "辛",
         "dayun_dir": "顺排"
       },
-      "note": "清明节-阳年男"
+      "note": "清明节-阳年男",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.month",
+          "from": "丁卯",
+          "to": "戊辰",
+          "reason": "1994 清明 = 04-05 08:31（lunar_python/寿星天文历），出生 12:00 在清明后 → 辰月戊辰；原期望按日期级节气（04-05 之前算卯月）得出",
+          "evidence": "docs/acceptance/golden-adjudication-2026-10-22.md"
+        }
+      ]
     },
     {
       "id": "TC065",
@@ -1134,12 +1194,22 @@
       "expected": {
         "year": "壬寅",
         "month": "癸丑",
-        "day": "己卯",
+        "day": "庚辰",
         "hour": "丙子",
-        "day_master": "己",
+        "day_master": "庚",
         "dayun_dir": "逆排"
       },
-      "note": "2023除夕-阳年女逆排"
+      "note": "2023除夕-阳年女逆排",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "己卯 / 己",
+          "to": "庚辰 / 庚",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC068",
@@ -1457,12 +1527,22 @@
       "expected": {
         "year": "壬午",
         "month": "壬子",
-        "day": "癸酉",
+        "day": "甲戌",
         "hour": "甲子",
-        "day_master": "癸",
+        "day_master": "甲",
         "dayun_dir": "顺排"
       },
-      "note": "2002岁末-夜子时-阳年男"
+      "note": "2002岁末-夜子时-阳年男",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.day / expected.day_master",
+          "from": "癸酉 / 癸",
+          "to": "甲戌 / 甲",
+          "reason": "D10 采用 23:00 换日：日柱按次日日干计算（2026-10-22-mvp-decisions.md）",
+          "evidence": "官方纪日锚点 1949-10-01=甲子 + 纯日期差推得次日日柱；时柱不变（五鼠遁仍由次日日干起）"
+        }
+      ]
     },
     {
       "id": "TC087",
@@ -1575,13 +1655,23 @@
       "gender": "female",
       "expected": {
         "year": "丙戌",
-        "month": "癸巳",
+        "month": "甲午",
         "day": "丙寅",
         "hour": "辛卯",
         "day_master": "丙",
         "dayun_dir": "逆排"
       },
-      "note": "20060606-阳年女顺排"
+      "note": "20060606-阳年女顺排",
+      "corrections": [
+        {
+          "date": "2026-10-22",
+          "field": "expected.month",
+          "from": "癸巳",
+          "to": "甲午",
+          "reason": "2006 芒种 = 06-06 03:36（lunar_python/寿星天文历），出生 06:00 在芒种后 → 午月甲午；原期望按日期级节气（06-06 之前算巳月）得出",
+          "evidence": "docs/acceptance/golden-adjudication-2026-10-22.md"
+        }
+      ]
     },
     {
       "id": "TC094",

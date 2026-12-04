@@ -18,10 +18,12 @@ EXPECTED_TOP_KEYS = {
     'shensha', 'tai_yuan', 'ming_gong', 'shen_gong', 'da_yun', 'liu_nian', 'ziwei',
     'wuyun_liuqi', 'branch_relations', 'rizhu_zihe', 'nayin_wuxing', 'changsheng',
     'precision_note', 'solar_time', 'birth_info', 'true_solar_info',
+    # F1（Round 33，e43）：计算口径身份字段随命盘输出
+    'calc_version', 'lunar_backend',
 }
 
 
-def test_compute_chart_schema_22_keys():
+def test_compute_chart_schema_keys():
     chart = bc.compute_chart(1993, 7, 15, 14, 0, 'male', 'Beijing', False)  # 显式传参
     assert set(chart.keys()) == EXPECTED_TOP_KEYS
 

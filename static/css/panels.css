@@ -695,6 +695,12 @@
     gap: 6px;
 }
 .report-status.done { display: none; }
+.report-version-badge {
+    display: block; margin: 0 18px 6px; padding: 4px 10px; width: fit-content;
+    font-size: 11px; color: var(--gold); background: var(--gold-light);
+    border: 1px solid rgba(161,98,7,0.35); border-radius: 10px;
+}
+.report-version-badge.hidden { display: none; }
 .report-pdf-btn {
     display: block; margin: 0 18px 8px; padding: 6px 14px;
     background: var(--surface-dark); border: 1px solid var(--gold);
@@ -704,6 +710,29 @@
 }
 .report-pdf-btn:hover { background: var(--gold); color: var(--ink); }
 .report-pdf-btn.hidden { display: none; }
+.archive-version-item {
+    display: block; width: 100%; text-align: left; margin-bottom: 8px;
+    padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    background: var(--surface-dark); border: 1px solid rgba(161,98,7,0.35);
+    color: rgba(245,240,224,0.85); font-family: var(--font);
+}
+.archive-version-item:hover { border-color: var(--gold); }
+.archive-version-meta {
+    display: block; font-size: 11px; color: var(--text-tertiary); margin-bottom: 2px;
+}
+.archive-version-topic { display: block; font-size: 13px; color: rgba(245,240,224,0.9); }
+.data-tool-btn {
+    display: block; width: 100%; margin-bottom: 8px; padding: 9px 12px; cursor: pointer;
+    text-align: left; border-radius: var(--radius-sm);
+    background: var(--surface-dark); border: 1px solid rgba(161,98,7,0.35);
+    color: rgba(245,240,224,0.88); font-family: var(--font); font-size: 13px;
+}
+.data-tool-btn:hover { border-color: var(--gold); }
+#archive-version-close, #data-tools-close {
+    margin-top: 14px; width: 100%; padding: 8px; border: none; cursor: pointer;
+    border-radius: var(--radius-sm); background: var(--gold); color: var(--ink);
+    font-family: var(--font); font-size: 13px;
+}
 .report-content {
     flex: 1 1 auto;
     min-height: 0;

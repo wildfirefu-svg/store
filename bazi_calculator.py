@@ -10,8 +10,9 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 from lunar_calendar import solar_to_lunar
 
@@ -183,16 +184,16 @@ def get_solar_term_info(year, month, day, hour=0, minute=0):
             key = f'{y}|{term_name}'
             if key in lookup:
                 val = lookup[key]
-                tm, td = val[0], val[1]
-                th = val[2] if len(val) > 2 else 0
-                tmin = val[3] if len(val) > 3 else 0
-                verified = val[4] if len(val) > 4 else False
-                # Only use time comparison if hand-verified (verified=True)
-                if verified:
-                    term_minutes = th * 60 + tmin
+                vm, vd = val[0], val[1]
+                vh = val[2] if len(val) > 2 else -1
+                vmin = val[3] if len(val) > 3 else 0
+                # D09: 精度由「条目是否含钟点」决定，不再由 verified 标志决定。
+                # verified 只记录来源核验级别，不参与计算；缺钟点（<=-1）才退化为日期级比较。
+                if vh >= 0 and vmin >= 0:
+                    term_minutes = vh * 60 + vmin
                 else:
-                    term_minutes = -1  # date-only mode (formula time stored for reference)
-                all_terms.append((date(y, tm, td), term_minutes, term_name, i, tm, td))
+                    term_minutes = -1  # date-only mode
+                all_terms.append((date(y, vm, vd), term_minutes, term_name, i, vm, vd))
             else:
                 jd = _solar_term_jd(y, i)
                 ty, tm, td, _, _ = _jd_to_date(jd)
@@ -535,24 +536,33 @@ def get_day_pillar(year, month, day):
     return sexagenary_by_index(idx)
 
 
-def get_hour_pillar(day_gan, hour, minute=0):
-    """Calculate hour pillar with 子时 early/late distinction (API spec §6).
-    子时 23:00-00:59 → 夜子时(23-0点)用次日干, 早子时(0-1点)用当日干.
+ZI_HOUR_SWITCH_HOUR = 23  # D10：23:00 起日柱与子时时干共同按次日日干计算
+
+
+def resolve_day_pillar(year, month, day, hour):
+    """Day pillar under the D10 23:00 day-switch rule.
+
+    Returns (gan, zhi, solar_date_used). 只切换日柱，不改民用日期/农历/月柱。
     """
-    if hour == 23 or (hour == 0 and minute < 60):
-        # 子时
+    used = date(year, month, day)
+    if hour == ZI_HOUR_SWITCH_HOUR:
+        used = used + timedelta(days=1)
+    gan, zhi = get_day_pillar(used.year, used.month, used.day)
+    return gan, zhi, used
+
+
+def get_hour_pillar(day_gan, hour, minute=0):
+    """Calculate hour pillar from the already-resolved day stem (D10).
+
+    23:00-23:59 的日干由 resolve_day_pillar 预先取次日干，故此处不再自行加一天；
+    0:00-0:59 早子时与其它时辰同样按给定日干起时干（五鼠遁）。
+    """
+    if hour == 23 or hour == 0:
         hour_branch_idx = 0  # 子
-        if hour == 23:
-            # 夜子时: use NEXT day's stem
-            day_stem_idx = (TIANGAN.index(day_gan) + 1) % 10
-        else:
-            # 早子时 0:00-0:59: use current day's stem
-            day_stem_idx = TIANGAN.index(day_gan)
     else:
         hour_branch_idx = (hour + 1) // 2 % 12
-        day_stem_idx = TIANGAN.index(day_gan)
 
-    hour_stem_idx = (day_stem_idx * 2 + hour_branch_idx) % 10
+    hour_stem_idx = (TIANGAN.index(day_gan) * 2 + hour_branch_idx) % 10
     return TIANGAN[hour_stem_idx], DIZHI[hour_branch_idx]
 
 
@@ -722,7 +732,7 @@ def calculate_four_pillars(year, month, day, hour, minute=0, location="Beijing")
     """Calculate the complete four pillars with all auxiliary data."""
     year_gan, year_zhi = get_year_pillar(year, month, day, hour, minute)
     month_gan, month_zhi = get_month_pillar(year, year_gan, month, day, hour, minute)
-    day_gan, day_zhi = get_day_pillar(year, month, day)
+    day_gan, day_zhi, _day_date = resolve_day_pillar(year, month, day, hour)
     hour_gan, hour_zhi = get_hour_pillar(day_gan, hour, minute)
 
     pillars = {
@@ -810,6 +820,51 @@ def calculate_four_pillars(year, month, day, hour, minute=0, location="Beijing")
 # 4. LUCK PILLARS (大运) CALCULATION
 # =============================================================================
 
+def _jie_moment_from_table(year, term_name):
+    """节 moment from solar_terms.json; verified time if present, else noon of table date."""
+    val = _load_solar_terms().get(f'{year}|{term_name}')
+    if not val:
+        return None
+    from datetime import datetime as _dt
+    hour, minute = 12, 0
+    if len(val) >= 5 and val[4] and val[2] >= 0:
+        hour, minute = val[2], val[3]
+    try:
+        return _dt(year, val[0], val[1], hour, minute)
+    except (ValueError, TypeError):
+        return None
+
+
+def _find_jie_junction(birth_dt, direction):
+    """Nearest 节 moment after (顺排) or before (逆排) birth_dt.
+
+    Primary source: solar_terms.json across birth_year ± 1 (C16: 顺排 births
+    after 大雪 need next year's 小寒; 逆排 births before 小寒 need previous
+    year's 大雪). The approximate formula only serves years the table does
+    not cover; returns None when no candidate exists at all.
+    """
+    from datetime import datetime as _dt
+    years = (birth_dt.year - 1, birth_dt.year, birth_dt.year + 1)
+    candidates = []
+    for y in years:
+        for name in JIE_QI:
+            moment = _jie_moment_from_table(y, name)
+            if moment is not None:
+                candidates.append(moment)
+    if not candidates:
+        for y in years:
+            for i, name in enumerate(SOLAR_TERM_NAMES):
+                if name not in JIE_QI:
+                    continue
+                ty, tm, td, th, tmin = _jd_to_date(_solar_term_jd(y, i))
+                candidates.append(_dt(ty, tm, td, th, tmin))
+    if direction == '顺排':
+        later = [t for t in candidates if t > birth_dt]
+        return min(later) if later else None
+    earlier = [t for t in candidates if t < birth_dt]
+    return max(earlier) if earlier else None
+
+
 def calculate_dayun(year_pillar, month_pillar, gender, birth_year, birth_month, birth_day,
                     birth_hour=0, birth_minute=0):
     """Calculate luck pillars (大运).
@@ -829,44 +884,22 @@ def calculate_dayun(year_pillar, month_pillar, gender, birth_year, birth_month, 
         direction = '逆排'
 
     # Starting age: use precise solar term calculation with corrected birth time
-    _, _, next_jie_name, next_jie_m, next_jie_d = get_solar_term_info(
-        birth_year, birth_month, birth_day, birth_hour, birth_minute)
-
     from datetime import datetime as _dt
     birth_dt = _dt(birth_year, birth_month, birth_day, birth_hour, birth_minute)
 
-    if direction == '顺排':
-        next_jie_candidates = []
-        for i in range(24):
-            jd = _solar_term_jd(birth_year, i)
-            ty, tm, td, th, tmin = _jd_to_date(jd)
-            term_name = SOLAR_TERM_NAMES[i]
-            if term_name in JIE_QI:
-                t_dt = _dt(ty, tm, td, th, tmin)
-                if t_dt > birth_dt:
-                    next_jie_candidates.append(t_dt)
-        if next_jie_candidates:
-            junction_dt = min(next_jie_candidates)
-            delta = junction_dt - birth_dt
-            days_to_junction = delta.days + delta.seconds / 86400.0
-        else:
-            days_to_junction = 15.0
+    # Junction (节) lookup — table-first, year-boundary safe (C3/C16).
+    # Historically this used the approximate formula limited to terms of
+    # birth_year: births between 大雪 and 小寒 had no in-year candidate in one
+    # direction and silently fell back to a hardcoded 15 days (C16). It now
+    # looks up solar_terms.json across birth_year ± 1; the approximate formula
+    # only serves years the table does not cover (1900-1949), and the 15-day
+    # default only fires when no candidate exists at all.
+    junction_dt = _find_jie_junction(birth_dt, direction)
+    if junction_dt is not None:
+        delta = junction_dt - birth_dt if direction == '顺排' else birth_dt - junction_dt
+        days_to_junction = delta.days + delta.seconds / 86400.0
     else:
-        prev_jie_candidates = []
-        for i in range(24):
-            jd = _solar_term_jd(birth_year, i)
-            ty, tm, td, th, tmin = _jd_to_date(jd)
-            term_name = SOLAR_TERM_NAMES[i]
-            if term_name in JIE_QI:
-                t_dt = _dt(ty, tm, td, th, tmin)
-                if t_dt < birth_dt:
-                    prev_jie_candidates.append(t_dt)
-        if prev_jie_candidates:
-            junction_dt = max(prev_jie_candidates)
-            delta = birth_dt - junction_dt
-            days_to_junction = delta.days + delta.seconds / 86400.0
-        else:
-            days_to_junction = 15.0
+        days_to_junction = 15.0
 
     # Starting age: 3 days = 1 year
     starting_age = max(0, round(days_to_junction / 3, 1))
@@ -1037,7 +1070,7 @@ def calculate_ziwei(year, month, day, hour, gender):
     命宫, 身宫, 左辅, 右弼 (NOT solar-term month).
     """
     year_gan, year_zhi = get_year_pillar(year, month, day, hour, 0)
-    day_gan, day_zhi = get_day_pillar(year, month, day)
+    day_gan, day_zhi, _day_date = resolve_day_pillar(year, month, day, hour)
     _, hour_zhi = get_hour_pillar(day_gan, hour)
 
     # Lunar calendar: month and day for Ziwei positioning
@@ -1779,12 +1812,114 @@ EQUATION_OF_TIME = {
     7: -5, 8: -3, 9: 5, 10: 13, 11: 15, 12: 6,
 }
 
+# R-59（2026-11-26 裁定）：常见英文/拼音写法 → PROVINCE_LONGITUDES 里的中文城市名。
+# 以前 "Beijing" 命不中城市经度表，退回 country_fallback（120°E 兜底），
+# 与 "北京"（116.4°E）差 14–16 分钟，23:00 出生会翻日柱/时柱。
+LOCATION_NOT_PROVIDED = '\x00<bazi:location_not_provided>'
+
+_LOCATION_ALIASES = {
+    'beijing': '北京', 'peking': '北京',
+    'shanghai': '上海',
+    'tianjin': '天津',
+    'chongqing': '重庆',
+    'guangzhou': '广州', 'canton': '广州',
+    'shenzhen': '深圳',
+    'hangzhou': '杭州',
+    'nanjing': '南京',
+    'chengdu': '成都',
+    'wuhan': '武汉',
+    'xian': '西安', "xi'an": '西安',
+    'shenyang': '沈阳',
+    'harbin': '哈尔滨',
+    'jinan': '济南',
+    'zhengzhou': '郑州',
+    'changsha': '长沙',
+    'fuzhou': '福州',
+    'xiamen': '厦门',
+    'kunming': '昆明',
+    'guiyang': '贵阳',
+    'nanning': '南宁',
+    'haikou': '海口',
+    'lanzhou': '兰州',
+    'xining': '西宁',
+    'yinchuan': '银川',
+    'urumqi': '乌鲁木齐', 'urumchi': '乌鲁木齐',
+    'lhasa': '拉萨',
+    'hohhot': '呼和浩特', 'huhehaote': '呼和浩特',
+    'taiyuan': '太原',
+    'shijiazhuang': '石家庄',
+    'hefei': '合肥',
+    'nanchang': '南昌',
+    'changchun': '长春',
+    'dalian': '大连',
+    'qingdao': '青岛',
+    'suzhou': '苏州',
+    'wuxi': '无锡',
+    'ningbo': '宁波',
+    'wenzhou': '温州',
+    'hong kong': '香港', 'hongkong': '香港',
+    'macau': '澳门', 'macao': '澳门',
+    'taipei': '台北',
+}
+
+_ALIAS_PATTERN = re.compile(
+    '|'.join(
+        r'(?<![a-z0-9])' + re.escape(alias) + r'(?![a-z0-9])'
+        for alias in sorted(_LOCATION_ALIASES, key=len, reverse=True)
+    ),
+    re.IGNORECASE,
+)
+
+
+def normalize_location_name(location_str):
+    """把已知的英文/拼音城市名归一成中文城市名（R-59）。
+
+    返回 (规范化后的字符串, 命中的中文城市名或 None)。未命中的字符串原样返回
+    —— 认不出来就承认认不出来，不再让调用方以为地点已经生效。
+    """
+    if not location_str:
+        return location_str, None
+    text = str(location_str)
+    matches = _ALIAS_PATTERN.findall(text)
+    if not matches:
+        return text, None
+    canonical = _LOCATION_ALIASES[matches[0].lower()]
+    return _ALIAS_PATTERN.sub(lambda m: _LOCATION_ALIASES[m.group(0).lower()], text), canonical
+
+
+def location_precision_note(location_status):
+    """R-59：把「这次校正准到什么程度」写成一句人话，随回执一起返回。"""
+    if location_status == 'matched':
+        return ('城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；'
+                '只校正经度与均时差，不含海拔与地形。')
+    if location_status == 'not_provided':
+        return ('未提供出生地点：按 120°E 与均时差估算，'
+                '误差可达 ±20 分钟以上。')
+    if location_status == 'timezone_only':
+        return ('只匹配到时区、没有城市经度：按 120°E 与均时差估算，'
+                '误差可达 ±20 分钟以上。')
+    return ('未取得该地点的城市经度：按 120°E 与均时差估算或未校正，'
+            '误差可达 ±20 分钟以上。')
+
+
 def _find_location_info(location_str):
     """Search PROVINCE_LONGITUDES then INTERNATIONAL_CITY_COORDINATES for a location.
     Returns (longitude, source_type, tz_offset) or (None, None, None).
     """
     global _solar_time_last_info
     _solar_time_last_info = {}
+
+    if location_str == LOCATION_NOT_PROVIDED:
+        # R-59：调用方没有提供地点。保持 120°E + 均时差的既有算法不做数值改动，
+        # 但状态必须与「显式指定了北京」区分开，否则回执看不出地点根本没生效。
+        _solar_time_last_info = {
+            'source': 'not_provided', 'longitude': None,
+            'location_type': 'unspecified', 'tz_offset': 8, 'input': None,
+        }
+        return None, 'country_fallback', 8
+
+    original_location = str(location_str)
+    location_str, alias_city = normalize_location_name(original_location)
 
     # Search Chinese cities/provinces — prefer longest key match (most specific)
     # When lengths are equal, later entries (cities) override earlier (provinces)
@@ -1799,7 +1934,8 @@ def _find_location_info(location_str):
         _solar_time_last_info = {
             'longitude': lon, 'source': 'chinese_city',
             'location_type': 'china', 'tz_offset': 8,
-            'matched_city': best_match,
+            'matched_city': best_match, 'input': original_location,
+            'canonical': best_match, 'alias_city': alias_city,
         }
         return lon, 'chinese_city', 8
 
@@ -1810,19 +1946,26 @@ def _find_location_info(location_str):
         INTERNATIONAL_CITY_COORDINATES.items(),
         key=lambda item: -len(item[0]),
     ):
-        if city.lower() in location_str.lower():
-            tz = CITY_TIMEZONES.get(city, 0)
-            # Also try country-level fallback
-            if tz == 0:
-                for country, c_tz in CITY_TIMEZONES.items():
-                    if len(country) > 2 and country.lower() in location_str.lower():
-                        tz = c_tz
-                        break
-            _solar_time_last_info = {
-                'longitude': lon, 'source': 'international_city',
-                'location_type': 'international', 'tz_offset': tz,
-            }
-            return lon, 'international_city', tz
+        # D11: 3 字母以内的别名（LA/NYC 之类）只接受整体相等，
+        # 否则任意含 "la" 的字符串（如 Atlantis）都会被静默当成洛杉矶。
+        if len(city) <= 3:
+            if location_str.strip().lower() != city.lower():
+                continue
+        elif city.lower() not in location_str.lower():
+            continue
+        tz = CITY_TIMEZONES.get(city, 0)
+        # Also try country-level fallback
+        if tz == 0:
+            for country, c_tz in CITY_TIMEZONES.items():
+                if len(country) > 2 and country.lower() in location_str.lower():
+                    tz = c_tz
+                    break
+        _solar_time_last_info = {
+            'longitude': lon, 'source': 'international_city',
+            'location_type': 'international', 'tz_offset': tz,
+            'input': original_location, 'matched_city': city,
+        }
+        return lon, 'international_city', tz
 
     # Country-level fallback
     for country, tz in CITY_TIMEZONES.items():
@@ -1830,10 +1973,12 @@ def _find_location_info(location_str):
             _solar_time_last_info = {
                 'longitude': None, 'source': 'country_fallback',
                 'location_type': 'international', 'tz_offset': tz,
+                'input': original_location, 'matched_country': country,
             }
             return None, 'country_fallback', tz
 
-    _solar_time_last_info = {'source': 'none', 'location_type': 'unknown', 'tz_offset': 8}
+    _solar_time_last_info = {'source': 'none', 'location_type': 'unknown', 'tz_offset': 8,
+                             'input': original_location, 'longitude': None}
     return None, None, None
 
 
@@ -1862,7 +2007,7 @@ def calculate_true_solar_time(hour, minute, location_str, birth_month, input_tim
         tz_offset = input_timezone_offset
 
     if longitude is None and source_type is None:
-        return hour, minute, 0, 'no_correction'
+        return hour, minute, 0, 'no_correction', 0
 
     # Equation of time
     eot = EQUATION_OF_TIME.get(birth_month, 0)
@@ -1874,7 +2019,6 @@ def calculate_true_solar_time(hour, minute, location_str, birth_month, input_tim
         lon_correction = delta_l * 4.0
         total_correction = lon_correction + eot
         total_minutes = hour * 60 + minute + total_correction
-        total_minutes = total_minutes % 1440
     elif longitude is not None:
         # International location with known longitude
         # Step 1: convert local time to UTC
@@ -1886,14 +2030,18 @@ def calculate_true_solar_time(hour, minute, location_str, birth_month, input_tim
         lon_correction = delta_l * 4.0
         total_correction = lon_correction + eot
         total_minutes = beijing_minutes + total_correction
-        total_minutes = total_minutes % 1440
     else:
         # Country fallback (no exact longitude): apply timezone shift only
         utc_minutes = hour * 60 + minute - tz_offset * 60
         beijing_minutes = utc_minutes + 8 * 60
         total_correction = eot
         total_minutes = beijing_minutes + eot
-        total_minutes = total_minutes % 1440
+
+    # Cross-midnight day shift (C1): longitude/timezone corrections can push
+    # the adjusted time across midnight. Report the offset so callers can
+    # shift the chart date; previously it was silently discarded by % 1440.
+    day_offset = int(total_minutes // 1440)
+    total_minutes = total_minutes % 1440
 
     adj_hour = int(total_minutes // 60)
     adj_minute = int(total_minutes % 60)
@@ -1905,7 +2053,7 @@ def calculate_true_solar_time(hour, minute, location_str, birth_month, input_tim
     elif adj_minutes_total < -720:
         adj_minutes_total += 1440
 
-    return adj_hour, adj_minute, round(adj_minutes_total), 'longitude_correction'
+    return adj_hour, adj_minute, round(adj_minutes_total), 'longitude_correction', day_offset
 
 
 # =============================================================================
@@ -2093,8 +2241,118 @@ def format_to_spec(four_pillars, dayun, shensha, ziwei, wuyun_liuqi,
     return result
 
 
-def compute_chart(year, month, day, hour=0, minute=0, gender="male", location="Beijing",
-                  use_solar_time=False):
+TIME_BASIS_CIVIL = 'civil'          # 输入是出生地民用钟表时间，由服务端校正
+TIME_BASIS_TRUE_SOLAR = 'true_solar'  # 输入已经是真太阳时，禁止二次校正
+
+
+def _resolve_time_basis(time_basis, use_solar_time):
+    """D11：把「民用时间 / 已是真太阳时」两种口径归一，冲突时报错而非猜测。"""
+    if time_basis is None:
+        return TIME_BASIS_TRUE_SOLAR if use_solar_time else TIME_BASIS_CIVIL
+    if time_basis not in (TIME_BASIS_CIVIL, TIME_BASIS_TRUE_SOLAR):
+        raise ValueError(
+            f"time_basis 只能是 '{TIME_BASIS_CIVIL}' 或 '{TIME_BASIS_TRUE_SOLAR}'，收到 {time_basis!r}")
+    if use_solar_time and time_basis == TIME_BASIS_CIVIL:
+        raise ValueError(
+            "use_solar_time=True 表示输入已是真太阳时，与 time_basis='civil' 冲突；"
+            "请只声明其中一种口径")
+    return time_basis
+
+
+# D03：一天按真太阳时划分的 13 个时辰窗口（早子/晚子分列，其余 12 时辰各 2 小时）
+HOUR_WINDOWS = [
+    (0, 0, 0, 59, '子', '早子时'),
+    (1, 0, 2, 59, '丑', '丑时'),
+    (3, 0, 4, 59, '寅', '寅时'),
+    (5, 0, 6, 59, '卯', '卯时'),
+    (7, 0, 8, 59, '辰', '辰时'),
+    (9, 0, 10, 59, '巳', '巳时'),
+    (11, 0, 12, 59, '午', '午时'),
+    (13, 0, 14, 59, '未', '未时'),
+    (15, 0, 16, 59, '申', '申时'),
+    (17, 0, 18, 59, '酉', '酉时'),
+    (19, 0, 20, 59, '戌', '戌时'),
+    (21, 0, 22, 59, '亥', '亥时'),
+    (23, 0, 23, 59, '子', '晚子时'),
+]
+
+
+def _window_start_minus_one(sh, sm):
+    """返回窗口起点前一分钟，便于校验窗口首尾相接。"""
+    if sm > 0:
+        return f'{sh:02d}:{sm - 1:02d}'
+    return f'{(sh - 1) % 24:02d}:59'
+
+
+def enumerate_hour_candidates(year, month, day, gender='male', location=None,
+                              use_solar_time=False):
+    """D03：时辰未知时按真实时辰边界枚举候选盘（同一时间代表值可复现）。
+
+    候选以「民用钟表时间」输入生成，与用户后续选定候选走同一口径；
+    每个候选同时给出真太阳时窗口与对应的民用窗口，供 UI 标注不确定区间。
+    相同四柱的窗口会被合并，不重复出盘。
+    """
+    if use_solar_time:
+        raise ValueError('时辰未知的候选盘按民用时间定义，不支持 use_solar_time=True')
+    lookup_location = (str(location) if location is not None and str(location).strip() != ''
+                       else LOCATION_NOT_PROVIDED)
+    _, _, correction, method, _ = calculate_true_solar_time(12, 0, lookup_location, month)
+    correction_unavailable = method == 'no_correction'
+
+    candidates = []
+    by_signature = {}
+    for sh, sm, eh, em, zhi, label in HOUR_WINDOWS:
+        rep_solar = ((sh * 60 + sm) + (eh * 60 + em)) // 2
+        total_civil = rep_solar - correction
+        civil_day_offset = total_civil // 1440
+        civil_minutes = total_civil % 1440
+        ch, cm = civil_minutes // 60, civil_minutes % 60
+        civil_date = date(year, month, day) + timedelta(days=civil_day_offset)
+        chart = compute_chart(civil_date.year, civil_date.month, civil_date.day,
+                              ch, cm, gender, location, time_basis=TIME_BASIS_CIVIL)
+        fp = chart['four_pillars']
+        signature = (fp['year']['gan'], fp['year']['zhi'], fp['month']['gan'], fp['month']['zhi'],
+                     fp['day']['gan'], fp['day']['zhi'], fp['hour']['gan'], fp['hour']['zhi'])
+        solar_window = {
+            'start': f'{sh:02d}:{sm:02d}',
+            'end': f'{eh:02d}:{em:02d}',
+            'start_minus_one': _window_start_minus_one(sh, sm),
+        }
+        window_info = {'label': label, **solar_window}
+        if signature in by_signature:
+            by_signature[signature]['windows'].append(window_info)
+            continue
+        entry = {
+            'index': len(candidates) + 1,
+            'label': label,
+            'zhi': zhi,
+            'solar_window': solar_window,
+            'civil_window': {'date': civil_date.isoformat(), 'start': f'{ch:02d}:{cm:02d}'},
+            'representative': {'hour': ch, 'minute': cm, 'civil_date': civil_date.isoformat()},
+            'four_pillars': fp,
+            'day_master': chart['day_master'],
+            'correction_minutes': correction,
+            'uncertainty': '出生时辰未知：仅在用户选定该窗口后才生成正式分析',
+            'windows': [window_info],
+        }
+        if correction_unavailable:
+            entry['correction_note'] = '地点/时区无法识别，未做真太阳时校正'
+        by_signature[signature] = entry
+        candidates.append(entry)
+    return candidates
+
+
+CALC_VERSION = 'chart-core-2026.10'
+try:
+    import iztro_py as _iztro_pkg
+    _IZTRO_VERSION = getattr(_iztro_pkg, '__version__', 'unknown')
+except Exception:  # noqa: BLE001 - 依赖缺失时保持可诊断的身份字符串
+    _IZTRO_VERSION = 'unknown'
+LUNAR_BACKEND = f'iztro_py=={_IZTRO_VERSION}'
+
+
+def compute_chart(year, month, day, hour=0, minute=0, gender="male", location=None,
+                  use_solar_time=False, time_basis=None):
     """Compute a complete BaZi chart from raw birth information.
 
     This is the single entry point for chart calculation, used by all delivery
@@ -2104,40 +2362,89 @@ def compute_chart(year, month, day, hour=0, minute=0, gender="male", location="B
         year, month, day: birth date (Gregorian)
         hour, minute: birth time (clock time before solar adjustment)
         gender: 'male' or 'female'
-        location: city name for true solar time and timezone lookup
-        use_solar_time: if True, hour/minute already adjusted to true solar time
+        location: city name for true solar time and timezone lookup.
+            None means "caller did not provide one" — kept distinct from an
+            explicit city so the receipt can say so (R-59).
+        use_solar_time: legacy flag; True means hour/minute are already true solar
+            time (skip server correction). Kept for backward compatibility.
+        time_basis: explicit input basis, 'civil' (default) or 'true_solar'.
+            Conflicting with use_solar_time=True raises ValueError.
 
     Returns:
         dict with four_pillars, day_master, da_yun, shensha, ziwei, wuyun_liuqi,
         wuxing_stats, shishen_stats, liu_nian, true_solar_info, birth_info,
         and all other spec fields from format_to_spec.
     """
+    # R-59：「没提供地点」和「提供了北京」不是同一件事，不能共用一个默认字符串。
+    location_provided = location is not None and str(location).strip() != ''
+    lookup_location = str(location) if location_provided else LOCATION_NOT_PROVIDED
+
     # True solar time correction
-    if use_solar_time:
-        adj_h, adj_m, adj_minutes, method = hour, minute, 0, 'user_adjusted'
+    basis = _resolve_time_basis(time_basis, use_solar_time)
+    if basis == TIME_BASIS_TRUE_SOLAR:
+        adj_h, adj_m, adj_minutes, method, day_offset = hour, minute, 0, 'user_adjusted', 0
+        correction = 'skipped_already_true_solar'
     else:
-        adj_h, adj_m, adj_minutes, method = calculate_true_solar_time(
-            hour, minute, location, month)
+        adj_h, adj_m, adj_minutes, method, day_offset = calculate_true_solar_time(
+            hour, minute, lookup_location, month)
+        # D11: 地点/时区查不到时必须显式标注无法校正，不能冒充已校正
+        correction = 'unavailable' if method == 'no_correction' else 'applied'
+
+    # C1: apply the cross-midnight day shift so pillars/dayun/ziwei use the
+    # corrected date; previously the offset was silently discarded.
+    chart_date = date(year, month, day) + timedelta(days=day_offset)
+    cy, cm, cd = chart_date.year, chart_date.month, chart_date.day
+
+    # R-65：true_solar 分支不做经度查询，不能沿用模块级 last_info（否则回执泄漏上一次的城市）
+    if basis == TIME_BASIS_TRUE_SOLAR:
+        loc_info = {}
+    else:
+        loc_info = _solar_time_last_info if isinstance(_solar_time_last_info, dict) else {}
+    longitude = loc_info.get('longitude')
+    if basis == TIME_BASIS_TRUE_SOLAR:
+        location_status = 'not_applicable'
+    elif not location_provided:
+        location_status = 'not_provided'
+    elif longitude is not None:
+        location_status = 'matched'
+    elif method == 'no_correction':
+        location_status = 'unrecognized'
+    else:
+        location_status = 'timezone_only'
+
+    precision_note = location_precision_note(location_status)
 
     true_solar_info = {
         'original_time': f'{year:04d}-{month:02d}-{day:02d}T{hour:02d}:{minute:02d}:00',
-        'adjusted_time': f'{year:04d}-{month:02d}-{day:02d}T{adj_h:02d}:{adj_m:02d}:00',
+        'adjusted_time': f'{cy:04d}-{cm:02d}-{cd:02d}T{adj_h:02d}:{adj_m:02d}:00',
         'adjustment_minutes': adj_minutes,
         'method': method,
-        'location_matched': method not in ('no_correction', 'user_adjusted'),
+        'location_input': str(location) if location_provided else None,
+        'location_status': location_status,
+        'location_source': loc_info.get('source'),
+        'location_canonical': loc_info.get('canonical') or loc_info.get('matched_city'),
+        'longitude': longitude,
+        'tz_offset': loc_info.get('tz_offset'),
+        'location_matched': longitude is not None and method not in ('no_correction', 'user_adjusted'),
+        'precision_note': precision_note,
+        'day_offset': day_offset,
+        'time_basis': basis,
+        'correction': correction,
     }
 
     # Four pillars
-    four_pillars = calculate_four_pillars(year, month, day, adj_h, adj_m, location)
+    four_pillars = calculate_four_pillars(cy, cm, cd, adj_h, adj_m, lookup_location)
     yp = (four_pillars['year']['gan'], four_pillars['year']['zhi'])
     mp = (four_pillars['month']['gan'], four_pillars['month']['zhi'])
     dm = four_pillars['day_master']
     dm_gan = dm['gan'] if isinstance(dm, dict) else dm
 
     # Derived calculations
-    dayun_raw = calculate_dayun(yp, mp, gender, year, month, day)
+    # 起运 junction 与节气表共用 UTC+8 民用时间基准（D09）：此处传出生民用
+    # 日期时分，不能把已校正的真太阳时与表中民用节气时刻直接相减。
+    dayun_raw = calculate_dayun(yp, mp, gender, year, month, day, hour, minute)
     shensha = calculate_shensha(four_pillars, dm)
-    ziwei = calculate_ziwei(year, month, day, adj_h, gender)
+    ziwei = calculate_ziwei(cy, cm, cd, adj_h, gender)
     wuyun = calculate_wuyun_liuqi(yp[0], yp[1])
     wuxing = calculate_wuxing_stats(four_pillars)
     shishen = calculate_shishen_stats(four_pillars)
@@ -2151,6 +2458,9 @@ def compute_chart(year, month, day, hour=0, minute=0, gender="male", location="B
         'gender': gender, 'location': location,
     }
     chart['true_solar_info'] = true_solar_info
+    # F1：计算口径身份（排盘算法版本 / 农历后端），供档案与审计回读
+    chart['calc_version'] = CALC_VERSION
+    chart['lunar_backend'] = LUNAR_BACKEND
     return chart
 
 
@@ -2294,7 +2604,7 @@ def main():
     # True solar time correction
     true_solar = calculate_true_solar_time(args.hour, args.minute, args.location, args.month,
                                            args.timezone)
-    adj_h, adj_m, adj_minutes, method = true_solar
+    adj_h, adj_m, adj_minutes, method, day_offset = true_solar
 
     # Get detected timezone for display
     tz_info = _solar_time_last_info if _solar_time_last_info else {}
@@ -2306,27 +2616,31 @@ def main():
     if '.' in str(detected_tz):
         tz_suffix_display = f'{detected_tz:+.2f}'
 
+    chart_date = date(args.year, args.month, args.day) + timedelta(days=day_offset)
+    cy, cm, cd = chart_date.year, chart_date.month, chart_date.day
+
     true_solar_info = {
         'original_time': f'{args.year:04d}-{args.month:02d}-{args.day:02d}T{args.hour:02d}:{args.minute:02d}:00{tz_suffix_display}',
-        'adjusted_time': f'{args.year:04d}-{args.month:02d}-{args.day:02d}T{adj_h:02d}:{adj_m:02d}:00+08:00',
+        'adjusted_time': f'{cy:04d}-{cm:02d}-{cd:02d}T{adj_h:02d}:{adj_m:02d}:00+08:00',
         'adjustment_minutes': adj_minutes,
         'method': method,
         'detected_timezone': detected_tz,
         'detected_longitude': tz_info.get('longitude'),
         'location_type': tz_info.get('location_type', 'unknown'),
+        'day_offset': day_offset,
     }
 
     # Use adjusted time for calculations
-    four_pillars = calculate_four_pillars(args.year, args.month, args.day, adj_h, adj_m, args.location)
+    four_pillars = calculate_four_pillars(cy, cm, cd, adj_h, adj_m, args.location)
     year_pillar = (four_pillars['year']['gan'], four_pillars['year']['zhi'])
     month_pillar = (four_pillars['month']['gan'], four_pillars['month']['zhi'])
     day_master = four_pillars['day_master']
 
-    # All calculations — pass corrected time to dayun
-    dayun = calculate_dayun(year_pillar, month_pillar, args.gender, args.year, args.month, args.day,
-                            adj_h, adj_m)
+    # 起运与节气表同用民用时间基准（D09）
+    dayun = calculate_dayun(year_pillar, month_pillar, args.gender, args.year, args.month,
+                            args.day, args.hour, args.minute)
     shensha = calculate_shensha(four_pillars, day_master)
-    ziwei = calculate_ziwei(args.year, args.month, args.day, adj_h, args.gender)
+    ziwei = calculate_ziwei(cy, cm, cd, adj_h, args.gender)
     wuyun_liuqi = calculate_wuyun_liuqi(year_pillar[0], year_pillar[1])
     wuxing_stats = calculate_wuxing_stats(four_pillars)
     shishen_stats = calculate_shishen_stats(four_pillars)

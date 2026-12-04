@@ -8,20 +8,22 @@ Supported transports:
 
 Usage:
     python mcp_server.py                      # stdio
-    python mcp_server.py --transport sse      # SSE on http://0.0.0.0:8001/sse
+    python mcp_server.py --transport sse      # SSE on http://127.0.0.1:8001/sse（仅回环）
 """
 
 import argparse
 import importlib.util
+import ipaddress
 import json
 import logging
 import os
+import re
 import sys
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from config import LOG_FILE, LOG_LEVEL, MCP_PORT
+from config import LOG_FILE, LOG_LEVEL, MCP_HOST, MCP_PORT
 
 logging.basicConfig(
     level=getattr(logging, LOG_LEVEL, logging.INFO),
@@ -34,10 +36,12 @@ logger = logging.getLogger('mcp')
 from mcp.server.fastmcp import FastMCP
 
 from bazi_calculator import (
+    LOCATION_NOT_PROVIDED,
     calculate_true_solar_time,
     compare_charts,
     compute_chart,
 )
+from lunar_calendar import LunarConversionError
 
 # ---------------------------------------------------------------------------
 mcp = FastMCP("bazi-server")
@@ -46,8 +50,61 @@ mcp = FastMCP("bazi-server")
 # helpers
 # ---------------------------------------------------------------------------
 
-def _calc_chart(year, month, day, hour=0, minute=0, gender="male", location="Beijing"):
-    return compute_chart(year, month, day, hour, minute, gender, location)
+# D09（Round 193 T9 裁定）：正式产品支持域 1900–2100。节气表额外生成
+# 1899/2101 仅用于起运跨年查询缓冲，不构成正式排盘支持域。
+SUPPORTED_YEAR_MIN = 1900
+SUPPORTED_YEAR_MAX = 2100
+_FIELD_RANGES = {
+    'month': (1, 12),
+    'day': (1, 31),
+    'hour': (0, 23),
+    'minute': (0, 59),
+}
+
+
+def _reject_out_of_domain(year, month, day, hour, minute):
+    """越界输入在计算/落库前 fail-closed，返回带 code/min/max 的机读错误。
+
+    与 REST 的 HTTP 422 形式不同，但有效范围与「不得静默出正式盘」一致；
+    库层 `compute_chart` 仍可算历史日期（研究计算/准确性套件），
+    正式排盘入口（MCP/API）统一在此拦截。
+    """
+    problems = []
+    if not (SUPPORTED_YEAR_MIN <= year <= SUPPORTED_YEAR_MAX):
+        problems.append({'field': 'year', 'value': year,
+                         'min': SUPPORTED_YEAR_MIN, 'max': SUPPORTED_YEAR_MAX})
+    for field, value in (('month', month), ('day', day), ('hour', hour), ('minute', minute)):
+        low, high = _FIELD_RANGES[field]
+        if not (low <= value <= high):
+            problems.append({'field': field, 'value': value, 'min': low, 'max': high})
+    if not problems:
+        try:
+            date(year, month, day)
+        except ValueError:
+            problems.append({'field': 'date',
+                             'value': f'{year:04d}-{month:02d}-{day:02d}',
+                             'min': None, 'max': None,
+                             'reason': 'invalid_calendar_date'})
+    if not problems:
+        return
+    raise ValueError(json.dumps({
+        'code': 'out_of_domain',
+        'problems': problems,
+        'message': (f'出生资料超出支持域 {SUPPORTED_YEAR_MIN}–{SUPPORTED_YEAR_MAX}'
+                    '（1899/2101 仅为节气/起运缓冲，不属正式支持域）'),
+    }, ensure_ascii=False))
+
+
+def _calc_chart(year, month, day, hour=0, minute=0, gender="male", location=None,
+                use_solar_time=False, time_basis=None):
+    _reject_out_of_domain(year, month, day, hour, minute)
+    try:
+        # D11：MCP 与 REST 同口径 —— 民用时间默认服务端校正，已校正时显式跳过
+        return compute_chart(year, month, day, hour, minute, gender, location,
+                             use_solar_time=use_solar_time, time_basis=time_basis)
+    except LunarConversionError as e:
+        # D01：与 REST API 同口径的结构化错误（MCP 以 isError 文本回传）
+        raise RuntimeError(json.dumps(e.to_dict(), ensure_ascii=False)) from e
 
 
 _tool_cache = {}
@@ -55,6 +112,10 @@ _tool_cache = {}
 def _import_tool(module_name, file_path):
     if module_name in _tool_cache:
         return _tool_cache[module_name]
+    # 与被测模块同目录（knowledge-base/）的裸 import（如 name_wuxing_data）需要该目录在 sys.path
+    parent_dir = os.path.dirname(os.path.abspath(file_path))
+    if parent_dir not in sys.path:
+        sys.path.insert(0, parent_dir)
     spec = importlib.util.spec_from_file_location(module_name, file_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -94,14 +155,17 @@ def bazi_paipan(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
+    use_solar_time: bool = False,
+    time_basis: str | None = None,
 ) -> str:
     """排盘 — 根据出生信息计算完整八字命盘。
 
     返回四柱（年柱/月柱/日柱/时柱）、日主、十神、大运、神煞、
     紫微斗数、五运六气、五行统计、流年、真太阳时校正等信息。
     """
-    chart = _calc_chart(year, month, day, hour, minute, gender, location)
+    chart = _calc_chart(year, month, day, hour, minute, gender, location,
+                        use_solar_time=use_solar_time, time_basis=time_basis)
     return json.dumps(chart, ensure_ascii=False, indent=2)
 
 
@@ -112,19 +176,22 @@ def bazi_true_solar_time(
     day: int,
     hour: int = 0,
     minute: int = 0,
-    location: str = "Beijing",
+    location: str | None = None,
 ) -> str:
     """真太阳时校正 — 将北京时间转换为出生地的真太阳时。
 
     返回校正后的时间和校正量。八字排盘前应先做真太阳时校正。
     """
-    true_solar = calculate_true_solar_time(hour, minute, location, month)
-    adj_h, adj_m, adj_minutes, method = true_solar
+    lookup_location = (str(location) if location not in (None, "") else
+                       LOCATION_NOT_PROVIDED)
+    true_solar = calculate_true_solar_time(hour, minute, lookup_location, month)
+    adj_h, adj_m, adj_minutes, method, day_offset = true_solar
     result = {
         'original': f'{hour:02d}:{minute:02d}',
         'adjusted': f'{adj_h:02d}:{adj_m:02d}',
         'offset_minutes': adj_minutes,
         'method': method,
+        'day_offset': day_offset,
         'location': location,
         'date': f'{year:04d}-{month:02d}-{day:02d}',
     }
@@ -139,7 +206,7 @@ def bazi_zeri(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
     target_year: int | None = None,
     target_month: int | None = None,
     purpose: str = "通用",
@@ -175,7 +242,7 @@ def bazi_liunian(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
     target_year: int | None = None,
 ) -> str:
     """流年日历 — 生成全年12个月的运势日历。
@@ -200,7 +267,7 @@ def bazi_name_eval(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
     name: str = "",
 ) -> str:
     """名字评测 — 评估姓名对八字命盘的匹配度。
@@ -227,7 +294,7 @@ def bazi_name_gen(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
     surname: str = "张",
     top_n: int = 5,
 ) -> str:
@@ -255,7 +322,7 @@ def bazi_case_search(
     hour: int = 0,
     minute: int = 0,
     gender: str = "male",
-    location: str = "Beijing",
+    location: str | None = None,
     top_n: int = 5,
 ) -> str:
     """案例检索 — 在案例库中搜索与当前命盘最相似的历史案例。
@@ -310,9 +377,9 @@ def bazi_kb_stats() -> str:
 @mcp.tool()
 def bazi_compare(
     year1: int, month1: int, day1: int, hour1: int = 0, minute1: int = 0,
-    gender1: str = "male", location1: str = "Beijing",
+    gender1: str = "male", location1: str | None = None,
     year2: int = 0, month2: int = 0, day2: int = 0, hour2: int = 0, minute2: int = 0,
-    gender2: str = "male", location2: str = "Beijing",
+    gender2: str = "male", location2: str | None = None,
 ) -> str:
     """通用命盘对比 — 多维度比较两个八字命盘。
 
@@ -330,6 +397,43 @@ def bazi_compare(
 # entry
 # ---------------------------------------------------------------------------
 
+_LOOPBACK_ALIASES = {'localhost': '127.0.0.1', 'ip6-localhost': '127.0.0.1'}
+
+
+def resolve_sse_host(raw):
+    """把 BAZI_MCP_HOST 归一为可绑定的本机回环地址（R-28）。
+
+    本地首版的 MCP SSE 只接受回环：``localhost`` 归一为 ``127.0.0.1``，
+    ``127.0.0.0/8`` 与 ``::1`` 原样返回；空值、通配地址、局域网地址与
+    任意主机名在**开始监听之前**直接拒绝。远程 MCP 属新需求，另行设计。
+    """
+    host = (raw or '').strip()
+    if not host:
+        raise SystemExit(
+            'BAZI_MCP_HOST 为空：MCP SSE 只接受本机回环地址（默认 127.0.0.1）'
+        )
+    if not re.fullmatch(r'[A-Za-z0-9._:-]+', host):
+        raise SystemExit(f'BAZI_MCP_HOST 非法：{host!r}')
+    lowered = host.lower()
+    if lowered in _LOOPBACK_ALIASES:
+        return _LOOPBACK_ALIASES[lowered]
+    if lowered == '::1':
+        return '::1'
+    try:
+        addr = ipaddress.ip_address(lowered)
+    except ValueError:
+        raise SystemExit(
+            f'BAZI_MCP_HOST={host!r} 不是本机回环地址：MCP SSE 只监听回环，'
+            '主机名/通配/局域网地址在启动前即拒绝（远程 MCP 需另行设计与授权）'
+        )
+    if addr.is_loopback:
+        return str(addr)
+    raise SystemExit(
+        f'BAZI_MCP_HOST={host!r} 不是本机回环地址：MCP SSE 只监听回环，'
+        '主机名/通配/局域网地址在启动前即拒绝（远程 MCP 需另行设计与授权）'
+    )
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='BaZi MCP Server')
     parser.add_argument(
@@ -343,8 +447,9 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     if args.transport == 'sse':
-        logger.info(f'BaZi MCP Server starting on http://0.0.0.0:{args.port}/sse')
-        mcp.settings.host = '0.0.0.0'
+        host = resolve_sse_host(MCP_HOST)
+        logger.info('MCP SSE listening on http://%s:%s/sse（仅本机回环）', host, args.port)
+        mcp.settings.host = host
         mcp.settings.port = args.port
         mcp.run(transport='sse')
     else:

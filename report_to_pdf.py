@@ -405,7 +405,7 @@ def parse_markdown_to_blocks(lines):
     return blocks
 
 
-def generate_pdf(md_path, pdf_path, template='dark', chart_data=None):
+def generate_pdf(md_path, pdf_path, template='dark', chart_data=None, meta=None):
     with open(md_path, 'r', encoding='utf-8') as f: lines = f.readlines()
     blocks = parse_markdown_to_blocks(lines)
     pdf = BaziReportPDF(template)
@@ -416,6 +416,23 @@ def generate_pdf(md_path, pdf_path, template='dark', chart_data=None):
         elif btype == 'para' and content.strip() and first_h1:
             meta_lines.append(content.strip())
             if len(meta_lines) >= 3: break
+
+    # F7：封面标注档案版本/状态与资料降级（不改变正文，仅元数据）
+    if meta:
+        parts = []
+        if meta.get('archive_id'):
+            parts.append('档案 ' + str(meta['archive_id'])[-8:])
+        if meta.get('chart_version') is not None:
+            parts.append(f"命盘 v{meta['chart_version']}")
+        if meta.get('archive_status'):
+            parts.append('状态 ' + str(meta['archive_status']))
+        if meta.get('degraded'):
+            parts.append('资料降级：' + str(meta['degraded']))
+        if meta.get('conflict_note'):
+            # 不加 emoji 前缀：KaiTi 缺 ⚖ 字形会整字丢失
+            parts.append(str(meta['conflict_note']))
+        if parts:
+            meta_lines.append(' · '.join(parts))
 
     pdf.add_page()
     if first_h1: pdf.draw_cover(first_h1, meta_lines); pdf.add_page()

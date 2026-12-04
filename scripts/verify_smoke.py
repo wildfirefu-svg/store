@@ -15,6 +15,19 @@ RESULT_FILE = RESULT_DIR / "verify-smoke.result.json"
 CLAIM = "focused smoke tests passed"
 
 
+def _sanitized_env() -> dict:
+    """Drop PYTHONIOENCODING so inherited UTF-8 stdout cannot break child tests.
+
+    AGENTS.md §14: setting PYTHONIOENCODING=utf-8 for the outer process makes
+    children emit UTF-8 while tests decode with the local code page (GBK),
+    producing UnicodeDecodeError and false failures (seen twice: e91a, e205).
+    """
+    env = dict(os.environ)
+    for name in ("PYTHONIOENCODING", "PYTHONUTF8"):
+        env.pop(name, None)
+    return env
+
+
 def find_python() -> str:
     venv_python = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
     if venv_python.exists():
@@ -50,6 +63,7 @@ def main() -> int:
         cwd=PROJECT_ROOT,
         capture_output=True,
         text=True,
+        env=_sanitized_env(),
         encoding="utf-8",
         errors="replace",
     )

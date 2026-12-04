@@ -203,10 +203,11 @@ def test_option_grounded_prompt_renders_option_evidence_block():
 
     assert "BASE" in out
     assert "<选项证据>" in out
-    assert "A. A 升迁" in out
-    assert "B. B 婚姻" in out
-    assert "C. C 疾病" in out
-    assert "D. D 财运" in out
+    # T5（r193 §4.2 I3）：渲染标签与选项正文分离，禁止「A. A 升迁」双前缀。
+    assert "A. 升迁" in out
+    assert "B. 婚姻" in out
+    assert "C. 疾病" in out
+    assert "D. 财运" in out
     assert "option_overlap:升迁" in out
     assert "暂无强证据" in out
     assert "最终答案：X" in out

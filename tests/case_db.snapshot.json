@@ -1,0 +1,21 @@
+{
+  "snapshot_of": "tests/case_db.json",
+  "sha256": "342dfc5d7cfcdd9b9b4dae45cd8758ddb16b13baf26bcc4bdfca0db3145eeef7",
+  "bytes": 2019782,
+  "rows": 4128,
+  "generated_by": "tests/build_case_db.py:18-36 —— 走 calculate_four_pillars（不做真太阳时校正，location 参数实际未被使用）",
+  "snapshot_date": "以本文件 sha256 为准；数据集内容自此刻起不再等同于「当前引擎输出」",
+  "reference_for_drift": "compute_chart(..., location='北京')（交付入口）",
+  "drift": {
+    "checked_rows": 4128,
+    "year_pillar": 8,
+    "month_pillar": 31,
+    "day_pillar": 17,
+    "hour_pillar": 181,
+    "note": "漂移量随 location 写法变化：同一批行在 location=\"Beijing\" 下走 country_fallback（120°E），日柱/时柱会更多，因此本表数字只对「北京」这一口径成立。",
+    "measured_at_round": 253,
+    "measured_evidence": "e548",
+    "elapsed_seconds": 8.3
+  },
+  "applicability": "本数据集只用作回归/索引快照与字段样例；不得作为真太阳时校正、起运年龄或任何「当前引擎口径」的基准。需要当前口径时必须现场调用 compute_chart。"
+}

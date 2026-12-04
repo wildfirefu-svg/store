@@ -39,12 +39,12 @@ client = _AuthClient(TestClient(api.app))
 
 class TestBodySizeLimit:
     def test_small_body_accepted(self):
-        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1})
+        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1, 'gender': 'male'})
         assert r.status_code == 200
 
     def test_large_body_rejected(self):
         """Content-Length exceeding MAX_BODY_SIZE should get 413."""
-        big_payload = {'year': 2000, 'month': 1, 'day': 1, 'padding': 'x' * (2 * 1024 * 1024)}
+        big_payload = {'year': 2000, 'month': 1, 'day': 1, 'gender': 'male', 'padding': 'x' * (2 * 1024 * 1024)}
         r = client.post('/api/chart', json=big_payload)
         # Should be rejected — may be 413 (body too large) or 422 (validation error)
         assert r.status_code in (413, 422), f'Got {r.status_code}'
@@ -57,7 +57,7 @@ class TestBodySizeLimit:
 
     def test_empty_body_works(self):
         """No Content-Length should pass through (chunked transfer is OK for small payloads)."""
-        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1})
+        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1, 'gender': 'male'})
         assert r.status_code == 200
 
 
@@ -71,14 +71,14 @@ class TestRateLimit:
     def test_default_path_accepts_requests(self):
         """Normal endpoint should accept requests within quota."""
         for _ in range(5):
-            r = client.post('/api/chart', json={'year': 2000, 'month': 6, 'day': 15})
+            r = client.post('/api/chart', json={'year': 2000, 'month': 6, 'day': 15, 'gender': 'male'})
             assert r.status_code == 200
 
     def test_rate_limit_can_still_serve(self):
         """Even under load, the server should not crash."""
         responses = []
         for _ in range(50):
-            r = client.post('/api/chart', json={'year': 2000 + (_ % 10), 'month': (_ % 12) + 1, 'day': (_ % 28) + 1})
+            r = client.post('/api/chart', json={'year': 2000 + (_ % 10), 'month': (_ % 12) + 1, 'day': (_ % 28) + 1, 'gender': 'male'})
             responses.append(r.status_code)
         # All should either succeed (200) or be rate-limited (429) — no 500 errors
         assert all(s in (200, 429) for s in responses), f'Got unexpected statuses: {set(responses)}'
@@ -102,6 +102,7 @@ class TestConcurrency:
                     'year': 2000 + (idx % 10),
                     'month': (idx % 12) + 1,
                     'day': (idx % 28) + 1,
+                    'gender': 'male',
                 })
                 results.append(r.status_code)
             except Exception as e:
@@ -120,7 +121,7 @@ class TestConcurrency:
     def test_concurrent_chart_read(self):
         """Concurrent reads should be safe (no deadlocks from cache lock)."""
         # First create a chart
-        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1})
+        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1, 'gender': 'male'})
         assert r.status_code == 200
         cid = r.json()['chart_id']
 
@@ -156,7 +157,7 @@ class TestAuthMiddleware:
 class TestCacheInvalidation:
     def test_save_then_read_returns_updated(self):
         """After save, next read should return updated data (cache invalidation)."""
-        r = client.post('/api/chart', json={'year': 2000, 'month': 6, 'day': 15})
+        r = client.post('/api/chart', json={'year': 2000, 'month': 6, 'day': 15, 'gender': 'male'})
         assert r.status_code == 200
         cid = r.json()['chart_id']
 

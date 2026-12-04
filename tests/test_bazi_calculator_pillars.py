@@ -96,25 +96,34 @@ def test_qingming_month_boundary_minute():
     assert bc.get_month_pillar(2025, '乙', m, d, h, mi) == ('庚', '辰')
 
 
-def test_jingzhe_month_boundary_date_only():
-    # 2024 惊蛰 3月6日（verified=False → 日期级切换，已实证）
-    # 断言的是"按日期切换"的外部行为，不验证内部 term_minutes=-1 的实现细节
-    with open(SOLAR_TERMS_PATH, encoding='utf-8') as f:
-        m, d, _h, _mi, verified = json.load(f)['2024|惊蛰']
-    assert verified is False
-    assert bc.get_month_pillar(2024, '甲', m, d - 1, 12, 0) == ('丙', '寅')
-    assert bc.get_month_pillar(2024, '甲', m, d, 12, 0) == ('丁', '卯')
+def test_jingzhe_month_boundary_minute():
+    # 2024 惊蛰 3月5日 10:22（verified=True）：丙寅月→丁卯月的分钟级切换
+    m, d, h, mi = _verified_term(2024, '惊蛰')
+    assert bc.get_month_pillar(2024, '甲', m, d, h, mi - 1) == ('丙', '寅')
+    assert bc.get_month_pillar(2024, '甲', m, d, h, mi) == ('丁', '卯')
 
 
-def test_solar_term_info_modes():
-    # verified 条目分钟级 / 非 verified 条目日期级（读码确认行为 bazi_calculator.py:187-193）
-    # 注：断言基于当前 solar_terms.json 全部为 5 字段条目的已知数据形状
+def test_date_only_term_switches_by_date(monkeypatch):
+    # verified=False 的条目只按日期切换（不解析时刻）。用合成条目覆盖该分支，
+    # 避免依赖真实表中"某年某节气未被核验"这一易变状态。
+    synthetic = dict(bc._load_solar_terms())
+    synthetic['2024|惊蛰'] = [3, 6, -1, 0, False]
+    monkeypatch.setattr(bc, '_solar_term_lookup', synthetic)
+    assert bc.get_month_pillar(2024, '甲', 3, 5, 12, 0) == ('丙', '寅')
+    assert bc.get_month_pillar(2024, '甲', 3, 6, 12, 0) == ('丁', '卯')
+    name_before, *_ = bc.get_solar_term_info(2024, 3, 5, 12, 0)
+    name_after, *_ = bc.get_solar_term_info(2024, 3, 6, 12, 0)
+    assert name_before != name_after  # 日期级切换
+
+
+def test_solar_term_info_minute_switch():
+    # verified 条目按分钟切换（立春 16:27、惊蛰 10:22）
     name_before, *_ = bc.get_solar_term_info(2024, 2, 4, 16, 26)
     name_after, *_ = bc.get_solar_term_info(2024, 2, 4, 16, 27)
-    assert name_before != name_after  # 立春 16:27 精确切换
-    name_d1, *_ = bc.get_solar_term_info(2024, 3, 5, 12, 0)
-    name_d2, *_ = bc.get_solar_term_info(2024, 3, 6, 12, 0)
-    assert name_d1 != name_d2  # 惊蛰按日切换
+    assert name_before != name_after
+    name_before, *_ = bc.get_solar_term_info(2024, 3, 5, 10, 21)
+    name_after, *_ = bc.get_solar_term_info(2024, 3, 5, 10, 23)
+    assert name_before != name_after
 
 
 def test_month_branch_idx_boundary():
@@ -129,24 +138,27 @@ def test_next_jie_info_shape():
     assert 1 <= m <= 12 and 1 <= d <= 31
 
 
-# ── 早/晚子时（特征化：锁定引擎当前语义，见 spec §4.1）──
+# ── 早/晚子时（D10：23:00 换日，2026-10-22-mvp-decisions.md）──
 
 def test_zi_hour_early_uses_same_day_stem():
-    # 早子时 0:00-0:59：时干按当日干起（甲日 → 甲子，已实证）
+    # 早子时 0:00-0:59：时干按当日干起（甲日 → 甲子）
     assert bc.get_hour_pillar('甲', 0, 30) == ('甲', '子')
 
 
-def test_zi_hour_late_uses_next_day_stem():
-    # 晚子时 23:00-23:59：时干按次日干起（甲日→次日乙→丙子；乙日→次日丙→戊子，已实证）
-    assert bc.get_hour_pillar('甲', 23, 30) == ('丙', '子')
-    assert bc.get_hour_pillar('乙', 23, 30) == ('戊', '子')
+def test_zi_hour_late_resolves_next_day_pillar():
+    # 晚子时 23:00-23:59：日柱先按次日解析，时干再由次日日干起（乙日 → 丙子）
+    from datetime import date as _date
+    gan, zhi, used = bc.resolve_day_pillar(2024, 2, 10, 23)
+    assert (gan, zhi) == ('乙', '巳')
+    assert used == _date(2024, 2, 11)
+    assert bc.get_hour_pillar(gan, 23, 30) == ('丙', '子')
 
 
-def test_zi_hour_day_pillar_not_rolled():
-    # 引擎语义：日柱不随 23 点切换（get_day_pillar 无时刻参数）——特征化锁定
+def test_zi_hour_day_pillar_rolls_at_23():
+    # D10 语义：日柱随 23 点切换到次日；早子时仍用当日日柱
     early = bc.calculate_four_pillars(1990, 5, 10, 0, 30, 'Beijing')
     late = bc.calculate_four_pillars(1990, 5, 10, 23, 30, 'Beijing')
-    assert f"{early['day']['gan']}{early['day']['zhi']}" == f"{late['day']['gan']}{late['day']['zhi']}"
+    assert f"{early['day']['gan']}{early['day']['zhi']}" != f"{late['day']['gan']}{late['day']['zhi']}"
     assert early['hour']['zhi'] == late['hour']['zhi'] == '子'
     assert early['hour']['gan'] != late['hour']['gan']
 

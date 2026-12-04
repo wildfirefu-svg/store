@@ -18,6 +18,17 @@ PASSED = 0
 FAILED = []
 CHART_PATH = None
 
+# 工具子进程必须用当前测试解释器：裸 `python` 指向系统解释器时不具备项目依赖
+# （iztro_py 等），D01 取消内置兜底后会显式失败。
+PY = f'"{sys.executable}"'
+
+# case_retrieval 的 --chart 路径要加载 sentence-transformers 模型；无网络环境下
+# HuggingFace Hub 的在线探测会反复重试挂起（实测同一命令 656.9s，置离线后 7.8/8.1s，
+# Round 95 证据 e155），从而把 60s 子进程超时变成假失败。测试只验检索行为、不验网络可达性，
+# 因此在这里对子进程声明离线（生产代码不改）。
+os.environ.setdefault('HF_HUB_OFFLINE', '1')
+os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
+
 def reset():
     global TOTAL, PASSED, FAILED
     TOTAL = 0; PASSED = 0; FAILED = []
@@ -34,7 +45,10 @@ def check(label, condition, detail=''):
 
 def run_tool(cmd, timeout=60):
     """Run a Python tool and return (returncode, stdout, stderr)."""
-    r = subprocess.run(cmd, capture_output=True, text=True, shell=True, timeout=timeout)
+    # 子进程按控制台编码输出中文，父进程若严格按 locale 解码会在个别字符上抛
+    # UnicodeDecodeError（reader 线程内），把真实返回码掩盖成非零；解码用 replace 兜底。
+    r = subprocess.run(cmd, capture_output=True, text=True, shell=True,
+                       timeout=timeout, errors='replace')
     return r.returncode, r.stdout, r.stderr
 
 # =============================================================================
@@ -45,7 +59,7 @@ def setup_chart():
     global CHART_PATH
     CHART_PATH = os.path.join(tempfile.gettempdir(), 'test_tools_chart.json')
     ret, _, _ = run_tool(
-        f'python bazi_calculator.py --year 1993 --month 7 --day 15 --hour 14 '
+        f'{PY} bazi_calculator.py --year 1993 --month 7 --day 15 --hour 14 '
         f'--gender male --mode all -o {CHART_PATH}'
     )
     assert ret == 0, 'Failed to generate test chart'
@@ -67,7 +81,7 @@ def test_zeri():
     # 1.1: Basic date selection with chart
     out = os.path.join(tempfile.gettempdir(), 'test_zeri_basic.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
+        f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
         f'--chart {chart} --top 5 -o {out}'
     )
     check('1.1 CLI returns 0', ret == 0)
@@ -86,7 +100,7 @@ def test_zeri():
     for purpose, expect_ok in [('开业', True), ('搬家', True), ('出行', True), ('签约', True)]:
         out2 = os.path.join(tempfile.gettempdir(), f'test_zeri_{purpose}.json')
         ret, _, _ = run_tool(
-            f'python knowledge-base/zeri.py --year 2026 --month 6 --purpose {purpose} '
+            f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose {purpose} '
             f'--chart {chart} --top 3 -o {out2}'
         )
         check(f'1.2 Purpose={purpose} OK', ret == 0)
@@ -96,14 +110,14 @@ def test_zeri():
 
     # 1.3: Generic mode (no chart)
     ret, _, _ = run_tool(
-        'python knowledge-base/zeri.py --year 2026 --month 6 --purpose 通用 --top 5'
+        f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose 通用 --top 5'
     )
     check('1.3 Generic mode (no chart) OK', ret == 0)
 
     # 1.4: Explicit xishen
     out3 = os.path.join(tempfile.gettempdir(), 'test_zeri_xishen.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/zeri.py --year 2026 --month 6 --purpose 投资 '
+        f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose 投资 '
         f'--chart {chart} --xishen 木,火 --top 5 -o {out3}'
     )
     check('1.4 Explicit xishen OK', ret == 0)
@@ -114,7 +128,7 @@ def test_zeri():
     # 1.5: Range search
     out4 = os.path.join(tempfile.gettempdir(), 'test_zeri_range.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
+        f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
         f'--chart {chart} --range 2 --top 3 -o {out4}'
     )
     check('1.5 Range search OK', ret == 0)
@@ -122,7 +136,7 @@ def test_zeri():
     # 1.6: Score range sanity
     out5 = os.path.join(tempfile.gettempdir(), 'test_zeri_sanity.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
+        f'{PY} knowledge-base/zeri.py --year 2026 --month 6 --purpose 结婚 '
         f'--chart {chart} --top 10 -o {out5}'
     )
     if ret == 0:
@@ -153,7 +167,7 @@ def test_liunian():
     # 2.1: Basic run
     out = os.path.join(tempfile.gettempdir(), 'test_liunian_basic.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/liunian_calendar.py --chart {chart} '
+        f'{PY} knowledge-base/liunian_calendar.py --chart {chart} '
         f'--target-year 2026 -o {out}'
     )
     check('2.1 CLI returns 0', ret == 0)
@@ -212,7 +226,7 @@ def test_liunian():
     # 2.6: Different target year
     out2 = os.path.join(tempfile.gettempdir(), 'test_liunian_2027.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/liunian_calendar.py --chart {chart} '
+        f'{PY} knowledge-base/liunian_calendar.py --chart {chart} '
         f'--target-year 2027 -o {out2}'
     )
     check('2.6 Different year OK', ret == 0)
@@ -239,7 +253,7 @@ def test_name_analysis():
     # 3.1: Name evaluation
     out = os.path.join(tempfile.gettempdir(), 'test_name_eval.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/name_analysis.py --name 张伟 --chart {chart} '
+        f'{PY} knowledge-base/name_analysis.py --name 张伟 --chart {chart} '
         f'--gender male -o {out}'
     )
     check('3.1 Eval CLI returns 0', ret == 0)
@@ -285,7 +299,7 @@ def test_name_analysis():
     # 3.4: Name generation
     out2 = os.path.join(tempfile.gettempdir(), 'test_name_gen.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/name_analysis.py --generate --surname 张 '
+        f'{PY} knowledge-base/name_analysis.py --generate --surname 张 '
         f'--chart {chart} --gender male --top 5 -o {out2}'
     )
     check('3.4 Gen CLI returns 0', ret == 0)
@@ -305,7 +319,7 @@ def test_name_analysis():
     # 3.5: Female generation
     out3 = os.path.join(tempfile.gettempdir(), 'test_name_gen_f.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/name_analysis.py --generate --surname 李 '
+        f'{PY} knowledge-base/name_analysis.py --generate --surname 李 '
         f'--chart {chart} --gender female --top 5 -o {out3}'
     )
     check('3.5 Female generation OK', ret == 0)
@@ -317,7 +331,7 @@ def test_name_analysis():
     # 3.6: Short name (single char given name)
     out4 = os.path.join(tempfile.gettempdir(), 'test_name_single.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/name_analysis.py --name 王伟 --chart {chart} '
+        f'{PY} knowledge-base/name_analysis.py --name 王伟 --chart {chart} '
         f'--gender male -o {out4}'
     )
     check('3.6 Single-name eval OK', ret == 0)
@@ -344,7 +358,7 @@ def test_case_retrieval():
     # 4.1: Chart-based retrieval
     out = os.path.join(tempfile.gettempdir(), 'test_retrieval.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/case_retrieval.py --chart {chart} --top 5 -o {out}'
+        f'{PY} knowledge-base/case_retrieval.py --chart {chart} --top 5 -o {out}'
     )
     check('4.1 CLI returns 0', ret == 0)
     if ret == 0:
@@ -367,7 +381,7 @@ def test_case_retrieval():
     # 4.2: Text query
     out2 = os.path.join(tempfile.gettempdir(), 'test_retrieval_text.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/case_retrieval.py --query "日主庚金，生于未月，身强" '
+        f'{PY} knowledge-base/case_retrieval.py --query "日主庚金，生于未月，身强" '
         f'--top 3 -o {out2}'
     )
     check('4.2 Text query OK', ret == 0)
@@ -384,12 +398,12 @@ def test_case_retrieval():
     # 4.4: Different chart yields different results
     chart2 = os.path.join(tempfile.gettempdir(), 'test_retrieval_chart2.json')
     run_tool(
-        f'python bazi_calculator.py --year 1989 --month 1 --day 15 --hour 8 '
+        f'{PY} bazi_calculator.py --year 1989 --month 1 --day 15 --hour 8 '
         f'--gender female --mode all -o {chart2}'
     )
     out3 = os.path.join(tempfile.gettempdir(), 'test_retrieval_chart2_out.json')
     ret, _, _ = run_tool(
-        f'python knowledge-base/case_retrieval.py --chart {chart2} --top 5 -o {out3}'
+        f'{PY} knowledge-base/case_retrieval.py --chart {chart2} --top 5 -o {out3}'
     )
     check('4.4 Different chart OK', ret == 0)
     if ret == 0:

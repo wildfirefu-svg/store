@@ -1,7 +1,7 @@
 {
   "_meta": {
     "generator": "tests/fixtures/bazi_calculator_snapshots/regenerate.py",
-    "lunar_backend": "builtin"
+    "lunar_backend": "iztro_py==0.3.5"
   },
   "data": {
     "birth_info": {
@@ -25,6 +25,7 @@
         "type": "三合"
       }
     ],
+    "calc_version": "chart-core-2026.10",
     "changsheng": {
       "day": "长生",
       "day_master": "长生",
@@ -212,6 +213,7 @@
         "zhi_wuxing": "木"
       }
     },
+    "lunar_backend": "iztro_py==0.3.5",
     "ming_gong": {
       "gan": "癸",
       "nayin": "剑锋金",
@@ -323,9 +325,19 @@
     "solar_time": {
       "adjusted_time": "2000-01-15T08:12:00",
       "adjustment_minutes": 0,
+      "correction": "skipped_already_true_solar",
+      "day_offset": 0,
+      "location_canonical": null,
+      "location_input": "马来西亚",
       "location_matched": false,
+      "location_source": null,
+      "location_status": "not_applicable",
+      "longitude": null,
       "method": "user_adjusted",
-      "original_time": "2000-01-15T08:12:00"
+      "original_time": "2000-01-15T08:12:00",
+      "precision_note": "未取得该地点的城市经度：按 120°E 与均时差估算或未校正，误差可达 ±20 分钟以上。",
+      "time_basis": "true_solar",
+      "tz_offset": null
     },
     "status": "success",
     "tai_yuan": {
@@ -336,9 +348,19 @@
     "true_solar_info": {
       "adjusted_time": "2000-01-15T08:12:00",
       "adjustment_minutes": 0,
+      "correction": "skipped_already_true_solar",
+      "day_offset": 0,
+      "location_canonical": null,
+      "location_input": "马来西亚",
       "location_matched": false,
+      "location_source": null,
+      "location_status": "not_applicable",
+      "longitude": null,
       "method": "user_adjusted",
-      "original_time": "2000-01-15T08:12:00"
+      "original_time": "2000-01-15T08:12:00",
+      "precision_note": "未取得该地点的城市经度：按 120°E 与均时差估算或未校正，误差可达 ±20 分钟以上。",
+      "time_basis": "true_solar",
+      "tz_offset": null
     },
     "wuxing_stats": {
       "huo": 1,
@@ -373,15 +395,15 @@
           "type": "aux"
         },
         "化权": {
-          "palace_idx": 0,
+          "palace_idx": 5,
           "star": "贪狼"
         },
         "化禄": {
-          "palace_idx": 2,
+          "palace_idx": 9,
           "star": "武曲"
         },
         "化科": {
-          "palace_idx": 3,
+          "palace_idx": 8,
           "star": "天梁"
         }
       },
@@ -390,7 +412,16 @@
           "auxiliary_stars": [],
           "daxian": "4-13",
           "is_shengong": false,
-          "main_stars": [],
+          "main_stars": [
+            {
+              "brightness": "得",
+              "name": "武曲"
+            },
+            {
+              "brightness": "旺",
+              "name": "七杀"
+            }
+          ],
           "name": "命宫",
           "position": "酉",
           "tian_gan": "癸"
@@ -410,8 +441,12 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "得",
-              "name": "破军"
+              "brightness": "旺",
+              "name": "天同"
+            },
+            {
+              "brightness": "陷",
+              "name": "天梁"
             }
           ],
           "name": "兄弟",
@@ -431,7 +466,12 @@
           ],
           "daxian": "24-33",
           "is_shengong": false,
-          "main_stars": [],
+          "main_stars": [
+            {
+              "brightness": "得",
+              "name": "天相"
+            }
+          ],
           "name": "夫妻",
           "position": "未",
           "tian_gan": "辛"
@@ -455,8 +495,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "庙",
-              "name": "紫微"
+              "brightness": "旺",
+              "name": "巨门"
             }
           ],
           "name": "子女",
@@ -478,8 +518,12 @@
           "is_shengong": true,
           "main_stars": [
             {
-              "brightness": "平",
-              "name": "天机"
+              "brightness": "陷",
+              "name": "廉贞"
+            },
+            {
+              "brightness": "陷",
+              "name": "贪狼"
             }
           ],
           "name": "财帛",
@@ -492,8 +536,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "庙",
-              "name": "七杀"
+              "brightness": "陷",
+              "name": "太阴"
             }
           ],
           "name": "疾厄",
@@ -516,11 +560,7 @@
           "main_stars": [
             {
               "brightness": "庙",
-              "name": "太阳"
-            },
-            {
-              "brightness": "庙",
-              "name": "天梁"
+              "name": "天府"
             }
           ],
           "name": "迁移",
@@ -540,16 +580,7 @@
           ],
           "daxian": "74-83",
           "is_shengong": false,
-          "main_stars": [
-            {
-              "brightness": "得",
-              "name": "武曲"
-            },
-            {
-              "brightness": "庙",
-              "name": "天相"
-            }
-          ],
+          "main_stars": [],
           "name": "仆役",
           "position": "寅",
           "tian_gan": "丙"
@@ -560,12 +591,12 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "陷",
-              "name": "天同"
+              "brightness": "庙",
+              "name": "紫微"
             },
             {
-              "brightness": "陷",
-              "name": "巨门"
+              "brightness": "旺",
+              "name": "破军"
             }
           ],
           "name": "官禄",
@@ -591,8 +622,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "旺",
-              "name": "贪狼"
+              "brightness": "庙",
+              "name": "天机"
             }
           ],
           "name": "田宅",
@@ -608,12 +639,7 @@
           ],
           "daxian": "104-113",
           "is_shengong": false,
-          "main_stars": [
-            {
-              "brightness": "庙",
-              "name": "太阴"
-            }
-          ],
+          "main_stars": [],
           "name": "福德",
           "position": "亥",
           "tian_gan": "乙"
@@ -624,12 +650,8 @@
           "is_shengong": false,
           "main_stars": [
             {
-              "brightness": "得",
-              "name": "廉贞"
-            },
-            {
-              "brightness": "庙",
-              "name": "天府"
+              "brightness": "陷",
+              "name": "太阳"
             }
           ],
           "name": "父母",

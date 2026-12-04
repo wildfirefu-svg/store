@@ -35,6 +35,21 @@ class _AuthClient:
 
 client = _AuthClient(TestClient(api.app))
 
+
+@pytest.fixture(scope='module', autouse=True)
+def _isolated_api_db(tmp_path_factory):
+    """每个测试模块用独立 SQLite 文件：避免仓库 bazi_data.db 里历史已发布档案
+    被复用后改变 _stream_claude / 摘要断言的结果（P04 档案复用引入的新前置条件）。"""
+    import data_store
+    original = data_store.DB_PATH
+    db_path = str(tmp_path_factory.mktemp('api_db') / 'bazi_data.db')
+    data_store.DB_PATH = db_path
+    data_store.init_db()
+    try:
+        yield
+    finally:
+        data_store.DB_PATH = original
+
 # Shared: get a chart ID for dependent endpoints
 def _get_chart_id(gender='male'):
     r = client.post('/api/chart', json={
@@ -75,7 +90,7 @@ class TestChart:
         assert r.status_code == 200
 
     def test_calculate_defaults(self):
-        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1})
+        r = client.post('/api/chart', json={'year': 2000, 'month': 1, 'day': 1, 'gender': 'male'})
         assert r.status_code == 200
 
     def test_get_existing_chart(self):
@@ -332,10 +347,6 @@ class TestChatStreamModelOutputs:
 
 
 def test_chat_stream_appends_bazi_validation_warning(monkeypatch):
-    pytest.skip(
-        "bazi_report_validator is not yet wired into api_server._stream_claude; "
-        "re-enable once the validator hook is installed."
-    )
     r0 = client.post('/api/chart', json={
         'year': 1990, 'month': 5, 'day': 12, 'hour': 8, 'minute': 30,
         'gender': 'female',
@@ -364,10 +375,6 @@ def test_chat_stream_appends_bazi_validation_warning(monkeypatch):
 
 
 def test_chat_stream_uses_rag_when_flag_enabled(monkeypatch):
-    pytest.skip(
-        "RAG-similar-case injection is not yet wired into api_server chat stream; "
-        "re-enable once the RAG hook is installed."
-    )
     cid = _get_chart_id()
     captured = {}
 

@@ -1,7 +1,7 @@
 {
   "_meta": {
     "generator": "tests/fixtures/bazi_calculator_snapshots/regenerate.py",
-    "lunar_backend": "builtin"
+    "lunar_backend": "iztro_py==0.3.5"
   },
   "data": {
     "birth_info": {
@@ -40,6 +40,7 @@
         "type": "三合"
       }
     ],
+    "calc_version": "chart-core-2026.10",
     "changsheng": {
       "day": "沐浴",
       "day_master": "沐浴",
@@ -147,7 +148,7 @@
     },
     "dayun_summary": {
       "direction": "逆排",
-      "starting_age": 5.0
+      "starting_age": 5.2
     },
     "four_pillars": {
       "day": {
@@ -231,6 +232,7 @@
         "zhi_wuxing": "土"
       }
     },
+    "lunar_backend": "iztro_py==0.3.5",
     "ming_gong": {
       "gan": "辛",
       "nayin": "石榴木",
@@ -361,11 +363,21 @@
       "strongest": "正财"
     },
     "solar_time": {
-      "adjusted_time": "1988-02-20T09:46:00",
-      "adjustment_minutes": -14,
+      "adjusted_time": "1988-02-20T09:31:00",
+      "adjustment_minutes": -28,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_canonical": "北京",
+      "location_input": "Beijing",
       "location_matched": true,
+      "location_source": "chinese_city",
+      "location_status": "matched",
+      "longitude": 116.4,
       "method": "longitude_correction",
-      "original_time": "1988-02-20T10:00:00"
+      "original_time": "1988-02-20T10:00:00",
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "time_basis": "civil",
+      "tz_offset": 8
     },
     "status": "success",
     "tai_yuan": {
@@ -374,11 +386,21 @@
       "zhi": "巳"
     },
     "true_solar_info": {
-      "adjusted_time": "1988-02-20T09:46:00",
-      "adjustment_minutes": -14,
+      "adjusted_time": "1988-02-20T09:31:00",
+      "adjustment_minutes": -28,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_canonical": "北京",
+      "location_input": "Beijing",
       "location_matched": true,
+      "location_source": "chinese_city",
+      "location_status": "matched",
+      "longitude": 116.4,
       "method": "longitude_correction",
-      "original_time": "1988-02-20T10:00:00"
+      "original_time": "1988-02-20T10:00:00",
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "time_basis": "civil",
+      "tz_offset": 8
     },
     "wuxing_stats": {
       "huo": 2,
