@@ -147,3 +147,8 @@ knowledge_base/classic_texts/*/.snapshot_archive/
 /docs/acceptance/**/before-*.jsonl
 /docs/acceptance/**/.before
 /docs/acceptance/**/__pycache__/
+# v41 gate-review scratch dirs: created by a reviewer process under an account
+# this user cannot read, so every git status scan warns "Permission denied".
+/docs/acceptance/**/codex-v41-gate-review-*/
+# Desktop crash log written next to the payload when a first-run extraction fails.
+/XuanJiZi/
