@@ -22,6 +22,7 @@ import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import date
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -40,6 +41,9 @@ from pydantic import BaseModel, Field, field_validator
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'knowledge-base'))
 
+BASE_DIR = Path(__file__).resolve().parent
+
+import analysis_conditions
 import claude_api
 import data_store
 from auto_analyzer import auto_analyze as _auto_analyze
@@ -331,6 +335,91 @@ def _get_case_retrieval():
 def _get_kb():
     kb_mod = _import_tool('bazi_kb', 'knowledge-base/bazi_kb.py')
     return kb_mod.BaziKnowledgeBase()
+
+
+_CLASSIC_RULES_CACHE = {}
+
+
+def _classic_supply_enabled() -> bool:
+    """四书供给开关：默认关。关态不写任何身份字段，与引入前逐字节一致。"""
+    return str(os.environ.get('BAZI_CLASSIC_SUPPLY') or '').strip().lower() in (
+        '1', 'true', 'yes', 'on')
+
+
+def _load_classic_rules():
+    """读取两本规则集，并按供给清单声明逐字节核验。
+
+    核验对象是「实际用于选择的那份输入」：长度或 SHA-256 不符即抛出，
+    由 `_classic_supply_decision` 降级为故障态（不读档、不合并、不写档）。
+    结果按进程缓存一次；测试可用 `_CLASSIC_RULES_CACHE.clear()` 复位。
+    """
+    import hashlib
+    import json
+
+    import classic_supply_identity as identity
+
+    cached = _CLASSIC_RULES_CACHE.get('rules')
+    if cached is not None:
+        return cached
+    manifest = json.loads(identity.SUPPLY_MANIFEST_JSON)
+    members = {m['name']: m for m in manifest.get('members', []) if m.get('kind') == 'file'}
+    rules = []
+    for name in ('rules/qiongtongbaojian', 'rules/zipingzhenquan'):
+        member = members[name]
+        raw = (BASE_DIR / member['path']).read_bytes()
+        if len(raw) != member['bytes'] or hashlib.sha256(raw).hexdigest() != member['sha256']:
+            raise RuntimeError('supply_file_mismatch:%s' % (name,))
+        rules.extend(json.loads(raw.decode('utf-8')))
+    frozen = tuple(rules)
+    _CLASSIC_RULES_CACHE['rules'] = frozen
+    return frozen
+
+
+def _classic_supply_decision(query, gejue):
+    """决定四书供给状态、身份令牌与追加片段。
+
+    返回 state/token/fragment/line/rule_id/blocks_archive。开关关时 token 为空、
+    片段即旧口径；任何异常都降到故障态，且片段仍为旧口径（提示词不变）。
+    """
+    import classic_rule_supply as supply
+    import classic_supply_identity as identity
+
+    legacy = supply.compose_fragment(gejue, None)
+    off = {'state': None, 'token': '', 'fragment': legacy, 'line': None,
+           'rule_id': None, 'blocks_archive': False}
+    if not _classic_supply_enabled():
+        return off
+    try:
+        rules = _load_classic_rules()
+        excluded = identity.excluded_rule_ids()
+        excluded_set = set(excluded)
+        bodies = {
+            supply.flatten(rule.get('original_text'))
+            for rule in rules
+            if str(rule.get('id')) in excluded_set
+        }
+        bodies.discard('')
+        rows = supply.candidate_rows(rules, excluded_ids=excluded, exclude_bodies=bodies)
+        terms = [term for term in str(query or '').split() if term]
+        result = supply.select_rule(terms, rows)
+        state = supply.supply_state(result)
+        line = result.get('line') if state == identity.STATE_SELECTED else None
+        fragment = supply.compose_fragment(gejue, line)
+        if state == identity.STATE_SELECTED:
+            block_sha = analysis_conditions.sha256_hex(fragment)
+            token = identity.token(state, result.get('rule_id'), block_sha)
+        else:
+            token = identity.token(state)
+        return {'state': state, 'token': token, 'fragment': fragment,
+                'line': line, 'rule_id': result.get('rule_id'),
+                'blocks_archive': False}
+    except Exception as exc:  # noqa: BLE001 - 供给不可用必须降级为故障态并留痕
+        logger.warning("Classic supply unavailable for query %r: %s", query, exc)
+        return {'state': identity.STATE_UNVERIFIED,
+                'token': identity.token(identity.STATE_UNVERIFIED),
+                'fragment': legacy, 'line': None, 'rule_id': None,
+                'blocks_archive': True}
+
 
 # ============================================================
 # FRONTEND ROUTES
@@ -1494,6 +1583,9 @@ async def chat_stream(
     except Exception:
         kb_gejue = []
 
+    # 四书供给：开关关 → 令牌为空、片段即旧口径；故障 → 三不（不读档、不合并、不写档）
+    classic_supply = _classic_supply_decision(kb_query, kb_gejue)
+
     # Build enriched chart with pre-analysis injected
     enriched = dict(chart)
     if conclusions:
@@ -1519,8 +1611,8 @@ async def chat_stream(
             topic=report_tab,
             question=message,
         )
-        if kb_gejue:
-            enriched_msg += '\n\n## 相关经典歌诀（参考）\n' + '\n'.join(f'- {g}' for g in kb_gejue[:3])
+        if classic_supply['fragment']:
+            enriched_msg += classic_supply['fragment']
 
         in_report = False
 
