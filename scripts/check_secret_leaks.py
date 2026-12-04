@@ -44,6 +44,8 @@ ALLOW_VALUES = {
     "API_KEY",
     "_API_KEY",
     "original_key",
+    # AWS 官方示例键，出现在 e693 的密钥命中归因表（status.md §326）
+    "AKIAIOSFODNN7EXAMPLE",
 }
 ALLOW_PREFIXES = ("your-", "YOUR_", "sk-ant-your", "_load_", "api_key", "os.environ",
                   "OFFLINE", "PLACEHOLDER", "TEST-", "EXAMPLE", "DUMMY", "CHANGEME")

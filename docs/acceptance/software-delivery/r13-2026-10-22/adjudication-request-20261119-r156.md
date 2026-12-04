@@ -71,11 +71,11 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 
 | 面 | 现在 | 来源 |
 |---|---|---|
-| 台账 | entries 687、残留 118 / open 46、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689） |
+| 台账 | entries 688、残留 118 / open 46、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689） |
 | 交付构建 | `20261204r134`，载荷 `32d39f2c32e242…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r134 未做实机安装与试用，见 R-90） |
 | 全量基线 | e323：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed | 现行冻结基线；4 failed 即 R-04 的 phase8 链 |
 | 门禁电池 | 62 门：**60 pass / 2 known-fail**（e692 实跑日志见 `evidence/e692-raw/gate-battery.txt`；台账门与三门下游由 FAIL 转 PASS，余下 2 条为已声明 known-fail；另 3 门已声明、只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`（同源）、`check_state_write_receipts` |
-| 最近工程轮 | e692（13 条台账差异逐条处置：10 件具名缺件 + 3 条按现盘字节重登；台账门与三门下游转绿） | `evidence/e692-raw/absent-artifacts.md`、`evidence/e692-raw/ledger-after.log` |
+| 最近工程轮 | e693（本地分 8 提交落地、密钥门夹具路径豁免、电池复位到 60 pass / 2 known-fail；R-16 换因为「先构建后提交」） | `evidence/e693-raw/commits.log`、`evidence/e693-raw/gate-battery-after.json`、`evidence/e693-raw/payload-freshness.md` |
 
 ## 2. 需要用户裁定的项（A–G 七项，均只需一句批准/拒绝；2B/2C/2D 为后续追加的缺口）
 

@@ -303,7 +303,7 @@
 
 <!-- acceptance-state:start -->
 机器可读状态块（由 scripts/check_doc_state_claims.py 校验，勿手改数值）
-- entries: 687
+- entries: 688
 - residues_total: 118
 - residues_open: 46
 - links_checked: 283

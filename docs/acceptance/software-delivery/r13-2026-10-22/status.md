@@ -5838,3 +5838,43 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 我没有查明是谁改的（本会话没有编辑该文件），也没有判断这个功能该不该进交付——那是 R-70/R-74 的讨论范围。但这件事本身是证据：**工作树在会话期间可变**，而交付物口径依赖工作树快照，这正是 R-74 要求裁定的问题。
 
 台账 entries 659、水位线 659/e664。
+
+## 第 326 批（e693，2026-12-04）— 五段提交落地，提交后把四条门推红又修回来
+
+按用户裁定「按顺序提交」把累积工作树分 8 段入库（**未推送、未重建 dist**）：`a5cdd63e` gitignore 清草稿、
+`1ae57ad2` 运行时+测试 278 文件、`0e630087` 门禁脚本/安装器/benchmark 133、`405635f1` 交付档案 2,169、
+`eb0422d3` 补两条忽略；随后两处门修复：`98664b01` 密钥门不再扫自己的夹具、`f033724f` 身份重录与受保护数据
+声明清空、`dd838844` 图表门不再改写被跟踪报告。
+
+提交本身把四条门推红，原因统一是「文件一旦被跟踪，门才开始看它」，**全是记录面**：
+
+- `check_source_identity`：记录 52 → 54，仅新增 `requirements-lock.txt` 与 `static/js/auth.js`（此前未跟踪），
+  既有条目无变化，聚合值 `a3579892…` → `569a4b12…` → PASS。
+- `check_protected_data`：11 个受保护路径的字节已随 `1ae57ad2` 进 HEAD，按判据声明表必须清空（声明了但与
+  HEAD 一致就是「陈旧声明」）。文件里保留 11 条旧值（旧值取 `1ae57ad2^:<path>`）与一句「**清空不等于裁定**，
+  R-44 仍 open，处置是 revert 或按裁定接受」。
+- `check_secret_history` 22 处 / `check_secret_leaks` 25 处：逐 blob 复算，19 个唯一值全部是占位或标识符
+  （`prodkey123456`、`supersecretvalue123`、`AKIAIOSFODNN7EXAMPLE` 等），**无真实凭据**。两份夹具必须含
+  key 形状字面量才能做正向断言，故按路径豁免这两个文件、文档里的假 key 与赋值语句抓到变量名按值放行，
+  并把工作树门的占位前缀（OFFLINE/PLACEHOLDER/TEST-…）与历史门对齐——此前不对称，同一字面量只在一边被拦。
+- 16 条历史条目与 `check_chart_correctness.py` 走 `revise_artifact_hashes.py` 追加具名修订（registered_by=e693）。
+
+终态：快电池 **59 pass / 2 known-fail / 62**，唯一真红 `verify_release_manifest`（R-16）；`--include-slow`
+65 门 = 61 pass / 3 known-fail / 1 fail。台账 687 条 / 残留 118 / open 46 未变（本轮没有新增残留）。
+
+R-16 这回换了原因，值得单记：载荷 14:21:08 构建之后，**23 个运行时源码的 mtime** 在 19:10:31 与 19:12:48
+两批被改写，内容与 HEAD 逐字节一致（`git status` 干净）——时点与 pre-commit「stash 未暂存 → 跑钩子 → 还原」
+完全重合。也就是说 **先构建后提交，R-16 必红**；r135 必须在所有提交完成之后再构建，构建后不再做会触发
+stash 的改动（证据 `evidence/e693-raw/payload-freshness.md`）。
+
+证据：`evidence/e693-raw/`（`commits.log`、`working-tree.log`、`payload-freshness.md`、三次电池 JSON）。
+未做：r135 重建（等仲裁）、推送、dist 重建。
+
+**收口补记（同一轮）。** 本段追加后，99 条历史条目的 `status.md` 登记哈希同时失效；按既有口径用
+`refresh_rolling_hashes.py --apply` 刷新（只改 sha256/bytes，保留 path 与顺序；收据 `evidence/e693-raw/refresh.json`）。
+`check_doc_state_claims --write` 写完机器状态块（entries 688 / 残留 118 / open 46 / 链接 283 / r134 身份）后
+本文件自身 14 条也失效，二次刷新（`refresh-readiness.json`）。同步三处口径：裁定请求文档台账行与「最近工程轮」
+改到 688/e693（70 条具名修订，`revise-adjudication.json`）、交付清单表头与证据索引行改到 e693（14 条刷新，
+`refresh-final.json`）、工作树密钥门允许 AWS 官方示例键 `AKIAIOSFODNN7EXAMPLE`（`revise-secret-leaks.json`）。
+收口后 `--include-slow` 65 门 = **61 pass / 3 known-fail / 1 fail**（`evidence/e693-raw/gate-battery-final.json`），
+唯一真红仍是 `verify_release_manifest` = R-16；台账、文档口径、裁定事实、交付清单、密钥两门均 PASS。
