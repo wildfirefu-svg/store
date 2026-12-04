@@ -4,7 +4,6 @@ import argparse
 import json
 import math
 import os
-import re
 from collections import Counter
 from typing import Any
 
@@ -26,7 +25,19 @@ WEIGHTS = {"strong": 30, "medium": 18, "weak": 12}
 
 
 def normalize_option(option: str) -> str:
-    return re.sub(r"^[A-D][\.\、\)]?[\s　]*", "", str(option or "")).strip()
+    """剥掉选项标签，只留正文；与 option_parsing.parse_option 共用同一套标签规则。
+
+    r193 §4.2 I1 残余：此处原先是独立正则（只认 ``.、)``，且把 ``A．财运``/``A: 财运`` 当正文），
+    与检索侧标签规则不一致；统一后两侧剥标签行为同源。
+    """
+    from benchmark.runners.option_parsing import strip_label_prefix
+
+    text = str(option or "")
+    body = strip_label_prefix(text).strip()
+    if body == text.strip() and len(body) > 1 and body[0] in "ABCD" and body[1] not in "ABCD":
+        # 兼容「标签紧贴正文、无分隔符」的旧数据（如 C大学毕业 / D2018）
+        body = body[1:].strip()
+    return body
 
 
 def _contains_any(text: str, keywords: tuple[str, ...]) -> bool:

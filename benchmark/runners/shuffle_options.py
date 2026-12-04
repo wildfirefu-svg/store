@@ -4,21 +4,20 @@ import copy
 import random
 from typing import Any
 
-_LABELS = ("A", "B", "C", "D")
+from benchmark.runners.option_parsing import LABELS, render_option, resolve_options, strip_label_prefix
 
 
 def _strip_prefix(option_text: str) -> str:
-    text = str(option_text or "")
-    if len(text) >= 2 and text[0].upper() in _LABELS and text[1] in {".", "、", ")", "．"}:
-        return text[2:].lstrip()
-    return text.lstrip()
+    """只取正文（统一选项解析，r193 §4.2 I1）。"""
+    return strip_label_prefix(option_text)
 
 
 def _relabel(option_body: str, new_label: str) -> str:
-    return f"{new_label}. {option_body}"
+    return render_option(new_label, option_body)
 
 
 def shuffle_options(row: dict[str, Any], seed: int | None) -> dict[str, Any]:
+    """按「原标签 → 内容身份 → 新标签」重标号，不按旧位置猜 gold（I4）。"""
     if seed is None:
         raise ValueError("shuffle_options requires an explicit int seed for reproducibility")
     if not isinstance(seed, int):
@@ -27,18 +26,19 @@ def shuffle_options(row: dict[str, Any], seed: int | None) -> dict[str, Any]:
     original_options: list[str] = list(row.get("options") or [])
     original_answer: str = str(row.get("answer") or "")
 
+    # strict：标签/位置不一致、重复标签、只剩标点的选项都直接拒绝，不猜 gold。
+    resolved = resolve_options(original_options, strict=True)
+
     indices = list(range(len(original_options)))
     rng = random.Random(seed)
     rng.shuffle(indices)
 
     new_options: list[str] = []
     label_map: dict[str, str] = {}
-    for new_idx, original_idx in enumerate(indices):
-        new_label = _LABELS[new_idx] if new_idx < len(_LABELS) else chr(ord("A") + new_idx)
-        body = _strip_prefix(original_options[original_idx])
-        new_options.append(_relabel(body, new_label))
-        old_label = _LABELS[original_idx] if original_idx < len(_LABELS) else chr(ord("A") + original_idx)
-        label_map[old_label] = new_label
+    for new_pos, original_pos in enumerate(indices):
+        new_label = LABELS[new_pos] if new_pos < len(LABELS) else chr(ord("A") + new_pos)
+        new_options.append(render_option(new_label, resolved.parsed[original_pos].body))
+        label_map[resolved.identities[original_pos]] = new_label
 
     new_answer = label_map.get(original_answer, original_answer)
 

@@ -6,7 +6,7 @@ the 80 historically-imported chapters (legacy raw text, no upstream response
 body) with 303 fetched chapters (with archived response bodies).
 """
 from __future__ import annotations
-import io, json, os, re, tarfile, hashlib
+import io, json, os, re, tarfile, hashlib, time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -80,6 +80,24 @@ def _safe_member_name(name: str) -> str:
     if len(parts) != 2 or parts[0] != "responses" or not parts[1] or ".." in parts: raise ManifestClosedLoopError(f"tar member outside responses/: {name!r}")
     return parts[1]
 
+def _publish_dir(src, dst, *, attempts=6, delay=0.05):
+    """Publish the staging dir by rename, retrying transient Windows locks (R-33).
+
+    On Windows a directory rename can fail with WinError 5 while another process
+    (indexer, AV, an open handle inside the tree) still touches a member. The
+    fix is bounded retry, not `shutil.move` (which would copy and could leave a
+    half-published snapshot). When retries are exhausted the staging dir is
+    deliberately left in place so the failure site can be inspected.
+    """
+    last = None
+    for i in range(attempts):
+        try:
+            os.replace(str(src), str(dst)); return
+        except PermissionError as exc:
+            last = exc
+            if i + 1 < attempts: time.sleep(delay * (i + 1))
+    raise PermissionError(f"directory rename failed after {attempts} attempts; failure site preserved at {src}: {last}")
+
 def build_and_publish_snapshot(entries, formal_dir, records_factory, archive_root):
     import shutil
     staging = formal_dir / ".staging"
@@ -115,7 +133,7 @@ def build_and_publish_snapshot(entries, formal_dir, records_factory, archive_roo
         if existing != manifest: shutil.rmtree(staging, ignore_errors=True); raise ManifestClosedLoopError("snapshot exists with drifted manifest")
         if _file_sha256(target / "RESPONSE_ARCHIVE_POINTER.json") != pointer_sha: shutil.rmtree(staging, ignore_errors=True); raise ManifestClosedLoopError("snapshot exists with drifted pointer file bytes")
         shutil.rmtree(staging, ignore_errors=True)
-    else: os.replace(str(staging), str(target))
+    else: _publish_dir(staging, target)
     manifest_sha = _file_sha256(target / "source_manifest.json")
     pointer_file = formal_dir / "active_source_snapshot.json"
     tmp_p = pointer_file.with_suffix(".tmp")

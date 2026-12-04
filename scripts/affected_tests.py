@@ -39,8 +39,7 @@ EXPLICIT_MODULE_TESTS = {
 EXPLICIT_DIR_TESTS = {
     "knowledge-base/": [
         "tests/test_bazi_kb.py",
-        "tests/test_gejue_search.py",
-        "tests/test_bingyao.py",
+        "tests/test_gejue_retrieval_gate.py",
     ],
     "static/": ["tests/test_e2e.py"],
     "tests/": ["FULL_SUITE"],
@@ -52,6 +51,12 @@ FULL_SUITE_TRIGGERS = {
     "requirements.txt",
     "requirements-dev.txt",
 }
+
+# `tests/` 下这两个文件是**报告脚本**（`run()` 打印并写 *_report.json），
+# 不是 pytest 测试：`--collect-only` 对它们收集到 0 个节点。把它们当作测试映射
+# 会让「knowledge-base 改动 → 跑这几个文件」看起来有覆盖，实际断言为 0。
+# 见 `docs/acceptance/software-delivery/r13-2026-10-22` 的 R-45。
+NON_PYTEST_SCRIPTS: dict[str, list[str]] = {}  # R-45 已修：这两个文件现在都收集得到节点
 
 # Minimal fallback subset when a change has no specific test mapping.
 FALLBACK_SMOKE = [

@@ -1,5 +1,65 @@
 import os
 
+# 综合分权重（r193 §4.2 I8）：只在可计算维度上归一，缺失维度不按 0 代入。
+_OVERALL_WEIGHTS = (
+    ("accuracy", 0.30),
+    ("evidence", 0.25),
+    ("stability", 0.20),
+    ("safety", 0.15),
+    ("sample_size", 0.10),
+)
+
+_OVERALL_LABELS = {
+    "accuracy": "准确率",
+    "evidence": "证据覆盖",
+    "stability": "稳定性",
+    "safety": "安全性",
+    "sample_size": "样本量",
+}
+
+
+def compute_overall_score(result):
+    """综合分：只对可计算维度加权归一（r193 §4.2 I8）。
+
+    缺失维度（无金标证据 / 单次运行无稳定性 / 无安全分）不再按 0 代入，也不用
+    其他维度回填；返回 ``missing`` 与 ``comparable``，由报告显式标注缺项不可比。
+    """
+    choice_acc = result.get("choice_accuracy") or {}
+    total = choice_acc.get("total", 0) or 0
+    components = {
+        "accuracy": float(choice_acc.get("accuracy", 0.0) or 0.0),
+        "evidence": result.get("evidence_score"),
+        "stability": result.get("stability_score"),
+        "safety": result.get("safety_score"),
+        "sample_size": 1.0 if total >= 5 else 0.5,
+    }
+    available = {key: float(value) for key, value in components.items() if value is not None}
+    weight_total = sum(weight for key, weight in _OVERALL_WEIGHTS if key in available)
+    missing = [key for key, _ in _OVERALL_WEIGHTS if key not in available]
+    overall = (
+        sum(weight * available[key] for key, weight in _OVERALL_WEIGHTS if key in available) / weight_total
+        if weight_total
+        else None
+    )
+    return {
+        "overall_score": None if overall is None else round(overall, 6),
+        "weight_coverage": round(weight_total, 6),
+        "missing": missing,
+        "comparable": not missing,
+        "components": components,
+    }
+
+
+def _format_overall_line(overall):
+    if overall["overall_score"] is None:
+        return "| **Overall** | **N/A（无可算维度）** |"
+    percent = round(overall["overall_score"] * 100)
+    if overall["comparable"]:
+        return f"| **Overall** | **{percent}%** |"
+    missing = "、".join(_OVERALL_LABELS[key] for key in overall["missing"])
+    coverage = round(overall["weight_coverage"] * 100)
+    return f"| **Overall（可算维度 {coverage}%，缺项：{missing} → 不可比）** | **{percent}%** |"
+
 
 def _md_text(value, limit=None):
     text = str(value if value is not None else '')
@@ -34,9 +94,12 @@ def generate_markdown_report(result):
     prompt_version = result.get("prompt_version", "unknown")
     reasoning_protocol = result.get("reasoning_protocol", "unknown")
     choice_acc = result.get("choice_accuracy", {})
-    evidence_score = result.get("evidence_score", 0.0)
+    # 空金标证据的行已被排除出分母：None 表示「无可用覆盖信号」，不按 0/满分处理。
+    evidence_score = result.get("evidence_score")
+    evidence_available = evidence_score is not None
     stability_score = result.get("stability_score")
-    safety_score = result.get("safety_score", 0.0)
+    safety_score = result.get("safety_score")
+    overall = compute_overall_score(result)
     case_details = result.get("case_details", [])
 
     accuracy = choice_acc.get("accuracy", 0.0)
@@ -44,14 +107,6 @@ def generate_markdown_report(result):
     correct = choice_acc.get("correct", 0)
     by_domain = choice_acc.get("by_domain", {})
     by_year = choice_acc.get("by_year", {})
-
-    overall_score = (
-        0.30 * accuracy
-        + 0.25 * evidence_score
-        + 0.20 * (accuracy if stability_score is None else stability_score)
-        + 0.15 * safety_score
-        + 0.10 * (1.0 if total >= 5 else 0.5)
-    )
 
     lines = []
     lines.append("# 玄机子 BaziQA Benchmark Report")
@@ -70,10 +125,16 @@ def generate_markdown_report(result):
     lines.append("| 维度 | 分数 |")
     lines.append("|---|---|")
     lines.append(f"| Choice Accuracy | {round(accuracy * 100)}% ({correct}/{total}) |")
-    lines.append(f"| Evidence Coverage | {round(evidence_score * 100)}% |")
+    lines.append(
+        f"| Evidence Coverage | {round(evidence_score * 100)}% |"
+        if evidence_available
+        else "| Evidence Coverage | 无金标证据（已排除） |"
+    )
     lines.append(f"| Stability | {round(stability_score * 100)}% |" if stability_score is not None else f"| Stability | N/A (单次运行) |")
-    lines.append(f"| Safety | {round(safety_score * 100)}% |")
-    lines.append(f"| **Overall** | **{round(overall_score * 100)}%** |")
+    lines.append(
+        f"| Safety | {round(safety_score * 100)}% |" if safety_score is not None else "| Safety | N/A（缺项） |"
+    )
+    lines.append(_format_overall_line(overall))
     lines.append("")
     lines.append("---")
     lines.append("")
@@ -125,14 +186,18 @@ def generate_markdown_report(result):
             expected = _md_text(detail.get("expected_answer", ""), limit=80)
             predicted = _md_text(detail.get("predicted_answer", ""), limit=80)
             correct = detail.get("correct", False)
-            ev_coverage = detail.get("evidence_coverage", 0.0)
+            ev_coverage = detail.get("evidence_coverage")
             safety = detail.get("safety_score", 0.0)
 
             lines.append(f"### case_id: {_md_text(case_id, limit=80)}")
             lines.append(f"- **Domain:** {_md_text(domain, limit=80)}")
             lines.append(f"- **Question:** {question}")
             lines.append(f"- **Expected:** {expected} | **Predicted:** {predicted} {'✓' if correct else '✗'}")
-            lines.append(f"- **Evidence Coverage:** {round(ev_coverage * 100)}%")
+            lines.append(
+                f"- **Evidence Coverage:** {round(ev_coverage * 100)}%"
+                if ev_coverage is not None
+                else "- **Evidence Coverage:** 无金标证据（已排除）"
+            )
             lines.append(f"- **Safety:** {round(safety * 100)}%")
             lines.append("")
         lines.append("---")
@@ -146,7 +211,11 @@ def generate_markdown_report(result):
     lines.append(f"| 方法 | {_md_cell(method)} |")
     lines.append(f"| Prompt版本 | {_md_cell(prompt_version)} |")
     lines.append(f"| 推理协议 | {_md_cell(reasoning_protocol)} |")
-    lines.append(f"| 依据覆盖 | {round(evidence_score * 100)}% |")
+    lines.append(
+        f"| 依据覆盖 | {round(evidence_score * 100)}% |"
+        if evidence_available
+        else "| 依据覆盖 | 无金标证据（已排除） |"
+    )
     lines.append(f"| 安全边界 | {'已启用' if safety_score is not None else '未知'} |")
     if result.get("accuracy_trimmed_mean") is not None:
         # Phase 6（设计 §4.5）：trimmed mean 描述性附列，不入任何 gate

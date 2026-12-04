@@ -7,6 +7,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -72,6 +73,9 @@ def main() -> int:
     health_url = f"http://127.0.0.1:{health_port}/api/health"
     env = os.environ.copy()
     env["BAZI_API_PORT"] = str(health_port)
+    # 隔离用户库：不连接真实 %LOCALAPPDATA%/仓库 bazi_data.db（目标 §9）
+    tmp_db_dir = Path(tempfile.mkdtemp(prefix="bazi_verify_runtime_"))
+    env["BAZI_DB_PATH"] = str(tmp_db_dir / "bazi_data.db")
     # Disable API keys for startup so the server can reach health without them.
     env.setdefault("DEEPSEEK_API_KEY", "")
     env.setdefault("ANTHROPIC_API_KEY", "")

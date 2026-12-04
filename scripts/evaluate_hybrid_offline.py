@@ -76,15 +76,24 @@ def evaluate(
     os.environ["BAZI_RAG_CORPUS"] = str(corpus_path)
 
     cases = _load_jsonl(dataset_path)
+    holdout_ids: set[str] = set()
+    for c in cases:
+        for value in (c.get("case_id"), (c.get("person") or {}).get("person_id")):
+            if value:
+                holdout_ids.add(str(value))
     index = CaseIndex(
         corpus_path,
         use_hybrid=(retrieval_mode == "option_grounded_hybrid"),
         dense_model=dense_model,
         dense_cache_path=dense_cache_path,
         reranker_model=reranker_model,
+        forbid_case_ids=holdout_ids,
     )
 
     top1 = 0
+    top1_tied = 0
+    top_ties = 0
+    top_ties_contain_gold = 0
     top2 = 0
     ranks: list[int] = []
     per_case: list[dict[str, Any]] = []
@@ -105,17 +114,13 @@ def evaluate(
         )
 
         # 根据每个选项的 top-1 evidence source_answer_option_text 构建投票
+        # 投票口径（R-23 修正）：只用「该选项自身 top-1 证据的分」，不再把分数转移给
+        # 证据来源答案的字母——旧口径会把 A/C/D 的证据分累加到语料里最常见的来源标签上，
+        # 造成选项排序几乎恒定（实测 186/200 首选 B），与证据无关。
         option_scores: dict[str, float] = {}
         for label in ["A", "B", "C", "D"]:
             items = evidence.get(label) or []
-            if items:
-                item = items[0]
-                source_label = _extract_option_label(item.get("source_answer_option_text") or "")
-                option_scores[label] = item.get("score", 0.0)
-                if source_label:
-                    option_scores[source_label] = option_scores.get(source_label, 0.0) + item.get("score", 0.0)
-            else:
-                option_scores[label] = 0.0
+            option_scores[label] = float(items[0].get("score", 0.0)) if items else 0.0
 
         ranked = sorted(option_scores.items(), key=lambda x: -x[1])
         rank_of_gold = next(
@@ -123,8 +128,20 @@ def evaluate(
             None,
         )
 
+        # I9 同分合同：同分不伪装成「独有首选」——把并列最高分显式记录并报告，
+        # 但不改变判定口径（同分仍按 A→D 稳定序取首位，正确性口径不变）。
+        top_score = ranked[0][1]
+        tied_top = [label for label, score in ranked if score == top_score]
+        is_top_tie = len(tied_top) > 1
+
         if rank_of_gold == 1:
             top1 += 1
+            if is_top_tie:
+                top1_tied += 1
+        if is_top_tie:
+            top_ties += 1
+            if answer in tied_top:
+                top_ties_contain_gold += 1
         if rank_of_gold is not None and rank_of_gold <= 2:
             top2 += 1
         if rank_of_gold is not None:
@@ -132,14 +149,31 @@ def evaluate(
 
         per_case.append({
             "case_id": case.get("case_id"),
+            "domain": case.get("domain") or chart.get("query_domain"),
             "answer": answer,
             "rank": rank_of_gold,
             "ranked_options": [label for label, _ in ranked],
+            "option_scores": {label: round(score, 6) for label, score in ranked},
+            "top_tie": is_top_tie,
+            "tied_top_labels": tied_top,
+            "tie_break": "label_order",
         })
 
     total = len(cases)
+    by_domain: dict[str, dict[str, int]] = {}
+    for row in per_case:
+        d = row.get("domain") or "unknown"
+        slot = by_domain.setdefault(d, {"total": 0, "top1": 0})
+        slot["total"] += 1
+        if row.get("rank") == 1:
+            slot["top1"] += 1
+    for slot in by_domain.values():
+        slot["top1_rate"] = round(slot["top1"] / slot["total"], 4) if slot["total"] else 0.0
     return {
         "total": total,
+        "answer_accuracy_no_llm": top1 / total if total else 0.0,
+        "answer_accuracy_note": "证据投票（无 LLM）直接选出的选项与标准答案一致的比例；不等同于 LLM 生成的答案准确率",
+        "by_domain": by_domain,
         "retrieval_mode": retrieval_mode,
         "dense_model": dense_model,
         "reranker_model": reranker_model,
@@ -147,6 +181,15 @@ def evaluate(
         "gold_top1_rate": top1 / total if total else 0.0,
         "gold_top2": top2,
         "gold_top2_rate": top2 / total if total else 0.0,
+        "top1_tied": top1_tied,
+        "top_ties": top_ties,
+        "top_ties_rate": top_ties / total if total else 0.0,
+        "top_ties_contain_gold": top_ties_contain_gold,
+        "tie_break": "label_order",
+        "tie_note": (
+            "I9 同分合同：并列最高分按 A→D 稳定序取首位，正确性口径不变；"
+            "top_ties 为「无独有首选」的用例数，top1_tied 为其中被计入 gold_top1 的数量"
+        ),
         "mean_rank": sum(ranks) / len(ranks) if ranks else None,
         "per_case": per_case,
     }

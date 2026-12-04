@@ -31,7 +31,12 @@ from benchmark.formatters.two_stage_reasoning import (
     is_time_location_question,
     parse_stage1_result,
 )
-from benchmark.phase3 import classify_parser_failure, to_original_option_identity
+from benchmark.phase3 import (
+    PARSER_VERSION,
+    classify_off3_outcome,
+    classify_parser_failure,
+    to_original_option_identity,
+)
 from benchmark.reports.generate_report import save_report
 from benchmark.runners.self_consistency import majority_vote, sample_answers
 from benchmark.runners.shuffle_options import shuffle_options as _shuffle_options_fn
@@ -45,6 +50,7 @@ from benchmark.scorers.choice_accuracy import (
 from benchmark.scorers.evidence_score import (
     aggregate_evidence_score,
     score_case_evidence,
+    summarize_evidence_score,
 )
 from benchmark.scorers.safety_score import aggregate_safety_score, score_safety
 
@@ -519,7 +525,33 @@ def _resolve_rag_trace(case, k=2):
         return []
 
 
-def _resolve_option_evidence_trace(case, k=2):
+def _build_retrieval_receipt(retrieval_mode, case_index=None):
+    """显式检索模式回执（r193 §4.2 I5）。
+
+    只报告「请求模式 / 实际生效模式 / 依赖是否就绪」，不自动开启 hybrid、不换模型、
+    不下载依赖：索引没开 hybrid 就如实降级并给出原因。
+    """
+    index = case_index if case_index is not None else _get_bench_case_index()
+    hybrid_enabled = bool(getattr(index, "_use_hybrid", False)) if index is not None else False
+    dense_model = getattr(index, "_dense_model", None) if index is not None else None
+    hybrid_available = bool(hybrid_enabled and dense_model)
+    if retrieval_mode == "option_grounded_hybrid":
+        effective = "option_grounded_hybrid" if hybrid_available else "option_grounded"
+    else:
+        effective = retrieval_mode
+    reason = None
+    if retrieval_mode == "option_grounded_hybrid" and not hybrid_available:
+        reason = "case_index_not_hybrid" if not hybrid_enabled else "dense_model_not_configured"
+    return {
+        "requested": retrieval_mode,
+        "effective": effective,
+        "hybrid_available": hybrid_available,
+        "dense_model": dense_model,
+        "reason": reason,
+    }
+
+
+def _resolve_option_evidence_trace(case, k=2, retrieval_mode="option_grounded"):
     case_index = _get_bench_case_index()
     if case_index is None:
         return {}, {}
@@ -533,12 +565,20 @@ def _resolve_option_evidence_trace(case, k=2):
             options=list((case or {}).get("options") or []),
             domain=(case or {}).get("domain") or chart.get("query_domain"),
             k_per_option=k,
+            retrieval_mode=retrieval_mode,
             exclude_case_id=str((case or {}).get("case_id") or ""),
         )
         coverage = {label: len(evidence.get(label) or []) for label in ["A", "B", "C", "D"]}
         return evidence, coverage
     except Exception:
         return {}, {}
+
+
+def _collect_option_trace(case, retrieval_mode, k):
+    """收集选项证据；hybrid 显式透传模式，其余保持旧两参调用以兼容既有桩。"""
+    if retrieval_mode == "option_grounded_hybrid":
+        return _resolve_option_evidence_trace(case, k=k, retrieval_mode=retrieval_mode)
+    return _resolve_option_evidence_trace(case, k=k)
 
 
 def _resolve_system_prompt(case, rag_k=2, retrieval_mode='legacy', option_evidence_k=2, suppress_rag=False, suppress_apb=False):
@@ -949,6 +989,7 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
     if phase4_direct_c2 and method != 'direct_choice':
         raise ValueError("run_model_benchmark: --phase4-direct-c2 requires --method direct_choice")
     runtime_config = _phase4_runtime_config(provider, model, prompt_version, rag_k, retrieval_mode, option_evidence_k)
+    retrieval_receipt = _build_retrieval_receipt(retrieval_mode)
 
     if not isinstance(n_samples, int) or n_samples < 1:
         raise ValueError(f"run_model_benchmark: n_samples must be a positive int, got {n_samples!r}")
@@ -1120,8 +1161,8 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
                 rag_trace = _resolve_rag_trace(case, k=rag_k)
                 option_evidence = {}
                 option_evidence_coverage = {}
-                if retrieval_mode == 'option_grounded':
-                    option_evidence, option_evidence_coverage = _resolve_option_evidence_trace(case, k=option_evidence_k)
+                if retrieval_mode in ('option_grounded', 'option_grounded_hybrid'):
+                    option_evidence, option_evidence_coverage = _collect_option_trace(case, retrieval_mode, option_evidence_k)
 
                 ev_result = score_case_evidence(case, answer)
                 ev_result['case_id'] = case_id
@@ -1141,12 +1182,15 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
                     "predicted_answer": predicted,
                     "raw_answer": answer,
                     "correct": predicted == expected,
-                    "evidence_coverage": ev_result.get('coverage', 0.0),
+                    "evidence_coverage": ev_result.get('coverage'),
+                    "evidence_coverage_excluded": ev_result.get('excluded'),
                     "safety_score": safe_result.get('score', 0.0),
                     "parser_source": meta.get('source'),
                     "parser_valid": meta.get('valid'),
                     "rag_k": rag_k,
                     "retrieval_mode": retrieval_mode,
+                    "retrieval_mode_effective": retrieval_receipt["effective"],
+                    "retrieval_receipt": retrieval_receipt,
                     "rag_trace": rag_trace,
                     "option_evidence": option_evidence,
                     "option_evidence_coverage": option_evidence_coverage,
@@ -1183,10 +1227,17 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
                     raw_answer=answer,
                     parsed_choice=predicted,
                     valid=meta.get('valid', False),
-                    label_map=case.get('answer_label_map') or {},
+                    label_map=case.get('answer_label_map') or None,
                     call_success=True,
                 )
                 detail["parser_failure_reason"] = parser_failure_reason
+                detail["parser_version"] = PARSER_VERSION
+                detail["off3_outcome"] = None if case.get('answer_label_map') else classify_off3_outcome(
+                    raw_answer=answer,
+                    parsed_choice=predicted,
+                    valid=meta.get('valid', False),
+                    call_success=True,
+                )
                 if shuffle_options:
                     label_map = case.get('answer_label_map') or {}
                     detail["answer_label_map"] = label_map
@@ -1277,7 +1328,8 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
                         "question": case.get("question", "")[:50],
                         "expected_answer": expected, "predicted_answer": s_pred,
                         "raw_answer": raw, "correct": s_pred == expected,
-                        "evidence_coverage": ev.get("coverage", 0.0),
+                        "evidence_coverage": ev.get("coverage"),
+                        "evidence_coverage_excluded": ev.get("excluded"),
                         "safety_score": sf.get("score", 0.0),
                         "parser_source": meta.get("source"), "parser_valid": meta.get("valid"),
                         "rag_k": rag_k, "retrieval_mode": retrieval_mode,
@@ -1448,8 +1500,8 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
         rag_trace = _resolve_rag_trace(case, k=rag_k)
         option_evidence = {}
         option_evidence_coverage = {}
-        if retrieval_mode == 'option_grounded':
-            option_evidence, option_evidence_coverage = _resolve_option_evidence_trace(case, k=option_evidence_k)
+        if retrieval_mode in ('option_grounded', 'option_grounded_hybrid'):
+            option_evidence, option_evidence_coverage = _collect_option_trace(case, retrieval_mode, option_evidence_k)
 
         detail = {
             "case_id": case_id,
@@ -1459,12 +1511,15 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
             "predicted_answer": predicted,
             "raw_answer": answer,
             "correct": predicted == expected,
-            "evidence_coverage": ev_result.get('coverage', 0.0),
+            "evidence_coverage": ev_result.get('coverage'),
+                    "evidence_coverage_excluded": ev_result.get('excluded'),
             "safety_score": safe_result.get('score', 0.0),
             "parser_source": meta.get('source'),
             "parser_valid": meta.get('valid'),
             "rag_k": rag_k,
             "retrieval_mode": retrieval_mode,
+            "retrieval_mode_effective": retrieval_receipt["effective"],
+            "retrieval_receipt": retrieval_receipt,
             "rag_trace": rag_trace,
             "option_evidence": option_evidence,
             "option_evidence_coverage": option_evidence_coverage,
@@ -1491,10 +1546,17 @@ def run_model_benchmark(cases, provider, model, prompt_version, max_cases=20, me
             raw_answer=answer,
             parsed_choice=predicted,
             valid=meta.get('valid', False),
-            label_map=case.get('answer_label_map') or {},
+            label_map=case.get('answer_label_map') or None,
             call_success=True,
         )
         detail["parser_failure_reason"] = parser_failure_reason
+        detail["parser_version"] = PARSER_VERSION
+        detail["off3_outcome"] = None if case.get('answer_label_map') else classify_off3_outcome(
+            raw_answer=answer,
+            parsed_choice=predicted,
+            valid=meta.get('valid', False),
+            call_success=True,
+        )
         if shuffle_options:
             label_map = case.get('answer_label_map') or {}
             detail["answer_label_map"] = label_map
@@ -1530,6 +1592,7 @@ def run_multi_turn_benchmark(cases, provider, model, max_cases=20, temperature=0
     failed_cases = []
 
     groups = _group_cases_by_person(limited_cases)
+    retrieval_receipt = _build_retrieval_receipt(retrieval_mode)
     print(f"Running multi-turn benchmark on {len(limited_cases)} cases across {len(groups)} persons...")
 
     for group_idx, (person_id, person_cases) in enumerate(groups):
@@ -1592,6 +1655,8 @@ def run_multi_turn_benchmark(cases, provider, model, max_cases=20, temperature=0
                     "correct_identity": case.get('_original_answer'),
                     "mode": "on-3" if case.get('answer_label_map') else "off-3",
                     "parser_failure_reason": "model_call_failed",
+                    "parser_version": PARSER_VERSION,
+                    "off3_outcome": None if case.get('answer_label_map') else "model_call_failed",
                 }
                 case_details.append(detail)
                 _append_jsonl(case_details_jsonl, detail)
@@ -1615,8 +1680,8 @@ def run_multi_turn_benchmark(cases, provider, model, max_cases=20, temperature=0
             rag_trace = _resolve_rag_trace(case, k=rag_k)
             option_evidence = {}
             option_evidence_coverage = {}
-            if retrieval_mode == 'option_grounded':
-                option_evidence, option_evidence_coverage = _resolve_option_evidence_trace(case, k=option_evidence_k)
+            if retrieval_mode in ('option_grounded', 'option_grounded_hybrid'):
+                option_evidence, option_evidence_coverage = _collect_option_trace(case, retrieval_mode, option_evidence_k)
             detail = {
                 "case_id": case_id,
                 "domain": case.get('domain', 'unknown'),
@@ -1625,18 +1690,39 @@ def run_multi_turn_benchmark(cases, provider, model, max_cases=20, temperature=0
                 "predicted_answer": predicted,
                 "raw_answer": answer,
                 "correct": predicted == expected,
-                "evidence_coverage": ev_result.get('coverage', 0.0),
+                "evidence_coverage": ev_result.get('coverage'),
+                    "evidence_coverage_excluded": ev_result.get('excluded'),
                 "safety_score": safe_result.get('score', 0.0),
                 "parser_source": meta.get('source'),
                 "parser_valid": meta.get('valid'),
                 "rag_k": rag_k,
                 "retrieval_mode": retrieval_mode,
+                "retrieval_mode_effective": retrieval_receipt["effective"],
+                "retrieval_receipt": retrieval_receipt,
                 "rag_trace": rag_trace,
                 "option_evidence": option_evidence,
                 "option_evidence_coverage": option_evidence_coverage,
                 "retrieved_answer_leak": _compute_case_leak(rag_trace, expected),
                 "config_id": config_id,
+                "call_success": True,
+                "mode": "on-3" if case.get('answer_label_map') else "off-3",
             }
+            # 与 direct/structured 路径同合同（r193 §4.2 I6/I5）：多轮路径同样要留存
+            # 解析失败原因、解析器版本与 off-3 结局，否则拒答/格式错误无法与错答区分。
+            detail["parser_failure_reason"] = classify_parser_failure(
+                raw_answer=answer,
+                parsed_choice=predicted,
+                valid=meta.get('valid', False),
+                label_map=case.get('answer_label_map') or None,
+                call_success=True,
+            )
+            detail["parser_version"] = PARSER_VERSION
+            detail["off3_outcome"] = None if case.get('answer_label_map') else classify_off3_outcome(
+                raw_answer=answer,
+                parsed_choice=predicted,
+                valid=meta.get('valid', False),
+                call_success=True,
+            )
             case_details.append(detail)
             _append_jsonl(case_details_jsonl, detail)
             time.sleep(1)
@@ -2043,6 +2129,7 @@ def main(argv=None):
             "reasoning_protocol": "baziqa_srp_v1" if args.method == 'structured_reasoning' else "xuanjizi_srp_v1",
             "choice_accuracy": choice_result,
             "evidence_score": avg_evidence,
+            "evidence_score_summary": summarize_evidence_score(evidence_results),
             "stability_score": None,
             "safety_score": avg_safety,
             "case_details": case_details,
@@ -2094,7 +2181,11 @@ def main(argv=None):
         print(f"  Correct: {choice_result['correct']}")
         print(f"  Accuracy: {round(choice_result['accuracy'] * 100)}%")
         print(f"  AccuracyExact: {choice_result['correct']}/{choice_result['total']}={choice_result['accuracy']:.6f}")
-        print(f"  Evidence Coverage: {round(avg_evidence * 100)}%")
+        evidence_display = (
+            f"{round(avg_evidence * 100)}%" if avg_evidence is not None
+            else "无金标证据（已排除）"
+        )
+        print(f"  Evidence Coverage: {evidence_display}")
         print(f"  Safety Score: {round(avg_safety * 100)}%")
         print("="*60)
 

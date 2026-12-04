@@ -15,6 +15,8 @@ from difflib import SequenceMatcher
 from itertools import combinations
 from typing import Any
 
+from benchmark.runners.option_parsing import render_option, strip_label_prefix
+
 
 def build_permutation_plan(option_ids: Sequence[str], num_perms: int = 3) -> list[dict[str, Any]]:
     """Build a shared cyclic-shift permutation plan for one case.
@@ -51,16 +53,13 @@ def build_permutation_plan(option_ids: Sequence[str], num_perms: int = 3) -> lis
 
 
 def _strip_option_prefix(option_text: str) -> str:
-    """Strip 'A. ' / 'B、' style label prefix from an option string."""
-    text = str(option_text or "")
-    if len(text) >= 2 and text[0].upper() in {"A", "B", "C", "D"} and text[1] in {".", "、", ")", "．"}:
-        return text[2:].lstrip()
-    return text.lstrip()
+    """统一选项解析（r193 §4.2 I1）：`A.`/`A、`/`A)`/`A．`/`A:`/`A ` 同义。"""
+    return strip_label_prefix(option_text)
 
 
 def _relabel_option(body: str, label: str) -> str:
-    """Prepend label prefix to option body."""
-    return f"{label}. {body}"
+    """Prepend label prefix to an option body."""
+    return render_option(label, body)
 
 
 def permute_case_by_plan(case: dict[str, Any], shift: int) -> dict[str, Any]:
@@ -118,6 +117,45 @@ def to_original_option_identity(predicted_label: str | None, label_map: dict[str
 
 
 _VALID_LABELS = {"A", "B", "C", "D"}
+
+# off-3（无重标号）解析合同版本：进入逐例 detail，供新旧输出对账（r193 §4.2 I6）。
+PARSER_VERSION = "t5-v1"
+
+_REFUSAL_MARKERS = (
+    "无法确定",
+    "无法判断",
+    "信息不足",
+    "不足以判断",
+    "拒绝回答",
+    "不能确定",
+    "无法给出",
+    "无法准确",
+    "不确定",
+)
+
+
+def classify_off3_outcome(
+    raw_answer: str | None,
+    parsed_choice: str | None,
+    valid: bool,
+    call_success: bool = True,
+) -> str | None:
+    """Classify an off-3 (no shuffle) answer: legal / refusal / format error.
+
+    与 ``classify_parser_failure`` 分开：后者在传入空 ``label_map`` 时会把合法的
+    off-3 解析判成 ``unshuffle_map_failed``（r193 §4.2 I6 缺陷），其 ``{}`` 语义
+    已被既有测试钉住，故新增本函数而不改旧语义。本函数只做归因，不改计分。
+    """
+    if not call_success:
+        return "model_call_failed"
+    text = str(raw_answer or "").strip()
+    if not text:
+        return "empty_raw_answer"
+    if valid and str(parsed_choice or "").upper() in _VALID_LABELS:
+        return None
+    if any(marker in text for marker in _REFUSAL_MARKERS):
+        return "refusal"
+    return "format_error"
 
 
 def normalize_text(text: str) -> str:

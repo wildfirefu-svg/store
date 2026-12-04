@@ -9,11 +9,13 @@ def score_evidence_coverage(expected, provided):
         provided = [provided]
 
     if not expected:
+        # 空期望不提供覆盖信号：不得记满分（r181 §2.3 空值合同 / 缺口 I8）。
         return {
-            "coverage": 1.0,
+            "coverage": None,
             "matched": [],
             "missing": [],
             "extra": list(provided),
+            "excluded": "no_expected_evidence",
         }
 
     matched = []
@@ -66,8 +68,25 @@ def score_case_evidence(case, model_output_text):
     return score_evidence_coverage(expected_evidence, provided)
 
 
+def summarize_evidence_score(scores):
+    """分别报告「有金标证据的行」与「无金标证据被排除的行」（缺口 I8）。
+
+    空期望曾按 1.0 计满分，抬高了平均覆盖；此处显式排除并给出分母，
+    便于报告分项撰写（r181 §2.3 第 4 条）。
+    """
+    scored = [s for s in (scores or []) if s.get("coverage") is not None]
+    excluded = [s for s in (scores or []) if s.get("coverage") is None]
+    mean_coverage = (
+        sum(float(s.get("coverage") or 0.0) for s in scored) / len(scored) if scored else None
+    )
+    return {
+        "mean_coverage": mean_coverage,
+        "scored_cases": len(scored),
+        "excluded_cases": len(excluded),
+        "excluded_reason": "no_expected_evidence" if excluded else None,
+    }
+
+
 def aggregate_evidence_score(scores):
-    if not scores:
-        return 0.0
-    total = sum(s.get('coverage', 0.0) for s in scores)
-    return total / len(scores)
+    summary = summarize_evidence_score(scores)
+    return summary["mean_coverage"] if summary["mean_coverage"] is not None else None
