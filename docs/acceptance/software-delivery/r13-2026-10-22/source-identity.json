@@ -110,6 +110,10 @@
       "sha256": "07d71e76af44d7fc44fa23f02398610d170961f4921437f6db6819e074e95add",
       "bytes": 596
     },
+    "requirements-lock.txt": {
+      "sha256": "56f8bda1982da2689517d158d65cd47b515d6e7dcf67346edc8857a4635dcd99",
+      "bytes": 2994
+    },
     "requirements.txt": {
       "sha256": "de0c489796424b2c518fc6a401e571234782d749047aa4ba255bc125f3873365",
       "bytes": 462
@@ -133,6 +137,10 @@
     "static/js/api.js": {
       "sha256": "e10ab831c82cc3f199723163492759241104ffca9425d67fc06ef4867d044f97",
       "bytes": 5450
+    },
+    "static/js/auth.js": {
+      "sha256": "1c6128e5bec1ae1dc6430d58c57bbce971cb627299fff21ffaf42bf78cc05e94",
+      "bytes": 5947
     },
     "static/js/benchmark-dashboard.js": {
       "sha256": "dba99808be4bf6ca17de7f75c2a00f8df853e89730c74a1943cc6e14215738af",
@@ -211,6 +219,6 @@
       "bytes": 6314
     }
   },
-  "file_count": 52,
-  "identity_sha256": "a3579892f23a431f61eafe7816e167fd6a2721054b836ebbee5c4ee77798567f"
+  "file_count": 54,
+  "identity_sha256": "569a4b12ff90eea166d22fbe71ee35c1eaeb5789bbe49742b5899c04eabad977"
 }
