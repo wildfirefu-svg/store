@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-04",
+  "status": "REVIEW_WRITTEN_REGISTRATION_DEFERRED_DURING_FULLSUITE",
+  "ruling": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261104-e320\\2026-11-04-codex-e320-adjudication.md",
+  "ruling_sha256": "f76e4dbd9fc52ce991a3d61bbca92e6ddbc2f923f29cddc984820fd7c45da6b7",
+  "reason": "A new workspace full-suite pytest run is active; do not mutate its source/test/document inputs.",
+  "baseline_policy": "Do not infer a run result from process disappearance; e321 already belongs to T7 decision packet.",
+  "source_and_data_changes": false,
+  "git_or_goal_operations": false
+}

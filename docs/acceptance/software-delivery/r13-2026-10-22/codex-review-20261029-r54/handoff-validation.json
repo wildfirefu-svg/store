@@ -1,0 +1,35 @@
+{
+  "link_count": 28,
+  "broken_links": [],
+  "registry": {
+    "adjudication-index.md": true,
+    "decisions.md": true
+  },
+  "identities": {
+    "2026-10-29-codex-r54-adjudication.md": {
+      "sha256": "edc5b2db4d573cb1e465ab1b811e6076f2144f8b54b7648454b9b824018a4a63",
+      "bytes": 10987
+    },
+    "2026-10-29-codex-r54-budget-review.md": {
+      "sha256": "263eec283f74b46c9b31c4b1f9a4f030cae56fe4acdd362a7aef1fd573e14619",
+      "bytes": 5777
+    },
+    "2026-10-29-codex-r54-phase8-review.md": {
+      "sha256": "40114eb989aeb8cd0078636630429874b8482261af7b060c453e68451cea912a",
+      "bytes": 6610
+    },
+    "2026-10-29-codex-r54-windows-review.md": {
+      "sha256": "0b9ee9bd93da2d933d485f1ab258d38412e61bc2663d67a591b3e1b88fe58fc5",
+      "bytes": 3980
+    },
+    "adjudication-index.md": {
+      "sha256": "885594861d6b1c87dbe48991b45512fd93ee88ca62f058c23176aa2bc3b11bb1",
+      "bytes": 24097
+    },
+    "decisions.md": {
+      "sha256": "9f33bcbcc52f9f4005f8002106185f742c57cf8314aac07ba5abf760c75cb76f",
+      "bytes": 78502
+    }
+  },
+  "all_ok": true
+}

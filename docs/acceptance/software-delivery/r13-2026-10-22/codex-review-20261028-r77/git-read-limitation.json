@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-28",
+  "argv": [
+    "git",
+    "status",
+    "--porcelain=v1",
+    "-z",
+    "--untracked-files=normal"
+  ],
+  "invocation": "Python subprocess from repository virtual environment",
+  "returncode": 3221225794,
+  "scope": "Read-only process launch failed; no usable status output, no retry or alternate executable attempted. e107 remains producer-side historical inventory, not independently recounted this turn."
+}

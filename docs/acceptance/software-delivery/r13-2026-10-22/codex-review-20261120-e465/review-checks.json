@@ -1,0 +1,126 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "38e36c7e5708f5c624850a720822c661b013788d43aaf959d2d78af510d80836",
+    "adjudication-index.md": "760a92763ca36b287fa167193850e352c1bb56ef2db80135179d449d95a67052",
+    "decisions.md": "0dbf5a27909e22671f0890ec78084fc5c85bbe7ac59d4c3ef53262d0c6118b53",
+    "final-acceptance-readiness.md": "1b10acd3489377c437a8d0a7b23a20c25e2f886e052e7a665f3f7c219e462a65",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "fdd3782dac98b2a0e494adf43cf14c76f989170e27bccefc359d8744215afae8"
+  },
+  "source_snapshot": {
+    "scripts/check_verify_script_inventory.py": "ba4d02c2f7e9dc9d0f055d8465b1ca5966abfa2609239e359be7ed086ca2ad0d",
+    "scripts/verify_spec_closure.py": "13cae3cee4f4a62a3a40d2d3299c09a95b5b12c0e558bf2e3a8a6cd2297c933c",
+    "tests/test_check_verify_script_inventory.py": "719b89a56f8cc1dffd3867b532b3eef6b855978354547863a25c3dd12aeecdea",
+    "scripts/run_gate_battery.py": "6c801c989a6717a06212fd4ee2c7d298379b49158afd46c35d65e7d730b5486b",
+    "app.spec": "e281c6d11685a5f8bd1f3300684da915defaa4f921d7b6681f71b45dbda66b89",
+    "api_server.py": "0f12c3d9dc1a13265976e275b80e205fd32a769da34c06927872d92ecd3e06f3"
+  },
+  "checks": {
+    "inventory": 0,
+    "closure": 0,
+    "without_kb_lazy_modules": 0,
+    "focused": 0,
+    "ledger": 0,
+    "state": 0
+  },
+  "entries": 460,
+  "artifacts": [
+    {
+      "path": "scripts/check_verify_script_inventory.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_check_verify_script_inventory.py",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/verify-scripts-inventory.md",
+      "match": true
+    },
+    {
+      "path": "scripts/verify_spec_closure.py",
+      "match": true
+    },
+    {
+      "path": "scripts/run_gate_battery.py",
+      "match": true
+    },
+    {
+      "path": "AGENTS.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-request-20261119-r156.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/fullsuite-with-temp.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/e2e-with-temp.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/verify-inventory-gate.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/focused-tests.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/revise-artifacts.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/revise-request.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/refresh-rolling-hashes.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/gate-battery.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/revise-watermark.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e465-raw/refresh-readiness.json",
+      "match": true
+    }
+  ],
+  "probes": {
+    "comment_as_registration": [],
+    "slow_as_default_registration": [],
+    "default_listed_as_on_demand": [],
+    "malformed_duplicate_skipped": []
+  },
+  "metadata_unchanged": true,
+  "sources_unchanged": true
+}

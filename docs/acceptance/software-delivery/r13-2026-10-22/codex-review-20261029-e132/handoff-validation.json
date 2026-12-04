@@ -1,0 +1,48 @@
+{
+  "links_checked": 17,
+  "broken_links": [],
+  "registries": {
+    "adjudication-index.md": true,
+    "decisions.md": true
+  },
+  "source_drift_after_hash_audit": [],
+  "review_files": {
+    "2026-10-29-codex-e132-adjudication.md": {
+      "sha256": "ff1e7bd64496c03384a01dff24b3c9117234a4d18404f9f6dd00d069b8af64c2",
+      "bytes": 8214
+    },
+    "2026-10-29-codex-e132-budget-review.md": {
+      "sha256": "3fac649c236acae98f001076c557bc5ef86443be9b49932e3cec9a4a3b9fe332",
+      "bytes": 3737
+    },
+    "2026-10-29-codex-e132-phase8-review.md": {
+      "sha256": "8c0918fda363612b35849ea9c5465fb769509e0f538b43c096b1cd5ba196568c",
+      "bytes": 4073
+    },
+    "adjudication-index.md": {
+      "sha256": "b93c7aa5bf24bdc5108849e44c71e0f581667e196bab3e00977b9c371514ae3a",
+      "bytes": 26425
+    },
+    "decisions.md": {
+      "sha256": "73617f0397728897afb920a03e4bafc7ab0e2432900783dc71807d97e91df571",
+      "bytes": 84765
+    }
+  },
+  "all_ok": true,
+  "phase_result_keys": [
+    "command",
+    "pytest_exit",
+    "precheck_verdict",
+    "dry_run_verdict",
+    "dry_run_target_absent",
+    "default_valid",
+    "empty_equivalence_coverage",
+    "duplicate_equivalence_ids",
+    "truncated_probe_coverage",
+    "missing_dayun_references",
+    "planned_checker_bad_dayun",
+    "before",
+    "after",
+    "watched_unchanged"
+  ]
+}

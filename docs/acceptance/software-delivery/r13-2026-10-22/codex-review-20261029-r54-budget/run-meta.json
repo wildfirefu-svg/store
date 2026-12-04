@@ -1,0 +1,33 @@
+{
+  "probe-venv": {
+    "command": [
+      "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+      "-B",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r54-budget\\probe.py"
+    ],
+    "exit_code": 1,
+    "stdout": "probe-venv.stdout.log",
+    "stderr": "probe-venv.stderr.log"
+  },
+  "probe-system": {
+    "command": [
+      "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+      "-B",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r54-budget\\probe.py"
+    ],
+    "exit_code": 0,
+    "stdout": "probe-system.stdout.log",
+    "stderr": "probe-system.stderr.log"
+  },
+  "pytest-venv": {
+    "command": [
+      "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+      "-B",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r54-budget\\probe.py",
+      "--pytest"
+    ],
+    "exit_code": 0,
+    "stdout": "pytest-venv.stdout.log",
+    "stderr": "pytest-venv.stderr.log"
+  }
+}

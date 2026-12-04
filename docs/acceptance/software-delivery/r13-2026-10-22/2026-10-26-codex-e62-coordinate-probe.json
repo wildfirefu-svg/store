@@ -1,0 +1,140 @@
+{
+  "artifact_type": "read_only_e62_coordinate_mismatch_diagnostic",
+  "review_date_asia_shanghai": "2026-10-26",
+  "generated_at_utc": "2026-10-26T08:36:26.520229+00:00",
+  "purpose": "Test whether stored e62 roots match the claimed apparent longitude or astrometric Body-coordinate conversion; not a final third-source acceptance report.",
+  "execution": {
+    "python_source": "import datetime\nimport hashlib\nimport importlib.metadata\nimport json\nimport math\nfrom pathlib import Path\nimport platform\nimport ephem\n\nROOT = Path.cwd()\nRUN = ROOT / 'docs/acceptance/software-delivery/r13-2026-10-22'\nSOURCE = RUN / 'evidence/e62-conflict-vsop87-crosscheck.json'\nLOG = RUN / 'evidence/e62-run.log'\nVERIFIER = ROOT / 'scripts/verify_solar_terms_independent.py'\nTARGETS = {'小雪': 240, '秋分': 180, '大雪': 255, '白露': 165, '夏至': 90, '大寒': 300}\n\ndef sha256(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\ndef error_arcsec(lon, target):\n    return ((float(lon) * 180 / math.pi - target + 180) % 360 - 180) * 3600\n\ndef apparent_direction_rotated_longitude(d):\n    # DIAGNOSTIC ONLY: g_ra/g_dec are apparent geocentric coordinates.\n    # Ecliptic/Equatorial conversion does not establish the full true-ecliptic,\n    # true-equinox nutation contract required for final solar-term acceptance.\n    sun = ephem.Sun(d)\n    eq = ephem.Equatorial(sun.g_ra, sun.g_dec, epoch=d)\n    return ephem.Ecliptic(eq).lon\n\ninputs = {str(p.relative_to(ROOT)): sha256(p) for p in (SOURCE, LOG, VERIFIER)}\noriginal = json.loads(SOURCE.read_text(encoding='utf-8'))\nrows = []\nfor row in original['rows']:\n    year, name = row['key'].split('|')\n    target = TARGETS[name]\n    old_local = datetime.datetime.strptime(year + '-' + row['vsop87_utc8'], '%Y-%m-%d %H:%M:%S')\n    old_utc_label = old_local - datetime.timedelta(hours=8)\n    old_d = ephem.Date(old_utc_label)\n    body = ephem.Sun(old_d)\n    astrometric = ephem.Ecliptic(body, epoch=old_d).lon\n    apparent_diagnostic = apparent_direction_rotated_longitude(old_d)\n    lo = float(old_d) - 0.03\n    hi = float(old_d) + 0.03\n    if error_arcsec(apparent_direction_rotated_longitude(ephem.Date(lo)), target) >= 0:\n        raise AssertionError('lower bound does not bracket target')\n    if error_arcsec(apparent_direction_rotated_longitude(ephem.Date(hi)), target) <= 0:\n        raise AssertionError('upper bound does not bracket target')\n    for _ in range(40):\n        mid = (lo + hi) / 2\n        err = error_arcsec(apparent_direction_rotated_longitude(ephem.Date(mid)), target)\n        if err < 0:\n            lo = mid\n        else:\n            hi = mid\n    new_local = ephem.Date((lo + hi) / 2).datetime() + datetime.timedelta(hours=8)\n    new_date = new_local.strftime('%m-%d')\n    rows.append({\n        'key': row['key'],\n        'target_degrees': target,\n        'e62_claimed_utc8': year + '-' + row['vsop87_utc8'],\n        'hko_date': row['hko_date'],\n        'table_date': row['table_date'],\n        'astrometric_body_of_date_error_arcsec_at_e62_time': round(error_arcsec(astrometric, target), 6),\n        'apparent_direction_rotated_error_arcsec_at_e62_time': round(error_arcsec(apparent_diagnostic, target), 6),\n        'pyephem_delta_t_seconds_at_e62_time_diagnostic_only': round(ephem.delta_t(old_d), 6),\n        'diagnostic_apparent_direction_root_utc8_label': new_local.isoformat(),\n        'diagnostic_root_shift_seconds_from_e62': round((new_local - old_local).total_seconds(), 6),\n        'diagnostic_root_date': new_date,\n        'diagnostic_root_side': 'table' if new_date == row['table_date'] else 'HKO' if new_date == row['hko_date'] else 'neither',\n    })\nif inputs != {str(p.relative_to(ROOT)): sha256(p) for p in (SOURCE, LOG, VERIFIER)}:\n    raise AssertionError('source input changed during probe')\nresult = {\n    'cwd': str(ROOT),\n    'versions': {'python': platform.python_version(), 'ephem': importlib.metadata.version('ephem')},\n    'input_sha256': inputs,\n    'dependency_files': {\n        'ephem_python_module': {'path': ephem.__file__, 'sha256': sha256(Path(ephem.__file__))},\n        'ephem_native_module': {'path': ephem._libastro.__file__, 'sha256': sha256(Path(ephem._libastro.__file__))},\n    },\n    'runtime_attribute_descriptions': {name: getattr(type(ephem.Sun()), name).__doc__ for name in ('a_ra', 'a_dec', 'g_ra', 'g_dec', 'a_epoch')},\n    'rows': rows,\n}\nprint(json.dumps(result, ensure_ascii=False, indent=2))\n",
+    "python_source_utf8_sha256": "4f6ea2cf9f595c414204251e7ee43386cc066518af8f1de33cec520b939beacf",
+    "actual_execution": "exec(compile(python_source, '<e62-coordinate-probe>', 'exec'), {'__name__': '__main__'})",
+    "reproduction": "From repository root, execute python_source with the listed environment, or extract it and invoke Python -X utf8 -B on the source. No network access, no full-suite run, no historical-evidence writes.",
+    "stdout_json": {
+      "cwd": "G:\\project\\agent",
+      "versions": {
+        "python": "3.14.6",
+        "ephem": "4.2.1"
+      },
+      "input_sha256": {
+        "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e62-conflict-vsop87-crosscheck.json": "a89ecf388b29d6b8df210e18acf9f59651af7f2ebe1bc05d3af5adae08a7d494",
+        "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e62-run.log": "8def956c4da5c3f6b0c741497bc2bbca6dae48cb21ca9ea185c804f0819370c5",
+        "scripts\\verify_solar_terms_independent.py": "3cf93271d6fd49109e1d0a2e4d7d143ffd093b39dbfa9a51778d40044a619685"
+      },
+      "dependency_files": {
+        "ephem_python_module": {
+          "path": "G:\\project\\agent\\.venv\\Lib\\site-packages\\ephem\\__init__.py",
+          "sha256": "dc0415235b562c07f93ee412d5fd0b10130fabcd84d2d34c050af20856d34e21"
+        },
+        "ephem_native_module": {
+          "path": "G:\\project\\agent\\.venv\\Lib\\site-packages\\ephem\\_libastro.cp314-win_amd64.pyd",
+          "sha256": "18af379b35fe1d20b7bb207fdc328ee52eaa42e561f86bac060cb07ece04438d"
+        }
+      },
+      "runtime_attribute_descriptions": {
+        "a_ra": "astrometric geocentric right ascension as a float giving radians, or a string giving hours:minutes:seconds",
+        "a_dec": "astrometric geocentric declination as a float giving radians, or a string giving degrees:minutes:seconds",
+        "g_ra": "apparent geocentric right ascension as a float giving radians, or a string giving hours:minutes:seconds",
+        "g_dec": "apparent geocentric declination as a float giving radians, or a string giving degrees:minutes:seconds",
+        "a_epoch": "date giving the equinox of the body's astrometric right ascension and declination"
+      },
+      "rows": [
+        {
+          "key": "1912|小雪",
+          "target_degrees": 240,
+          "e62_claimed_utc8": "1912-11-22 23:38:15",
+          "hko_date": "11-23",
+          "table_date": "11-22",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.031981,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -24.956054,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 14.5232,
+          "diagnostic_apparent_direction_root_utc8_label": "1912-11-22T23:48:07.615848",
+          "diagnostic_root_shift_seconds_from_e62": 592.615848,
+          "diagnostic_root_date": "11-22",
+          "diagnostic_root_side": "table"
+        },
+        {
+          "key": "1913|秋分",
+          "target_degrees": 180,
+          "e62_claimed_utc8": "1913-09-23 23:45:08",
+          "hko_date": "09-24",
+          "table_date": "09-23",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.03224,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -18.89398,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 15.641248,
+          "diagnostic_apparent_direction_root_utc8_label": "1913-09-23T23:52:50.908622",
+          "diagnostic_root_shift_seconds_from_e62": 462.908622,
+          "diagnostic_root_date": "09-23",
+          "diagnostic_root_side": "table"
+        },
+        {
+          "key": "1917|大雪",
+          "target_degrees": 255,
+          "e62_claimed_utc8": "1917-12-07 23:59:18",
+          "hko_date": "12-07",
+          "table_date": "12-08",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.036279,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -4.145451,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 20.174819,
+          "diagnostic_apparent_direction_root_utc8_label": "1917-12-08T00:00:55.933881",
+          "diagnostic_root_shift_seconds_from_e62": 97.933881,
+          "diagnostic_root_date": "12-08",
+          "diagnostic_root_side": "table"
+        },
+        {
+          "key": "1927|白露",
+          "target_degrees": 165,
+          "e62_claimed_utc8": "1927-09-08 23:50:23",
+          "hko_date": "09-08",
+          "table_date": "09-09",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.017569,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -36.900045,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 24.445062,
+          "diagnostic_apparent_direction_root_utc8_label": "1927-09-09T00:05:35.109344",
+          "diagnostic_root_shift_seconds_from_e62": 912.109344,
+          "diagnostic_root_date": "09-09",
+          "diagnostic_root_side": "table"
+        },
+        {
+          "key": "1928|夏至",
+          "target_degrees": 90,
+          "e62_claimed_utc8": "1928-06-21 23:51:31",
+          "hko_date": "06-21",
+          "table_date": "06-22",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.029779,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -36.000532,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 24.202409,
+          "diagnostic_apparent_direction_root_utc8_label": "1928-06-22T00:06:36.434860",
+          "diagnostic_root_shift_seconds_from_e62": 905.43486,
+          "diagnostic_root_date": "06-22",
+          "diagnostic_root_side": "table"
+        },
+        {
+          "key": "1979|大寒",
+          "target_degrees": 300,
+          "e62_claimed_utc8": "1979-01-20 23:51:00",
+          "hko_date": "01-21",
+          "table_date": "01-20",
+          "astrometric_body_of_date_error_arcsec_at_e62_time": -0.002989,
+          "apparent_direction_rotated_error_arcsec_at_e62_time": -22.465799,
+          "pyephem_delta_t_seconds_at_e62_time_diagnostic_only": 49.644453,
+          "diagnostic_apparent_direction_root_utc8_label": "1979-01-20T23:59:49.791237",
+          "diagnostic_root_shift_seconds_from_e62": 529.791237,
+          "diagnostic_root_date": "01-20",
+          "diagnostic_root_side": "table"
+        }
+      ]
+    }
+  },
+  "conclusion": {
+    "e62_astrometric_match": "All six stored e62 timestamps match ephem.Ecliptic(ephem.Sun(d), epoch=d) astrometric longitude within 0.04 arcsecond.",
+    "e62_apparent_claim": "Not supported: apparent g_ra/g_dec directions differ from the longitude targets by approximately 4 to 37 arcseconds at those stored timestamps.",
+    "three_vs_three_claim": "Does not survive this coordinate diagnostic: all six diagnostic apparent-direction roots fall on the table date, including the three dates previously labelled HKO-side.",
+    "official_conflict_status": "All six remain PENDING_ADJUDICATION. Neither this probe nor e62 independently adjudicates the official HKO dates."
+  },
+  "limitations": [
+    "ephem.Ecliptic(Body) selects astrometric a_ra/a_dec; choosing epoch-of-date does not change that to apparent coordinates.",
+    "The g_ra/g_dec rotation uses PyEphem equatorial-to-ecliptic conversion only. Its mean/true obliquity, nutation and equinox treatment has not been certified as the final true apparent ecliptic frame required by the acceptance contract.",
+    "UTC+8 labels reproduce e62 clock handling for diagnosis. Historical UTC/UT1/TT conversion and PyEphem delta_t conventions were not independently certified by this probe.",
+    "The e62 generating source was not found in scripts, tests or docs. The astrometric-method identification is based on the stored numerical roots plus the installed library implementation, not a claim to have recovered the original program.",
+    "No production solar-term table or historical evidence file is modified. Root tolerance is numerical precision, not demonstrated physical accuracy."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-05",
+  "files": [
+    {
+      "path": "scripts/check_doc_state_claims.py",
+      "sha256": "9f0703e16f44e0073e14561c5ca26e7d9cb0c6abb381f2b1c32f029d0ea755df",
+      "bytes": 13308,
+      "status": "applied",
+      "before_sha256": "8138a167a8a8b56c62de50e4557bd532efe8a815a77a3e253f49444ae20a15fe"
+    },
+    {
+      "path": "tests/test_doc_state_claims.py",
+      "sha256": "b8023fd9c54e5e6677db22167fecdd70a79402e5ebbf98001a72fec7dee517be",
+      "bytes": 11107,
+      "status": "applied",
+      "before_sha256": "b03175f78f2349f63527436adb0bb1ee0f25c58cf9bb097ec886a4b1e2e3489b"
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "sha256": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+      "bytes": 14503,
+      "status": "pending-last-link-assertion",
+      "before_sha256": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778"
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "sha256": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+      "bytes": 6072,
+      "status": "applied",
+      "before_sha256": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe"
+    },
+    {
+      "path": "tests/test_export_completeness.py",
+      "sha256": "23b581b599cea802d12bff873e83945508503d6d3c3ccda1f7fd4bb79f1347ca",
+      "bytes": 2283,
+      "status": "applied",
+      "before_sha256": null
+    },
+    {
+      "path": "data_store.py",
+      "sha256": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+      "bytes": 80960,
+      "status": "applied",
+      "before_sha256": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2"
+    },
+    {
+      "path": "docs/user/data-and-privacy.md",
+      "sha256": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+      "bytes": 3834,
+      "status": "applied",
+      "before_sha256": "a1ce1af706bd22f09ed5ccdbe420852d7ba41eb758ae763d66e3a1f72f430430"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha256": "075d680a06f51f10c4aac182c8cbef92713d97a399254a5ea80837be1f7b5d85",
+      "bytes": 12426,
+      "status": "applied",
+      "before_sha256": "722ba3c8f939f7c74a47d9031da9cc1287e89c10e1d3aaad1b2718b42baae6e5"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/fullsuite-baseline.json",
+      "sha256": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+      "bytes": 717,
+      "status": "applied",
+      "before_sha256": null
+    }
+  ],
+  "final_acceptance": false
+}

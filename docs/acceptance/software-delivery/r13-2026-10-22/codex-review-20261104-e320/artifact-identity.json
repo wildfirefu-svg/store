@@ -1,0 +1,44 @@
+[
+  {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/flow.log",
+    "matches": true,
+    "actual_sha256": "05fa97dc36b77c29b8d3bc9795ffa7464d9294717147b161ee4d59aa617d0472",
+    "bytes": 2802
+  },
+  {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/pytest.log",
+    "matches": true,
+    "actual_sha256": "98470ee8b1097d8a8f0107ebea8b8f70ae6e2ed516f96d8ef72b7bb3941621f6",
+    "bytes": 205
+  },
+  {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/ruff.log",
+    "matches": true,
+    "actual_sha256": "469c7e13937375911869498d4a4412fcc391326802536868bcc5097883e08365",
+    "bytes": 160
+  },
+  {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/verify_quickstart_flow.py",
+    "matches": true,
+    "actual_sha256": "965133c0c098462bf41d86701e36c86a2dcb59da5416a9fe0ed7b70ab18f35aa",
+    "bytes": 12379
+  },
+  {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/test_verify_quickstart_flow.py",
+    "matches": true,
+    "actual_sha256": "24abe1469d294874af0b3fffe287e31fa75cf0c7a401f72613142a761f072a05",
+    "bytes": 2028
+  },
+  {
+    "path": "scripts/verify_quickstart_flow.py",
+    "matches": true,
+    "actual_sha256": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778",
+    "bytes": 12080
+  },
+  {
+    "path": "tests/test_verify_quickstart_flow.py",
+    "matches": true,
+    "actual_sha256": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe",
+    "bytes": 1966
+  }
+]

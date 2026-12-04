@@ -1,0 +1,215 @@
+{
+  "scope": "Literal/normalization and local raw headers only; no edition authority or semantic attestation.",
+  "r18_target_rows": [
+    {
+      "rule_id": "qtbj_015_008",
+      "declared_chapter": "正月丙火",
+      "actual_file": "raw_114_五月丙火.txt",
+      "proposed_chapter": "114_五月丙火",
+      "literal_in_target": true,
+      "target_key": "五月丙火",
+      "proposed_key": "114五月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_000",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_001",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_002",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_003",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_004",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_005",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_006",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_007",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_008",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_009",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_010",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    },
+    {
+      "rule_id": "qtbj_020_011",
+      "declared_chapter": "五月丙火",
+      "actual_file": "raw_113_四月丙火.txt",
+      "proposed_chapter": "113_四月丙火",
+      "literal_in_target": true,
+      "target_key": "四月丙火",
+      "proposed_key": "113四月丙火",
+      "proposed_key_resolves": false
+    }
+  ],
+  "fixture_variants": [
+    {
+      "label": "plain",
+      "stats": {
+        "rules": 1,
+        "chapter_resolved": 1,
+        "chapter_ok": 1,
+        "chapter_ok_via_alias": 0,
+        "chapter_mismatch": 0,
+        "book_level_ok": 1,
+        "literal_missing": 0,
+        "chapter_mismatch_but_in_book": 1,
+        "not_in_book": 0,
+        "generic_multi_chapter": 0
+      }
+    },
+    {
+      "label": "proposed_numeric_prefix",
+      "stats": {
+        "rules": 1,
+        "chapter_resolved": 0,
+        "chapter_ok": 0,
+        "chapter_ok_via_alias": 0,
+        "chapter_mismatch": 0,
+        "book_level_ok": 1,
+        "literal_missing": 0,
+        "chapter_mismatch_but_in_book": 0,
+        "not_in_book": 0,
+        "generic_multi_chapter": 0
+      }
+    }
+  ],
+  "r20_local_headers": [
+    {
+      "path": "knowledge_base\\classic_texts\\zipingzhenquan\\raw_36.txt",
+      "sha256": "93f14129a75bc6863d21e0ee8927f95528e57cd82683224e3a82a9a8dfaa3ccc",
+      "nonempty_first_lines": [
+        "三十九、论偏官",
+        "四十、 论偏官取运"
+      ]
+    },
+    {
+      "path": "knowledge_base\\classic_texts\\zipingzhenquan\\raw_45.txt",
+      "sha256": "d5c6d9479b092d704be45851852ad6e1c6f0365e7a4d4e9627186a7aaf98c7d7",
+      "nonempty_first_lines": [
+        "一、论干支",
+        "天地之间，一气而已。",
+        "惟有动静、遂分阴阳。"
+      ]
+    },
+    {
+      "path": "knowledge_base\\classic_texts\\zipingzhenquan\\raw_83.txt",
+      "sha256": "c996f9e998ea18d40985e096cec287478ea963c55b54a2547683531de9cad350",
+      "nonempty_first_lines": [
+        "三十九、论偏官格",
+        "煞以攻身，似非美物，而大贵之格，多存七煞。",
+        "盖控制得宜，煞为我用。"
+      ]
+    },
+    {
+      "path": "knowledge_base\\classic_texts\\zipingzhenquan\\raw_84.txt",
+      "sha256": "c612b5923e1dc704f85f4d6d251dadcc97558465f668b353f09113650b129156",
+      "nonempty_first_lines": [
+        "四十、论偏官取运",
+        "偏官取运，即以偏官所成之局，分而配之。",
+        "煞用食制，煞重食轻，则助食；"
+      ]
+    },
+    {
+      "path": "knowledge_base\\classic_texts\\zipingzhenquan\\raw_92.txt",
+      "sha256": "b839a1f8b72a75629afe88ee66c66f402713793e364184c3c00b8744808ba4a8",
+      "nonempty_first_lines": [
+        "四十八、论杂格取用",
+        "杂格不一，大都气势偏旺，出于五行常理之外。昔人评命，泥于财官之说，四柱无财可取，则不惜遥合倒冲，牵强附会，以期合于财官，未免可嗤。命理不外乎五行，气势虽为偏旺，而偏旺之中，仍有正理可取，详《滴天髓征义》。偏旺之格，取运大都须顺其气势，虽干支喜忌，须察四柱之配合，而顺势取运，大致有定。兹就本篇所引各造。约略言之：",
+        "曲直仁寿格"
+      ]
+    }
+  ],
+  "production_rules_unchanged": true,
+  "production_rules_sha256": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007"
+}

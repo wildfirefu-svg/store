@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-04",
+  "ruling": "2026-11-04-codex-e312-adjudication.md",
+  "sha256_previous": "0f53c11434441a7059ab012b9e1cb545c0c69e37cb22ac44bbcfcabcbf5a2d1a",
+  "sha256_current": "58cb662f3f70ad3de23d0d3473551c862c219f61ee73df09dbd499ff422b7c8c",
+  "revision": "Append section 4 hash-snapshot finding; prior ruling bytes preserved.",
+  "source_audit_sha256": "9879416a8a65685a7061e52a912fca27cff28cb1e48af5fa1fd45c7d8b0c4445",
+  "quality_gates_modified_or_resigned": false,
+  "scope": "Observed drift recorded only; no full hash/checker PASS claim."
+}

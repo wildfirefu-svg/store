@@ -1,0 +1,198 @@
+{
+  "schema": "q2-core-judgment-score@2",
+  "counts": {
+    "sheet_rows": 200,
+    "key_rows": 200
+  },
+  "identity_problems": [
+    "1910-09-24T08:00|male: sheet/key 出生资料不一致"
+  ],
+  "validation": {
+    "missing_rows": {
+      "labeler_a": 0,
+      "labeler_b": 0,
+      "adjudicated": 0
+    },
+    "invalid_cells": [],
+    "complete": true
+  },
+  "input_sha256": {
+    "sheet": "bb15fe49494b26426c3f14d7922b7658905511e65ea998094a30d8472ec3cf28",
+    "key": "3aea28bd061c510b2207192c8c8db34b1c4e00e813ca61073172a0ea6f6c05af",
+    "manifest": "1ee4bc809b8bea47759a38ebc70e6e96c11c2fa27a1ed56fabae6d3efb627c7e"
+  },
+  "scoring": {
+    "labeler_a": {
+      "grade": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true,
+        "bucketed": {
+          "scored": 200,
+          "hit": 200,
+          "rate": 1.0,
+          "note": "身旺/身强 合并为「偏强」后的诊断口径，不作准入"
+        }
+      },
+      "pattern": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      },
+      "yongshen": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      }
+    },
+    "labeler_b": {
+      "grade": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true,
+        "bucketed": {
+          "scored": 200,
+          "hit": 200,
+          "rate": 1.0,
+          "note": "身旺/身强 合并为「偏强」后的诊断口径，不作准入"
+        }
+      },
+      "pattern": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      },
+      "yongshen": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      }
+    },
+    "adjudicated": {
+      "grade": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true,
+        "bucketed": {
+          "scored": 200,
+          "hit": 200,
+          "rate": 1.0,
+          "note": "身旺/身强 合并为「偏强」后的诊断口径，不作准入"
+        }
+      },
+      "pattern": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      },
+      "yongshen": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "wilson_lower": 0.9811539940816792,
+        "undecided": 0,
+        "missing": 0,
+        "invalid": 0,
+        "coverage": 1.0,
+        "meets_threshold": true
+      }
+    },
+    "inter_labeler": {
+      "grade": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "disagreements": 0
+      },
+      "pattern": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "disagreements": 0
+      },
+      "yongshen": {
+        "scored": 200,
+        "hit": 200,
+        "rate": 1.0,
+        "disagreements": 0
+      }
+    },
+    "thresholds": {
+      "rate": 0.95,
+      "wilson_lower": 0.9
+    },
+    "verdict": {
+      "per_dimension": {
+        "grade": true,
+        "pattern": true,
+        "yongshen": true
+      },
+      "all_meet": true,
+      "note": "准入按仲裁列对系统值的精确一致率与 Wilson 下界判定（每维 ≥95% / ≥90%）；仅为诊断统计，不代表 holdout 资格、真人来源或最终接受；缺填不计错，无法判定单列；覆盖率不足交评审。",
+      "metric_all_meet": true,
+      "scope": "diagnostic_mechanical_checks_not_final_admission"
+    }
+  },
+  "admission": {
+    "status": "INPUT_ERROR",
+    "mechanical_checks_pass": false,
+    "unique_cases": 200,
+    "minimum_cases": 200,
+    "manifest_bound": false,
+    "external_review_required": [
+      "holdout_eligibility",
+      "human_label_provenance",
+      "preregistered_rubric_and_coverage_policy",
+      "final_acceptance"
+    ],
+    "final_acceptance": false
+  }
+}

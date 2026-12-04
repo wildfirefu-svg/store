@@ -1,0 +1,28 @@
+{
+  "counts": {
+    "\u4e94\u8fd0\u516d\u6c14": 0,
+    "\u9633\u5b85": 0,
+    "\u7d2b\u5fae\u6597\u6570": 0,
+    "\u6b63\u5b98": 7
+  },
+  "tables": {
+    "wuyun_liuqi": 22,
+    "yangzhai": 10,
+    "ziwei_patterns": 60
+  },
+  "verified": 16,
+  "source_snapshot": {
+    "api_server.py": "cd1c8b59f2a38b21b830a9cb3ae262ccb2134ba196fea2c10bae216146fea7dc",
+    "knowledge-base/bazi_kb.py": "ef7ee1d74055f3a69a9c37a6ae31770d7b1772420d098efb9cc4e71fe2ea5fa3",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "72d187047e86e619bb2e437c759fee70186be8a18b15ab9471a2f3b57e2d6abf",
+    "adjudication-index.md": "8be80c8867a835225ee947f970d4946e6d21ab007c3ef2c7127cc6996d6087fd",
+    "decisions.md": "5efcec8b307863844a397eeb4f1b53a4c7fe820f31d198d12f73f52ce8720ac4",
+    "final-acceptance-readiness.md": "18d15bbd4043b18e466ac0015f277497e2352f2c2564774f861bc14350397810",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "388a4bfba6f906b93db6a4b7a1f53cdb8e54874a265c097372c676e523cfe7c5"
+  }
+}

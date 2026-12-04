@@ -1,0 +1,8 @@
+--- 
++++ 
+@@ -48,4 +48,4 @@
+ 
+ - 备份/恢复/导出已有桌面界面入口（右上角「数据备份」弹窗，走 `/api/admin/backup/download`、`/api/admin/restore/upload`、`/api/charts/{chart_id}/export`），同时也保留 HTTP 接口（`/api/admin/backup`、`/api/admin/restore`）；R-P10-1 已由界面接入关闭。
+ - 数据库为明文 SQLite，未做落盘加密与密钥轮换（登记为 R-P10-2）。
+-- 尚无统一审计日志（当前可依赖 archive_events 与 model_requests），登记为 R-P10-4。
++- 审计接口已提供（`GET /api/admin/audit`，e54 关闭 R-P10-4），当前可依赖 archive_events 与 model_requests；它是操作审计，不含逐请求的完整业务上下文。

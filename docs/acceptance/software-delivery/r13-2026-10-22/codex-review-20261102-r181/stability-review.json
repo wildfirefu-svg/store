@@ -1,0 +1,671 @@
+{
+  "date": "2026-11-02",
+  "role": "independent targeted engineering review",
+  "scope": "No product edits, production DB access, credential access, network calls, .tmp/.cache access, goal or Git mutations",
+  "sources_sha256": {
+    "analysis_validator.py": "b1b58fdd9d0158a6c864ab259be1193577fa1ec5dc090ae7d7d37d6c8a203d46",
+    "data_store.py": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+    "api_server.py": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+    "tests/test_analysis_validator.py": "21e07028aca5c0763a6745739c3b2e596f50ba556c2ecbc8e3620c158cf82771",
+    "tests/test_validator_subject_gap.py": "c606d4bef1f9f3ee4d4b0f5e6af9c688ad38d9f8d3cb15cccda9e85a0063c370",
+    "tests/test_stability_s1_failed_candidates.py": "1f4ffd28b3c2eaceb01a9e7c329796bababe6c070b796e1683830bcadece7385",
+    "tests/test_stability_s3.py": "af17f84214f097dfefe20e27419ff064d8d774f0afedbc955b8a110c962cf9f3",
+    "tests/test_stability_s4.py": "f656e03b08bd73cf8807f4783ce93c6b14d8bdb232950d81a0fc97488cdcdc2b",
+    "tests/test_stability_s5.py": "d6c3c56c83932c3083cac41888ba16a7aaf1bf1f6c17f612980acb1b530ea6e3",
+    "tests/test_stability_s7.py": "2ddbee83f608cbb185f1394c02b70fca5a696b777b564bcb3318c7bd016bd7d1",
+    "docs/acceptance/software-delivery/r13-2026-10-22/stability-evidence-map.md": "ae11ebcbfa087292294357440d452e89dcdb07438001c422bc72a9382abcc957",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e191-r17-growth-impact.json": "e2784e8b54dba50a8d2985f5e4b9f3d99d2962b063ac5a4fdf75bfa856073264",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e199-r19-fix-prototype.json": "feb3326f0aa9118f86c91c2f4e61ddd528f974d7b928f7ec55a24ad4df9279d5",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e199-raw\\analysis_validator_patched.py": "23526c164288851458217d9424722036dadf167b2b9c48e07445428707d78deb"
+  },
+  "r19": {
+    "decision": "Permit targeted local repair under r120 section 4; reject unchanged e199 prototype as sufficient.",
+    "probes": [
+      {
+        "id": "bare_base_flip",
+        "text": "日主庚金身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": "base_judgment_flip",
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "base_judgment_flip"
+          ],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "bare_contradiction",
+        "text": "日主庚金身旺。日主庚金身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": "internal_contradiction",
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "comma_control",
+        "text": "日主庚金，身旺。日主庚金，身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": "internal_contradiction",
+        "current": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "two_element_subjects",
+        "text": "日主庚金命局中木偏旺而火偏弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "偏旺",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金命局中木偏旺而火偏弱"
+            },
+            {
+              "token": "偏弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金命局中木偏旺而火偏弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "偏旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金命局中木偏旺而火偏弱"
+            },
+            {
+              "token": "偏弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金命局中木偏旺而火偏弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ability_subject",
+        "text": "日主庚金身旺，表达能力偏弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [
+            "base_judgment_flip"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "表达能力偏弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主庚金身旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "表达能力偏弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "negation_before_subject",
+        "text": "并非日主身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [
+            "base_judgment_flip"
+          ],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "并非日主身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "base_judgment_flip"
+          ],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "并非日主身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "negation_before_bare_subject",
+        "text": "不是说日主庚金身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "不是说日主庚金身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "base_judgment_flip"
+          ],
+          "claims": [
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "不是说日主庚金身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "subject_leaks_across_sentence",
+        "text": "日主庚金，身旺。木气旺盛，表达能力偏弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "表达能力偏弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "internal_contradiction"
+          ],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "表达能力偏弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "other_entity_control",
+        "text": "日主庚金，身旺。财星偏旺，食伤偏弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "偏旺",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "财星偏旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "食伤偏弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "身旺"
+            },
+            {
+              "token": "偏旺",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "财星偏旺"
+            },
+            {
+              "token": "偏弱",
+              "subject": "other",
+              "negated": false,
+              "assertive": true,
+              "clause": "食伤偏弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "opposite_negation_control",
+        "text": "日主身旺，并非身弱。核心判断：以上仅解释已有结论。依据：月令、根气和结构综合核对。存在争议时保留不确定性。",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": true,
+              "assertive": true,
+              "clause": "并非身弱"
+            }
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [],
+          "claims": [
+            {
+              "token": "身旺",
+              "subject": "base",
+              "negated": false,
+              "assertive": true,
+              "clause": "日主身旺"
+            },
+            {
+              "token": "身弱",
+              "subject": "base",
+              "negated": true,
+              "assertive": true,
+              "clause": "并非身弱"
+            }
+          ]
+        }
+      },
+      {
+        "id": "closed_fence_over_200",
+        "chars": 343,
+        "tail": "\n```json\n{\"complete\": true}\n```",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [
+            "truncated_response"
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "truncated_response"
+          ]
+        }
+      },
+      {
+        "id": "completion_marker_over_200",
+        "chars": 320,
+        "tail": "\n**报告完**",
+        "expected_blocking_code": null,
+        "current": {
+          "blocking_codes": [
+            "truncated_response"
+          ]
+        },
+        "e199_prototype": {
+          "blocking_codes": [
+            "truncated_response"
+          ]
+        }
+      }
+    ],
+    "limits": "77/77 repeats one synthetic contradiction pattern; not 77 independent defect categories or zero false-negative proof."
+  },
+  "r17": {
+    "observed": "Existing save_archive_candidate inserts a full immutable payload per attempt; validator then marks failed, retaining events. e191 samples 30 actual failures before rate limiting.",
+    "measurement_boundary": "Approximately 43 KB/row is fixture-specific amortized SQLite file growth; projections are not a general upper bound, and HTTP 429 is not long-term retention.",
+    "recommended_policy": "Forward-only exact-payload content-addressed storage: retain each attempt identity, status, reason, timestamps, request/validator identities and audit link; store identical large failed snapshots once and refer from attempts. Do not overwrite, delete or compact historical rows.",
+    "uniqueness_boundary": "Different narrative, structured facts, evidence, condition identity or validator version cannot collapse into the same payload. Unique failures still grow; no false bounded-storage claim.",
+    "implementation_contract": "Additive schema/read compatibility, atomic insert + reference + failure event, concurrent duplicate integrity, old archive/event/request references and published/superseded/retired histories unchanged. Historical cleanup/TTL/VACUUM/production migration remains separately scoped; no execution here.",
+    "tests_needed": [
+      "same payload repeated retains independent attempt audit but one payload",
+      "different content/evidence/condition/validator cannot collide",
+      "concurrent failures and interrupted transaction leave no dangling references",
+      "failed->retry->published preserves original failure and full published readability/export",
+      "legacy archives/events/backups remain readable without destructive migration"
+    ]
+  },
+  "stability": {
+    "ast_test_count": 42,
+    "inventory": [
+      {
+        "file": "tests\\test_stability_s1.py",
+        "count": 3,
+        "tests": [
+          "test_s1_first_candidate_is_validated_before_publish",
+          "test_s1_first_valid_candidate_publishes_v1",
+          "test_s1_retry_after_rejection_publishes_once"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s10.py",
+        "count": 2,
+        "tests": [
+          "test_s10_bypass_writes_only_its_own_dirs",
+          "test_s10_bypass_does_not_touch_existing_product_db"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s1_failed_candidates.py",
+        "count": 1,
+        "tests": [
+          "test_s1_failed_candidates_persist_per_attempt"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s2.py",
+        "count": 2,
+        "tests": [
+          "test_s2_synonym_reverse_negation_and_topic_change_are_distinct_conditions",
+          "test_s2_topic_change_does_not_reuse_other_topic_archive"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s3.py",
+        "count": 2,
+        "tests": [
+          "test_s3_aged_archive_is_reused_after_restart_without_new_calls",
+          "test_s3_aged_archive_content_and_tools_stay_available"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s4.py",
+        "count": 2,
+        "tests": [
+          "test_s4_ten_concurrent_same_condition_generates_once",
+          "test_s4_two_processes_init_same_db_concurrently"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s5.py",
+        "count": 4,
+        "tests": [
+          "test_s5_upstream_error_does_not_publish",
+          "test_s5_generator_crash_releases_inflight_and_retry_works",
+          "test_s5_stale_entry_is_taken_over",
+          "test_s5_client_cancel_releases_inflight"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s6.py",
+        "count": 2,
+        "tests": [
+          "test_s6_add_fact_creates_new_condition_and_preserves_old",
+          "test_s6_retraction_is_audited_and_idempotent"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s7.py",
+        "count": 3,
+        "tests": [
+          "test_s7_tools_and_export_do_not_create_archives",
+          "test_s7_interleaved_matches_sequential",
+          "test_s7_chat_on_one_chart_does_not_touch_other"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s7_analyze.py",
+        "count": 2,
+        "tests": [
+          "test_s7_analyze_renders_from_archive_without_mutating_it",
+          "test_s7_analyze_interleaves_with_chat_reuse"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s8.py",
+        "count": 5,
+        "tests": [
+          "test_s8_provider_and_model_change_provider_group_only",
+          "test_s8_prompt_version_change_is_isolated",
+          "test_s8_knowledge_and_retrieval_change_isolated",
+          "test_s8_year_changes_base_layer_but_period_change_does_not",
+          "test_s8_same_inputs_reuse_and_revert_reproduces_identity"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s8_chain.py",
+        "count": 2,
+        "tests": [
+          "test_s8_chain_of_revisions_accumulates_only_fact_layer",
+          "test_s8_revision_requires_published_base"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s8_revision.py",
+        "count": 2,
+        "tests": [
+          "test_s8_revision_publish_changes_only_fact_group",
+          "test_s8_invalid_revision_candidate_has_no_side_effects"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s8_years.py",
+        "count": 2,
+        "tests": [
+          "test_s8_years_keep_knowledge_prompt_request_groups_fixed",
+          "test_s8_years_reuse_is_per_condition_not_per_year"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s9.py",
+        "count": 4,
+        "tests": [
+          "test_s9_judgments_map_to_evidence_records",
+          "test_s9_retrieval_and_rule_set_frozen_with_archive",
+          "test_s9_arithmetic_versions_traceable",
+          "test_s9_new_archive_uses_current_chart_version"
+        ]
+      },
+      {
+        "file": "tests\\test_stability_s9_states.py",
+        "count": 4,
+        "tests": [
+          "test_s9_state_ok_has_no_degraded_flag",
+          "test_s9_state_empty_is_recorded_not_silently_ok",
+          "test_s9_state_failed_keeps_error_text",
+          "test_s9_conflict_pairs_are_surfaced_with_note"
+        ]
+      }
+    ],
+    "current_table_claim": "9 verified / 1 partial / 42 tests, not 8 / 41.",
+    "findings": [
+      "S3 age test only reinitializes DB, clears in-process caches and creates another TestClient; comment saying new process is false.",
+      "S4 second test is concurrent DB initialization, not independent processes generating/publishing the same condition.",
+      "S5 generator error/stale takeover tests are useful but not process-kill before/after publishing or unknown-charge crash recovery. TestClient cancellation does not prove midstream disconnect because synchronous client may buffer the response.",
+      "S7 mapped to interleaved tools/chat/export, while original plan S7 requires birth/time rule/calendar/solar-term version changes and preserved old chart versions.",
+      "S9 records evidence state and identities, but does not prove citation entailment or rejection of fabricated/misused genuine citations under empty/failed/conflicting evidence.",
+      "Long Markdown completion counterexamples still fail; existing short tail tests stay below the 200-character trigger and cannot prove the long-response branch."
+    ],
+    "decision": "Accept named offline mechanism evidence only; do not mark original S1-S10 obligations fully verified based on row labels/counts."
+  },
+  "pytest": {
+    "argv": [
+      "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261102-r181\\pytest-validator",
+      "tests/test_analysis_validator.py",
+      "tests/test_validator_subject_gap.py"
+    ],
+    "exit_code": 0,
+    "stdout": ".........................x                                               [100%]\n25 passed, 1 xfailed in 0.34s\n",
+    "stderr": "",
+    "scope": "Only pure validator tests; full stability API suite not executed because imports load local configuration and unrestricted resources."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "dist/XuanJiZi/XuanJiZi.exe": {
+    "exists": true,
+    "bytes": 263230562,
+    "sha256": "387544ca16e9c2210e2805ff8a7e629b5045de1979af4cd5984af7c6e4dad5a5",
+    "mtime": "2026-11-17T17:53:49.125592"
+  },
+  "dist/XuanJiZi.exe": {
+    "exists": true,
+    "bytes": 263230562,
+    "sha256": "387544ca16e9c2210e2805ff8a7e629b5045de1979af4cd5984af7c6e4dad5a5",
+    "mtime": "2026-11-17T17:53:48.371638"
+  },
+  "scripts/run_gate_battery.py": {
+    "exists": true,
+    "bytes": 5921,
+    "sha256": "8004965eee66cc59a2df7f5e0d9c7595e97091fc14490282486749d9e634930a",
+    "mtime": "2026-11-18T11:39:49.412604"
+  },
+  "scripts/check_runbook_regression_list.py": {
+    "exists": true,
+    "bytes": 6265,
+    "sha256": "b802aa5c397c370c2a8963c54b587b2e62fd9ca195ea1d91fb1221d805c17719",
+    "mtime": "2026-11-18T11:39:49.412604"
+  },
+  "build/r128": {
+    "exists": true,
+    "children": [
+      "app"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-04",
+  "kind": "prepared_candidate_metadata_only",
+  "pool_count": 4215,
+  "pool_sources": {
+    "data/cases_real_db.json": 88,
+    "tests/case_db.json": 4127
+  },
+  "selected_count": 200,
+  "selected_unique_simplified_ids": 200,
+  "selected_sources": {
+    "tests/case_db.json": 197,
+    "data/cases_real_db.json": 3
+  },
+  "pool_items_missing_place": 4215,
+  "selected_system_yongshen": {
+    "印星": 47,
+    "财星": 153
+  },
+  "selected_system_grade": {
+    "身弱": 47,
+    "身强": 123,
+    "身旺": 30
+  },
+  "source_sha256": {
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-extra-identity-pool.json": "03a0e033fec42ced51a138f04f3c091055537292311673d320c31b4ef1f0de73",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json": "1ee4bc809b8bea47759a38ebc70e6e96c11c2fa27a1ed56fabae6d3efb627c7e",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e310-raw/q2_identity_supply.py": "253283718c36991dd8e86c74c26aeafea4328c6d5e704c5e7f2dd75936365eee",
+    "scripts/q2_core_judgment_worklist.py": "bd7e7f4f1c885c8be7bcdcde4b09680610f98ab0b8a2778a7af27758cd791643",
+    "tests/build_case_db.py": "d3e7cbb3a1a4147501cb6711972b7d51c5135bcbecdb17025e58ca92d3096634",
+    "tests/test_accuracy.py": "8f6c8c9038bcf1ccc0b706dabf1a6f323181091f6d1d42bb88fa671863ab26f7"
+  },
+  "not_proved": [
+    "human labels",
+    "historical holdout isolation",
+    "original real birth settings",
+    "professional reference accuracy",
+    "final acceptance"
+  ]
+}

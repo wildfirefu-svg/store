@@ -1,0 +1,56 @@
+{
+  "scope": "Current local index and reachable all-ref history for this path only; no proof of never committed elsewhere or of absent backups",
+  "results": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "exit_code": 0,
+      "stdout": "G:/project/agent\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "ls-files",
+        "-z",
+        "--",
+        "docs/acceptance"
+      ],
+      "exit_code": 0,
+      "path_count": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "log",
+        "--all",
+        "-n",
+        "3",
+        "--format=%H %ad %s",
+        "--date=iso-strict",
+        "--",
+        "docs/acceptance"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "check-ignore",
+        "--no-index",
+        "-v",
+        "--",
+        "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

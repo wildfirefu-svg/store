@@ -1,0 +1,27 @@
+{
+  "synthetic_payload": {
+    "model": "claude-sonnet-4-6",
+    "max_tokens": 16384,
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ],
+    "tools": [
+      {
+        "name": "x",
+        "description": "x",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "shape_check": "PASS",
+  "function_bound": 199,
+  "utf8_json_bytes": 199,
+  "provider_requests": 0,
+  "documentation_comparison_to_be_recorded_by_main_reviewer": true
+}

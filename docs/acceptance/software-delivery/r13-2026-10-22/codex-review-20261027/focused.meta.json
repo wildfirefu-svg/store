@@ -1,0 +1,30 @@
+{
+  "review_date": "2026-10-27",
+  "argv": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_solar_terms_verifier.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027\\pytest"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 0,
+  "plugin_autoload": false,
+  "note": "First attempt:49 passed,1 fixture setup permission error in shared pytest-of-Administrator; rerun uses exclusive review basetemp. Scope: focused suite only.",
+  "sources_sha256": {
+    "scripts/verify_solar_terms_independent.py": "7bebf7044fc517bb03caf520d98e92b3ee9339ac3a5ef35120bd57157a177d8b",
+    "tests/test_solar_terms_contract.py": "372b8a3d8d8f5e4b502a6281fa667e85ca91c41de14c42c3538d2362c98a67b1",
+    "tests/test_solar_terms_verifier.py": "6cf920044f796ffb79404716be375dd6d1c435f7e7ae0fa60d0d5f3c13988408",
+    "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "67bf8cef8387a9b99d01170836317e1857e307990209ef5771433138ecbf1c7a",
+    "adjudication-index.md": "cc776484814702dbf7b55086e155f25d27e325470918f56692a6ee3bf53929a4",
+    "decisions.md": "0b2ef9cc0e329ded94aab3032a00dd1ea36af09fcf29d42d2585c40ed32d6df3",
+    "final-acceptance-readiness.md": "7fd94c0481395c927c0289ebb486cedcb4d0e54242a474f9c9c8ad2be32ceb63",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff",
+    "evidence-index-watermark.json": "d0b799077ae4703247dfe11129c17bfe7dcdddaf19668353e63cd3d492476892"
+  },
+  "source_snapshot": {
+    "README.md": "ba7d1067b2f1949fd37fcfb9eac9ddeada584b846c647879264df28febda6204",
+    "api_server.py": "621ea4bfdaf7c45867a12777f53de977e62e63f51e4f77b9b152fdefb1d05930",
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/auth-probe.json": "6913634aad2ba0076811cd2e6340b05681dc9327708b48991304633bf1f77e8b",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/auth_probe.py": "61848f96397d46f16a047c125572ea4c69000c6e803d786fc45080e817db8399",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/e371_server_52416.log": "eefbd437302b95d7ea0f9837887b8cb66a234ea53bdd10453893f65164b7ba8f",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/e371_server_52427.log": "4988f4d4905b77d600aa5ce8a89a0d7f11fae43d6464e2b299e813c4f54557e3",
+    "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json": "f7edbc809ba86b9d9c4f02f0d1bc8f54ce4967b6955ef3d5b6cdcfc2bf4bdf91",
+    "docs/user/known-limitations.md": "631f2212c2f247d4c68026458bdfb1a738ae706b0394bdc1fedda9619e7762f7",
+    "mcp_server.py": "bfc6403353c32b9e7c5a6538dfc0c2efda3bd3b98bf252fa32a2f5eeedea2769",
+    "scripts/check_quality_gates_numbers.py": "3ee744f13c83407ffb07dcc9b3a7710ed67ecadd6f99c6cfa8514823e169d4e0",
+    "static/app.js": "e82cded651ea3b640b1c830ceae48539deeec2324af4af3e285e819b2b5b741d"
+  },
+  "e371_identities": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/auth_probe.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/auth-probe.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/user/known-limitations.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/e371_server_52416.log",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e371-raw/e371_server_52427.log",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "isolated_middleware_probes": [
+    {
+      "name": "disabled",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "health",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "home",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "asset",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "charts_no_token",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "charts_bearer",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "name": "charts_wrong",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "query_rejected",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "chart_no_token",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "chat_no_token",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "name": "download_no_token",
+      "status": 401,
+      "expected": 401
+    }
+  ],
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e78: sha256 ӳ���ϣ���� docs/user/known-limitations.md\r\nevidence_entries=367 residues=54 open=19 links_checked=266\r\nRESULT: FAIL (1 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e78: sha256 映射哈希不符 docs/user/known-limitations.md\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=34\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q7/Q8 �� goal-11 ���пھ��������/���ݾ��󶨵�������Դ)\r\n"
+    }
+  },
+  "source_inputs_unchanged": true,
+  "scope": "AST-extracted middleware only; no route handler/server/browser/provider/database execution",
+  "archived_probe_automatically_rerun": false,
+  "final_acceptance": "NOT_ACCEPTED"
+}

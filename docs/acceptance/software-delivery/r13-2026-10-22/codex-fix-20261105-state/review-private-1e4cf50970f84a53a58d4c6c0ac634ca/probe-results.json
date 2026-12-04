@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic private fixture only; no actual pytest/provider/service/command execution.",
+  "results": [
+    {
+      "case": "echo_prefix",
+      "admitted": true,
+      "returncode": 0,
+      "command": "echo -m pytest tests/ -m \"not e2e\" -q",
+      "numbers": "190 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors"
+    },
+    {
+      "case": "python_c_prefix",
+      "admitted": true,
+      "returncode": 0,
+      "command": "python -c \"print(1)\" -m pytest tests/ -m \"not e2e\" -q",
+      "numbers": "190 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors"
+    },
+    {
+      "case": "warnings_only",
+      "admitted": true,
+      "returncode": 0,
+      "command": "python -m pytest tests/ -m \"not e2e\" -q",
+      "numbers": "0 passed / 0 failed / 0 skipped / 0 deselected / 0 xfailed / 0 errors"
+    }
+  ]
+}

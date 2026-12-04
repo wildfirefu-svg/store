@@ -1,0 +1,60 @@
+{
+  "source_before": {
+    "scripts/p081_budget_gate.py": "2b40ce22d8784ab53555523218040e6d824b087b342a4a78b511628d61a94961",
+    "tests/test_p081_budget_gate.py": "753ff042d83aa7a13b279db2e4087f14e45966aea47b0a870d2e775a531a70c9",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e130-r54-s2-battery.json": "3361e8ab719733de5a32d40416a8c7f5966f6864738cac25065e5fc298dc6005"
+  },
+  "source_after": {
+    "scripts/p081_budget_gate.py": "2b40ce22d8784ab53555523218040e6d824b087b342a4a78b511628d61a94961",
+    "tests/test_p081_budget_gate.py": "753ff042d83aa7a13b279db2e4087f14e45966aea47b0a870d2e775a531a70c9",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e130-r54-s2-battery.json": "3361e8ab719733de5a32d40416a8c7f5966f6864738cac25065e5fc298dc6005"
+  },
+  "network_attempts": [],
+  "lowest_http_boundary": [
+    {
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "method": "POST",
+      "auth_header_names": [
+        "Authorization",
+        "Content-type"
+      ],
+      "body_bytes": 119
+    }
+  ],
+  "usage_audit": {
+    "raw_equals_response": true,
+    "call_id_matches_settlement": true,
+    "unknown_amount_retained": 17,
+    "estimated": true,
+    "stopped": "unsupported usage dimensions pending review: ['cache_creation_input_tokens', 'future_dimension'] (settled at worst-case top; NOT accurate settlement; batch stopped)",
+    "no_conversation_or_auth": true
+  },
+  "token_bound": {
+    "reported": 119,
+    "serialized_utf8_bytes": 119,
+    "provider_tokenizer_or_server_wrapper_not_exercised": true,
+    "declared_basis": "r54 §2①：输入计费上界——**UTF-8 字节数**。可核验依据（替换 r54 撤回的\n「1 字符 ≥ 1 token」字符声明）：任何分词器的一个 token 必须覆盖至少一个\n输入字符，而任一字符在 UTF-8 序列化后至少占 1 字节，故恒有\ntokens ≤ characters ≤ UTF-8 bytes——字节长上界对任意 Unicode 内容与任意\ntokenizer 成立。覆盖范围 = 序列化后全部字节（键名/包装/标点含内）；支持\n形状由 `_validate_shape` 白名单冻结，白名单外形状门前拒绝。\n口径标识：TOKEN_COUNT_BASIS（变更须过裁定）。"
+  },
+  "endpoint_matrix": [
+    {
+      "endpoint": "https://api.deepseek.com/v1/chat/completions",
+      "outcome": "accepted_at_construction"
+    },
+    {
+      "endpoint": "http://api.deepseek.com/v1/chat/completions",
+      "outcome": "rejected: provider/endpoint mismatch: provider 'deepseek' refuses endpoint 'http://api.deepseek.com/v1/chat/completions' (allowed hosts: ('api.deepseek.com',); scheme must be https)"
+    },
+    {
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "outcome": "rejected: provider/endpoint mismatch: provider 'deepseek' refuses endpoint 'https://api.anthropic.com/v1/messages' (allowed hosts: ('api.deepseek.com',); scheme must be https)"
+    },
+    {
+      "endpoint": "https://api.deepseek.com:4443/unfrozen/path",
+      "outcome": "accepted_at_construction"
+    },
+    {
+      "endpoint": "https://api.deepseek.com/unfrozen/path",
+      "outcome": "accepted_at_construction"
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "date": "2026-11-04",
+  "scope": "Local synthetic fixture replay against real checker functions; no live gate/write, no protected runtime directories, no full-suite rerun or acceptance claim.",
+  "source_sha256": {
+    "scripts/check_doc_state_claims.py": "eed98f053b98bfc8ce73acc30d714bc7712847836045caccab1d2fccac6a4390",
+    "scripts/check_ledger_consistency.py": "a99070e55397c0cb09b172c8399106d21f277da34f76f42ce1bfea479c7c3480",
+    "tests/test_doc_state_claims.py": "d15138d1e4dc5f30bcaff111bd88e8d9ca9e0a5992ad2cc0bbbd101b30d36767",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e317-fullsuite-run-t.json": "812f4012fa8dcdc5a1559a30e32dc0306783b6d30da800a8a5f59cc4e2921ff8",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e317-raw/fullsuite-run-t.log": "a1b1968a029475d9ebff882cc0284c81b188465cb45cbf9a26f01eb87c3a2cf3"
+  },
+  "cases": [
+    {
+      "exit_code": 0,
+      "case": "control",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 380,
+      "after_bytes": 380,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "bad_artifact_sha",
+      "synthetic": true,
+      "source_failures": [
+        "e001: artifact \u54c8\u5e0c\u4e0d\u7b26 reference.txt"
+      ],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 380,
+      "after_bytes": 380,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "bad_residue_status",
+      "synthetic": true,
+      "source_failures": [
+        "R-fixture: status \u975e open/resolved\uff08\u5b9e\u9645 'invalid_status'\uff09"
+      ],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "0",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"0\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 380,
+      "after_bytes": 380,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "missing_link",
+      "synthetic": true,
+      "source_failures": [
+        "adjudication-index: \u94fe\u63a5\u76ee\u6807\u4e0d\u5b58\u5728 does-not-exist.md"
+      ],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "1",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"1\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 380,
+      "after_bytes": 380,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "summary_only_fake_latest",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "2",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e999"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"2\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e999\"}\n",
+      "original_bytes": 380,
+      "after_bytes": 380,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "source_failure_write",
+      "synthetic": true,
+      "source_failures": [
+        "e001: artifact \u54c8\u5e0c\u4e0d\u7b26 reference.txt"
+      ],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "WROTE state block: {\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 31,
+      "after_bytes": 413,
+      "document_changed": true
+    },
+    {
+      "exit_code": 0,
+      "case": "duplicate_block",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 763,
+      "after_bytes": 763,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "duplicate_key",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 395,
+      "after_bytes": 395,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "end_before_start",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 381,
+      "after_bytes": 381,
+      "document_changed": false
+    },
+    {
+      "exit_code": 0,
+      "case": "outside_block_newline_changes",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "WROTE state block: {\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\"}\n",
+      "original_bytes": 447,
+      "after_bytes": 434,
+      "document_changed": true
+    },
+    {
+      "exception": "UnicodeEncodeError",
+      "message": "'utf-8' codec can't encode character '\\ud800' in position 207: surrogates not allowed",
+      "case": "write_encoding_failure",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "\ud800",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001"
+      },
+      "stdout": "",
+      "original_bytes": 31,
+      "after_bytes": 0,
+      "document_changed": true
+    },
+    {
+      "exit_code": 0,
+      "case": "dynamic_key_set",
+      "synthetic": true,
+      "source_failures": [],
+      "state": {
+        "entries": "1",
+        "residues_total": "1",
+        "residues_open": "1",
+        "links_checked": "0",
+        "delivery_build": "fixture-build",
+        "delivery_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "latest_fullsuite_evidence": "e001",
+        "latest_fullsuite_numbers": "3198 passed / 4 failed / 0 error"
+      },
+      "stdout": "RESULT: PASS\nstate={\"entries\": \"1\", \"residues_total\": \"1\", \"residues_open\": \"1\", \"links_checked\": \"0\", \"delivery_build\": \"fixture-build\", \"delivery_payload_sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"latest_fullsuite_evidence\": \"e001\", \"latest_fullsuite_numbers\": \"3198 passed / 4 failed / 0 error\"}\n",
+      "original_bytes": 441,
+      "after_bytes": 441,
+      "document_changed": false
+    }
+  ]
+}

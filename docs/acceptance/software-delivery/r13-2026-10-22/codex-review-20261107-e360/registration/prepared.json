@@ -1,0 +1,91 @@
+{
+  "at": "2026-11-07T16:52:21.784497+08:00",
+  "status": "PREPARED",
+  "ruling_sha256": "21d74229f7899e13757882a5ac5ff081f314238077facbdfa3c44976689cf192",
+  "files": {
+    "adjudication-index.md": {
+      "before": "cdd11b50de596b2af066a251331cab6eb87d4b120c1cd251af2afc0f96f24151",
+      "after": "789e7eec7c754372383ab176a916752b5de3572d5420c68dc6f00fe7fffce6e9"
+    },
+    "final-acceptance-readiness.md": {
+      "before": "4d4053a23f86912743a990c074cff3a17b1d73c8fc80d9560a983154d09e6194",
+      "after": "9db17cf443c51dbd9a5fe7cd75a2fd7e0b77ea5c2440fa4d3d9426adba7fa7ba"
+    },
+    "decisions.md": {
+      "before": "19232bf1fe72615630ad3e8dd1542e982924c405c95e294ac05c7721e5e67f08",
+      "after": "bdce583a48d6483fbacbee4a1d9e64cc5655183d9e350a9bedd482a9bc6416b8"
+    },
+    "evidence-index.json": {
+      "before": "5a2d88ddd11bbe6a69bb790f9c0925b8333cb67b9c9953670f72d58317b2128d",
+      "after": "2cd9de001f4965bbb190b167ad906f3224242242b9ac67dc1f92256b3a97ee61"
+    }
+  },
+  "active_revisions": [
+    [
+      "e148",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e172",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e243",
+      "adjudication-index.md"
+    ],
+    [
+      "e248",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e253",
+      "adjudication-index.md"
+    ],
+    [
+      "e258",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e264",
+      "adjudication-index.md"
+    ],
+    [
+      "e272",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e293",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e307",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e337",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e342",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e359",
+      "decisions.md"
+    ],
+    [
+      "e359",
+      "adjudication-index.md"
+    ],
+    [
+      "e360",
+      "decisions.md"
+    ],
+    [
+      "e360",
+      "adjudication-index.md"
+    ]
+  ],
+  "baseline_and_release_unchanged": true,
+  "final_acceptance": false
+}

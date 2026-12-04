@@ -1,0 +1,114 @@
+{
+  "date": "2026-10-28",
+  "index_sha256": "250c9f55e603c730536e9c75ad700e84058cfb6483f689b61cb2686ebe013f91",
+  "scope": "Explicit artifacts[] of e114-e117 only; byte identity, not test correctness or full index audit.",
+  "count": 15,
+  "matches": 15,
+  "checks": [
+    {
+      "id": "e114",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r71-phase8-candidate\\input_identity_supplement.json",
+      "expected": "b56900591b8ee78ae7095697a2b2c08ae7ea417753e2d12d44783917f5978f6b",
+      "actual": "b56900591b8ee78ae7095697a2b2c08ae7ea417753e2d12d44783917f5978f6b",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-budget-gate-r81-fixes.json",
+      "expected": "796c72dee88b4100528874bbdc4e493884371e382499a197b401d948b8a10fef",
+      "actual": "796c72dee88b4100528874bbdc4e493884371e382499a197b401d948b8a10fef",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "scripts\\p081_budget_gate.py",
+      "expected": "9c490b2387f6d9c3b4018f3277fb032e3a7f4397dcd586b9c37b05bc47f4b5f4",
+      "actual": "9c490b2387f6d9c3b4018f3277fb032e3a7f4397dcd586b9c37b05bc47f4b5f4",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "tests\\test_p081_budget_gate.py",
+      "expected": "500f1dd0e182c21fb41cba54a854c8a5bd193fa3140f16897492f0890e3cf4e8",
+      "actual": "500f1dd0e182c21fb41cba54a854c8a5bd193fa3140f16897492f0890e3cf4e8",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s1-timeout-p081-ledger.jsonl",
+      "expected": "f2efc5eb36725408310119e72a5c12fa1493b17ebbd9907f421b616e0fedf84d",
+      "actual": "f2efc5eb36725408310119e72a5c12fa1493b17ebbd9907f421b616e0fedf84d",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s2-cancel-after-send-p081-ledger.jsonl",
+      "expected": "5ab1599a37ca9feec491abee64f3c19841e1ad310fdceebeb7b17f01e5b3e6e1",
+      "actual": "5ab1599a37ca9feec491abee64f3c19841e1ad310fdceebeb7b17f01e5b3e6e1",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s3-missing-usage-p081-ledger.jsonl",
+      "expected": "fb2a5eba676b29c802049501341ad0b7bdad09d6d80698f6d07a2ab05949b501",
+      "actual": "fb2a5eba676b29c802049501341ad0b7bdad09d6d80698f6d07a2ab05949b501",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s4-serial-exclusive-p081-ledger.jsonl",
+      "expected": "2b00627faeadcb77d536675b82f2c9e3a7494b5ff470141ed1641c8312cf1177",
+      "actual": "2b00627faeadcb77d536675b82f2c9e3a7494b5ff470141ed1641c8312cf1177",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s5-pause-confirm-p081-ledger.jsonl",
+      "expected": "7748e5b205360a9701864db2d91b0b095d94b84061a2fa5588ea2c3e9a8bde41",
+      "actual": "7748e5b205360a9701864db2d91b0b095d94b84061a2fa5588ea2c3e9a8bde41",
+      "match": true
+    },
+    {
+      "id": "e115",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e115-raw\\s6-crash-recovery-p081-ledger.jsonl",
+      "expected": "eee3715d003f22eb86507eed40be6f7907481693d08adca073398248e346dea6",
+      "actual": "eee3715d003f22eb86507eed40be6f7907481693d08adca073398248e346dea6",
+      "match": true
+    },
+    {
+      "id": "e116",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e116-a-track-safety.log",
+      "expected": "2ea1b8eb7627fb66a5b0ab088452cd0813d432de1ad24d63d6d4617a680cc5b5",
+      "actual": "2ea1b8eb7627fb66a5b0ab088452cd0813d432de1ad24d63d6d4617a680cc5b5",
+      "match": true
+    },
+    {
+      "id": "e116",
+      "path": "installer\\a_track_verification.py",
+      "expected": "957956d1f55463c0ed4346c10fe28ae96a031071bb38d0bf0699efb08ef748df",
+      "actual": "957956d1f55463c0ed4346c10fe28ae96a031071bb38d0bf0699efb08ef748df",
+      "match": true
+    },
+    {
+      "id": "e116",
+      "path": "tests\\test_a_track_safety.py",
+      "expected": "6712af0a21f205d198365e03cc71e640169013b23897d27dfa8b074e9304fffd",
+      "actual": "6712af0a21f205d198365e03cc71e640169013b23897d27dfa8b074e9304fffd",
+      "match": true
+    },
+    {
+      "id": "e116",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r-p11-clean-windows-operation-pack-20261027.md",
+      "expected": "00c69026eae8a88e01596b71fe7d82522d284ba18875d8dba718818435a76348",
+      "actual": "00c69026eae8a88e01596b71fe7d82522d284ba18875d8dba718818435a76348",
+      "match": true
+    },
+    {
+      "id": "e117",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e117-closure-battery-r85.log",
+      "expected": "b1baded049ad25417df02c74a47c432462b0bf5d4ddc2e7b2f8ef4307a5eda6f",
+      "actual": "b1baded049ad25417df02c74a47c432462b0bf5d4ddc2e7b2f8ef4307a5eda6f",
+      "match": true
+    }
+  ]
+}

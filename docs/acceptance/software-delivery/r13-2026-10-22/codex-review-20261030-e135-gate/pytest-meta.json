@@ -1,0 +1,48 @@
+[
+  {
+    "tag": "configured",
+    "args": [
+      "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_refreeze_executor.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "--basetemp",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e135-gate\\pytest-configured"
+    ],
+    "exit": null,
+    "timed_out": true,
+    "timeout_seconds": 25,
+    "elapsed_seconds": 25.031851699983235
+  },
+  {
+    "tag": "system",
+    "args": [
+      "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_refreeze_executor.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "--basetemp",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e135-gate\\pytest-system"
+    ],
+    "exit": 1,
+    "timed_out": false,
+    "timeout_seconds": 50,
+    "elapsed_seconds": 3.4299850999959745
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "scope": "ATTACHMENT_IDENTITY_AND_RECORDED_FOCUSED_LOG_ONLY_NOT_FULL_E329_REVIEW",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e329-raw/ruff-tracked.log",
+      "matches": true,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e329-raw/ruff-working-tree.log",
+      "matches": true,
+      "sha256": "024743b220f4625e2dc56fbe430bc18f0457dc8db3170567deb9477c5fadd305"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e329-raw/mypy.log",
+      "matches": true,
+      "sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e329-raw/focused-tests.log",
+      "matches": true,
+      "sha256": "82fe4d1980fa8c53533ea7f9356fd657289514d8f58525624664ac7276cd7bc2"
+    }
+  ]
+}

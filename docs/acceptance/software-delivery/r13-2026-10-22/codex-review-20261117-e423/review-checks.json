@@ -1,0 +1,152 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "3297c9f88c9f261e4bfafa297697f753b18e08366a06113d066d4a25a7efa123",
+    "adjudication-index.md": "af98873bd536d377bbc0dd22c549a19057885c28370aa1582c41c5d9949a7dbf",
+    "decisions.md": "eb32c3ef0f03ad8e8f95d972d43cba1f9a68650f0254014248f280300fd87bc7",
+    "final-acceptance-readiness.md": "6a344e4a3a9d411da7ff4ea2b2849786c46d1425fc18988bf35eb1a659986e35",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "28b8054ed4414958477b8bf8b5c6b8bf9a3b8cf7f05c2051b1bae4940591efe6"
+  },
+  "source_snapshot": {
+    "scripts/check_round_ledger_coverage.py": "c50c38b41a5de0f67fb2a277acb6375f4279471118bad872bd7d34137242afda",
+    "tests/test_round_ledger_coverage.py": "cccd5240ff369fcc54c63a82e7ab23a6eb2b2da02e1178ca89c02e3ea35fd214",
+    "mcp_server.py": "bfc6403353c32b9e7c5a6538dfc0c2efda3bd3b98bf252fa32a2f5eeedea2769",
+    "config.py": "61e732ef21982949452337580256bbc40b0cecd14f4daf8a3917bcf7e32dd9bf",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538",
+    "scripts/check_rebuild_readiness.py": "b8e754dada7ca0e217383a4ffcad1fdd07ca2258c9d35dc1838ca63d7ba86c5e",
+    "scripts/check_doc_identity.py": "84bbb335b8e29dd89019a856e900a30e5c140fcbd9b618d8922ea78ef847cd85",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/status.md": "09f6ff90c82fb0a5a6aed7b45001e43ca5871982e9623b364e6192717804a4a2",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md": "513c9bf1a3a856498cc65544d776e8ec028d1b20c932b4ba9dd027e01e19dc4c"
+  },
+  "e423_identities": [
+    {
+      "path": "scripts/check_round_ledger_coverage.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_round_ledger_coverage.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/run_gate_battery.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_runbook_regression_list.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e423-raw/round-ledger-coverage.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e423-raw/gate-battery.txt",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "live_coverage": {
+    "entries": 418,
+    "in_ledger": 418,
+    "in_gap": 0,
+    "missing": [],
+    "stale_gap": [],
+    "in_range_only": 0
+  },
+  "overlaps": {
+    "exact_and_gap": [],
+    "range_and_gap": []
+  },
+  "synthetic_probes": {
+    "invalid_gap_line": {
+      "problems": [],
+      "facts": {
+        "entries": 1,
+        "in_ledger": 1,
+        "in_gap": 0,
+        "missing": [],
+        "stale_gap": [],
+        "in_range_only": 0
+      }
+    },
+    "malformed_ledger_row": {
+      "problems": [],
+      "facts": {
+        "entries": 1,
+        "in_ledger": 1,
+        "in_gap": 0,
+        "missing": [],
+        "stale_gap": [],
+        "in_range_only": 0
+      }
+    },
+    "duplicate_gap_sections": {
+      "problems": [],
+      "facts": {
+        "entries": 2,
+        "in_ledger": 2,
+        "in_gap": 1,
+        "missing": [],
+        "stale_gap": [
+          "e02"
+        ],
+        "in_range_only": 0
+      }
+    }
+  },
+  "checks": {
+    "coverage": {
+      "exit_code": 0,
+      "output": "entries=418 in_ledger=418 in_range_only=0 in_gap=0 missing=0 stale_gap=0\r\nRESULT: PASS (每个条目都已进台账或登记缺口)\r\n"
+    },
+    "focused": {
+      "exit_code": 0,
+      "output": "...........                                                              [100%]\r\n11 passed in 1.72s\r\n"
+    },
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e151: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e173: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e243: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e246: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e247: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e249: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e258: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e298: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e307: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e337: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e342: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e363: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e372: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] e389: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n[FAIL] 悬空证据引用：goal-11-deliverable-matrix.md: e424\r\nevidence_entries=418 residues=56 open=20 links_checked=272\r\nRESULT: FAIL (15 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e151: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e173: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e243: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e246: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e247: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e249: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e258: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e298: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e307: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e337: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e342: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e363: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e372: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md; e389: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "final_acceptance": "NOT_ACCEPTED"
+}

@@ -1,0 +1,196 @@
+{
+  "date": "2026-11-03",
+  "scope": "T12 and T11 only; no full e291-e295 audit or acceptance claim.",
+  "method": "AST-exact reuse branch with fake external dependencies; real extracted save_analysis SQL against in-memory SQLite only. Pure frozen-evidence helper replay. No API/config imports, credentials, .tmp/.cache, network, product changes, original ledger changes, Git or goal operations.",
+  "source_sha256": {
+    "api_server.py": "a7f1dacba3f9846892f526b87ee7b44aa90d8b7c794b336d5379e78bf55ebbc4",
+    "data_store.py": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+    "analysis_validator.py": "f4c89c3c3f9328f23fd4731c64e5fb960be59439cf40967ac12b402bc1005017",
+    "static/js/api.js": "eea914660935e1ff133bb8aa2b9b2bb87e8e6a05946d57bed802b183e777349a",
+    "static/js/stream.js": "5377296e2c29675f12ec7a9d1cfebe4f2e35dd62dd462706a840cb3be5a48de5",
+    "tests/test_p03_cross_surface_claims.py": "741de6b4a40bb4f21b824d6107b0bedeccb1a425f023d845b47b3dad860e513f",
+    "tests/test_q5_core_content_consistency.py": "40ba66d109f5e63d2467382e7406f0dc6df7bf7a98f80e9a4b726b60fc7d2fe6",
+    "tests/test_s9_claim_support.py": "7b0136f680008d5be896a768b6328fe0cfa3885cb9e11c421bd9062f6a5bddc0",
+    "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-03-codex-r193-adjudication.md": "92731bd8e5950bcc3197bc22b7ef92ccc237016e87a882b4d442ac4fcac5b66f",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e279-t1-t2-claim-support.json": "ab51175f5fbed4ebc4dc44fa1fe1d08ab262a61a2588e099bc81d840be112a54"
+  },
+  "reuse_branch_line": 2504,
+  "probes": [
+    {
+      "mode": "success",
+      "done": {
+        "corrections": 0,
+        "archive_id": "archive_frozen",
+        "condition_key": "frozen-key",
+        "reused": true,
+        "chart_version": 3,
+        "degraded": "知识检索失败",
+        "conflict_note": ""
+      },
+      "analysis_rows_in_real_in_memory_sqlite": [
+        {
+          "id": "analysis_committed",
+          "client_id": "client-1",
+          "chart_id": "chart-1",
+          "analysis_type": "chat",
+          "topic": "wealth",
+          "question": "same question",
+          "ai_text": "核心判断：冻结的身旺结论。依据：冻结证据，不重新生成。",
+          "structured_summary": {
+            "archive_reuse": true,
+            "archive_id": "archive_frozen",
+            "condition_key": "frozen-key"
+          },
+          "report_tab": "wealth"
+        }
+      ],
+      "model_output_payloads": [
+        {
+          "analysis_id": "analysis_committed",
+          "chart_id": "chart-1",
+          "client_id": "client-1",
+          "provider": "current-config",
+          "model": "current-config",
+          "method": "archive_reuse",
+          "prompt_version": "current-prompt",
+          "reasoning_protocol": "current-protocol",
+          "domain": "wealth",
+          "question": "same question",
+          "input_hash": "frozen-key",
+          "raw_prompt": null,
+          "raw_output": "核心判断：冻结的身旺结论。依据：冻结证据，不重新生成。",
+          "parsed_answer": null,
+          "structured_reasoning_json": {
+            "local_analysis": null,
+            "confidence": null,
+            "reused": true,
+            "archive_id": "archive_frozen",
+            "reasoning_mode": "normal",
+            "memory_mode": "none",
+            "conversation_summary_id": null
+          }
+        }
+      ],
+      "warnings": [],
+      "archive_unchanged": true
+    },
+    {
+      "mode": "analysis_write_fails",
+      "done": {
+        "corrections": 0,
+        "archive_id": "archive_frozen",
+        "condition_key": "frozen-key",
+        "reused": true,
+        "chart_version": 3,
+        "degraded": "知识检索失败",
+        "conflict_note": ""
+      },
+      "analysis_rows_in_real_in_memory_sqlite": [],
+      "model_output_payloads": [],
+      "warnings": [
+        "Failed to log archive reuse for chart %s: %s"
+      ],
+      "archive_unchanged": true
+    },
+    {
+      "mode": "model_output_write_fails",
+      "done": {
+        "corrections": 0,
+        "archive_id": "archive_frozen",
+        "condition_key": "frozen-key",
+        "reused": true,
+        "chart_version": 3,
+        "degraded": "知识检索失败",
+        "conflict_note": ""
+      },
+      "analysis_rows_in_real_in_memory_sqlite": [
+        {
+          "id": "analysis_committed",
+          "client_id": "client-1",
+          "chart_id": "chart-1",
+          "analysis_type": "chat",
+          "topic": "wealth",
+          "question": "same question",
+          "ai_text": "核心判断：冻结的身旺结论。依据：冻结证据，不重新生成。",
+          "structured_summary": {
+            "archive_reuse": true,
+            "archive_id": "archive_frozen",
+            "condition_key": "frozen-key"
+          },
+          "report_tab": "wealth"
+        }
+      ],
+      "model_output_payloads": [],
+      "warnings": [
+        "Failed to log archive reuse for chart %s: %s"
+      ],
+      "archive_unchanged": true
+    }
+  ],
+  "T12_choice": "A: inherited frozen structured projection plus actual committed analysis_id in reuse done; preserve original archive, condition/version and no extra generation/retrieval/recalculation.",
+  "T12_projection_contract": {
+    "authoritative_source": "reused_archive.structured_json.local_analysis + claims + validation, paired with archive id/condition key/chart version and frozen evidence refs; never current conclusions or a new validator pass.",
+    "consumers": "Same immutable projection in done, analyses.structured_summary and model_outputs.structured_reasoning_json. Existing archive_reuse/reused flags retained; current local_analysis=None in reuse output replaced with frozen values.",
+    "fields": [
+      "claim_id",
+      "subject",
+      "predicate",
+      "value",
+      "polarity",
+      "support_status",
+      "scope",
+      "chart_facts",
+      "rule_id",
+      "rule_version",
+      "evidence IDs/versions/spans",
+      "review_required"
+    ],
+    "audit_id": "data_store.save_analysis commits before returning a row. Include only that returned analysis id; no invented id, archive id substitution or older analysis id.",
+    "failure_semantics": "If analysis save raises, analysis_id=null and explicit audit persistence unconfirmed/error status; still serve independently valid archived content and its frozen claims, without provider fallback. If analysis committed but model-output save fails, retain the actual analysis_id and mark only model-output audit failure. A post-commit exception can leave a row, so do not assert rollback or absence without proof.",
+    "origin_metadata": "Archive provenance comes from frozen factors/validation/evidence; current runtime provider/prompt config must not be relabeled as original generation provenance.",
+    "invalid_frozen_payload": "Missing/corrupt/incompatible frozen structure is explicit unverified/error; never substitute current recomputation or fabricate supported claims."
+  },
+  "T12_tests_required": [
+    "Publish once then reuse: actual returned analysis_id resolves to this reuse row; new analysis id differs from original.",
+    "Reuse done projection == persisted reuse summary == archived local_analysis/claims/validation and exact evidence refs.",
+    "Change in-memory current conclusions after archive publication: reuse still returns archived values, polarities, uncertainty and evidence refs.",
+    "No additional provider/model_requests/archive publication/validator/retrieval/recalculation from the payload-copy change; original archive/evidence/narrative byte identity stays fixed.",
+    "Analysis save failure vs model-output save failure exercise distinct truthful ids/statuses; no hidden retries or generation fallback.",
+    "Current strategy guard and missing/corrupt frozen payload fail explicitly without rewriting old published data.",
+    "SSE client forwards additional fields; reused badge, archive binding, degradation and conflict semantics remain correct."
+  ],
+  "existing_lookup_boundary": "Current whole chat_stream already calls _auto_analyze and searches KB before archive lookup. T12 no-extra-work promise is scoped to the reuse payload projection; do not claim the existing entire reuse request does zero retrieval/recalculation.",
+  "client": "static/js/api.js forwards complete done object to callback; stream.js currently consumes archive/reused/version/degraded/conflict only. Additive payload compatible. Audit persistence warnings should not masquerade as a new-analysis success.",
+  "T11": {
+    "status": "CLOSED for original missing retrieval-snapshot defect; do not reopen.",
+    "source": "_revision_condition and _publish_revision_archive use _frozen_evidence_from_archive; _publish_archive persists evidence_snapshot/knowledge_retrieval/validation_strategy and validates same support contract.",
+    "pure_probe": {
+      "pairs": [
+        {
+          "id": "kb:original",
+          "text": "冻结证据",
+          "version": "v1"
+        }
+      ],
+      "retrieval": {
+        "state": "failed",
+        "query": "wealth",
+        "count": 0,
+        "evidence_hash": "hash-original",
+        "error": "original failure"
+      },
+      "base_unchanged": true,
+      "missing_snapshot": {
+        "pairs": [],
+        "retrieval": {
+          "state": "unknown"
+        }
+      }
+    },
+    "tests": [
+      "tests/test_s9_claim_support.py::test_revision_inherits_frozen_snapshot",
+      "tests/test_q5_core_content_consistency.py::test_revision_with_new_wording_keeps_core_bytes"
+    ],
+    "boundary": "Closure of inherited retrieval snapshot is not proof of all semantic claims, fresh retrieval, provider execution or final S9 acceptance. Historical request text still listing T11 pending is stale."
+  }
+}

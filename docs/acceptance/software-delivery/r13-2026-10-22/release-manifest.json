@@ -1,0 +1,557 @@
+{
+  "run_id": "r13-2026-10-22",
+  "generated_at": "2026-11-05T14:12:00+08:00",
+  "delivery_version": null,
+  "source_identity": {
+    "worktree": "G:/project/agent",
+    "head": "a1314d00aceade428326adce43e0d284bdeb34b3",
+    "branch": "main",
+    "dirty": true,
+    "modified_tracked": [
+      ".env.example",
+      "AGENTS.md",
+      "README.md",
+      "api_server.py",
+      "app.spec",
+      "auto_analyzer.py",
+      "bazi_calculator.py",
+      "benchmark/phase3.py",
+      "benchmark/reports/generate_report.py",
+      "benchmark/runners/per_option_scorer.py",
+      "benchmark/runners/run_benchmark.py",
+      "benchmark/runners/shuffle_options.py",
+      "benchmark/scorers/evidence_score.py",
+      "case_index.py",
+      "claude_api.py",
+      "config.py",
+      "data_store.py",
+      "desktop_app.py",
+      "docs/SYSTEM_ARCHITECTURE.md",
+      "hybrid_retrieval.py",
+      "knowledge-base/bazi_kb.py",
+      "knowledge-base/case_retrieval.py",
+      "knowledge-base/solar_terms.json",
+      "lunar_calendar.py",
+      "mcp_server.py",
+      "prompt_engine.py",
+      "rag_prompt_builder.py",
+      "report_to_pdf.py",
+      "requirements-dev.txt",
+      "requirements.txt",
+      "ruff.toml",
+      "scripts/affected_tests.py",
+      "scripts/evaluate_hybrid_offline.py",
+      "scripts/fetch_sanming_chapters.py",
+      "scripts/verify_runtime.py",
+      "scripts/verify_smoke.py",
+      "static/app.js",
+      "static/css/panels.css",
+      "static/js/api.js",
+      "static/js/state.js",
+      "static/js/stream.js",
+      "static/js/ui.js",
+      "templates/index.html",
+      "tests/bazi_snapshot_helper.py",
+      "tests/fixtures/bazi_calculator_snapshots/e2e_female_1988.json",
+      "tests/fixtures/bazi_calculator_snapshots/e2e_female_2000.json",
+      "tests/fixtures/bazi_calculator_snapshots/e2e_male_1993.json",
+      "tests/fixtures/bazi_calculator_snapshots/e2e_solar_my.json",
+      "tests/fixtures/bazi_calculator_snapshots/e2e_zi_hour.json",
+      "tests/fixtures/bazi_calculator_snapshots/regenerate.py",
+      "tests/fixtures/bazi_calculator_snapshots/shensha_female_1988.json",
+      "tests/fixtures/bazi_calculator_snapshots/shensha_male_1993.json",
+      "tests/fixtures/bazi_calculator_snapshots/shensha_solar_my.json",
+      "tests/fixtures/bazi_calculator_snapshots/ziwei_male_1993.json",
+      "tests/gejue_search_report.json",
+      "tests/test_api.py",
+      "tests/test_bazi_calculator_e2e.py",
+      "tests/test_bazi_calculator_location_matching.py",
+      "tests/test_bazi_calculator_pillars.py",
+      "tests/test_benchmark_evidence_score.py",
+      "tests/test_bingyao.py",
+      "tests/test_charts.json",
+      "tests/test_claude_api.py",
+      "tests/test_consistency.py",
+      "tests/test_data_store.py",
+      "tests/test_frontend_assets.py",
+      "tests/test_gejue_search.py",
+      "tests/test_phase8_marriage_capability.py",
+      "tests/test_rag_prompt_builder.py",
+      "tests/test_rate_limit.py",
+      "tests/test_tools.py"
+    ],
+    "untracked_count": 1576,
+    "note": "r134 构建时（2026-12-04 14:20-14:23）HEAD=a1314d00；71 个未提交改动已按 .tmp/f-tree-pin-20261204/manifest.json 钉住哈希，构建前后各校验一次均未变。"
+  },
+  "dependencies": {
+    "python": "3.14.6",
+    "fastapi": "0.136.3",
+    "pywebview": "6.2.1",
+    "iztro_py": "0.3.5",
+    "requirements": "requirements.txt（pywebview 6.2.1 已钉，iztro_py>=0.1.0 未钉死）"
+  },
+  "knowledge": {
+    "solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "bazi_kb.db": "release 期预建（D08）"
+  },
+  "installer": {
+    "kind": "Inno Setup 7.1 (per-user, no admin), lzma2",
+    "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261204r134.exe",
+    "sha256": "cf58d0e34adf05ac8d5f9aede1a05c26afa3a5b35fbff4af6d4cb55b4d5dc376",
+    "bytes": 45089259,
+    "version": "0.1.0",
+    "build_id": "20261204r134",
+    "script": "installer/xuanjizi.iss",
+    "builder": "installer/build_installer.py",
+    "iscc": "C:\\\\Users\\\\Administrator\\\\scoop\\\\shims\\\\iscc.EXE",
+    "uninstall_keeps_user_data": true,
+    "signed": false,
+    "verified_evidence": [
+      "e82",
+      "e83",
+      "e85",
+      "e94",
+      "e95",
+      "e152"
+    ],
+    "standard_install_blocked_here": "本机受管会话拒绝写 HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3D2A1B-...}_is1：RegCreateKeyEx 错误代码 5（拒绝访问）→ 安装回滚（exit 4，日志 evidence/e82-standard-install-regkey-denied.log）",
+    "test_variant": {
+      "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261204r134-noreg.exe",
+      "sha256": "ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137",
+      "bytes": 45089267,
+      "build_id": "20261204r134"
+    },
+    "test_variant_sha256": "ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137",
+    "test_variant_bytes": 45089267,
+    "test_variant_verified": true,
+    "payload_exe": "dist/XuanJiZi/XuanJiZi.exe",
+    "payload_exe_sha256": "32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c",
+    "payload_exe_bytes": 17155971,
+    "compression": "lzma2",
+    "build_note": "2026-12-04 r134 按用户明示授权（m07030「授权，用 20261204r134 重建并补齐 dist」）重建：r133 因 12:12:20-12:13:28 横跨另一会话 git stash 窗口而作废（字节已保全到 dist/preserved/r133-20261204/ 并注记 invalid_candidate）；本次以同一工作树钉住字节（.tmp/f-tree-pin-20261204，71 文件 1,503,638 B，构建前后各校验一次，均 71/71 未变）重跑 PyInstaller 6.22.3 onedir + iscc 双变体；构建时 HEAD=a1314d00（该提交只加了两份 docs/handoffs 文档，不改运行时源码）。",
+    "known_invalid": "",
+    "note": "2026-12-04 r134：绑定工作树运行时源码（HEAD a1314d00 + 71 个未提交工作树改动，含节气/命宫等修复）。本机标准变体仍受 HKCU 卸载键受限（R-P11-4）；noreg 变体用于避免写注册表。未签名。",
+    "retired_variants": [
+      {
+        "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261031r92-noreg.exe",
+        "sha256": "6782a3dd3dfa85c6c444b68e90665b1bd147b6691e54eb73e27d12bfae74ed87",
+        "bytes": 89626108,
+        "_note": "当前 noreg 测试变体见 test_variant（20261103r125）；本字段仅为历史 r92 变体留档",
+        "retired_at": "2026-12-03T20:54:51+08:00",
+        "retired_reason": "文件自 2026-12-02 起不在盘上（R-86 全盘检索未找到；不在 dist/preserved/ 保全集内），无法再作为可分发产物核对；值原样保留备查，不再计入已发布集。"
+      }
+    ]
+  },
+  "migration": null,
+  "evidence_binding": [
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence-index.json"
+  ],
+  "bundle": {
+    "kind": "pyinstaller-onedir（portable，非安装器）",
+    "path": "dist/XuanJiZi",
+    "exe": "dist/XuanJiZi/XuanJiZi.exe",
+    "exe_sha256": "32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c",
+    "exe_bytes": 17155971,
+    "build_tool": "pyinstaller 6.22.3",
+    "built_at": "2026-12-04T14:21:08+08:00",
+    "verified_evidence": [
+      "e152",
+      "e26",
+      "e27",
+      "e279",
+      "e27b",
+      "e28",
+      "e280",
+      "e29",
+      "e291",
+      "e296",
+      "e30",
+      "e300",
+      "e301",
+      "e302",
+      "e303",
+      "e31",
+      "e32",
+      "e33",
+      "e34",
+      "e35",
+      "e36",
+      "e37",
+      "e38",
+      "e38b",
+      "e39",
+      "e40",
+      "e44",
+      "e45",
+      "e47",
+      "e48",
+      "e69",
+      "e82",
+      "e87",
+      "e93",
+      "e94",
+      "e95"
+    ],
+    "signed": false,
+    "user_data_layout": {
+      "db": "%LOCALAPPDATA%/XuanJiZi/bazi_data.db（BAZI_DB_PATH 优先）",
+      "resources": "%LOCALAPPDATA%/XuanJiZi/resources/<exe-size-mtime>/",
+      "tmp": "%LOCALAPPDATA%/XuanJiZi/tmp（frozen TEMP/TMPDIR/TMP）",
+      "mpl_cache": "%LOCALAPPDATA%/XuanJiZi/mpl-cache（MPLCONFIGDIR）",
+      "legacy_migration": "exe 同目录/仓库目录旧库 → 用户库（sqlite backup，源库保留、不覆盖目标）"
+    },
+    "schema": {
+      "chart_versions": true,
+      "archive_chart_version": true,
+      "revision_publish": true,
+      "feedback_archive_id": true,
+      "pdf_archive_meta": true,
+      "calc_identity_fields": true,
+      "uncertainty_propagation": true
+    },
+    "built_for": "2026-12-04 工作树源码（HEAD a1314d00 + 71 个未提交修复；含节气公式修复，HEAD 节气平均偏差 22.1 h；字节以 .tmp/f-tree-pin-20261204 钉住并在构建前后校验）",
+    "inventory": {
+      "path": "dist/payload-inventory.json",
+      "files": 733,
+      "files_sha256": "4910ae97722f5dfe33998ed2d286bfa248a2ecfdfbbcb96b4bb311ea9e07cce3",
+      "note": "逐文件清单：文件数 + 规范化摘要（relpath\\tbytes\\tsha256 排序后取 sha256）。r134 捕获于 2026-12-04，733 个文件。"
+    }
+  },
+  "installer_note": "2026-10-31：载荷与安装器按 r120 §6 运行时修正有界重建为 r124（含 R-14 检索修复、校验器 §4 修复、flash-max 配置）；干净 Windows 安装形态与 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-11-02（Round 193）：修正 installer 区块四个重复字段与磁盘实测不一致（e250）；载荷新鲜度仍 FAIL（e246）。2026-11-03：按 T8 条件授权完成一次有界候选重建 r125；R-16 新鲜度已满足。2026-11-05：按 T8 既有具名范围统一更新候选为 r126（完整导出不继承 UI 分页上限、状态来源缺 SHA 拒绝等修复入载荷），旧 r125 载荷/清单保全在 dist/preserved/；干净 Windows 安装形态、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-12-03：按用户 F 批授权（m06371）把交付候选从 r126 迁移为 20261203r132——载荷按工作树源码（含节气修复）重建、双变体重打、载荷清单重录；r131 单件载荷与 r126 载荷均保全在 dist/preserved/；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证。",
+  "revision_history": [
+    {
+      "at": "2026-10-27T12:03:12+08:00",
+      "round": "Round 56",
+      "summary": "按 e82 重建结果刷新 installer/bundle 区块：标准安装器 20261027c、测试变体 20261027d-noreg、载荷 exe 2a101840…；installer_note 与证据绑定同步",
+      "installer_sha256_before": "5cc19d57c4a9df9d855279edc92e9962d6886d938796d67d5e58c1dd63b3639c",
+      "installer_sha256_after": "c8b4bc9d9285eb4cc9ab00eac07c9ca9497195b4689bd713711148d1fce0e18e",
+      "bundle_exe_sha256_before": "255087d3e978d40ec09e1f0d764d5552b438bce1d626de4d5b4d3c68f6fc501d",
+      "bundle_exe_sha256_after": "2a101840ed843d50cf3b5715857cec22226e34916a65ed4d6f636938e99e9c91"
+    },
+    {
+      "at": "2026-10-27T13:55:00+08:00",
+      "round": "Round 60",
+      "summary": "按 e87 重建结果刷新 installer/bundle 区块：标准安装器 20261027r60、测试变体 r60-noreg、载荷 exe 1e6faffe…（纳入 Round 59 备份/恢复 UI 接线）；installer_note 同步",
+      "installer_sha256_before": "c8b4bc9d9285eb4cc9ab00eac07c9ca9497195b4689bd713711148d1fce0e18e",
+      "installer_sha256_after": "ac918e9a5847e02fe9e69f2fbe32ea65ebf30bbc88575aa64aa5789417ec2a85",
+      "bundle_exe_sha256_before": "2a101840ed843d50cf3b5715857cec22226e34916a65ed4d6f636938e99e9c91",
+      "bundle_exe_sha256_after": "1e6faffe3d0a49ad5889761351c5c7861b143d52397fa2d673cf0826c9980629",
+      "test_variant_sha256_before": "a6279b7b3b7d46c32f1253d1b071d5bab56e6fdd98da1d57c9c63cc34801253e",
+      "test_variant_sha256_after": "3b1aef1d1603283c749fff10a3bfa13be2618807761424534220589590004121"
+    },
+    {
+      "at": "2026-10-27T15:20:00+08:00",
+      "round": "Round 66",
+      "summary": "按 e94/e95 刷新 installer/bundle 区块：安装器 20261027r66、测试变体 r66-noreg、载荷 exe 20296b29…（纳入 R-13 修复 data_store._ensure_columns 跨进程竞态容忍）；installer_note 同步",
+      "installer_sha256_before": "ac918e9a5847e02fe9e69f2fbe32ea65ebf30bbc88575aa64aa5789417ec2a85",
+      "installer_sha256_after": "d79ff9ad729c417b1908db21b1381ca6bdb1a2aee8f2f3bb68238e1fee79b6d0",
+      "bundle_exe_sha256_before": "1e6faffe3d0a49ad5889761351c5c7861b143d52397fa2d673cf0826c9980629",
+      "bundle_exe_sha256_after": "20296b297db45513d31958e80fa940fd82c2dd2e659cddc3b4d7b01ceb184f17",
+      "trigger": "R-13 产品代码变更（载荷重建强制，Round 60 口径）"
+    },
+    {
+      "at": "2026-10-31T11:10:02+08:00",
+      "round": "Round 92",
+      "summary": "按 e152 重建：载荷纳入 2026-10-31 flash-max 运行时改动（config/claude_api/deepseek_profile）；载荷 61,993,919 B b67d0337…；标准安装器 20261031r92 89,626,113 B e78eeac6…；-noreg 89,626,108 B 6782a3dd…；冻结电池 11/11、安装循环 4/4；RELEASE_MANIFEST 补 deepseek_profile.py（41 文件 ALL PASS）",
+      "before": {
+        "bundle_exe_sha256": "20296b297db45513d31958e80fa940fd82c2dd2e659cddc3b4d7b01ceb184f17",
+        "installer": "20261027r66",
+        "installer_count": 40
+      },
+      "after": {
+        "bundle_exe_sha256": "b67d0337930c098a552272c1cdf474fd0fd57fa93a2f6e76e559585926b9ae3e",
+        "installer": "20261031r92",
+        "installer_count": 41
+      }
+    },
+    {
+      "round": "124",
+      "at": "2026-10-31T16:56:32+08:00",
+      "reason": "r120 §6：运行时代码已改（R-14/校验器/Flash 配置），r92 载荷不再代表当前代码；有界重建并绑定实际版本",
+      "payload_exe_sha256_before": "b67d0337930c098a552272c1cdf474fd0fd57fa93a2f6e76e559585926b9ae3e",
+      "payload_exe_sha256_after": "6f893bbadafa5f1aa82faec403d926caf228859ca9dfedc2f01a24a189de61d8",
+      "installer_sha256_before": "e78eeac6492f7958ca1088845404520eb73307d96ce03c09716fcaaf8e1b1043",
+      "installer_sha256_after": "274640368db1bb45bb6d3e2c559458168dd9efc045588beaab360453327661e7",
+      "build_id": "20261031r124",
+      "signed": false,
+      "not_proved": [
+        "干净 Windows 安装形态（R-P11-1）",
+        "代码签名",
+        "标准变体 HKCU 写入（R-P11-4）"
+      ]
+    },
+    {
+      "round": "193",
+      "at": "2026-11-02T16:40:00+08:00",
+      "reason": "Round 124 更新遗漏 installer 区块的四个重复载荷/变体字段：与 bundle.exe_sha256、installer.test_variant 及磁盘实际文件不一致；本轮按磁盘实测与嵌套权威字段改正（不改安装器/载荷文件本身）",
+      "fields_before": {
+        "installer.payload_exe_sha256": "1e6faffe3d0a49ad5889761351c5c7861b143d52397fa2d673cf0826c9980629",
+        "installer.payload_exe_bytes": 61992756,
+        "installer.test_variant_sha256": "3b1aef1d1603283c749fff10a3bfa13be2618807761424534220589590004121",
+        "installer.test_variant_bytes": 89626589
+      },
+      "fields_after": {
+        "installer.payload_exe_sha256": "6f893bbadafa5f1aa82faec403d926caf228859ca9dfedc2f01a24a189de61d8",
+        "installer.payload_exe_bytes": 61998573,
+        "installer.test_variant_sha256": "546b42ea11ec5d67338d7d5db86312208f8dd892ba9aa91662dddde28ecda416",
+        "installer.test_variant_bytes": 89636720
+      },
+      "measured": "sha256(dist/XuanJiZi/XuanJiZi.exe) 实测 = bundle.exe_sha256 = 61,998,573 B",
+      "not_proved": [
+        "安装器内部载荷哈希（未解包实测；以 e167 构建绑定为准）",
+        "新鲜度门禁仍 FAIL（e246，T8）"
+      ],
+      "installer_note_before": "2026-10-31：载荷与安装器按 flash-max 运行时改动重建（r92）；干净 Windows 安装形态与 HKCU 写入仍未验证（R-P11-1/R-P11-4）。",
+      "installer_note_after": "2026-10-31：载荷与安装器按 r120 §6 运行时修正有界重建为 r124（含 R-14 检索修复、校验器 §4 修复、flash-max 配置）；干净 Windows 安装形态与 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-11-02（Round 193）：修正 installer 区块四个重复字段与磁盘实测不一致（e250）；载荷新鲜度仍 FAIL（analysis_validator.py 2026-11-02 11:51:22 晚于载荷 2026-10-31 16:51:08，e246），重建待 T8。"
+    },
+    {
+      "round": "193",
+      "at": "2026-11-03T18:05:00+08:00",
+      "reason": "T8 条件授权下有界候选重建 r125：载荷与双变体均按磁盘实测重绑；含 T1/T2、T5、T9、T12、R-19 运行时改动；不改历史记录、不改安装器脚本",
+      "fields_before": {
+        "bundle.exe_sha256": "6f893bbadafa5f1aa82faec403d926caf228859ca9dfedc2f01a24a189de61d8",
+        "bundle.exe_bytes": 61998573,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261031r124.exe",
+        "installer.sha256": "274640368db1bb45bb6d3e2c559458168dd9efc045588beaab360453327661e7",
+        "installer.bytes": 89636714,
+        "installer.build_id": "20261031r124"
+      },
+      "fields_after": {
+        "bundle.exe_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+        "bundle.exe_bytes": 62013149,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125.exe",
+        "installer.sha256": "686577c9f295fc8d23db646dfcd646fcf2652118009f0693e19594e29aa5d818",
+        "installer.bytes": 89652374,
+        "installer.build_id": "20261103r125"
+      },
+      "measured": {
+        "payload": {
+          "sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+          "bytes": 62013149,
+          "mtime": "2026-11-03T17:55:33+08:00"
+        },
+        "default": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125.exe",
+          "sha256": "686577c9f295fc8d23db646dfcd646fcf2652118009f0693e19594e29aa5d818",
+          "bytes": 89652374
+        },
+        "noreg": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125-noreg.exe",
+          "sha256": "0bfede46b756c833fb4c6fa8d6c0bc65448e9e8d79e0f52bf021085a99083cc7",
+          "bytes": 89652376
+        },
+        "iscc": "C:\\Users\\Administrator\\scoop\\shims\\iscc.EXE",
+        "freshness_ok": true
+      },
+      "not_proved": [
+        "未在干净 Windows 上安装验证（R-P11-1）",
+        "未验证标准变体 HKCU 卸载键写入（本机受管会话历史拒绝，R-P11-4）",
+        "未签名（signed=false）"
+      ]
+    },
+    {
+      "round": "42",
+      "at": "2026-11-05T14:12:00+08:00",
+      "reason": "e328 定向复核 §4：T8 按 e320 §3 已具名范围统一更新候选（不重复申请同范围时点、不复用旧身份）。r125 载荷早于 data_store.py 修改导致发布门 FAIL；本轮重建载荷并按磁盘实测重绑双变体与重复字段。",
+      "fields_before": {
+        "bundle.exe_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+        "bundle.exe_bytes": 62013149,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125.exe",
+        "installer.sha256": "686577c9f295fc8d23db646dfcd646fcf2652118009f0693e19594e29aa5d818",
+        "installer.bytes": 89652374,
+        "installer.build_id": "20261103r125",
+        "installer.payload_exe_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+        "installer.test_variant_sha256": "0bfede46b756c833fb4c6fa8d6c0bc65448e9e8d79e0f52bf021085a99083cc7"
+      },
+      "fields_after": {
+        "bundle.exe_sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+        "bundle.exe_bytes": 62011457,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe",
+        "installer.sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+        "installer.bytes": 89642996,
+        "installer.build_id": "20261105r126",
+        "installer.payload_exe_sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+        "installer.test_variant_sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30"
+      },
+      "measured": {
+        "payload": {
+          "path": "dist/XuanJiZi/XuanJiZi.exe",
+          "sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+          "bytes": 62011457,
+          "mtime": "2026-11-05T14:05:07+08:00"
+        },
+        "default": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe",
+          "sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+          "bytes": 89642996,
+          "mtime": "2026-11-05T14:06:32+08:00"
+        },
+        "noreg": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+          "sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30",
+          "bytes": 89642987,
+          "mtime": "2026-11-05T14:06:58+08:00"
+        },
+        "freshness_ok": true,
+        "preserved_old": {
+          "payload": "dist/preserved/XuanJiZi-r125.exe",
+          "manifest": "dist/preserved/manifest-r125.json",
+          "manifest_noreg": "dist/preserved/manifest-noreg-r125.json"
+        }
+      },
+      "not_proved": [
+        "未在干净 Windows 上安装验证（R-P11-1）",
+        "未验证标准变体 HKCU 卸载键写入（R-P11-4）",
+        "未签名（signed=false）"
+      ],
+      "evidence": "e330"
+    },
+    {
+      "round": "F-batch",
+      "at": "2026-12-03T20:36:54+08:00",
+      "reason": "用户 F 批（m06371）：交付按工作树引擎，授权重建并补齐 dist。r126 载荷早于 2026-11-18 以来的工作树修复（含节气修复），且 dist/ 缺两安装器；本轮重建载荷与双安装器并按磁盘实测重绑身份。",
+      "fields_before": {
+        "bundle.exe_sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+        "bundle.exe_bytes": 62011457,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe",
+        "installer.sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+        "installer.bytes": 89642996,
+        "installer.build_id": "20261105r126",
+        "installer.payload_exe_sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+        "installer.payload_exe_bytes": 62011457,
+        "installer.test_variant_sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30",
+        "installer.test_variant_bytes": 89642987,
+        "bundle.inventory.files": 658,
+        "bundle.inventory.files_sha256": "597e30704c097be02c86f9996c0283bd8c3758859d581e95e3fa5fe1c3f7fae2"
+      },
+      "fields_after": {
+        "bundle.exe_sha256": "6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137",
+        "bundle.exe_bytes": 17155970,
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261203r132.exe",
+        "installer.sha256": "d5beae7f643831a2bc37ce13207265a24af1bdc08c2dc631397af2cd0140cd5d",
+        "installer.bytes": 45088494,
+        "installer.build_id": "20261203r132",
+        "installer.payload_exe_sha256": "6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137",
+        "installer.payload_exe_bytes": 17155970,
+        "installer.test_variant_sha256": "c76895049cc625e3247fc996ccfc36e6f7b99dfcecf49b26dbb178020c444b47",
+        "installer.test_variant_bytes": 45088494,
+        "bundle.inventory.files": 733,
+        "bundle.inventory.files_sha256": "9e6144a2d9bd72076972687fc7147bf3ab843fb103a79d9643ddc8fd6b2ba293"
+      },
+      "measured": {
+        "payload": {
+          "path": "dist/XuanJiZi/XuanJiZi.exe",
+          "sha256": "6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137",
+          "bytes": 17155970,
+          "mtime": "2026-12-03T20:24:25+08:00"
+        },
+        "default": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261203r132.exe",
+          "sha256": "d5beae7f643831a2bc37ce13207265a24af1bdc08c2dc631397af2cd0140cd5d",
+          "bytes": 45088494,
+          "mtime": "2026-12-03T20:26:39+08:00"
+        },
+        "noreg": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261203r132-noreg.exe",
+          "sha256": "c76895049cc625e3247fc996ccfc36e6f7b99dfcecf49b26dbb178020c444b47",
+          "bytes": 45088494,
+          "mtime": "2026-12-03T20:28:18+08:00"
+        },
+        "freshness_ok": true
+      },
+      "not_proved": [
+        "未在干净 Windows 上安装验证（R-P11-1）",
+        "未验证标准变体 HKCU 卸载键写入（R-P11-4）",
+        "未签名（signed=false）",
+        "未做安装→启动→卸载循环（本轮仅构建，未动 %LOCALAPPDATA%）"
+      ],
+      "evidence": "e690"
+    },
+    {
+      "round": "F-batch",
+      "at": "2026-12-03T20:54:51+08:00",
+      "reason": "声明修正（不改任何产物文件）：`installer.noreg_variant` 指向 r92 测试变体，该文件已丢失，check_installer_identity 因此恒报 1 项不可满足的身份。把该记录原样移入 `retired_variants`，已发布集只保留盘上可核对的 default + 当前 test_variant。",
+      "fields_before": {
+        "installer.noreg_variant": {
+          "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261031r92-noreg.exe",
+          "sha256": "6782a3dd3dfa85c6c444b68e90665b1bd147b6691e54eb73e27d12bfae74ed87",
+          "bytes": 89626108,
+          "_note": "当前 noreg 测试变体见 test_variant（20261103r125）；本字段仅为历史 r92 变体留档"
+        }
+      },
+      "fields_after": {
+        "installer.retired_variants": [
+          {
+            "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261031r92-noreg.exe",
+            "sha256": "6782a3dd3dfa85c6c444b68e90665b1bd147b6691e54eb73e27d12bfae74ed87",
+            "bytes": 89626108
+          }
+        ]
+      },
+      "measured": "dist/installer 下无 20261031r92-noreg.exe；dist/preserved/ 内亦无同名副本",
+      "evidence": "e690"
+    },
+    {
+      "round": "e691-r134",
+      "at": "2026-12-04T14:24:00+08:00",
+      "reason": "用户 m07030 明示授权以 20261204r134 重建并补齐 dist：r132 载荷之后工作树又积累 71 个未提交改动且 r133 构建横跨 git stash 窗口作废；本轮按同字节钉住重建载荷 + 双安装器并按磁盘实测重绑身份。",
+      "fields_before": {
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261203r132.exe",
+        "installer.sha256": "d5beae7f643831a2bc37ce13207265a24af1bdc08c2dc631397af2cd0140cd5d",
+        "installer.bytes": 45088494,
+        "installer.build_id": "20261203r132",
+        "installer.test_variant.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261203r132-noreg.exe",
+        "installer.test_variant.sha256": "c76895049cc625e3247fc996ccfc36e6f7b99dfcecf49b26dbb178020c444b47",
+        "installer.test_variant.bytes": 45088494,
+        "installer.payload_exe_sha256": "6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137",
+        "installer.payload_exe_bytes": 17155970,
+        "bundle.exe_sha256": "6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137",
+        "bundle.exe_bytes": 17155970,
+        "bundle.built_at": "2026-12-03T20:24:25+08:00",
+        "source_identity.head": "3226bc8bc41c0f0becff8595eb2982eccbd17c3d"
+      },
+      "fields_after": {
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261204r134.exe",
+        "installer.sha256": "cf58d0e34adf05ac8d5f9aede1a05c26afa3a5b35fbff4af6d4cb55b4d5dc376",
+        "installer.bytes": 45089259,
+        "installer.build_id": "20261204r134",
+        "installer.test_variant.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261204r134-noreg.exe",
+        "installer.test_variant.sha256": "ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137",
+        "installer.test_variant.bytes": 45089267,
+        "installer.payload_exe_sha256": "32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c",
+        "installer.payload_exe_bytes": 17155971,
+        "bundle.exe_sha256": "32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c",
+        "bundle.exe_bytes": 17155971,
+        "bundle.built_at": "2026-12-04T14:21:08+08:00",
+        "source_identity.head": "a1314d00aceade428326adce43e0d284bdeb34b3"
+      },
+      "measured": {
+        "payload_exe_sha256": "32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c",
+        "payload_exe_bytes": 17155971,
+        "payload_files": 733,
+        "payload_digest": "4910ae97722f5dfe33998ed2d286bfa248a2ecfdfbbcb96b4bb311ea9e07cce3",
+        "setup_default_sha256": "cf58d0e34adf05ac8d5f9aede1a05c26afa3a5b35fbff4af6d4cb55b4d5dc376",
+        "setup_default_bytes": 45089259,
+        "setup_noreg_sha256": "ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137",
+        "setup_noreg_bytes": 45089267,
+        "pyinstaller_exit": 0,
+        "iscc_exit": 0,
+        "head": "a1314d00aceade428326adce43e0d284bdeb34b3",
+        "pinned_files": 71,
+        "pinned_bytes": 1503638,
+        "pin_bad_before": 0,
+        "pin_bad_after": 0
+      },
+      "not_proved": [
+        "安装器在干净 Windows 上的实际安装/卸载行为（本机 HKCU 受限）",
+        "载荷运行时行为回归（本轮未重跑全量）",
+        "签名与最终验收"
+      ],
+      "evidence": [
+        "evidence/e691-raw/pyinstaller-r134.log",
+        "evidence/e691-raw/installer-r134.log",
+        "evidence/e691-raw/build-authorization-20261204r134.md"
+      ]
+    }
+  ]
+}

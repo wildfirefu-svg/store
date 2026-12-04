@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-03",
+  "ruling": "2026-11-03-codex-r193-t12-lock-adjudication.md",
+  "ruling_sha256": "28f95ae6c414e6824a32b2e5cf40cae5f01894a8bad6a8d7271a51f53012b155",
+  "source_sha256_verified_unchanged": {
+    "api_server.py": "a7f1dacba3f9846892f526b87ee7b44aa90d8b7c794b336d5379e78bf55ebbc4",
+    "data_store.py": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+    "analysis_validator.py": "f4c89c3c3f9328f23fd4731c64e5fb960be59439cf40967ac12b402bc1005017",
+    "static/js/api.js": "eea914660935e1ff133bb8aa2b9b2bb87e8e6a05946d57bed802b183e777349a",
+    "static/js/stream.js": "5377296e2c29675f12ec7a9d1cfebe4f2e35dd62dd462706a840cb3be5a48de5",
+    "tests/test_p03_cross_surface_claims.py": "741de6b4a40bb4f21b824d6107b0bedeccb1a425f023d845b47b3dad860e513f",
+    "tests/test_q5_core_content_consistency.py": "40ba66d109f5e63d2467382e7406f0dc6df7bf7a98f80e9a4b726b60fc7d2fe6",
+    "tests/test_s9_claim_support.py": "7b0136f680008d5be896a768b6328fe0cfa3885cb9e11c421bd9062f6a5bddc0",
+    "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-03-codex-r193-adjudication.md": "92731bd8e5950bcc3197bc22b7ef92ccc237016e87a882b4d442ac4fcac5b66f",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e279-t1-t2-claim-support.json": "ab51175f5fbed4ebc4dc44fa1fe1d08ab262a61a2588e099bc81d840be112a54"
+  },
+  "git_files_verified_unchanged": {
+    ".git/index": {
+      "sha256": "b19db48f5839dabc8261f2183f2703f3480e89e83574290640ed0e8b58dd77fd",
+      "size": 882508,
+      "mtime_ns": 1792641081990787500
+    },
+    ".git/HEAD": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "size": 21,
+      "mtime_ns": 1786177061887360600
+    },
+    ".git/index.lock": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "mtime_ns": 1792641647913486800
+    }
+  },
+  "replay_exact_match": true,
+  "index_reference_revisions": [
+    "e243",
+    "e253",
+    "e264"
+  ],
+  "evidence_entries": 294,
+  "no_new_evidence_id": true,
+  "decisions_historical_prefix_unchanged": true,
+  "scope": "Narrow review only; no product fixes, Git writes, paid calls, production replacement, goal operations or final acceptance."
+}

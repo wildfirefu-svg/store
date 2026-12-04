@@ -1,0 +1,153 @@
+{
+  "index_identity": {
+    "sha256": "d2b1c12868ebf67532f2afde555486f43f1e5fcfc325a0c2973e968a8c29c92c",
+    "bytes": 273094
+  },
+  "entries": 130,
+  "e134_checks": [
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-refreeze-precheck-e133s4-full.json",
+        "sha256": "f926eed496c9e4ea281d0eeee8b516149c261921affc9f82aef5645c1ada10bb",
+        "bytes": 5092
+      },
+      "actual": {
+        "sha256": "f926eed496c9e4ea281d0eeee8b516149c261921affc9f82aef5645c1ada10bb",
+        "bytes": 5092
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-refreeze-dry-run-e133s4-full.json",
+        "sha256": "6b1b573c3b5fd5e92ef0081ac90c759c6033594db1f1b151d9d76bb445420eeb",
+        "bytes": 8251
+      },
+      "actual": {
+        "sha256": "6b1b573c3b5fd5e92ef0081ac90c759c6033594db1f1b151d9d76bb445420eeb",
+        "bytes": 8251
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-r133s4-obligation-and-binding-battery.json",
+        "sha256": "da51db48a76d8daffc75ee104219f6811ad177066f39dc1427834f5f70eebab9",
+        "bytes": 1276
+      },
+      "actual": {
+        "sha256": "da51db48a76d8daffc75ee104219f6811ad177066f39dc1427834f5f70eebab9",
+        "bytes": 1276
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-raw/refreeze_v2_executor.py",
+        "sha256": "0b421bfec49a445cbcebc432393b5248f01d55ba3257268e6e5742f468204e94",
+        "bytes": 50336
+      },
+      "actual": {
+        "sha256": "0b421bfec49a445cbcebc432393b5248f01d55ba3257268e6e5742f468204e94",
+        "bytes": 50336
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-raw/test_refreeze_executor.py",
+        "sha256": "ab1f6f5dc0a081a65535254f2caf9239fd2b94ea1ba7a517d912432619466244",
+        "bytes": 23273
+      },
+      "actual": {
+        "sha256": "ab1f6f5dc0a081a65535254f2caf9239fd2b94ea1ba7a517d912432619466244",
+        "bytes": 23273
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e134-raw/e134_battery_e133s4.py",
+        "sha256": "aa4f2dab707863151b761210137241f5937b65c6bbe81c4f3b739e72e788ac27",
+        "bytes": 5780
+      },
+      "actual": {
+        "sha256": "aa4f2dab707863151b761210137241f5937b65c6bbe81c4f3b739e72e788ac27",
+        "bytes": 5780
+      },
+      "match": true
+    }
+  ],
+  "budget_revision_check": {
+    "expected": {
+      "file": "r-p08-1-budget-proposal-20261027.md",
+      "sha256": "9744072a5891913020e3fed04b4acc6690c9e58260b1d05849629200c92d9628",
+      "bytes": 9037,
+      "version": "v4",
+      "reason": "e133 §3 完整窗口预留口径勘误入口",
+      "registered_at": "2026-10-29T09:59:41Z",
+      "registered_by": "e133/round66"
+    },
+    "actual": {
+      "sha256": "9744072a5891913020e3fed04b4acc6690c9e58260b1d05849629200c92d9628",
+      "bytes": 9037
+    },
+    "match": true
+  },
+  "source_bindings": [
+    {
+      "source": "scripts/refreeze_v2_executor.py",
+      "archive": "evidence/e134-raw/refreeze_v2_executor.py",
+      "current": {
+        "sha256": "0b421bfec49a445cbcebc432393b5248f01d55ba3257268e6e5742f468204e94",
+        "bytes": 50336
+      },
+      "archived": {
+        "sha256": "0b421bfec49a445cbcebc432393b5248f01d55ba3257268e6e5742f468204e94",
+        "bytes": 50336
+      },
+      "match": true
+    },
+    {
+      "source": "tests/test_refreeze_executor.py",
+      "archive": "evidence/e134-raw/test_refreeze_executor.py",
+      "current": {
+        "sha256": "ab1f6f5dc0a081a65535254f2caf9239fd2b94ea1ba7a517d912432619466244",
+        "bytes": 23273
+      },
+      "archived": {
+        "sha256": "ab1f6f5dc0a081a65535254f2caf9239fd2b94ea1ba7a517d912432619466244",
+        "bytes": 23273
+      },
+      "match": true
+    },
+    {
+      "source": "scripts/p081_budget_gate.py",
+      "archive": "evidence/e133-raw/p081_budget_gate.py",
+      "current": {
+        "sha256": "51b6106cc09fe1b8cff13ba607c778071546ea4000f86d7d62fb793eeda7a453",
+        "bytes": 54993
+      },
+      "archived": {
+        "sha256": "51b6106cc09fe1b8cff13ba607c778071546ea4000f86d7d62fb793eeda7a453",
+        "bytes": 54993
+      },
+      "match": true
+    },
+    {
+      "source": "tests/test_p081_budget_gate.py",
+      "archive": "evidence/e133-raw/test_p081_budget_gate.py",
+      "current": {
+        "sha256": "7376b7a84d69f73b247236b51b4431d29fded0ceab39c70747b410acdbbf7f9c",
+        "bytes": 45985
+      },
+      "archived": {
+        "sha256": "7376b7a84d69f73b247236b51b4431d29fded0ceab39c70747b410acdbbf7f9c",
+        "bytes": 45985
+      },
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "scope": "Six e134 references plus one v4 budget reference; not a full 252-reference audit."
+}

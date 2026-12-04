@@ -1,0 +1,47 @@
+{
+  "scope": "source-extracted functions with fake data_store, no production import, no HTTP, no ACL mutation",
+  "checks": {
+    "chart_id_required": true,
+    "charts_returns_rows_with_chart_id": true,
+    "url_encoded_roundtrip": true,
+    "archives_default_published_response_id": true,
+    "manual_encodes_chart_id": true,
+    "manual_preserves_optional_auth_condition": true,
+    "auth_source_requires_bearer_when_enabled": true,
+    "manual_save_recursive_tree_outside": true,
+    "manual_restore_parent": true,
+    "manual_save_restore_exit_and_verify": true,
+    "manual_no_reset_and_no_user_tree": true,
+    "icacls_help_success": true,
+    "icacls_help_save_restore_documented": true
+  },
+  "all_core_checks_pass": true,
+  "api_call": {
+    "url": "http://127.0.0.1:8000/api/archives?chart_id=synthetic%20%2F%20chart%3Fx%3D1%26y%3D2",
+    "response": {
+      "chart_id": "synthetic / chart?x=1&y=2",
+      "archives": [
+        {
+          "id": "synthetic-published-archive",
+          "status": "published"
+        }
+      ]
+    },
+    "fake_store_call": [
+      {
+        "chart_id": "synthetic / chart?x=1&y=2",
+        "status": "published",
+        "limit": 50
+      }
+    ]
+  },
+  "documentation_nits": [
+    "Section 10.2 says Get-Content while inherited Section 9.3 requires cmd.exe; use CMD type or explicitly invoke PowerShell. Not a remaining save/restore format defect."
+  ],
+  "file_sha256": {
+    "api_server.py": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+    "data_store.py": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+    "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md": "23af72c283553f205c0737360e1dd2df4f78f7dfd86cdd322675f3eb36a94166"
+  },
+  "icacls_help_exit": 0
+}

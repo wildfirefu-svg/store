@@ -1,0 +1,219 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "5a2d88ddd11bbe6a69bb790f9c0925b8333cb67b9c9953670f72d58317b2128d",
+    "adjudication-index.md": "cdd11b50de596b2af066a251331cab6eb87d4b120c1cd251af2afc0f96f24151",
+    "decisions.md": "19232bf1fe72615630ad3e8dd1542e982924c405c95e294ac05c7721e5e67f08",
+    "final-acceptance-readiness.md": "4d4053a23f86912743a990c074cff3a17b1d73c8fc80d9560a983154d09e6194",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff",
+    "evidence-index-watermark.json": "b6cd3c7792610de062a5d7c6b048795873292cdbe1d04bfcdbcc541f70b3bd09"
+  },
+  "source_snapshot": {
+    "bazi_calculator.py": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+    "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-07-e357-errata-three-failure-chains.md": "eec94b4e7a355a50ecd07f47f3f24ae4240446c894c4b852ad5ca403df29020d",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e360-raw/patch_living_docs.py": "f035f14c5c9d0a03c4ee789af8995139302b700dd83334decd0c8e30b5b2bfb5",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-decision-packet.json": "3bcdc27fbd16279d4ed393a66df0712a75dab734e93e287609dc47f766680874",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-decision-packet.md": "53b43e3fb8fed66f195c5c283e442d60a68eb7b7e090b9f60aedf00cedc647cc",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-kb-tag-drift-addendum.md": "cc85360564c59b1a2c5b63f923a7d5823db426788045da322606b4242d425843",
+    "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md": "a47436229a92b448331261fbe6c2fbf2893b9a8a1f1995deffa3dc169dcf47a6",
+    "docs/phase7/error-analysis/error_classification.jsonl": "f059ac996a29f1ad1a711eb438ca192398c5125acacd1232531d391f4fe8651a",
+    "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/merged_details.jsonl": "588c24d5376053f3baca3583ca0c3ae99b871aca647c81e663cbab7990cfadcf",
+    "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/mingli_160.jsonl": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+    "docs/phase8/marriage-capability/c1_detector.py": "69eb898f111a6d96ef0d41e8ad82c884121bea1894ead7a7f9c7d42048e09f62",
+    "docs/phase8/marriage-capability/c1_detector_eval.json": "012c54f0cdbacf8fa805ff02628a67a0216e1a9c5328e2e7767b847bffad836b",
+    "docs/phase8/marriage-capability/c1_replay.py": "3858c85bbe1eae36abc43623c03c64eededc56aa7f0dedf6ca66369a0dbe65ff",
+    "docs/phase8/marriage-capability/classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs/phase8/marriage-capability/classic_texts_search.py": "1adb977f0578fa879045c9e6470683b33a9a3d3cd8284c4cbeff936f3c57ca4e",
+    "docs/phase8/marriage-capability/classic_texts_search_results.json": "fb09ca305767a344bdd0c0991499a91130ed15563042fedecf2187e64b6a1b81",
+    "docs/phase8/marriage-capability/computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs/phase8/marriage-capability/fts_behavior_probe.json": "5a34e7b21ec85b2bf6be1b771f55b15acef11522fbc065dc2a33922555948c83",
+    "docs/phase8/marriage-capability/kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs/phase8/marriage-capability/kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "docs/phase8/marriage-capability/kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs/phase8/marriage-capability/knowledge_audit.jsonl": "0cdc960951899d23cc8de0f972fbecb7b6eafff3b9fc602f2724360fd63264b0",
+    "docs/phase8/marriage-capability/knowledge_audit_summary.md": "1d0b50bc24a05fe04ffb1aa2044a3f9747bc9d37ce3807b0dfce85e4ede4c982",
+    "docs/phase8/marriage-capability/p8_audit.py": "426953315ca2e584d672847b951e9fa771b052cf50af1484b8548583367c2cab",
+    "docs/phase8/marriage-capability/p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8",
+    "docs/phase8/marriage-capability/p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "docs/phase8/marriage-capability/p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "docs/phase8/marriage-capability/p8_provenance.py": "a6bbd9e6e41aba016ee9f4ccf8445c037fd0245481e01b3afdba545614e0c319",
+    "docs/phase8/marriage-capability/p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "docs/phase8/marriage-capability/p8_subtype_split.py": "dedfd2dbee918f11b67fce989c85ea6bc670488650169028c09cc359904659d1",
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs/phase8/marriage-capability/provenance.json": "ba15c735ab207da0f6bb70f0222d13bd07ef66f443957130afbd152126671f61",
+    "docs/phase8/marriage-capability/required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "docs/phase8/marriage-capability/sealed_marriageset_spec.md": "1d746a7c5527b18bf2127db9d0f2dad2272cfa1583ebe2f592648af5dfbb619d",
+    "docs/phase8/marriage-capability/subtype_split.json": "d5b06e4c4a9aa694a95bdc3b523007b66f5496aa743db40908b154cf13241f63",
+    "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "lunar_calendar.py": "88300935fe8ba80b7217fdc3042521e68b049daea0e5e3f3dd056130df8be541",
+    "tests/test_phase8_marriage_capability.py": "1035b583950ac7dbb5499fda9f461a7ac1eaea89e125ddd647e8a432562bb446"
+  },
+  "e360_identities": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-07-e357-errata-three-failure-chains.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-decision-packet.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-decision-packet.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/t7-v2-kb-tag-drift-addendum.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e360-raw/patch_living_docs.py",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=355 residues=52 open=17 links_checked=264\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"355\", \"residues_total\": \"52\", \"residues_open\": \"17\", \"links_checked\": \"264\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=30\r\n"
+    }
+  },
+  "living_doc_revision_records": [
+    {
+      "id": "e176",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e236",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e238",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e243",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e246",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e247",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e253",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e260",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e262",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e264",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e265",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e291",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e292",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e293",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e295",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e296",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e307",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e342",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e359",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e359",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e360",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_current_matches": true
+    },
+    {
+      "id": "e360",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_current_matches": true
+    }
+  ],
+  "metadata_unchanged": true,
+  "p8_sources_unchanged_since_e357_review": true,
+  "scope": "identity_and_document_review_only; no tests rerun",
+  "final_acceptance": "NOT_ACCEPTED"
+}

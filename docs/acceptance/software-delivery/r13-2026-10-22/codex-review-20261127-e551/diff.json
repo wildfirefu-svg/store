@@ -1,0 +1,167 @@
+{
+  "male_1993": {
+    "changed_sections": [
+      "true_solar_info",
+      "solar_time"
+    ],
+    "old": {
+      "adjusted_time": "1993-07-15T13:55:00",
+      "adjustment_minutes": -5,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_matched": true,
+      "method": "longitude_correction",
+      "original_time": "1993-07-15T14:00:00",
+      "time_basis": "civil"
+    },
+    "new": {
+      "original_time": "1993-07-15T14:00:00",
+      "adjusted_time": "1993-07-15T13:40:00",
+      "adjustment_minutes": -19,
+      "method": "longitude_correction",
+      "location_input": "Beijing",
+      "location_status": "matched",
+      "location_source": "chinese_city",
+      "location_canonical": "北京",
+      "longitude": 116.4,
+      "tz_offset": 8,
+      "location_matched": true,
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "day_offset": 0,
+      "time_basis": "civil",
+      "correction": "applied"
+    }
+  },
+  "female_1988": {
+    "changed_sections": [
+      "true_solar_info",
+      "solar_time"
+    ],
+    "old": {
+      "adjusted_time": "1988-02-20T09:46:00",
+      "adjustment_minutes": -14,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_matched": true,
+      "method": "longitude_correction",
+      "original_time": "1988-02-20T10:00:00",
+      "time_basis": "civil"
+    },
+    "new": {
+      "original_time": "1988-02-20T10:00:00",
+      "adjusted_time": "1988-02-20T09:31:00",
+      "adjustment_minutes": -28,
+      "method": "longitude_correction",
+      "location_input": "Beijing",
+      "location_status": "matched",
+      "location_source": "chinese_city",
+      "location_canonical": "北京",
+      "longitude": 116.4,
+      "tz_offset": 8,
+      "location_matched": true,
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "day_offset": 0,
+      "time_basis": "civil",
+      "correction": "applied"
+    }
+  },
+  "solar_my": {
+    "changed_sections": [
+      "true_solar_info",
+      "solar_time"
+    ],
+    "old": {
+      "adjusted_time": "2000-01-15T08:12:00",
+      "adjustment_minutes": 0,
+      "correction": "skipped_already_true_solar",
+      "day_offset": 0,
+      "location_matched": false,
+      "method": "user_adjusted",
+      "original_time": "2000-01-15T08:12:00",
+      "time_basis": "true_solar"
+    },
+    "new": {
+      "original_time": "2000-01-15T08:12:00",
+      "adjusted_time": "2000-01-15T08:12:00",
+      "adjustment_minutes": 0,
+      "method": "user_adjusted",
+      "location_input": "马来西亚",
+      "location_status": "not_applicable",
+      "location_source": "chinese_city",
+      "location_canonical": "北京",
+      "longitude": 116.4,
+      "tz_offset": 8,
+      "location_matched": false,
+      "precision_note": "未取得该地点的城市经度：按 120°E 与均时差估算或未校正，误差可达 ±20 分钟以上。",
+      "day_offset": 0,
+      "time_basis": "true_solar",
+      "correction": "skipped_already_true_solar"
+    }
+  },
+  "zi_hour": {
+    "changed_sections": [
+      "true_solar_info",
+      "solar_time"
+    ],
+    "old": {
+      "adjusted_time": "1990-05-10T23:34:00",
+      "adjustment_minutes": 4,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_matched": true,
+      "method": "longitude_correction",
+      "original_time": "1990-05-10T23:30:00",
+      "time_basis": "civil"
+    },
+    "new": {
+      "original_time": "1990-05-10T23:30:00",
+      "adjusted_time": "1990-05-10T23:19:00",
+      "adjustment_minutes": -10,
+      "method": "longitude_correction",
+      "location_input": "Beijing",
+      "location_status": "matched",
+      "location_source": "chinese_city",
+      "location_canonical": "北京",
+      "longitude": 116.4,
+      "tz_offset": 8,
+      "location_matched": true,
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "day_offset": 0,
+      "time_basis": "civil",
+      "correction": "applied"
+    }
+  },
+  "female_2000": {
+    "changed_sections": [
+      "true_solar_info",
+      "solar_time"
+    ],
+    "old": {
+      "adjusted_time": "2000-12-31T08:06:00",
+      "adjustment_minutes": 6,
+      "correction": "applied",
+      "day_offset": 0,
+      "location_matched": true,
+      "method": "longitude_correction",
+      "original_time": "2000-12-31T08:00:00",
+      "time_basis": "civil"
+    },
+    "new": {
+      "original_time": "2000-12-31T08:00:00",
+      "adjusted_time": "2000-12-31T07:51:00",
+      "adjustment_minutes": -8,
+      "method": "longitude_correction",
+      "location_input": "Beijing",
+      "location_status": "matched",
+      "location_source": "chinese_city",
+      "location_canonical": "北京",
+      "longitude": 116.4,
+      "tz_offset": 8,
+      "location_matched": true,
+      "precision_note": "城市经度取代表值：误差约 ±0.5°（≈±2 分钟）；只校正经度与均时差，不含海拔与地形。",
+      "day_offset": 0,
+      "time_basis": "civil",
+      "correction": "applied"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "source": "G:\\project\\agent\\docs\\phase8\\marriage-capability\\p8_reconcile.py",
+  "identity": {
+    "sha256": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "bytes": 8282
+  },
+  "functions": [
+    {
+      "name": "subtype_check",
+      "line": 20,
+      "args": []
+    },
+    {
+      "name": "probe_check",
+      "line": 61,
+      "args": []
+    },
+    {
+      "name": "required_knowledge_check",
+      "line": 91,
+      "args": []
+    },
+    {
+      "name": "audit_check",
+      "line": 108,
+      "args": []
+    },
+    {
+      "name": "c1_check",
+      "line": 129,
+      "args": []
+    },
+    {
+      "name": "kb_equivalence_check",
+      "line": 140,
+      "args": []
+    },
+    {
+      "name": "manifest_disk_check",
+      "line": 149,
+      "args": []
+    },
+    {
+      "name": "main",
+      "line": 192,
+      "args": []
+    }
+  ],
+  "readiness": "Current reconciliation functions have no input-directory parameter; no execution performed."
+}

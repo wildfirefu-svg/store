@@ -1,0 +1,27 @@
+{
+  "scope": "AST-extracted start_server with fake uvicorn; icacls function shadow only",
+  "identities": {
+    "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md": "fedae39edca8fcd5b0f5f58f74c643b5086afc1c688686d1c392a330966e3601",
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "config.py": "3f68e4fd6950212ff2f4cfe6b9371e54ffbb0a86777ca85aa76233c2033a0dff",
+    "static/app.js": "e82cded651ea3b640b1c830ceae48539deeec2324af4af3e285e819b2b5b741d",
+    "static/js/stream.js": "5377296e2c29675f12ec7a9d1cfebe4f2e35dd62dd462706a840cb3be5a48de5",
+    "api_server.py": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+    "installer/xuanjizi.iss": "1cdb201602dd6aa325be183830c01972e368e89085a4f873c5beeae6423c5da5",
+    "user_data.py": "4d165c385a823a699fe63c4e97c5acc2be258c9f761f59e8703aa543b0feb9e5"
+  },
+  "mock_server_calls": [
+    {
+      "host": "127.0.0.1",
+      "port": 8000,
+      "log_level": "warning"
+    }
+  ],
+  "powershell_mock_icacls": {
+    "exit_code": 0,
+    "stdout": "[\"%TEMP%\\\\xjz-deny-probe\",\"/deny\",\"%USERNAME%:(W)\"]",
+    "stderr": ""
+  },
+  "source_identities_unchanged": true,
+  "real_installation_or_acl_or_network_or_process_termination": false
+}

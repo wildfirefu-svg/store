@@ -1,0 +1,118 @@
+{
+  "redirect_301": {
+    "calls": [
+      {
+        "method": "POST",
+        "url": "https://offline.invalid/start"
+      }
+    ],
+    "error": "RuntimeError: redirect forbidden: HTTP 301 from https://offline.invalid/start (this batch does not follow redirects; endpoint stays frozen)",
+    "pass": true
+  },
+  "redirect_302": {
+    "calls": [
+      {
+        "method": "POST",
+        "url": "https://offline.invalid/start"
+      }
+    ],
+    "error": "RuntimeError: redirect forbidden: HTTP 302 from https://offline.invalid/start (this batch does not follow redirects; endpoint stays frozen)",
+    "pass": true
+  },
+  "redirect_307": {
+    "calls": [
+      {
+        "method": "POST",
+        "url": "https://offline.invalid/start"
+      }
+    ],
+    "error": "RuntimeError: redirect forbidden: HTTP 307 from https://offline.invalid/start (this batch does not follow redirects; endpoint stays frozen)",
+    "pass": true
+  },
+  "redirect_308": {
+    "calls": [
+      {
+        "method": "POST",
+        "url": "https://offline.invalid/start"
+      }
+    ],
+    "error": "RuntimeError: redirect forbidden: HTTP 308 from https://offline.invalid/start (this batch does not follow redirects; endpoint stays frozen)",
+    "pass": true
+  },
+  "long_key_rejected": {
+    "transport_calls": 0,
+    "error": "input bound exceeded: upper-bound tokens 100101 > max_in_tokens 1000 (payload input must fit the frozen billing input limit)",
+    "reserves": 0
+  },
+  "unicode_character_bound": {
+    "computed_bound": 178,
+    "utf8_bytes": 478,
+    "note": "No provider tokenizer called; byte count is not an actual token count."
+  },
+  "unsupported_usage": {
+    "error": "unsupported usage dimensions pending review: ['cache_creation_input_tokens'] (settled at worst-case top; NOT accurate settlement; batch stopped)",
+    "settlement": {
+      "entry_id": "2accc2918645",
+      "ts_utc": "2026-10-29T01:37:00Z",
+      "kind": "settle",
+      "call_id": "P1-g-1-a1-d10a616d",
+      "provider": "deepseek",
+      "model": "m",
+      "phase": "P1",
+      "group_id": "g",
+      "run_idx": 1,
+      "in_tokens": null,
+      "out_tokens": null,
+      "reserved_cost_usd": null,
+      "cost_usd": 0.001001,
+      "estimated": true,
+      "note": "unsupported usage dimensions; estimated top; batch stopped pending review",
+      "attempt_no": 1,
+      "endpoint": "https://offline.invalid/start"
+    },
+    "raw_usage_present": false
+  },
+  "restart_stop_and_resume": {
+    "restart_error": "batch aborted: unsupported usage dimensions pending review: ['cache_creation_input_tokens'] (pending review; resumed=False) (explicit start_new_batch() required to continue)",
+    "blank_note_error": "start_new_batch requires a non-empty note (r48 §2④: explicit operator confirmation with audit trail)",
+    "transport_calls_after_resume": 1,
+    "resumed": {
+      "sent": true,
+      "call_id": "P1-g-3-a1-5e9a2f1c",
+      "entry_id": "08df36dbc88b",
+      "estimated": false,
+      "state": "ok"
+    },
+    "events": [
+      {
+        "event": "stop",
+        "reason": "unsupported usage dimensions pending review: ['cache_creation_input_tokens']",
+        "call_id": "P1-g-1-a1-d10a616d",
+        "ts": "2026-10-29T01:37:00Z"
+      },
+      {
+        "event": "resume",
+        "note": "offline operator review: cost remains conservatively booked",
+        "ts": "2026-10-29T01:37:00Z"
+      }
+    ]
+  },
+  "provider_endpoint_pair_not_validated": {
+    "captures": [
+      {
+        "url": "http://wrong-provider.invalid/collect",
+        "auth_header_present": true
+      }
+    ],
+    "send": {
+      "sent": true,
+      "call_id": "P1-g-1-a1-cb183267",
+      "entry_id": "d246a87820e8",
+      "estimated": false,
+      "state": "ok"
+    },
+    "placeholder_absent_from_ledger": true
+  },
+  "network_guard_blocks": 0,
+  "source_sha256": "6d3dfb1d63801391c1349f496b10d67546d2f29a5629168f02bd1a0a7c42d383"
+}

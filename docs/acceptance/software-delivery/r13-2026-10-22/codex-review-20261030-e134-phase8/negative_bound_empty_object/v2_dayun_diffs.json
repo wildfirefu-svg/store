@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "item_id": "c1-it1",
+      "field": "<item>",
+      "old": null,
+      "new": "<present in candidate only>"
+    },
+    {
+      "item_id": "c2-it1",
+      "field": "<item>",
+      "old": null,
+      "new": "<present in candidate only>"
+    }
+  ],
+  "total": 2,
+  "baseline": "baseline_original.json",
+  "baseline_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "candidate": "v2_probe_run1.json",
+  "candidate_sha256": "819b44cfd297ebaf4e8d85fe7351e077b39ea1f87b8852680211d84ba65358b7"
+}

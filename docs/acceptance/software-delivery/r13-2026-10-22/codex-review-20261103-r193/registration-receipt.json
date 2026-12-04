@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-03",
+  "entries_at_registration": 269,
+  "index_before_sha256": "a070bb1165ad17055c92bd26790c63246b785fffdbe1cc88c0d97f8b6b847d2e",
+  "index_after_sha256": "aabc6418ffa398f7dcc33ba77dddd8412ff4a1f65147c242d799fc50c1d6b4ca",
+  "evidence_index_before_sha256": "bc28ae0bb5799fb7984d745a3f765133cdd29d456c2a4c2e9e8ed9b26fcf2d0b",
+  "evidence_index_after_sha256": "3263e6ed8401b9cf24b5802808b71abb9044cbe4d26b03eb130dc6a8fc5a12ba",
+  "revision_entries": [
+    "e243",
+    "e253",
+    "e264"
+  ],
+  "decisions_prefix_preserved": true,
+  "decision_entry_sha256": "a956e1bac25c5a9a122890add6a02a42d00a4b6a44f3058d76e87afe630d5980",
+  "decision_entry_bytes": 2959,
+  "decision_file_after_sha256": "e5ee80e062174b841787c1b715674915b790753e98bcc6779cfa10187d7a5117",
+  "ruling_sha256": "92731bd8e5950bcc3197bc22b7ef92ccc237016e87a882b4d442ac4fcac5b66f",
+  "no_new_evidence_id_invented": true
+}

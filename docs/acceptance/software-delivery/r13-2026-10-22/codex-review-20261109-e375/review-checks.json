@@ -1,0 +1,66 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "1aa10f87c0cec6935bd8b88beb7e3db9d15f64823008d1526bc3ff23c8c024fc",
+    "adjudication-index.md": "eaaedcb921f0ac5d32a3dbbc882ff0168e7cc0a7ee353aa9e0a06e846f8a449d",
+    "decisions.md": "ff66ddf8c033b41a5a5b9077b33d863de324841cf9739c8832f42905efc0b3b9",
+    "final-acceptance-readiness.md": "9713ecfe1fdab6044227990ed2f7940f4e43c65c1d3ee0a93b07f91a01311ed2",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "26de1bedee3cd9bfea50cab768ed7de029d9fd2936d9164eabbaa9e91e2f07fd",
+    "residue-registry.json": "f7edbc809ba86b9d9c4f02f0d1bc8f54ce4967b6955ef3d5b6cdcfc2bf4bdf91",
+    "2026-11-07-pending-decisions-memo.md": "7e6f50232238c6594a49805f9a259eaaaf4ce14d7faaf1afe1e4a8bfe43b043f"
+  },
+  "source_snapshot": {
+    "README.md": "21295337e5c164f78a2c662282f08f9596b62d8db502b643bf569dddfd9156ac",
+    ".env.example": "9a50db15fb9a08cf53cc3a141560579295809ce6ed8c9b916e78efbf3a36be3a",
+    "api_server.py": "621ea4bfdaf7c45867a12777f53de977e62e63f51e4f77b9b152fdefb1d05930",
+    "static/app.js": "e82cded651ea3b640b1c830ceae48539deeec2324af4af3e285e819b2b5b741d",
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "mcp_server.py": "bfc6403353c32b9e7c5a6538dfc0c2efda3bd3b98bf252fa32a2f5eeedea2769",
+    "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-09-codex-e371-adjudication.md": "3d5b29b2fa2a2c27530963757983d03fd4a3114a230b58de880641011916e8b3"
+  },
+  "e375_identities": [
+    {
+      "path": "README.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": ".env.example",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=370 residues=54 open=19 links_checked=267\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"370\", \"residues_total\": \"54\", \"residues_open\": \"19\", \"links_checked\": \"267\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=34\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q7/Q8 �� goal-11 ���пھ��������/���ݾ��󶨵�������Դ)\r\n"
+    }
+  },
+  "source_inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "scope": "document and authorization-state review only; no pytest/server/provider/build",
+  "final_acceptance": "NOT_ACCEPTED"
+}

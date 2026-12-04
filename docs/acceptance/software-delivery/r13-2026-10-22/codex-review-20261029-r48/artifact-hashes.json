@@ -1,0 +1,125 @@
+{
+  "index": {
+    "sha256": "86a3ca206ce76ce38982aef0bc91658d857b4437d9958769178163203eb212f2",
+    "bytes": 232720
+  },
+  "entries": 123,
+  "checks": [
+    {
+      "id": "e125",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-r124-s2-sender-battery.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-r124-s2-sender-battery.json",
+        "sha256": "88cde4d9d4cfb0205a6204c6a67a8df693716185165d62de3009ea8b0afd0a82",
+        "bytes": 914
+      },
+      "actual": {
+        "sha256": "88cde4d9d4cfb0205a6204c6a67a8df693716185165d62de3009ea8b0afd0a82",
+        "bytes": 914
+      },
+      "match": true
+    },
+    {
+      "id": "e125",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-raw/p081_budget_gate_r44.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-raw/p081_budget_gate_r44.py",
+        "sha256": "491b899c8827e4b0f2147e81fd1a2ca68e71fe3b955ba25ce92f026f9fefde1c",
+        "bytes": 39300
+      },
+      "actual": {
+        "sha256": "491b899c8827e4b0f2147e81fd1a2ca68e71fe3b955ba25ce92f026f9fefde1c",
+        "bytes": 39300
+      },
+      "match": true
+    },
+    {
+      "id": "e125",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-raw/e125_battery_r124s2.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e125-raw/e125_battery_r124s2.py",
+        "sha256": "e3cd087cb7a3fcc898d4e38d019df3ae088c14d3482dd05551630d5101acf83f",
+        "bytes": 7946
+      },
+      "actual": {
+        "sha256": "e3cd087cb7a3fcc898d4e38d019df3ae088c14d3482dd05551630d5101acf83f",
+        "bytes": 7946
+      },
+      "match": true
+    },
+    {
+      "id": "e126",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-refreeze-executor-precheck.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-refreeze-executor-precheck.json",
+        "sha256": "f4b19b320d48ad5ceea17d282e0c122cfb9c39a75e56219b6cd490677439e0fa",
+        "bytes": 2273
+      },
+      "actual": {
+        "sha256": "f4b19b320d48ad5ceea17d282e0c122cfb9c39a75e56219b6cd490677439e0fa",
+        "bytes": 2273
+      },
+      "match": true
+    },
+    {
+      "id": "e126",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-raw/refreeze_v2_executor.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-raw/refreeze_v2_executor.py",
+        "sha256": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+        "bytes": 10569
+      },
+      "actual": {
+        "sha256": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+        "bytes": 10569
+      },
+      "match": true
+    },
+    {
+      "id": "e126",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-raw/test_refreeze_executor.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e126-raw/test_refreeze_executor.py",
+        "sha256": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+        "bytes": 1885
+      },
+      "actual": {
+        "sha256": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+        "bytes": 1885
+      },
+      "match": true
+    },
+    {
+      "id": "e127",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e127-post-e124-cycle-battery.log",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e127-post-e124-cycle-battery.log",
+        "sha256": "cd9f5a8639d727b7b79249c31c80306b510f5c3b6c1f5a2dbfb0717397cbf383",
+        "bytes": 395
+      },
+      "actual": {
+        "sha256": "cd9f5a8639d727b7b79249c31c80306b510f5c3b6c1f5a2dbfb0717397cbf383",
+        "bytes": 395
+      },
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "source_bindings": [
+    {
+      "source": "scripts/p081_budget_gate.py",
+      "archive": "evidence/e125-raw/p081_budget_gate_r44.py",
+      "match": true
+    },
+    {
+      "source": "scripts/refreeze_v2_executor.py",
+      "archive": "evidence/e126-raw/refreeze_v2_executor.py",
+      "match": true
+    },
+    {
+      "source": "tests/test_refreeze_executor.py",
+      "archive": "evidence/e126-raw/test_refreeze_executor.py",
+      "match": true
+    }
+  ]
+}

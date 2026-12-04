@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-04",
+  "ruling": "2026-11-04-codex-e316-e317-adjudication.md",
+  "ruling_sha256": "4cc0a4abf4e882ccbeb6f850274a2c535b42b41b1bd351a708a342c255accff9",
+  "state_snapshot_only": {
+    "entries": "312",
+    "residues_total": "51",
+    "residues_open": "17",
+    "links_checked": "249",
+    "delivery_build": "20261103r125",
+    "delivery_payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+    "latest_fullsuite_evidence": "e317"
+  },
+  "state_gate_review_passed": false,
+  "new_evidence_id": false,
+  "active_reference_revisions": [
+    {
+      "id": "e148",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e172",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e243",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e248",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e253",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e258",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e264",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e272",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e293",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e307",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    }
+  ],
+  "readiness_outside_block_byte_identity_preserved": true,
+  "decisions_prefix_preserved": true,
+  "original_source_and_test_hashes_preserved": {
+    "scripts/check_doc_state_claims.py": "eed98f053b98bfc8ce73acc30d714bc7712847836045caccab1d2fccac6a4390",
+    "scripts/check_ledger_consistency.py": "a99070e55397c0cb09b172c8399106d21f277da34f76f42ce1bfea479c7c3480",
+    "tests/test_doc_state_claims.py": "d15138d1e4dc5f30bcaff111bd88e8d9ca9e0a5992ad2cc0bbbd101b30d36767",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e317-fullsuite-run-t.json": "812f4012fa8dcdc5a1559a30e32dc0306783b6d30da800a8a5f59cc4e2921ff8",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e317-raw/fullsuite-run-t.log": "a1b1968a029475d9ebff882cc0284c81b188465cb45cbf9a26f01eb87c3a2cf3"
+  },
+  "git_preserved": {
+    "HEAD": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "mtime_ns": 1786177061887360600
+    },
+    "index": {
+      "sha256": "b19db48f5839dabc8261f2183f2703f3480e89e83574290640ed0e8b58dd77fd",
+      "mtime_ns": 1792641081990787500
+    },
+    "index.lock": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime_ns": 1792641647913486800
+    }
+  },
+  "scope": "Metadata registration only; no unsafe live write call, no fullsuite rerun or final acceptance."
+}

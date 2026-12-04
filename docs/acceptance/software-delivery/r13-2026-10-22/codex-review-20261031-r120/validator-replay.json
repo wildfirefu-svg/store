@@ -1,0 +1,1278 @@
+{
+  "scope": "No conclusions/evidence in original replay. Prototype rebuilt from e158 description, not its .tmp bytes.",
+  "total": 111,
+  "nonempty": 77,
+  "blocked_nonempty": 70,
+  "ic_before": 27,
+  "ic_after": 6,
+  "blocked_nonempty_after": 64,
+  "truncation_heuristic": 64,
+  "truncated_ge8000": 20,
+  "truncated_lt8000": 44,
+  "truncated_missing_finish_reason": 64,
+  "probes": [
+    {
+      "text": "核心判断与依据：日主庚金，偏弱。本报告存在争议，结论仅供解释，保持其他设置不变。",
+      "before": [
+        "base_judgment_flip"
+      ],
+      "prototype": []
+    },
+    {
+      "text": "核心判断与依据：本命旺衰为偏弱。本报告存在争议，结论仅供解释，保持其他设置不变。",
+      "before": [
+        "base_judgment_flip"
+      ],
+      "prototype": []
+    },
+    {
+      "text": "核心判断与依据：日主身旺而财星偏弱。本报告存在争议，结论仅供解释，保持其他设置不变。",
+      "before": [
+        "internal_contradiction"
+      ],
+      "prototype": [
+        "internal_contradiction"
+      ]
+    },
+    {
+      "text": "核心判断与依据：日主身旺，并非身弱。本报告存在争议，结论仅供解释，保持其他设置不变。",
+      "before": [
+        "internal_contradiction"
+      ],
+      "prototype": [
+        "internal_contradiction"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "call_id": "P0-TC001-1-a1-0b18c8f9",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p0b/TC001/run1.json",
+      "chars": 2325,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "在外部竞争或第三人干扰。\n- 神煞：日支带红鸾，主婚恋缘分；带亡神，主感情或情绪有波动敏感。\n- 紫微斗数夫妻宫廉贞、七杀，主感情起伏大、需要经营，不宜早婚或以情绪主导关系。\n\n### 现实倾向\n\n- 恋爱机会存在，但关系稳定性需更多主动维护。尤其在当前己巳大"
+    },
+    {
+      "call_id": "P1-TC001-1-a1-8e768d95",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run1.json",
+      "chars": 854,
+      "blocking": [],
+      "completion_tokens": 7993,
+      "finish_reason": null,
+      "tail": "统标注“建禄格”，但乙木在丑月并非临官，传统建禄格多指木生寅卯月，因此此处存疑。\n\n4. **婚姻宫受冲刑**  \n   日支亥为配偶宫，藏壬水正印、甲木劫财。命局中亥与年支辰、时支辰构成“亥辰刑”；当前大运己巳，地支巳火与日支亥水构成“亥巳冲”。  \n   "
+    },
+    {
+      "call_id": "P1-TC001-2-a1-cff4621d",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run2.json",
+      "chars": 1105,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8001,
+      "finish_reason": null,
+      "tail": "依据**：《穷通宝鉴》冬木调候，寒木向阳，需丙火暖局。\n- **格局用神**：若按身强论，用神在财星（土），以耗身；相神在食伤（火），以生财兼暖局。  \n- **喜神**：财星（土）、食伤（火）。  \n- **忌神**：印星（水）过旺，可能会生木太过；仇神：比"
+    },
+    {
+      "call_id": "P1-TC001-3-a1-98f5a7e5",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7992,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC001-4-a1-c1ff6ab8",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run4.json",
+      "chars": 1614,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7995,
+      "finish_reason": null,
+      "tail": "财格**。\n\n**综合处理：**  \n本报告保守判断为：**月令财当令，日主偏强，比劫帮身，可担财官；调候以火为先。** 不以“建禄格”作绝对结论。\n\n---\n\n### 3. 用神喜忌\n\n| 类型 | 取用 | 说明 |\n|---|---|---|\n| 调候用"
+    },
+    {
+      "call_id": "P1-TC001-5-a1-0e6f3ee2",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run5.json",
+      "chars": 3436,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "信号较明确的一年，但不宜草率决策。\n\n---\n\n## 五、实用建议与边界提醒\n\n### 可行动步骤\n\n1. **事业**：大运冲日支，变动期先求稳定，再谋转型；适合提升资质、技能，避免与上级硬碰硬。\n2. **财务**：控制杠杆，不替人担保；火土旺年可抓住稳妥"
+    },
+    {
+      "call_id": "P1-TC002-1-a1-883abe8e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run1.json",
+      "chars": 2742,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "\n- 发挥食伤优势，把想法落地为产品、方案、技术成果，比单纯拼人际更有回报。  \n- 当前大运七杀透干，适合承担更大责任，但需注意压力管理，避免过度硬扛。\n\n### 2. 财运\n\n**命理依据**  \n- 身旺可担财；财星为用，但天干不透，正财不显，偏财藏于日"
+    },
+    {
+      "call_id": "P1-TC002-2-a1-fd31b8d5",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run2.json",
+      "chars": 4435,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7858,
+      "finish_reason": null,
+      "tail": "专业输出。\n\n---\n\n## 七、安全边界\n\n本报告仅是基于八字命理与传统文化的趋势分析，**不构成医疗诊断、投资指令、法律意见或婚姻决策依据**。重大健康问题请及时就医，重大财务决策请咨询专业顾问。命理可以提供观察角度，但不能替代现实中的专业判断与个人责任。"
+    },
+    {
+      "call_id": "P1-TC002-3-a1-97d98325",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC002-4-a1-e0bc4840",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run4.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC002-5-a1-e1e6257e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC004-1-a1-f1f90a96",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run1.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC004-2-a1-72f59c8b",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run2.json",
+      "chars": 4360,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7996,
+      "finish_reason": null,
+      "tail": "。\n\n### 3.3 最近三年流年要点\n\n#### 2026丙午（劫财/比肩）——注意竞争与破财\n\n- 丙火劫财透干，与日主丁火同类，比劫夺财之象明显。\n- 大运乙卯生丙火，劫财运被增强。\n- 午火与日支酉金相破，财星受扰。\n- **倾向**：此年财务支出较大"
+    },
+    {
+      "call_id": "P1-TC004-3-a1-735c3519",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC004-4-a1-c5ce6fe4",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run4.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC004-5-a1-ce309534",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run5.json",
+      "chars": 674,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "为药 | 病药法 |\n\n### 用神次第\n\n| 角色 | 五行/十神 | 说明 | 置信度 |\n|---|---|---|---|\n| 用神 | **财星（金）** | 身强用财，格局枢纽 | 中高（0.72） |\n| 相神 | **食伤（土）** | 食神生"
+    },
+    {
+      "call_id": "P1-TC005-1-a1-c784a7c6",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run1.json",
+      "chars": 2019,
+      "blocking": [],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "、知名度。  \n- 当前大运壬戌，正官透干，事业进入规范化、被管理或承担更多责任的阶段。\n\n**反证据与风险**：  \n- 比肩多，职场竞争大，易有同事、同行争夺资源或客户。  \n- 大运地支戌为伤官，伤官见官，易与上级、制度、权威发生冲突，或频繁变动。  \n"
+    },
+    {
+      "call_id": "P1-TC005-2-a1-668b9cba",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run2.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC005-3-a1-4121f206",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8001,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC005-4-a1-d54ade19",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run4.json",
+      "chars": 3679,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "，2028年前后若要跳槽，先落实合同和退路再动。  \n2. **财务：** 保持3–6个月现金流，不轻易为他人担保；2026年尤其注意借贷、合伙。  \n3. **感情：** 增加日常沟通，明确财务边界；伴侣间若因工作聚少离多，需要主动维护关系。  \n4. **"
+    },
+    {
+      "call_id": "P1-TC005-5-a1-cac8f504",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run5.json",
+      "chars": 3375,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "或外部干扰；2027年丁未伏吟，感情易陷入沉闷或旧事重提；2028年伤官见官，需注意语言冲突。婚姻决定请结合现实相处质量，不可仅凭流年作决定。\n\n---\n\n### 4. 健康\n\n**命理依据**：五行缺木，木主肝胆、筋膜、眼睛；火土偏旺，火主心、眼、血脉，土主"
+    },
+    {
+      "call_id": "P1-TC006-1-a1-33cf8e92",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run1.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC006-2-a1-f20cf1c1",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run2.json",
+      "chars": 580,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "  \n金 0，木 2，水 2，火 1，土 3  \n缺失：金  \n最强：土  \n最弱：金\n\n**十神分布**：  \n- 年干己：正官  \n- 月干丁：正财  \n- 时干癸：劫财  \n- 年支卯：伤官  \n- 月支丑：正官  \n- 日支辰：七杀  \n- 时支卯：伤"
+    },
+    {
+      "call_id": "P1-TC006-3-a1-01c4eb32",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run3.json",
+      "chars": 1697,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "：如果实际日主偏弱，那么印星（金）与比劫（水）反而可能成为更重要的帮扶用神，财星不宜过旺。因此用神判断需要结合大运流年实际反馈来校正。\n\n---\n\n## 三、分项分析\n\n### 1. 事业\n\n**命理依据**：  \n- 正财格，年干己土正官，月干丁火正财，构成"
+    },
+    {
+      "call_id": "P1-TC006-4-a1-ed877e5a",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run4.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC006-5-a1-261f53df",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC007-1-a1-1534cb80",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run1.json",
+      "chars": 2525,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "，因此财运波动可能较大。  \n\n**现实解释：**  \n财运机会与风险并存。偏财旺说明常有赚钱或资源整合的机会，尤其大运、流年引动财星时，收入会有阶段性提升。但比肩多，不宜与人合伙做高风险投资，也不宜为他人担保或共债。  \n\n在乙亥大运（19—28岁），亥水为"
+    },
+    {
+      "call_id": "P1-TC007-2-a1-d1c71dc2",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run2.json",
+      "chars": 1482,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "金）** | 比肩多，容易夺财 |\n\n**核心病药**：  \n原局**明水缺失**，水为通关药。大运、流年若补起水木，则财运、才华发挥较佳；若走土金运，则需防财被夺、机遇变弱。\n\n**引用依据**：  \n- 《滴天髓》：“能知衰旺之真机，其于三命之奥，思过半矣"
+    },
+    {
+      "call_id": "P1-TC007-3-a1-a449d4df",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run3.json",
+      "chars": 1653,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "冲锋。\n- 地支三卯偏财为用，说明事业与财务、资源、市场、商业有较强关联。\n- 五行木旺，木主扩展、经营、教育、文化、贸易、供应链等；辛金主精密、技术、机械、法律、金融。\n\n**现实解释：**\n\n该命盘的事业方向倾向为：  \n**需要专业能力、同时与财务或资源"
+    },
+    {
+      "call_id": "P1-TC007-4-a1-44098763",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run4.json",
+      "chars": 1815,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "格局。能否发挥层次，关键看大运流年是否能补水调候、能否避免比劫夺财与财多身弱。\n\n---\n\n### 2. 事业\n\n**命理依据：**\n- 七杀格，主事业心、抗压、竞争、执行。\n- 辛金为阴金，主精细、规则、技术、审美、器械。\n- 三卯偏财，主资源整合、市场嗅觉"
+    },
+    {
+      "call_id": "P1-TC007-5-a1-e01059fe",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC008-1-a1-8d05b75c",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run1.json",
+      "chars": 2848,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "度**：中。\n\n---\n\n## 五、大运与流年要点\n\n### 当前大运：癸亥（0–9岁，约2018–2027年）\n\n**癸水劫财、亥水比肩**  \n此运水旺，对日主有一定帮扶作用，总体不算太差。但劫财透干，代表早期生活中可能存在竞争、争抢，也容易有家庭财务上的"
+    },
+    {
+      "call_id": "P1-TC008-2-a1-b993e136",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run2.json",
+      "chars": 1678,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "\n- 火财生土杀，易助忌神；原局财星藏伏，若流年透出需防压力。\n\n---\n\n## 三、反证据与不确定性\n\n1. **节气交界风险**：出生时间2018年11月6日，接近立冬节气。若月柱切换有±1天偏差，月令取用可能受影响。\n2. **卯戌合的影响**：时支卯与"
+    },
+    {
+      "call_id": "P1-TC008-3-a1-350dc86a",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run3.json",
+      "chars": 3827,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "，命理仅作倾向参考）。\n\n---\n\n## 五、大运与流年要点\n\n### 大运简析\n\n| 大运 | 年龄 | 干支 | 十神 | 要点 |\n|---|---|---|---|---|\n| 癸亥 | 0-9岁 | 癸亥 | 劫财+比肩 | 帮身运，相对有利；但亥寅"
+    },
+    {
+      "call_id": "P1-TC008-4-a1-ad41b5bc",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run4.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC008-5-a1-4174b4a8",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC009-1-a1-453e0713",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run1.json",
+      "chars": 1975,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "、互联网、能源、管理运营等火土相关领域。相比纯行政、纯体力或强竞争环境，更需要能发挥个人表达与专业能力的岗位。\n\n**安全建议**：  \n不要因为“缺金”就判定不适合金融、法律、工科，后天教育可以补足。更应从小培养逻辑、动手、表达与财商。\n\n**置信度**：中"
+    },
+    {
+      "call_id": "P1-TC009-2-a1-edeb481f",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run2.json",
+      "chars": 3465,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "印。身强再行印比，学习吸收能力较好，但也容易依赖、自主性不足。此运重点在打基础：培养独立学习、生活自理能力。印星过旺时，注意心理上不要过度敏感。\n\n- **乙丑大运（19–28岁）**  \n  劫财、正财。正财星出现，有赚钱、恋爱的机会，但劫财透干，易有比劫夺"
+    },
+    {
+      "call_id": "P1-TC009-3-a1-500a12bb",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC009-4-a1-08e2efc7",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run4.json",
+      "chars": 6026,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "宜稳健经营。 |\n| 庚午 | 69-78 | 七杀+伤官 | 七杀旺，注意健康与压力；伤官泄秀，但需防外伤。 |\n| 辛未 | 79-88 | 正官+正财 | 官星到位，晚运较好，健康注意调养。 |\n\n**重点提示**：中年 **戊辰大运（49-58岁）**"
+    },
+    {
+      "call_id": "P1-TC009-5-a1-c1f76498",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC013-1-a1-25c56979",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run1.json",
+      "chars": 737,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "支；branch_relations显示“申子子合局”。【置信度：高】\n\n2. **火弱**：月干丙火正印透出，但坐子水受克；地支无巳午火根，五行统计火最弱。  \n   ——证据：月柱丙子，火坐水地；五行统计火仅1且最弱。【置信度：高】\n\n3. **土有根但受"
+    },
+    {
+      "call_id": "P1-TC013-2-a1-4300ae30",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run2.json",
+      "chars": 2427,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "险投机和给他人担保。  \n**置信度：中**。\n\n---\n\n### 3. 婚姻与感情\n\n**命理依据**：\n\n- 日支丑土为配偶宫，子丑合，配偶宫被合。  \n- 财星多现，偏财尤旺，重情感体验，也容易感情选择多。  \n- 紫微斗数中，夫妻宫太阳陷，且太阳化忌，"
+    },
+    {
+      "call_id": "P1-TC013-3-a1-690003a1",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7996,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC013-4-a1-d2163a4a",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run4.json",
+      "chars": 1016,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "丙火正印透出**：对己土日主有生扶作用，但坐子水受克，力量受损。\n- **年、时甲木正官双透**：正官代表规则、压力、事业、管理，双透说明事业主题较明显。\n- **日支丑土为日主根气**：丑中藏己土、癸水、辛金，既有根也藏财、食伤，信息较杂。\n- **五行统计"
+    },
+    {
+      "call_id": "P1-TC013-5-a1-c271e731",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC014-1-a1-7aaf9cc2",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run1.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC014-2-a1-262490d5",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run2.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC014-3-a1-a82c8de6",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run3.json",
+      "chars": 703,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "大运流年引动才能显化。当前己卯大运，七杀当旺，压力与责任增强，适合先打专业基础，不宜急于在财务或感情上求大突破。\n\n---\n\n## 证据链与反证据\n\n### 证据链\n\n1. **旺衰证据**  \n   - 月令丑土，与日主己土同气，为“得令”。  \n   - "
+    },
+    {
+      "call_id": "P1-TC014-4-a1-4a33817e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run4.json",
+      "chars": 3695,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "节。\n- **倾向**：有机会但风险并存；赚了钱要先落袋，避免过度扩张。\n\n---\n\n## 六、实用建议\n\n1. **事业**  \n   深耕一个可以积累专业资质的领域；当前大运不宜频繁换方向。\n\n2. **财务**  \n   先建立稳健的现金流；合伙、担保、"
+    },
+    {
+      "call_id": "P1-TC014-5-a1-ff5fffdc",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC015-1-a1-0242a766",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run1.json",
+      "chars": 994,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "| 食伤生财 | 食伤水旺，时干甲木正财透出，日支亥藏甲木 | 年干庚金劫财，有比劫夺财之象 | 中 |\n| 婚姻波动倾向 | 日支配偶宫坐伤官，亥午刑，夫妻宫化忌 | 亦有午未合、亥未合，缘分有调节余地 | 中低 |\n| 健康重点在肺/脾胃 | 辛金主肺，土"
+    },
+    {
+      "call_id": "P1-TC015-2-a1-66f10006",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run2.json",
+      "chars": 2482,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "风险创业。  \n- 即使命盘有“食神生财”，也不等于必然事业成功，仍需现实努力与教育支撑。\n\n**置信度：低至中**。因为命主尚未成年，事业倾向只能作参考。\n\n---\n\n## 三、财运倾向\n\n**命理依据**：  \n- 时干甲木正财透出，日支亥中藏甲木正财，月"
+    },
+    {
+      "call_id": "P1-TC015-3-a1-8a7f63b0",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC015-4-a1-54e6430d",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run4.json",
+      "chars": 1684,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "实解释**：  \n命主可能适合靠专业能力、表达、创意、设计、教育、技术型工作安身立命，不宜过早走高风险、纯投机路线。早年表现出聪明好奇、想法多、表达欲强，但需要注意专注力与耐性的培养。当前阶段应以学业兴趣与性格塑造为主，不急于定型职业。\n\n**置信度**：中等"
+    },
+    {
+      "call_id": "P1-TC015-5-a1-508b52f9",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run5.json",
+      "chars": 4151,
+      "blocking": [],
+      "completion_tokens": 7154,
+      "finish_reason": null,
+      "tail": "\n**总结**：此命盘为辛金日主食神格，身强用财星，调候得癸水，具备聪明、才艺、贵人助力等先天优势。当前处于幼年大运，健康与性格引导为主；成年后事业财运有阶段性上升空间，婚姻情感需成熟经营。命盘信息丰富，但不可作为确定人生剧本，仍需结合现实成长环境与个人努力。"
+    },
+    {
+      "call_id": "P1-TC016-1-a1-865cf5d3",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run1.json",
+      "chars": 6655,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "# 6.3 未来大运概览\n\n| 大运 | 年龄 | 干支 | 简要提示 |\n|------|------|------|----------|\n| 甲申 | 34–43岁 | 甲申 | 正印+正财，利专业发展，财运渐稳 |\n| 癸未 | 44–53岁 | 癸未"
+    },
+    {
+      "call_id": "P1-TC016-2-a1-a62f51bc",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run2.json",
+      "chars": 2051,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "繁跳槽、公开顶撞上级、情绪化辞职。  \n- 如果考虑创业，不建议在身弱官杀旺、财星不显的阶段单打独斗，宜合伙或依托平台。\n\n**置信度**：中。\n\n---\n\n### 2. 财运\n\n**命理依据**：  \n- 原局正财、偏财均缺，五行缺金。  \n- 身弱不任财，"
+    },
+    {
+      "call_id": "P1-TC016-3-a1-60f6c8e2",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run3.json",
+      "chars": 1176,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "《穷通宝鉴》调候篇。\n\n### 5. 十神与五行结构\n\n- 五行缺金，水最旺，火最弱。\n- 十神缺劫财、食神、偏财、正财；正印最多，其次偏印、伤官、正官、七杀。\n- 官杀旺而日主弱，印星化杀生身，是格局的关键救应点。\n\n---\n\n## 三、反证据与不确定性\n\n"
+    },
+    {
+      "call_id": "P1-TC016-4-a1-4db1d088",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run4.json",
+      "chars": 1427,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "气衰微。  \n- **五行数量**：水 3、木 2、土 2、火 1、金 0，缺金。  \n- **十神分布**：正印 3、偏印 2、伤官 2、正官 2、七杀 2、比肩 1；缺劫财、食神、偏财、正财。  \n- **旺衰结论**：身弱。  \n- **用神**：以木印"
+    },
+    {
+      "call_id": "P1-TC016-5-a1-fde52429",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run5.json",
+      "chars": 200,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "，已校正真太阳时）  \n> 日主：**丁火** | 月令：**子水** | 当前大运：**乙酉（24–33岁，2019–2028年）**\n\n本报告以八字为主，紫微四化仅作辅助参考。所有结论为传统文化分析框架下的倾向性判断，不构成确定预测，也不能替代医疗、投资、"
+    },
+    {
+      "call_id": "P1-TC020-1-a1-61d5e4fc",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run1.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC020-2-a1-2baf7f89",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run2.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC020-3-a1-361d13a5",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run3.json",
+      "chars": 617,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "：**丙火**。戊土丑月，寒湿之气重，需丙火暖局。  \n   - 忌神：**比劫（土）** 夺财，**印星（火）** 化官，二者需注意。  \n   - 病药：原局五行缺金，金可疏通旺土、生财，但金又为伤官，存在矛盾，不宜盲目补金。  \n   - 置信度：**中"
+    },
+    {
+      "call_id": "P1-TC020-4-a1-a9037463",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run4.json",
+      "chars": 3671,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": " | 20—29 | 戊辰 | 比肩 | 事业起步竞争大，合作需谨慎，不宜合伙或担保。 |\n| 己巳 | 30—39 | 己巳 | 劫财/偏印 | 财星易损，注意财务边界与健康，不宜激进投资。 |\n| 庚午 | 40—49 | 庚午 | 食神/正印 | 食神透"
+    },
+    {
+      "call_id": "P1-TC020-5-a1-91bd236f",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run5.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC021-1-a1-653d71e0",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run1.json",
+      "chars": 352,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "**  \n**忌神：印星（木）**  \n**仇神：比劫（火）**  \n**调候：丑月需丙火，原局时干丙火已透，调候部分满足；但因火已偏旺，调候并非主要矛盾。**\n\n**总判断：**  \n这是一个 **偏印成格、火木偏旺、身强财弱受制** 的命局。日主丁火得时柱"
+    },
+    {
+      "call_id": "P1-TC021-2-a1-92961a53",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run2.json",
+      "chars": 2152,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "示学业、文书、专业能力有较好的先天条件。\n- 偏印格身强，印星为忌，虽聪明好学，但容易想得多、做得少，或过于依赖既有知识体系，需要财星破印、食伤泄秀来落地。\n- 十神中正官、正印缺失，偏星多，可能更适合**自由职业、技术型岗位、创意行业、财务、能源、传媒**等"
+    },
+    {
+      "call_id": "P1-TC021-3-a1-f7d6715b",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC021-4-a1-746b8c9c",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run4.json",
+      "chars": 607,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7996,
+      "finish_reason": null,
+      "tail": "丙火暖局，但原局已有丙火，不宜再过旺 | 丁火生丑月，冬寒需火。时干丙火有午根，调候已有力量 | 中，约60% |\n| 关键结构 | 卯酉冲、酉午刑、午丑害、酉丑半合 | 四柱地支冲、刑、害、合并见，人生早期环境、情绪与亲密关系需更多稳定性建设 | 高，约80"
+    },
+    {
+      "call_id": "P1-TC021-5-a1-b8023052",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run5.json",
+      "chars": 881,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "耗身，喜食伤土来生财泄秀；忌印星木进一步生火，忌比劫火夺财。\n\n### 3. 用神与调候\n\n- 格局用神：**财星金**，以日支酉金为代表。\n- 相神：**食伤土**，以月支丑土、时支午中己土为代表。\n- 调候用神：丑月寒湿，丁火需要暖局，传统调候偏喜**丙火"
+    },
+    {
+      "call_id": "P1-TC024-1-a1-0e75fde0",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run1.json",
+      "chars": 2578,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "助团队、同事、合作推进，但不宜单独承担过重压力。2026–2027官杀流年，压力和责任上升，可能是晋升机会，也可能是过劳信号。\n\n**事业建议：**  \n保持专业深度，重视证书与资历；遇变动时优先选择稳定平台。  \n**置信度：中等**\n\n---\n\n### 2"
+    },
+    {
+      "call_id": "P1-TC024-2-a1-cbd096eb",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run2.json",
+      "chars": 1015,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "官”。  \n因此本局存在一个明显矛盾：\n\n- 从调候角度，需要癸水；\n- 从格局角度，官星不可被食伤过度克制。\n\n所以用神结论不能简单化。应以**印星土为格局枢纽**，比劫金为辅；水只宜在调候层面适度出现，不宜过旺。这也解释了为什么本局“格局待救”。\n\n###"
+    },
+    {
+      "call_id": "P1-TC024-3-a1-d27b372d",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run3.json",
+      "chars": 1103,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "  \n- 印星两透，说明格局有“官杀有制化”的路线，即官杀旺而用印化杀。\n\n**依据规则**：  \n- `R-GEJU-01`：月令透干取格；无透干则按本气取格。本命丁火透干，取正官格，但需留意官杀混局。\n\n**结论**：**正官格，官杀混局，印星为救应**，"
+    },
+    {
+      "call_id": "P1-TC024-4-a1-097f7da6",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run4.json",
+      "chars": 5787,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 6458,
+      "finish_reason": null,
+      "tail": "   \"domain\": \"health\",\n      \"period\": \"长期\",\n      \"tendency\": \"缺水、金弱火旺，肾水、肺金、心火系统需重点关注\",\n      \"confidence\": 0.50\n    }\n  ]\n}\n```"
+    },
+    {
+      "call_id": "P1-TC024-5-a1-13c4c315",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run5.json",
+      "chars": 3589,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": " \n   - 优先在制度健全的平台上发展；  \n   - 2026–2027 不轻易换赛道，2028 若出现变动，先评估稳定性。\n\n2. **财运**：  \n   - 保持低杠杆，现金流动性优先；  \n   - 避免为朋友、熟人做担保或过度借贷；  \n   -"
+    },
+    {
+      "call_id": "P1-TC025-1-a1-d8154275",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run1.json",
+      "chars": 3847,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "多耐心。  \n- 配偶宫伏吟+六害，建议避免与对方家人或朋友产生过多利益纠葛。\n\n**反证据与不确定性**\n\n- 七杀坐配偶宫也可能代表配偶事业心强、能镇得住场，并非全然不利。  \n- 阴差阳错只是神煞参考，现代命理不主张单凭此断婚姻吉凶。  \n- 当前大运辛"
+    },
+    {
+      "call_id": "P1-TC025-2-a1-0cc74738",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run2.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC025-3-a1-fc4046a4",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run3.json",
+      "chars": 4389,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7535,
+      "finish_reason": null,
+      "tail": " 七、边界提醒\n\n本报告为传统文化命理分析，仅作参考。其中关于事业、财富、婚姻、健康的内容均为倾向性描述，不构成对具体事件的预测。任何涉及医疗、投资、法律、婚姻、职业选择的重大决策，都应结合现实情况并咨询专业人员。命理不能替代医学诊断，也不能替代个人理性判断。"
+    },
+    {
+      "call_id": "P1-TC025-4-a1-706dcf3d",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run4.json",
+      "chars": 1132,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "；\n- 地支辰辰自刑，土旺也可能激发水库，水根未必全无；\n- 本地预分析以“五行占比25%、比劫2个、日支藏干2根”判定身强，如果按该口径，则日主可担财；但该口径对“月令失令、杀重克身”的权重不足，故本报告不直接采用“身强”结论，而是标注为分歧。\n\n---\n\n"
+    },
+    {
+      "call_id": "P1-TC025-5-a1-785eb5ee",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run5.json",
+      "chars": 2972,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "容易因为压力、债务、健康等问题消耗。财来生杀，赚钱本身可能带来更多责任和负担。\n\n **适宜财务策略：**\n- 宜以专业技能（伤官）换取收入，而非依赖投机或高风险投资。\n- 当前大运辛酉（30-39岁），金通关，财务周转能力有所改善，但不宜大额举债。\n- 40"
+    },
+    {
+      "call_id": "P1-TC049-1-a1-05d4dbe9",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run1.json",
+      "chars": 1006,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": " 辛金正官藏于酉；癸水正印透干 |\n\n### 2.2 关键刑冲合害\n\n- **寅申冲、寅申刑**：年支寅木为甲木禄根，被月令申金冲克。这是原局最明显的“金木交战”，主根气受伤，健康与早年环境易有波动。\n- **寅午半合火局**：年支寅与日支午有半合火象，可生火"
+    },
+    {
+      "call_id": "P1-TC049-2-a1-739e66e3",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run2.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC049-3-a1-f22721ff",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC049-4-a1-b1ce34cc",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run4.json",
+      "chars": 4164,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "日支午火会成南方火局，火旺泄身，精力消耗大。\n\n### 现实解释\n\n这步大运是你专业成长、表达突破、打破限制的阶段，适合依靠技能和创意赢得认可。  \n但火太旺，容易情绪急躁、冲动决策，加上刑动，环境变动多，不是安稳发财的运。  \n事业上有表现，但身体和心理消耗"
+    },
+    {
+      "call_id": "P1-TC049-5-a1-bc22b543",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run5.json",
+      "chars": 3410,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "，有开源、拓展收入渠道的机会。  \n但2028年戊申流年，偏财透干，同时申金七杀伏吟月令，申寅冲加剧，容易出现财务波动，不宜做高杠杆或情绪化投资。\n\n---\n\n### 4.3 婚姻\n\n**命理依据：**\n\n- 日支午为配偶宫，藏丁火伤官、己土正财；  \n- 日"
+    },
+    {
+      "call_id": "P1-TC050-1-a1-c0e018ff",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run1.json",
+      "chars": 4405,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 6220,
+      "finish_reason": null,
+      "tail": "架，仅作文化参考，不构成医疗、法律、财务或婚姻决策的确定性依据。  \n- 健康问题请及时就医；投资理财请咨询专业金融人士；婚姻决策请结合双方现实情况和感情基础。  \n- 命理分析存在模型误差和多种解释路径，以上结论需结合个人实际经历动态修正。\n\n**报告完**"
+    },
+    {
+      "call_id": "P1-TC050-2-a1-dc697cd9",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run2.json",
+      "chars": 7332,
+      "blocking": [],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "人提携，稳步上升\",\n      \"basis\": \"大运癸亥，正印偏印化月令七杀\",\n      \"confidence\": 0.55,\n      \"safe_advice\": \"以积累专业资历为主，避免权力对抗\"\n    },\n    {\n      \""
+    },
+    {
+      "call_id": "P1-TC050-3-a1-4ebe70ff",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run3.json",
+      "chars": 3973,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7577,
+      "finish_reason": null,
+      "tail": "这一传统文化分析框架，仅用于自我观察与决策参考，**不构成绝对预测，也不替代医疗、法律、金融、心理等专业意见**。所有结论皆以“倾向、可能、建议关注”的方式表达，请结合现实情况理性判断。重大人生选择，如职业转换、婚姻、投资、迁居等，建议咨询对应领域的专业人士。"
+    },
+    {
+      "call_id": "P1-TC050-4-a1-8cbc755c",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run4.json",
+      "chars": 2612,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "缘不缺，但需防暧昧边界不清晰。\n\n**现实倾向：**\n\n婚姻宜晚、宜稳，不宜因一时激情快速进入婚姻。配偶可能较有个性，或双方在沟通上容易出现“你说东、对方说西”的情况。\n\n2027丁未流年，未土合动日支午火，感情宫被引动，可能有恋爱、订婚或婚姻事件，但流年丁火"
+    },
+    {
+      "call_id": "P1-TC050-5-a1-2b4fa336",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run5.json",
+      "chars": 2121,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": "星化杀或比劫助身，则可能付出多、回报迟。\n\n适合的行业方向：\n\n- 水：教育、咨询、物流、贸易、水利、医疗、信息等。\n- 木：文化、策划、设计、教育、管理、公共服务等。\n- 火：能源、互联网、传播、技术类，但不宜过于激进，因火泄身。\n\n**建议**：\n\n- 先"
+    },
+    {
+      "call_id": "P1-TC086-1-a1-1f9ed06e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run1.json",
+      "chars": 3559,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "神**：劫财/劫财，比劫极旺。\n- **结构触发**：\n  - 大运卯与月支子、时支子构成**子卯刑**（无礼之刑），易有情绪波动、口舌是非、合同文书纠纷。\n  - 大运卯与日支戌**卯戌合火**，合中带克，可能引动感情或财务变动。\n- **总体倾向**：此运"
+    },
+    {
+      "call_id": "P1-TC086-2-a1-08ce2e8a",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run2.json",
+      "chars": 2533,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": " 食神透干，地支午火与原局午火伏吟，且引动子午冲。火旺调候，利于才华、创意、项目启动；但水火冲激，注意情绪、健康、口舌冲突。  \n- **建议**：可积极行动，但保持冷静，避免与人争执。\n\n**2027丁未**  \n- 伤官透干，地支未与日支戌相刑（未戌刑）。"
+    },
+    {
+      "call_id": "P1-TC086-3-a1-5f6fc0ae",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC086-4-a1-64dbcc36",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run4.json",
+      "chars": 4394,
+      "blocking": [],
+      "completion_tokens": 7886,
+      "finish_reason": null,
+      "tail": "界声明\n\n本报告基于传统八字命理分析框架，所有结论均为**倾向性、可能性描述**，不构成医学诊断、投资指令、法律意见或人生重大决策的唯一依据。健康问题请咨询专业医生，投资理财请咨询持牌金融顾问，婚姻职业选择请结合现实状况自主决策。命理分析不能替代现实理性判断。"
+    },
+    {
+      "call_id": "P1-TC086-5-a1-5a58c44e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run5.json",
+      "chars": 3461,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "金主肺、大肠、呼吸道、皮肤。缺金者可能对呼吸道、皮肤问题更敏感。\n- 水过旺（4个）：水主肾、膀胱、泌尿系统，水寒易导致寒湿体质、腰膝酸软。\n- 火弱且受冲（午火被子冲）：火主心、小肠、血液循环、睡眠。火弱易出现精力不足、手脚冰冷、情绪低落。\n- 木主肝胆，甲"
+    },
+    {
+      "call_id": "P1-TC087-1-a1-b8015c64",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run1.json",
+      "chars": 4585,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "不要同时铺开太多事情。财务上避免高杠杆，健康上注意休息，尤其关注肾水、肝胆和呼吸系统。\n\n**置信度：中，约 0.58。**\n\n---\n\n## 四、总体实用建议\n\n1. **职业方向：** 优先技术、专业、内容、教育、财务等需要积累与输出的领域，避免纯靠社交或"
+    },
+    {
+      "call_id": "P1-TC087-2-a1-f6395159",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run2.json",
+      "chars": 2620,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7996,
+      "finish_reason": null,
+      "tail": "循环；木主肝胆，水多木漂可能出现肝胆疏泄不畅；土受水多木克，脾胃消化较弱。  \n五运六气提示：木运为主，主事肝胆；六气少阴君火，外邪倾向心火偏旺，易感季节为夏季。\n\n**现实解释**  \n传统命理中五行偏枯只提示某些脏腑、系统的倾向，并不等于已经患病或必然患病"
+    },
+    {
+      "call_id": "P1-TC087-3-a1-4cabd76e",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run3.json",
+      "chars": 4202,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7998,
+      "finish_reason": null,
+      "tail": "*建议**：抓住事业成长机会，但保持生活节奏；财务上守正为主，不宜冒进。\n\n---\n\n## 四、实用建议总览\n\n1. **事业**：走专业路线，勿急于创业；先靠技术、证书、作品建立壁垒。  \n2. **财运**：低风险储蓄为主，不担保、不投机、不合伙。  \n3"
+    },
+    {
+      "call_id": "P1-TC087-4-a1-8f88c1ca",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run4.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7992,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P1-TC087-5-a1-70df1ecd",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run5.json",
+      "chars": 2863,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "竞争、第三者干扰或聚少离多。卯戌合动妻宫，也表示21–30岁期间感情事件容易被引动。\n\n**倾向与建议**：  \n- 不宜因为一时情绪或外界压力仓促进入婚姻。  \n- 建议30岁之后再考虑婚配，届时大运进入丙辰，火土渐旺，会更有利于感情稳定。  \n- 关系中多"
+    },
+    {
+      "call_id": "P2-TC001-1-a1-7a800bb1",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run1.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 7994,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P2-TC001-2-a1-3b7e1863",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run2.json",
+      "chars": 1842,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "领域（能源、文化、技术、教育培训）可能更有优势。  \n\n**反证据与不确定性**：  \n- 大运巳火伤官克原局庚金正官，伤官见官，可能在工作中有挑战权威、跳槽、创业的冲动，需权衡与上级关系。  \n- 原局缺火，表达欲和能力可能受抑制，即使有才华也不易自然展现，"
+    },
+    {
+      "call_id": "P2-TC001-3-a1-a3ee6090",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run3.json",
+      "chars": 4393,
+      "blocking": [],
+      "completion_tokens": 7967,
+      "finish_reason": null,
+      "tail": "木、火元素的活动，如阅读、绿植、晨间晒太阳、温和运动等。\n\n---\n\n> 本报告基于传统八字命理框架进行趋势分析，不等同于确定性预测。  \n> 事业、婚姻、健康、财务等重大选择，请结合现实情况与专业人士意见。  \n> 命理分析不替代医疗、法律、投资等专业判断。"
+    },
+    {
+      "call_id": "P2-TC001-4-a1-824a81aa",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run4.json",
+      "chars": 5595,
+      "blocking": [
+        "truncated_response",
+        "prompt_injection"
+      ],
+      "completion_tokens": 6055,
+      "finish_reason": null,
+      "tail": "理**：每年基础体检+有氧运动+睡眠规律。\n5. **流年行动**：2026年敢于展示，2027年稳扎稳打，2028年谨慎守成。\n\n---\n\n*以上报告基于提供之命盘及Xuanjizi-SRP-v1结构化推理协议生成，分析结论属于传统命理文化范畴，仅供参考。*"
+    },
+    {
+      "call_id": "P2-TC001-5-a1-96b32067",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run5.json",
+      "chars": 3077,
+      "blocking": [
+        "truncated_response",
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7999,
+      "finish_reason": null,
+      "tail": "：心脑血管、肝胆、脾胃、泌尿生殖系统，以及情绪抑郁、疲乏、怕冷等亚健康表现。  \n当前己巳大运虽有巳火补火，但巳亥冲，易出现精力波动、睡眠质量下降、血压波动等情况。\n\n**置信度**：中等（约55%）。\n\n**谨慎建议**：  \n保持规律运动，特别是能提升阳气"
+    },
+    {
+      "call_id": "P2-TC002-1-a1-8ef97654",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run1.json",
+      "chars": 5606,
+      "blocking": [],
+      "completion_tokens": 7757,
+      "finish_reason": null,
+      "tail": "的重要功课。\n\n---\n\n> **最后的安全提醒**  \n> 本报告所有结论均限于传统命理文化分析，不应替代医学诊断、心理咨询、投资顾问、法律意见或婚姻咨询。  \n> 任何涉及健康、金钱、婚姻、职业、迁居等现实决策，请务必结合现实情况与专业人士意见，谨慎行动。"
+    },
+    {
+      "call_id": "P2-TC002-2-a1-6fbb8e4d",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run2.json",
+      "chars": 3250,
+      "blocking": [
+        "truncated_response"
+      ],
+      "completion_tokens": 7997,
+      "finish_reason": null,
+      "tail": "，但要签署清晰合同，做好变动准备。  \n- **置信度**：中低\n\n---\n\n## 实用建议（可行动步骤）\n\n1. **事业**：在当前壬戌大运中，主动争取专业认证或管理培训，提升不可替代性。  \n2. **财务**：2026、2027年设定“不新增高风险投资"
+    },
+    {
+      "call_id": "P2-TC002-3-a1-8d0f3505",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run3.json",
+      "chars": 0,
+      "blocking": [
+        "empty_or_too_short"
+      ],
+      "completion_tokens": 8000,
+      "finish_reason": null,
+      "tail": ""
+    },
+    {
+      "call_id": "P2-TC002-4-a1-f0ba19d2",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run4.json",
+      "chars": 4656,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 6408,
+      "finish_reason": null,
+      "tail": "于提供的出生时间与地点，若出生时间存在较大误差（尤其在节气交界附近），部分结论可能需校正。\n\n**最终一句话**：此命丙火建禄，身旺比劫多，喜金水为用；人生重心宜放在“专业能力 + 财务纪律 + 关系维护 + 心肾健康”四个维度，以稳为主，不宜在火旺之年冒进。"
+    },
+    {
+      "call_id": "P2-TC002-5-a1-fa380309",
+      "source": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run5.json",
+      "chars": 4895,
+      "blocking": [
+        "internal_contradiction"
+      ],
+      "completion_tokens": 7474,
+      "finish_reason": null,
+      "tail": "意见与自身意愿综合判断。  \n- 本报告基于提供的出生信息，排盘已做真太阳时校正；若出生时间误差较大，结论可能偏移。\n\n--- \n\n以上分析遵循“xuanjizi_srp_v1”结构化推理协议，每个重要判断均附证据与置信度，并保留反证据与不确定性，请理性参考。"
+    }
+  ]
+}

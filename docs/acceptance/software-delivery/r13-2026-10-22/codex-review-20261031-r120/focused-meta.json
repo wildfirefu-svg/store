@@ -1,0 +1,29 @@
+{
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_m1_delivery_flow.py",
+    "tests/test_archive_reuse.py",
+    "tests/test_revision_publish.py",
+    "tests/test_revision_regenerate.py",
+    "tests/test_report_archive_link.py",
+    "tests/test_analysis_validator.py",
+    "tests/test_rule_evidence.py",
+    "tests/test_p081_budget_gate.py",
+    "tests/test_deepseek_flash_profile.py",
+    "tests/test_ledger_consistency.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261031-r120\\pytest-focused"
+  ],
+  "exit_code": 0,
+  "scope": "offline unit/integration; provider transport mocked; not live acceptance",
+  "passed": 118,
+  "skipped": 1,
+  "skip_reason": "M1 composite test lacks pdftotext; later PDF/restart/revision assertions in this test not executed",
+  "warning_count": 1
+}

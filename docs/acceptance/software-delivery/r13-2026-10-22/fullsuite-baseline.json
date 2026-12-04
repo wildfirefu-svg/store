@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scope": "repository_non_e2e",
+  "execution_status": "completed",
+  "evidence_id": "e323",
+  "receipt": {
+    "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e323-fullsuite-run-w.json",
+    "sha256": "0287ac3db1fa8446c8e6bc4c9ee346528bcd8347982ebdb252a8812701765776",
+    "bytes": 3377
+  },
+  "selected_by": "Codex e316 correction, 2026-11-05",
+  "process_identity_status": "HISTORICAL_DECLARATION_ONLY",
+  "limits": [
+    "Raw log counts and SHA checked; historical command and exit code are declarations, not independent process captures.",
+    "The latest_fullsuite fields mean explicitly selected reviewed baseline; no inference from summaries or index order."
+  ]
+}

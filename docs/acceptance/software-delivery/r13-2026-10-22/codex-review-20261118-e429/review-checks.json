@@ -1,0 +1,261 @@
+{
+  "source_snapshot": {
+    "app.spec": "e281c6d11685a5f8bd1f3300684da915defaa4f921d7b6681f71b45dbda66b89",
+    "scripts/check_packaging_inputs.py": "9dabf063031715293e1daa14d3a6de008ffb330f0190c1fdef8e786b03683106",
+    "installer/build_installer.py": "f0e743c0eba52c0c0e19afcccf9ec996a7329e9e73fdc44445fa6c9c2a6fbdbe",
+    "installer/xuanjizi.iss": "c2915a79b5e9ee0a3caade968d5c06c846e0780ada6ffdce08226f4c7c8a2dce",
+    "tests/test_packaging_inputs.py": "bfba2a59b535cbbdd0d84cd68a1a34f0f0c321123466c654953d36fc788b2aa1",
+    "tests/test_build_installer_single_shot.py": "c1ca7165ea9f9a3e8acb94596f1b52666de51945b9c1f85b0bcbb56209e52c49",
+    "tests/test_installer_t8_prerequisites.py": "801dc90efa8a06ebf8686bf9f1594b18d90b25f46391101466a8fa393bb8c1a6"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "9745305e789e3e37eaf85a6a5caf8fab7956df55b1b063261a5f34116fd6439b",
+    "adjudication-index.md": "20a3812b721585954b32e0596cd22d7ccd9338e20041357d14f00c9a6f8dd64b",
+    "decisions.md": "81c53b57cd723dc6d4d8861215b18d6aa84b6dd5145f0ebd26d897e94105642a",
+    "final-acceptance-readiness.md": "ad96de88ed3d7a7bdce9d269b9e7b0d39d071b698ee959fc8378534572d5d4d6",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "82c770f41d167cb0c849f77c2affe683bf9c0df126e25c4f5f8ebbffe2f92a2a"
+  },
+  "e429_artifacts": [
+    {
+      "path": "app.spec",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "installer/build_installer.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "installer/xuanjizi.iss",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_packaging_inputs.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_packaging_inputs.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_build_installer_single_shot.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_installer_t8_prerequisites.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/run_gate_battery.py",
+      "sha_match": false,
+      "bytes_match": false
+    },
+    {
+      "path": "scripts/check_runbook_regression_list.py",
+      "sha_match": false,
+      "bytes_match": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e429-raw/packaging-inputs.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e429-raw/packaging-inputs.txt",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e429-raw/focused-tests.txt",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e429-raw/gate-battery.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e429-raw/gate-battery.txt",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "live_gate": {
+    "problems": [],
+    "facts": {
+      "scripts": [
+        "desktop_app.py"
+      ],
+      "pathex": [
+        ".",
+        "knowledge-base"
+      ],
+      "hiddenimports_count": 29,
+      "module_sources": {
+        "zeri": "knowledge-base/zeri.py",
+        "liunian_calendar": "knowledge-base/liunian_calendar.py",
+        "name_analysis": "knowledge-base/name_analysis.py",
+        "name_wuxing_data": "knowledge-base/name_wuxing_data.py",
+        "case_retrieval": "knowledge-base/case_retrieval.py",
+        "bazi_kb": "knowledge-base/bazi_kb.py",
+        "hehun": "knowledge-base/hehun.py"
+      },
+      "datas": [
+        [
+          "templates",
+          "templates"
+        ],
+        [
+          "static",
+          "static"
+        ],
+        [
+          "knowledge-base",
+          "knowledge-base"
+        ],
+        [
+          "prompts",
+          "prompts"
+        ],
+        [
+          "report_to_pdf.py",
+          "."
+        ],
+        [
+          "config.py",
+          "."
+        ]
+      ],
+      "entry_imports_api_server": true
+    }
+  },
+  "wrong_root_binding": {
+    "problems": [],
+    "facts": {
+      "scripts": [
+        "desktop_app.py"
+      ],
+      "pathex": [
+        ".",
+        "knowledge-base"
+      ],
+      "hiddenimports_count": 7,
+      "module_sources": {
+        "zeri": "knowledge-base/zeri.py",
+        "liunian_calendar": "knowledge-base/liunian_calendar.py",
+        "name_analysis": "knowledge-base/name_analysis.py",
+        "name_wuxing_data": "knowledge-base/name_wuxing_data.py",
+        "case_retrieval": "knowledge-base/case_retrieval.py",
+        "bazi_kb": "knowledge-base/bazi_kb.py",
+        "hehun": "knowledge-base/hehun.py"
+      },
+      "datas": [
+        [
+          "templates",
+          "templates"
+        ],
+        [
+          "static",
+          "static"
+        ],
+        [
+          "knowledge-base",
+          "knowledge-base"
+        ],
+        [
+          "prompts",
+          "prompts"
+        ]
+      ],
+      "entry_imports_api_server": true
+    }
+  },
+  "evaluation_side_effect": {
+    "problems": [],
+    "facts": {
+      "scripts": [
+        "desktop_app.py"
+      ],
+      "pathex": [
+        ".",
+        "knowledge-base",
+        "."
+      ],
+      "hiddenimports_count": 7,
+      "module_sources": {
+        "zeri": "knowledge-base/zeri.py",
+        "liunian_calendar": "knowledge-base/liunian_calendar.py",
+        "name_analysis": "knowledge-base/name_analysis.py",
+        "name_wuxing_data": "knowledge-base/name_wuxing_data.py",
+        "case_retrieval": "knowledge-base/case_retrieval.py",
+        "bazi_kb": "knowledge-base/bazi_kb.py",
+        "hehun": "knowledge-base/hehun.py"
+      },
+      "datas": [
+        [
+          "templates",
+          "templates"
+        ],
+        [
+          "static",
+          "static"
+        ],
+        [
+          "knowledge-base",
+          "knowledge-base"
+        ],
+        [
+          "prompts",
+          "prompts"
+        ]
+      ],
+      "entry_imports_api_server": true
+    },
+    "marker_created": true
+  },
+  "existing_second_manifest": {
+    "exit_code": 1,
+    "mock_iscc_calls": 1,
+    "first_setup_created": true,
+    "existing_manifest_unchanged": true
+  },
+  "checks": {
+    "focused": {
+      "exit_code": 0,
+      "output": "............................                                             [100%]\r\n28 passed in 0.74s\r\n"
+    },
+    "ledger": {
+      "exit_code": 1,
+      "output": "[FAIL] e68: sha256 映射哈希不符 dist\\XuanJiZi\\XuanJiZi.exe\r\n[FAIL] e94: sha256 映射哈希不符 dist/XuanJiZi/XuanJiZi.exe\r\n[FAIL] e421: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e422: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e422: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e423: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e423: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e424: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e424: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e428: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e428: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e429: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e429: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\nevidence_entries=424 residues=56 open=20 links_checked=272\r\nRESULT: FAIL (13 issue(s))\r\n"
+    },
+    "state": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e68: sha256 映射哈希不符 dist\\XuanJiZi\\XuanJiZi.exe; e94: sha256 映射哈希不符 dist/XuanJiZi/XuanJiZi.exe; e421: artifact 哈希不符 scripts/check_runbook_regression_list.py; e422: artifact 哈希不符 scripts/run_gate_battery.py; e422: artifact 哈希不符 scripts/check_runbook_regression_list.py; e423: artifact 哈希不符 scripts/run_gate_battery.py; e423: artifact 哈希不符 scripts/check_runbook_regression_list.py; e424: artifact 哈希不符 scripts/run_gate_battery.py; e424: artifact 哈希不符 scripts/check_runbook_regression_list.py; e428: artifact 哈希不符 scripts/run_gate_battery.py; e428: artifact 哈希不符 scripts/check_runbook_regression_list.py; e429: artifact 哈希不符 scripts/run_gate_battery.py; e429: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n"
+    },
+    "user_docs": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "qg_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "sources_unchanged": true,
+  "metadata_unchanged": true,
+  "r128_submitted_by_review": false
+}

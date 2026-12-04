@@ -1,0 +1,51 @@
+{
+  "network_calls": 0,
+  "scope": "offline injected transports only",
+  "source_sha256_before": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86",
+  "cases": {
+    "ignored_system": {
+      "bound_returned": 2,
+      "max_in_tokens": 100,
+      "extra_field_json_characters": 100024,
+      "reached_transport": 1,
+      "sent": true,
+      "note": "No real tokenizer or billing invoked; accepted input field is omitted entirely."
+    },
+    "ignored_tools": {
+      "bound_returned": 2,
+      "max_in_tokens": 100,
+      "extra_field_json_characters": 100063,
+      "reached_transport": 1,
+      "sent": true,
+      "note": "No real tokenizer or billing invoked; accepted input field is omitted entirely."
+    },
+    "reported_three_attempts": {
+      "reported_attempts": 3,
+      "one_request_worst_usd": 0.2,
+      "spent_after_violation": 0.2,
+      "exception": "transport retry contract violation: 3 attempts observed (implicit retry forbidden; each attempt must be its own gated send)",
+      "next_send_accepted": true,
+      "note": "Unknown three-attempt liability is represented by only one reservation; no persistent stop."
+    }
+  },
+  "tests": {
+    "command": [
+      "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_p081_budget_gate.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "--basetemp",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-e124-budget\\pytest"
+    ],
+    "exit_code": 0
+  },
+  "source_sha256_after": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86"
+}

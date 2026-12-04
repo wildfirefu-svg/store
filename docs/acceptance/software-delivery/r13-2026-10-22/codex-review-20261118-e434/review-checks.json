@@ -1,0 +1,78 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "cd1ed8f084f9a28bb282e5906ba77e9377c901aaa0827c7142cda27271c0de03",
+    "adjudication-index.md": "785d575cdadc9e70e9e2e9b23245b707d7fcf45c5bfafe87d9f5e26937d6a5eb",
+    "decisions.md": "42d378fb104260b979ea760c6d37e89bc88418cb9e1496e2c732e9a03cef26c1",
+    "final-acceptance-readiness.md": "fc85b9a835e02406ff29539f5daf71f56b7d5f83033373d9f6900e17e7bc4ca4",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "3fc68603d5e75828de89cfe8a16e9a2bb5a11b3344446582b61d1ed19e0b52cf"
+  },
+  "source_snapshot": {
+    "scripts/verify_candidate_runtime.py": "2f8b344918e913301cbd5cb4034ac993481429bb23cb11dbc58904aa7dc579e7",
+    "tests/test_verify_candidate_runtime.py": "9f1069cc2c4b0ef8c570fb4de871ff43a7658cbd5103c44990f6c9a785c26a88",
+    "installer/xuanjizi.iss": "c2915a79b5e9ee0a3caade968d5c06c846e0780ada6ffdce08226f4c7c8a2dce"
+  },
+  "checks": {
+    "focused": {
+      "exit_code": 0
+    },
+    "ledger": {
+      "exit_code": 0
+    },
+    "state": {
+      "exit_code": 0
+    }
+  },
+  "artifacts": [
+    {
+      "path": "scripts/verify_candidate_runtime.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_verify_candidate_runtime.py",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "match": true
+    },
+    {
+      "path": "evidence/e434-raw/installed-identity.json",
+      "match": true
+    },
+    {
+      "path": "evidence/e434-raw/installed-runtime.txt",
+      "match": true
+    },
+    {
+      "path": "evidence/e434-raw/installed-runtime.json",
+      "match": true
+    },
+    {
+      "path": "evidence/e434-raw/inno-install.log",
+      "match": true
+    },
+    {
+      "path": "evidence/e434-raw/install-side-effects.txt",
+      "match": true
+    }
+  ],
+  "payload_matches_installed_receipt": true,
+  "installers": {
+    "default": {
+      "bytes": 372717150,
+      "sha256": "80a3c2c4668cd6a9c03f91ca578ec044faabad3ee26d47aec8a77e7c9f50908d",
+      "manifest_identity_matches": true,
+      "record_signed": false
+    },
+    "noreg": {
+      "bytes": 372717159,
+      "sha256": "8d4e0c13a2b4250b0e51621f59a3fa0d2c73e23ea0f185fe22ad744966b3318e",
+      "manifest_identity_matches": true,
+      "record_signed": false
+    }
+  },
+  "metadata_unchanged": true,
+  "source_unchanged": true
+}

@@ -1,0 +1,30 @@
+{
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=413 residues=56 open=20 links_checked=272\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"413\", \"residues_total\": \"56\", \"residues_open\": \"20\", \"links_checked\": \"272\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "source_changes": [],
+  "preserved": {
+    "fullsuite-baseline.json": true,
+    "release-manifest.json": true,
+    "evidence-index-watermark.json": true
+  },
+  "ruling_sha256": "e2d46bc80d4d6994866a80c5224b0a89209099ad19bb03b492b1c6faeb584e30",
+  "build_started": false,
+  "final_acceptance": "NOT_ACCEPTED",
+  "registration_verified": true
+}

@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-06 Asia/Shanghai",
+  "gates": {
+    "check_ledger_consistency": {
+      "exit": 0,
+      "sha256": "6267b0bc4ea1dd50a3974ed6d989f6f5afffaf3ea36f93fcd8a402c26ec54438"
+    },
+    "check_doc_state_claims": {
+      "exit": 0,
+      "sha256": "d5da07db0d5dd30f4dc347b1698c4c72b81c3c9d6377513239e271c3db04e0a8"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "final_acceptance": false,
+  "sources_and_packets_unchanged": true,
+  "datasets_unchanged": true,
+  "baseline_and_release_unchanged": true,
+  "ruling_sha256": "ed831d1146102e01d0131b9c930d0ece07a056fa344f7ea15eb16068d1a0b8e7"
+}

@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""D09/R2 独立节气验收轨：Skyfield + JPL DE440s 对 knowledge-base/solar_terms.json 逐项交叉。
+
+与 scripts/generate_solar_terms.py（L2，lunar_python/寿星实现）独立：
+- 星历：JPL DE440s（1849-12-25 .. 2150-01-21），不经 lunar_python / iztro / sxtwl；
+- 算法：视位置太阳黄经（apparent geocentric solar longitude, 平黄道与分点 of date）
+  反解到 24 节气目标黄经，二分求时刻；
+- 时基：UTC+8（Asia/Shanghai 无夏令时的民用时），Skyfield timescale 负责 UTC→TT；
+- 覆盖：1900-2100 支持域 24×201=4824 项 + 1899/2101 起运缓冲 48 项 = 4872 项。
+
+用法：
+  python scripts/verify_solar_terms_independent.py [--report PATH] [--tolerance-minutes 2]
+
+退出码：0 = 全部在容差内且无未定性分歧；1 = 有超容差项或未定性分歧。
+不写 knowledge-base/solar_terms.json（本脚本只读，不重生成数据）。
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import statistics
+import sys
+
+from skyfield.api import Loader
+from skyfield.framelib import ecliptic_frame
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bazi_calculator import SOLAR_TERM_NAMES  # noqa: E402
+
+TABLE_PATH = os.path.join(ROOT, "knowledge-base", "solar_terms.json")
+ANCHOR_PATH = os.path.join(ROOT, "tests", "chart_acceptance", "cases_l1_solar_terms.json")
+DATE_ANCHOR_PATH = os.path.join(ROOT, "tests", "chart_acceptance", "cases_l1_solar_term_dates.json")
+EPHEMERIS_DIR = os.path.join(ROOT, ".cache", "jpl")
+EPHEMERIS_NAME = "de440s.bsp"
+
+# 节气名 -> 视太阳黄经（度）。春分 0°，顺时针每 15° 一个节气。
+TERM_LONGITUDE: dict[str, float] = {
+    "春分": 0.0, "清明": 15.0, "谷雨": 30.0, "立夏": 45.0, "小满": 60.0, "芒种": 75.0,
+    "夏至": 90.0, "小暑": 105.0, "大暑": 120.0, "立秋": 135.0, "处暑": 150.0, "白露": 165.0,
+    "秋分": 180.0, "寒露": 195.0, "霜降": 210.0, "立冬": 225.0, "小雪": 240.0, "大雪": 255.0,
+    "冬至": 270.0, "小寒": 285.0, "大寒": 300.0, "立春": 315.0, "雨水": 330.0, "惊蛰": 345.0,
+}
+BISECTION_STEPS = 40
+BRACKET_DAYS = 4.0
+# 分钟截断：L2 表把秒截掉写入分钟位，理论偏差 0..60s；用于区分“表精度”与“时基模型”差异。
+TRUNCATION_MAX_SECONDS = 60.0
+# 时基模型分歧容限：|Espenak-Meeus 2006 ΔT − Skyfield ΔT| 超过该值时，
+# 同一物理时刻在两种时基下本就会落到不同分钟，属可解释的未来预测分歧。
+DELTA_T_SPREAD_THRESHOLD_SECONDS = 60.0
+
+
+def delta_t_espenak_meeus(year: float) -> float:
+    """Espenak & Meeus (2006) 长期 ΔT 多项式（1800-2150 段），秒。"""
+    u = (year - 1820.0) / 100.0
+    return -20.0 + 32.0 * u * u
+
+
+def _sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class SolarLongitude:
+    def __init__(self) -> None:
+        loader = Loader(EPHEMERIS_DIR, verbose=False)
+        self.ts = loader.timescale()
+        self.eph = loader(EPHEMERIS_NAME)
+        self.earth = self.eph["earth"]
+        self.sun = self.eph["sun"]
+
+    def degrees(self, t) -> float:
+        apparent = self.earth.at(t).observe(self.sun).apparent()
+        _lat, lon, _dist = apparent.frame_latlon(ecliptic_frame)
+        return lon.degrees
+
+    def moment_utc8(self, year: int, name: str, m: int, d: int) -> dt.datetime:
+        """反解 year|name 节气时刻（返回 UTC+8 的 aware datetime）。"""
+        target = TERM_LONGITUDE[name]
+        base = dt.datetime(year, m, d, 12, tzinfo=dt.timezone.utc)
+
+        def delta_minutes(offset: float) -> float:
+            t = self.ts.from_datetime(base + dt.timedelta(minutes=offset))
+            v = self.degrees(t)
+            return (v - target + 180.0) % 360.0 - 180.0
+
+        lo = -BRACKET_DAYS * 1440.0
+        hi = BRACKET_DAYS * 1440.0
+        if delta_minutes(lo) > 0 or delta_minutes(hi) < 0:
+            lo, hi = -40 * 1440.0, 40 * 1440.0
+            if delta_minutes(lo) > 0 or delta_minutes(hi) < 0:
+                raise RuntimeError(f"{year}|{name}: 无法在 ±40 天内包围黄经 {target}")
+        for _ in range(BISECTION_STEPS):
+            mid = (lo + hi) / 2.0
+            if delta_minutes(mid) < 0:
+                lo = mid
+            else:
+                hi = mid
+        moment_utc = base + dt.timedelta(minutes=(lo + hi) / 2.0)
+        return moment_utc.astimezone(dt.timezone(dt.timedelta(hours=8)))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", default=None, help="写出 JSON 报告路径")
+    parser.add_argument("--tolerance-minutes", type=float, default=2.0)
+    args = parser.parse_args()
+
+    with open(TABLE_PATH, encoding="utf-8") as f:
+        table = json.load(f)
+    years = sorted({int(k.split("|")[0]) for k in table})
+    if len(years) != 203:
+        raise SystemExit(f"表年份数异常：{len(years)}（期望 203：1899-2101）")
+    if set(TERM_LONGITUDE) != set(SOLAR_TERM_NAMES):
+        raise SystemExit("节气名集合与 bazi_calculator.SOLAR_TERM_NAMES 不一致")
+
+    engine = SolarLongitude()
+    rows: list[dict] = []
+    out_of_tolerance: list[dict] = []
+
+    print(f"独立计算 {len(years)} 年 × {len(SOLAR_TERM_NAMES)} 节气 …", flush=True)
+    for year in years:
+        for name in sorted(SOLAR_TERM_NAMES, key=lambda n: TERM_LONGITUDE[n]):
+            key = f"{year}|{name}"
+            if key not in table:
+                raise SystemExit(f"表缺 {key}")
+            m, d, h, mi, _verified = table[key]
+            moment = engine.moment_utc8(year, name, m, d)
+            table_dt = dt.datetime(year, m, d, h, mi, tzinfo=dt.timezone(dt.timedelta(hours=8)))
+            dev = (moment - table_dt).total_seconds()
+            t_at = engine.ts.from_datetime(moment)
+            sky_dt = (t_at.tt - t_at.ut1) * 86400.0
+            implied_dt = (t_at.tt - engine.ts.from_datetime(table_dt).ut1) * 86400.0
+            rows.append({
+                "key": key,
+                "table": f"{m:02d}-{d:02d} {h:02d}:{mi:02d}",
+                "independent": moment.strftime("%m-%d %H:%M:%S"),
+                "deviation_seconds": round(dev, 1),
+                "delta_t_sky_seconds": round(sky_dt, 1),
+                "delta_t_implied_seconds": round(implied_dt, 1),
+            })
+            if abs(dev) > args.tolerance_minutes * 60.0:
+                out_of_tolerance.append(rows[-1])
+        if year % 20 == 0:
+            print(f"  {year} done", flush=True)
+
+    devs = [r["deviation_seconds"] for r in rows]
+    absdevs = sorted(abs(x) for x in devs)
+    n = len(absdevs)
+
+    def pct(p: float) -> float:
+        idx = min(n - 1, max(0, int(round(p / 100.0 * (n - 1)))))
+        return absdevs[idx]
+
+    summary = {
+        "count": n,
+        "within_30s": sum(1 for x in absdevs if x <= 30),
+        "within_2min": sum(1 for x in absdevs if x <= 120),
+        "max_abs_seconds": absdevs[-1],
+        "p50_abs_seconds": pct(50),
+        "p95_abs_seconds": pct(95),
+        "p99_abs_seconds": pct(99),
+        "mean_signed_seconds": round(statistics.fmean(devs), 2),
+        "out_of_tolerance": len(out_of_tolerance),
+    }
+
+    # 逐年时基对照：表隐含 ΔT（含分钟截断）vs Skyfield ΔT vs Espenak-Meeus 2006
+    per_year: dict[int, dict[str, list[float]]] = {}
+    for r in rows:
+        y = int(r["key"].split("|")[0])
+        acc = per_year.setdefault(y, {"sky": [], "implied": [], "dev": []})
+        acc["sky"].append(r["delta_t_sky_seconds"])
+        acc["implied"].append(r["delta_t_implied_seconds"])
+        acc["dev"].append(r["deviation_seconds"])
+    delta_t_by_year = []
+    for y in sorted(per_year):
+        acc = per_year[y]
+        sky_mean = statistics.fmean(acc["sky"])
+        em = delta_t_espenak_meeus(y)
+        delta_t_by_year.append({
+            "year": y,
+            "delta_t_sky_seconds": round(sky_mean, 1),
+            "delta_t_implied_seconds": round(statistics.fmean(acc["implied"]), 1),
+            "delta_t_espenak_meeus_seconds": round(em, 1),
+            "espenak_vs_sky_abs_seconds": round(abs(em - sky_mean), 1),
+            "max_abs_deviation_seconds": round(max(abs(x) for x in acc["dev"]), 1),
+        })
+    spread_by_year = {d["year"]: d["espenak_vs_sky_abs_seconds"] for d in delta_t_by_year}
+
+    # 超容差项归因：只有在“两种公开 ΔT 模型本身已分歧超过阈值”的年份，
+    # 且偏差不超过 模型分歧 + 两倍分钟截断 时，才判为可解释的未来时基分歧。
+    unexplained: list[dict] = []
+    for r in out_of_tolerance:
+        y = int(r["key"].split("|")[0])
+        spread = spread_by_year[y]
+        if spread < DELTA_T_SPREAD_THRESHOLD_SECONDS or \
+                abs(r["deviation_seconds"]) > spread + 2 * TRUNCATION_MAX_SECONDS:
+            unexplained.append(r)
+
+    # HKO 2024/2025 分钟锚点：独立轨对官方公布的符合度（±2 分钟门）
+    anchor_rows = []
+    anchor_fail: list[str] = []
+    if os.path.exists(ANCHOR_PATH):
+        with open(ANCHOR_PATH, encoding="utf-8") as f:
+            anchors = json.load(f)["anchors"]
+        for a in anchors:
+            key = f"{a['year']}|{a['term']}"
+            m, d, h, mi, _ = table[key]
+            ind = next(r for r in rows if r["key"] == key)["independent"]
+            am, ad, ah, ami = a["moment"]
+            table_dev = abs((m - am) * 1440 + (d - ad) * 1440 + (h - ah) * 60 + (mi - ami))
+            ind_h, ind_m = int(ind[6:8]), int(ind[9:11])
+            ind_day = int(ind[3:5])
+            ind_dev = abs((m - am) * 1440 + (ind_day - ad) * 1440 + (ind_h - ah) * 60 + (ind_m - ami))
+            ok = table_dev <= 2 and ind_dev <= 2
+            anchor_rows.append({"key": key, "hko": f"{am:02d}-{ad:02d} {ah:02d}:{ami:02d}",
+                                "table_dev_min": table_dev, "independent": ind,
+                                "independent_dev_min": ind_dev, "ok": ok})
+            if not ok:
+                anchor_fail.append(key)
+
+    # HKO 1901-2100 日期锚点分歧：独立轨裁定
+    conflicts = []
+    unresolved = []
+    if os.path.exists(DATE_ANCHOR_PATH):
+        with open(DATE_ANCHOR_PATH, encoding="utf-8") as f:
+            date_payload = json.load(f)
+        by_key = {r["key"]: r for r in rows}
+        for year_s, terms in date_payload["years"].items():
+            for name, (am, ad) in terms.items():
+                key = f"{year_s}|{name}"
+                m, d, h, mi, _ = table[key]
+                if (m, d) == (am, ad):
+                    continue
+                ind = by_key[key]["independent"]
+                ind_day = int(ind[3:5])
+                ind_month = int(ind[0:2])
+                verdict = ("independent_matches_table" if (ind_month, ind_day) == (m, d)
+                           else "independent_matches_hko" if (ind_month, ind_day) == (am, ad)
+                           else "independent_matches_neither")
+                conflicts.append({
+                    "key": key,
+                    "hko_date": f"{am:02d}-{ad:02d}",
+                    "table": f"{m:02d}-{d:02d} {h:02d}:{mi:02d}",
+                    "independent": ind,
+                    "verdict": verdict,
+                })
+                if verdict == "independent_matches_neither":
+                    unresolved.append(key)
+
+    report = {
+        "generated_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds"),
+        "source": "docs/superpowers/plans/2026-10-22-xuanjizi-software-delivery-harness-goal.md §4 D09/R2",
+        "tools": {
+            "skyfield": __import__("skyfield").__version__,
+            "jplephem": __import__("jplephem").__version__,
+            "ephemeris": {"file": EPHEMERIS_NAME, "sha256": _sha256(os.path.join(EPHEMERIS_DIR, EPHEMERIS_NAME))},
+        },
+        "method": "apparent geocentric solar longitude, mean ecliptic and equinox of date; bisection; UTC+8",
+        "table_identity": {"path": "knowledge-base/solar_terms.json", "sha256": _sha256(TABLE_PATH), "items": len(table)},
+        "tolerance_minutes": args.tolerance_minutes,
+        "summary": summary,
+        "delta_t_by_year": delta_t_by_year,
+        "out_of_tolerance_attribution": {
+            "count": len(out_of_tolerance),
+            "years": sorted({int(r["key"].split("|")[0]) for r in out_of_tolerance}),
+            "unexplained_count": len(unexplained),
+            "unexplained": unexplained,
+            "spread_threshold_seconds": DELTA_T_SPREAD_THRESHOLD_SECONDS,
+            "truncation_max_seconds": TRUNCATION_MAX_SECONDS,
+        },
+        "hko_minute_anchors": {"count": len(anchor_rows), "fail": anchor_fail, "rows": anchor_rows},
+        "hko_date_conflicts": {"count": len(conflicts), "rows": conflicts, "unresolved": unresolved},
+        "out_of_tolerance_rows": out_of_tolerance,
+        "worst_10": sorted(rows, key=lambda r: -abs(r["deviation_seconds"]))[:10],
+    }
+
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    print(f"HKO 分钟锚点：{len(anchor_rows) - len(anchor_fail)}/{len(anchor_rows)} PASS")
+    print(f"HKO 日期分歧：{len(conflicts)} 条，其中独立轨未裁定 {len(unresolved)} 条")
+    print(f"超容差 {len(out_of_tolerance)} 项；其中无法用时基模型分歧解释的 {len(unexplained)} 项")
+    if out_of_tolerance:
+        spread_years = sorted({int(r["key"].split("|")[0]) for r in out_of_tolerance})
+        print(f"  超容差年份 {spread_years[0]}-{spread_years[-1]}，"
+              f"对应 |E&M2006−Skyfield| ΔT 分歧 "
+              f"{min(spread_by_year[y] for y in spread_years):.0f}-{max(spread_by_year[y] for y in spread_years):.0f} 秒")
+    for c in conflicts:
+        print(f"  · {c['key']}: HKO {c['hko_date']} vs 表 {c['table']} → 独立 {c['independent']} [{c['verdict']}]")
+    if out_of_tolerance:
+        print(f"超容差 {len(out_of_tolerance)} 项，最差：")
+        for r in out_of_tolerance[:10]:
+            print("  -", r)
+
+    if args.report:
+        os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)
+        with open(args.report, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(f"报告已写入 {args.report}")
+
+    ok = not anchor_fail and not unresolved and not unexplained
+    print("RESULT:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

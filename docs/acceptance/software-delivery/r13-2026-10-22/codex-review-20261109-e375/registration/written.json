@@ -1,0 +1,247 @@
+{
+  "at": "2026-11-09T11:09:00.374220+08:00",
+  "status": "WRITTEN_PENDING_VERIFICATION",
+  "ruling_sha256": "f42df6c75d194ab067a0135474de4dda06357e2b2f22e83d1c64474d620d9647",
+  "files": {
+    "adjudication-index.md": {
+      "before": "abf7312885617bb1e5dd83d8c56ec89c6fb1c8c72181963c03ecb879804b1ce1",
+      "after": "d99411d80ae8397a0d28e07d76c94bcfd99304661174921db0e472d7ea431c04"
+    },
+    "final-acceptance-readiness.md": {
+      "before": "bf83479a7fa7b26fc323d4e36d821fb94d55c3106ae78155a961b5bbd909cae9",
+      "after": "67ceb20f6f70360c61ee21935c24640b92d42be95e0cafef5b31ace215975b44"
+    },
+    "decisions.md": {
+      "before": "7a0cebd39d7bde1ff79ade6101afc5e572e09111f35c272f45f15898d5384468",
+      "after": "92fe65a1fb3badf9d50217903c4155c5452a8c84050fe06707af3c7334925a2e"
+    },
+    "residue-registry.json": {
+      "before": "f7edbc809ba86b9d9c4f02f0d1bc8f54ce4967b6955ef3d5b6cdcfc2bf4bdf91",
+      "after": "d000a1d602b3f925c679247732ef547290138eaa74bc4c2082fac1d836ec10fc"
+    },
+    "2026-11-07-pending-decisions-memo.md": {
+      "before": "7e6f50232238c6594a49805f9a259eaaaf4ce14d7faaf1afe1e4a8bfe43b043f",
+      "after": "e0b3ff74d8933494cb1a0674098957d2ae57db33ff33b52ce161ec1ffcda6eae"
+    },
+    "evidence-index.json": {
+      "before": "b65837b8e721e95d0613ade715f8710a8ea17507a23cb061728e4fa4d6bd6fe0",
+      "after": "7eb75024b21b5d237a9baced9d1b885247813966643e2e29c8b187cad793bc5f"
+    }
+  },
+  "active_revisions": [
+    [
+      "e148",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e172",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e243",
+      "adjudication-index.md"
+    ],
+    [
+      "e248",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e253",
+      "adjudication-index.md"
+    ],
+    [
+      "e258",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e264",
+      "adjudication-index.md"
+    ],
+    [
+      "e272",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e293",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e307",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e337",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e342",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e359",
+      "decisions.md"
+    ],
+    [
+      "e359",
+      "adjudication-index.md"
+    ],
+    [
+      "e360",
+      "decisions.md"
+    ],
+    [
+      "e360",
+      "adjudication-index.md"
+    ],
+    [
+      "e361",
+      "decisions.md"
+    ],
+    [
+      "e361",
+      "adjudication-index.md"
+    ],
+    [
+      "e362",
+      "adjudication-index.md"
+    ],
+    [
+      "e362",
+      "decisions.md"
+    ],
+    [
+      "e363",
+      "decisions.md"
+    ],
+    [
+      "e363",
+      "adjudication-index.md"
+    ],
+    [
+      "e364",
+      "decisions.md"
+    ],
+    [
+      "e364",
+      "adjudication-index.md"
+    ],
+    [
+      "e365",
+      "2026-11-07-pending-decisions-memo.md"
+    ],
+    [
+      "e365",
+      "decisions.md"
+    ],
+    [
+      "e365",
+      "adjudication-index.md"
+    ],
+    [
+      "e366",
+      "decisions.md"
+    ],
+    [
+      "e366",
+      "adjudication-index.md"
+    ],
+    [
+      "e367",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e367",
+      "decisions.md"
+    ],
+    [
+      "e367",
+      "adjudication-index.md"
+    ],
+    [
+      "e368",
+      "decisions.md"
+    ],
+    [
+      "e368",
+      "adjudication-index.md"
+    ],
+    [
+      "e369",
+      "decisions.md"
+    ],
+    [
+      "e369",
+      "adjudication-index.md"
+    ],
+    [
+      "e370",
+      "decisions.md"
+    ],
+    [
+      "e370",
+      "adjudication-index.md"
+    ],
+    [
+      "e371",
+      "decisions.md"
+    ],
+    [
+      "e371",
+      "adjudication-index.md"
+    ],
+    [
+      "e371",
+      "residue-registry.json"
+    ],
+    [
+      "e372",
+      "residue-registry.json"
+    ],
+    [
+      "e372",
+      "decisions.md"
+    ],
+    [
+      "e372",
+      "adjudication-index.md"
+    ],
+    [
+      "e373",
+      "decisions.md"
+    ],
+    [
+      "e373",
+      "adjudication-index.md"
+    ],
+    [
+      "e374",
+      "2026-11-07-pending-decisions-memo.md"
+    ],
+    [
+      "e374",
+      "decisions.md"
+    ],
+    [
+      "e374",
+      "adjudication-index.md"
+    ],
+    [
+      "e375",
+      "decisions.md"
+    ],
+    [
+      "e375",
+      "adjudication-index.md"
+    ],
+    [
+      "e376",
+      "decisions.md"
+    ],
+    [
+      "e376",
+      "adjudication-index.md"
+    ]
+  ],
+  "baseline_and_release_unchanged": true,
+  "final_acceptance": false
+}

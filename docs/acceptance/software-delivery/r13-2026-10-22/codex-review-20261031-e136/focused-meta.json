@@ -1,0 +1,19 @@
+{
+  "args": [
+    "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_p081_budget_gate.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261031-e136\\pytest-temp"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 1.2314138000074308
+}

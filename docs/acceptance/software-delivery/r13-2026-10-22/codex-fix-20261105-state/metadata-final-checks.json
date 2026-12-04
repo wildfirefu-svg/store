@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "scripts/check_ledger_consistency.py"
+      ],
+      "exit_code": 0,
+      "log": "ledger-after-migration.log",
+      "sha256": "8658e2044bc70a848b87cd97bbcdad937a79564a80bd28ea8285beccbe556a4c"
+    },
+    {
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "scripts/check_doc_state_claims.py"
+      ],
+      "exit_code": 0,
+      "log": "state-after-migration.log",
+      "sha256": "2c1e40b2a401076b5f3277e8ff453b54d56e602b6fce7c40ed3fb378d1879e1d"
+    }
+  ],
+  "all_pass": true,
+  "final_acceptance": false
+}

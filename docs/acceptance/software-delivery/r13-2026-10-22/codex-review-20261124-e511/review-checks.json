@@ -1,0 +1,22 @@
+{
+  "verified": {
+    "e510": 22,
+    "e511": 11
+  },
+  "source_snapshot": {
+    "knowledge-base/bazi_kb.py": "ef7ee1d74055f3a69a9c37a6ae31770d7b1772420d098efb9cc4e71fe2ea5fa3",
+    "tests/test_bazi_kb_paths.py": "11a6994614d6af9d88bc6d25a648e10f4b9fc13012d9dc49ef35d1daa088ae20",
+    "dist/r130/XuanJiZi/XuanJiZi.exe": "ff4d73b19f86282e29f372d6273b14491ebd9c5f8d60c147ebc970033c7f36d4",
+    "dist/installer/XuanJiZi-Setup-0.1.0-20261124r130-noreg.exe": "b7cb5cc862d2e0df6b6a87a92a51dcf2a27fe04a3ef0d65a5d758a53fab9d814",
+    "dist/installer/XuanJiZi-Setup-0.1.0-20261124r130.exe": "8464d7251b0610ca8704e51080d7bc7fe954348ad8cc666be30b2e8d273fb239"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "bcc48ef09ed39aba169ec44661a3788202760ad3dbbb2160f37958cc91ae8465",
+    "adjudication-index.md": "d7ca78050637a3b74b976d378226b8ee9bc12a30a0c9cf05a83c421eb47c6d45",
+    "decisions.md": "2d4c4fbbdeb6f2962083e979987df2f7ede94e957bab31aeda7170a8d7874120",
+    "final-acceptance-readiness.md": "1d9524408da9e63bec0e736d3e32eb8e5569bc4c96c4243f5b2ca704f84b5ca3",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "381b44f789a46a068cb7f3c96949ba107f583e8a1cbe9bfc76154d0fd7e0dc4c"
+  }
+}

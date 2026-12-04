@@ -1,0 +1,19 @@
+{
+  "artifacts_verified": 18,
+  "source_snapshot": {
+    "scripts/affected_tests.py": "15087f4c64e35ebc660b090d019b5a437bf0172e6b4f7923187b0e6d0049bcc0",
+    "scripts/check_affected_tests_map.py": "7c3b67abc49b1ba1dbaf5c8d4b61b0e3e7119e117d3a317f0cb5e39f2ea3dd17",
+    "tests/test_bingyao.py": "3388db306af9535df4984872a023632c046c9fa82c562650265e2b3f945be0d2",
+    "tests/test_gejue_search.py": "8dce38344f9676c4bb1f9f136776058560c840b41f7e2df41687b7cdc80d69d4",
+    ".github/workflows/ci.yml": "a855140c241ae9f16c8b44b2c48f18182581402087eb821e261027a3b8f6df87"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "803e604f37769c5d5163b6400b916b1b4459bc13d99f6fea6cab2fc5bb733f11",
+    "adjudication-index.md": "5bdfd7b09764a76decbf4c136034e72aa94f8d29720594f7bb92044d9580a432",
+    "decisions.md": "56056bc5eff0f5d698dd9b3efbbcac474ff694ec40b84151f8dda689ef8712bc",
+    "final-acceptance-readiness.md": "ad27beb24c798a3744288a39658268b3e4e5579649fb3f91fa277f7ca176f934",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "f3ffa151941d1d7fca12b1474138ac16f081940bb6ba926f172da437b3d9acf7"
+  }
+}

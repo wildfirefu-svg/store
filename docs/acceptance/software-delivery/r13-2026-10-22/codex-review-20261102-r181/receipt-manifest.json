@@ -1,0 +1,95 @@
+{
+  "scope": "review top-level files plus three adjudication registration documents; excludes itself/pytest/fixture working directories",
+  "artifacts": [
+    {
+      "path": "audit_references.py",
+      "bytes": 2732,
+      "sha256": "bb1dd281071952b50cccf221d2632732de68c540e0df4991a3799da44eebe966"
+    },
+    {
+      "path": "before-sha256.json",
+      "bytes": 942,
+      "sha256": "86ec42ca187bb980672c539c179c42a14fe6159046568dbac6c35dbf42327d4b"
+    },
+    {
+      "path": "citation-probes.json",
+      "bytes": 7682,
+      "sha256": "49efdfd19ba89ac4d7fa29375bed9023422dedb8f615d8f685aaa7fe5911532f"
+    },
+    {
+      "path": "citation_probes.py",
+      "bytes": 3159,
+      "sha256": "6da45ee96cefe6e2b29e2c6f5f1067b82e2d2532f089ca517badaa826ac46ed8"
+    },
+    {
+      "path": "diagnostic-cleanup-review.json",
+      "bytes": 7231,
+      "sha256": "2cfee9b4eb36fe30c4cd2592411fb6735595b48ad33650d6c3a113dd11a7372a"
+    },
+    {
+      "path": "diagnostic_cleanup_probes.py",
+      "bytes": 10360,
+      "sha256": "d1f98afeeee540e3657f6ac4807d017abf118880a947277d476fff0b80633393"
+    },
+    {
+      "path": "focused-meta.json",
+      "bytes": 667,
+      "sha256": "2ee83f05a4ab5fb281562a315bdcd54d40c12d3b3609663d4cb890c5912ec519"
+    },
+    {
+      "path": "focused.log",
+      "bytes": 112,
+      "sha256": "f34e2cebef8d78b0e7d07823c9d5af4fa81246f23fd2065a2f990a18c5b33f26"
+    },
+    {
+      "path": "handoff-validation.json",
+      "bytes": 3060,
+      "sha256": "664b5cf6542bebeafc19698a0881cd81f3d98a3178ee45b6bcc2f557f9786e5c"
+    },
+    {
+      "path": "index-reference-audit.json",
+      "bytes": 140845,
+      "sha256": "b0eb96180951634cd39e4e7636f7ad08f6eacb4db111cc8963d2baf6687309cb"
+    },
+    {
+      "path": "q2-review.json",
+      "bytes": 4178,
+      "sha256": "746d1abe136e778a50e4a1a436bbe1901a590797a8fdbf4b14524f8dae2cd56d"
+    },
+    {
+      "path": "q2_reproduce.py",
+      "bytes": 6851,
+      "sha256": "9adcdd3988c28bf39cb7ef71a856bfd2b28d562f270ead56b1c2be59322a9330"
+    },
+    {
+      "path": "reproduce_stability_review.py",
+      "bytes": 8846,
+      "sha256": "1a94e293a2b61db32579429a1dd182dc02c6aa3471b137e0b66bdaca21e17823"
+    },
+    {
+      "path": "score-contract-probe.json",
+      "bytes": 957,
+      "sha256": "6a7982541c01f969cfde6e056bb91602bb9cdb167d4c6a3ff767781513d34bbe"
+    },
+    {
+      "path": "stability-review.json",
+      "bytes": 24716,
+      "sha256": "d77c7b020869be499fdfa5b0e8248f03aa553b4331c6b783e2373b520b98bdbb"
+    },
+    {
+      "path": "../2026-11-02-codex-r181-adjudication.md",
+      "bytes": 19330,
+      "sha256": "72fd0892c7ad148b01d77f43c2616ad1570efcedbdd6e80ea90f3a5cdedb9885"
+    },
+    {
+      "path": "../adjudication-index.md",
+      "bytes": 52054,
+      "sha256": "dec549f89efbca5622c83f7389519e53c6226f527ff8dcc16d9025cb77ca5810"
+    },
+    {
+      "path": "../decisions.md",
+      "bytes": 137544,
+      "sha256": "5576953593c022ef72ad2eb33d194a2cc912349b09ded2f41325c29df1699f4a"
+    }
+  ]
+}

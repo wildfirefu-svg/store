@@ -1,0 +1,10 @@
+{
+  "config.py": "8075f5a62a1d2cb9005497a7ba221335a2eb0740eaa5360667c0210c2246c8a7",
+  "claude_api.py": "ee878e73cb51e71714e22655add863a06fd65d507b4ae21303d8c0fb65d7150f",
+  ".env.example": "a1d6d288bd7aab8bb458de76b5fda46b998cd1a3c3a00b3de9d534d884e8ebc3",
+  "scripts/p081_budget_gate.py": "0963d1f2ca8fbe96036c5d9d019970724b1943f69a47ba501d2763a726b1a556",
+  "scripts/p081_exec_runner.py": "57ed309a2aa4286c5e5f061e30f5762db04e584d11d4ea99b88f6280b05a8a9a",
+  "tests/test_claude_api.py": "13b419b6c6afd54f70fc9818c646969d73a271be79220db91357eeba6f3823b2",
+  "deepseek_profile.py": "86fcc9f7694a22e4e14ff2e6bf4a538850a9218ece0a7f66d99caa13ffaf6351",
+  "tests/test_deepseek_flash_profile.py": "5ff8529aff41732e36f1ee92f1e8a2278e266352a5bd96440e897619abf1d9f2"
+}

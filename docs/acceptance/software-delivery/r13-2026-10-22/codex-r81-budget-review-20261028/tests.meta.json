@@ -1,0 +1,23 @@
+{
+  "command": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_p081_budget_gate.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-r81-budget-review-20261028\\pytest"
+  ],
+  "exit_code": 0,
+  "sources": {
+    "scripts\\p081_budget_gate.py": "a6eb336941c435aadbf0f4e528b98e50348783cf8976192f54b81b7e7ffb99aa",
+    "tests\\test_p081_budget_gate.py": "83fec159646684546d0f36fdfc4102d35a570e34686166a7713e2a537027668b"
+  }
+}

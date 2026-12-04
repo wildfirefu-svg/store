@@ -1,0 +1,2 @@
+{"call_id": "P1-reserve_one-1-a1-10ef318b", "endpoint": "https://api.deepseek.com/v1/chat/completions", "model": "deepseek-v4-pro", "provider": "deepseek", "provider_usage": {"completion_tokens": 1, "prompt_tokens": 1}, "ts": "2026-10-29T07:30:40Z", "unsupported_dimensions": []}
+{"call_id": "P1-reserve_one-9800-a1-1ee2a258", "endpoint": "https://api.deepseek.com/v1/chat/completions", "model": "deepseek-v4-pro", "provider": "deepseek", "provider_usage": {"completion_tokens": 1, "prompt_tokens": 1}, "ts": "2026-10-29T07:30:40Z", "unsupported_dimensions": []}

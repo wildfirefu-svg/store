@@ -1,0 +1,195 @@
+{
+  "mode": "precheck_synthetic",
+  "sandbox_out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e135-gate\\precheck",
+  "snapshot_tables": [
+    "bingyao",
+    "gejue",
+    "gejue_fts",
+    "gejue_fts_config",
+    "gejue_fts_content",
+    "gejue_fts_data",
+    "gejue_fts_docsize",
+    "gejue_fts_idx",
+    "nayin",
+    "shensha",
+    "shishen_combos",
+    "xiangyi"
+  ],
+  "excluded_tables_dropped": [
+    "wuyun_liuqi",
+    "yangzhai",
+    "ziwei_patterns"
+  ],
+  "excluded_tables_all_dropped": true,
+  "equivalence_run1_summary": {
+    "total": 2,
+    "ok": 2,
+    "fallback_used": 0
+  },
+  "equivalence_run2_summary": {
+    "total": 2,
+    "ok": 2,
+    "fallback_used": 0
+  },
+  "equivalence_all_ok": true,
+  "probe_double_run_byte_identical": true,
+  "probe_variant_summary": {
+    "total": 2,
+    "computable": 1
+  },
+  "probe_computable_items": 1,
+  "dayun_same_source_diff_zero": true,
+  "dayun_variant_diff_total": 3,
+  "dayun_variant_diff_nonempty": true,
+  "reconcile_rows": [
+    {
+      "file": "candidate_dayun_diffs.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "candidate_kb_snapshot.db",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "candidate_probe_run1.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "candidate_probe_run2.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "candidate_probe_variant.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "equivalence_run1.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "equivalence_run2.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_cases160.jsonl",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_cases160_variant.jsonl",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_qset.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_qset2.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_required_knowledge.jsonl",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "synthetic_source.db",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "reconcile_all_ok": true,
+  "semantic_rows": [
+    {
+      "file": "candidate_kb_snapshot.db",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "tables ok (12)"
+    },
+    {
+      "file": "equivalence_run1.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "ok==total==2 (recomputed from rows, fallback=0, obligations covered)"
+    },
+    {
+      "file": "equivalence_run2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "ok==total==2 (recomputed from rows, fallback=0, obligations covered)"
+    },
+    {
+      "file": "candidate_probe_run1.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical (items=2)"
+    },
+    {
+      "file": "candidate_probe_run2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical (items=2)"
+    },
+    {
+      "file": "candidate_dayun_diffs.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "dayun diffs reproduce via real diff function (items=3, sources bound+valid)"
+    },
+    {
+      "file": "synthetic_source.db",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "source db (table assertions apply to snapshot only)"
+    },
+    {
+      "file": "candidate_manifest.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "manifest excluded from own sha_entries"
+    }
+  ],
+  "semantic_all_ok": true,
+  "full_checks_ok": true,
+  "writes_outside_out_dir": [],
+  "history_unchanged": true,
+  "history_digest": {
+    "phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8"
+  },
+  "reconcile_interface_static": {
+    "interface": "informational only (not a target reconcile)",
+    "check_functions": [
+      "subtype_check",
+      "probe_check",
+      "required_knowledge_check",
+      "audit_check",
+      "c1_check",
+      "kb_equivalence_check",
+      "manifest_disk_check"
+    ],
+    "functions_with_directory_params": [],
+    "default_main_reads_fixed_P8_DIR": true,
+    "conclusion": "p8_reconcile 现无显式传参接口；本工具以 _reconcile_v2 显式对账替代，静态核验无副作用导入。"
+  },
+  "verdict": "PASS"
+}

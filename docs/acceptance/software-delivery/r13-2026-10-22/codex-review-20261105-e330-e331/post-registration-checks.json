@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-05T14:59:16.926198+08:00",
+  "gates": {
+    "check_ledger_consistency": {
+      "exit": 0,
+      "sha256": "5c0fd6f1ba5e5c46a2604da0dd07b2a7bc5458e56b36287a47ff3c7b44762ed8"
+    },
+    "check_doc_state_claims": {
+      "exit": 0,
+      "sha256": "ffd35c259cc4b74fc039cc22a57d5c062f72baadca22a33162a0efab93826601"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "not_run": [
+    "pytest",
+    "fullsuite",
+    "installer",
+    "build",
+    "git_write",
+    "paid_call"
+  ],
+  "final_acceptance": false,
+  "sources_unchanged": true,
+  "baseline_and_release_unchanged": true,
+  "products_unchanged": true,
+  "ruling_sha256": "f104654072a679117d9a8ec7646f14c1822402f0c569655dfbf4269f2a598325"
+}

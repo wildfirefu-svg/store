@@ -1,0 +1,107 @@
+{
+  "link_checks": [
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "2026-10-30-codex-e134-adjudication.md",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "2026-10-30-codex-e135-phase8-review.md",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "codex-review-20261030-e135-gate/review-results.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "codex-review-20261030-e135-gate/precheck.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "codex-review-20261030-e135/artifact-hashes.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "codex-review-20261030-e135-gate/protected-identities.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-adjudication.md",
+      "target": "codex-review-20261030-e135-gate/pytest-meta.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "2026-10-30-codex-e134-adjudication.md",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/review-results.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/precheck.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/review_checks.py",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/pytest-meta.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/pytest-system.stdout.log",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/pytest-system.stderr.log",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/system-dependency-identities.json",
+      "exists": true
+    },
+    {
+      "document": "2026-10-30-codex-e135-phase8-review.md",
+      "target": "codex-review-20261030-e135-gate/protected-identities.json",
+      "exists": true
+    }
+  ],
+  "source_bindings": [
+    {
+      "path": "scripts/refreeze_v2_executor.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_refreeze_executor.py",
+      "match": true
+    },
+    {
+      "path": "scripts/p081_budget_gate.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_p081_budget_gate.py",
+      "match": true
+    }
+  ],
+  "registrations": {
+    "decisions.md": true,
+    "adjudication-index.md": true
+  },
+  "all_ok": true
+}

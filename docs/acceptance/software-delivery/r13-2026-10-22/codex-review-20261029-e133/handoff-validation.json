@@ -1,0 +1,32 @@
+{
+  "links_checked": 23,
+  "broken_links": [],
+  "registries": {
+    "adjudication-index.md": true,
+    "decisions.md": true
+  },
+  "source_drift_after_hash_audit": [],
+  "review_files": {
+    "2026-10-29-codex-e133-adjudication.md": {
+      "sha256": "c12134c8715c2e1fb70c3290325d9f9e65d1e74350a0750376c4b487edb9d838",
+      "bytes": 7918
+    },
+    "2026-10-29-codex-e133-budget-review.md": {
+      "sha256": "873a3a7842318f5212b67c8016b6edbb6e0475332150fae683345a7e7602a15b",
+      "bytes": 4709
+    },
+    "2026-10-29-codex-e133-phase8-review.md": {
+      "sha256": "fc2f834198760252d7472692d7de20fb9080f10781355e26e547672ccb3f9ac8",
+      "bytes": 5973
+    },
+    "adjudication-index.md": {
+      "sha256": "5e9fecb38080135592e05f9f690e14ead3d6871b50c4c26b634210d69245cd31",
+      "bytes": 27531
+    },
+    "decisions.md": {
+      "sha256": "846874efc411bb0cbd05fd073f155420417a82bcdef86e3bc05eb9693e0d027b",
+      "bytes": 87478
+    }
+  },
+  "all_ok": true
+}

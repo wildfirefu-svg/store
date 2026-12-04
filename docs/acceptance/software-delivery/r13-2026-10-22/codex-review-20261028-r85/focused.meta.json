@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-28",
+  "argv": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_solar_terms_verifier.py",
+    "tests/test_p081_budget_gate.py",
+    "tests/test_a_track_safety.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-r85\\pytest"
+  ],
+  "exit_code": 0,
+  "identity_before": {
+    "scripts/p081_budget_gate.py": "9c490b2387f6d9c3b4018f3277fb032e3a7f4397dcd586b9c37b05bc47f4b5f4",
+    "tests/test_p081_budget_gate.py": "500f1dd0e182c21fb41cba54a854c8a5bd193fa3140f16897492f0890e3cf4e8",
+    "installer/a_track_verification.py": "957956d1f55463c0ed4346c10fe28ae96a031071bb38d0bf0699efb08ef748df",
+    "tests/test_a_track_safety.py": "6712af0a21f205d198365e03cc71e640169013b23897d27dfa8b074e9304fffd",
+    "scripts/verify_solar_terms_independent.py": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+    "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "docs/phase8/marriage-capability/kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266"
+  },
+  "pythonioencoding": "unset",
+  "optional_plugin_autoload": false
+}

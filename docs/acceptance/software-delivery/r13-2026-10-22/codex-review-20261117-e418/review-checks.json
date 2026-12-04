@@ -1,0 +1,133 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "6ea84a3bf81c6c6e9517159620c0f0cc8e48e01db4b9d8560ac14685a9b41af7",
+    "adjudication-index.md": "42f220779d0daf419b41604f27fd880e3fbfa9b753d778e0b9b1d910c0c72623",
+    "decisions.md": "362626024819cd1c6009ba84483d01139a238395e19dd7871f1ba5522f66c9f9",
+    "final-acceptance-readiness.md": "26f3bdd0b85953e75bfbc1518d1b48b43347b88f5db80ddd13b5b21f19ad54a4",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "af1f95420c703d2cc6ab1146e9b04a9c47d369d6e260631f9b79a01a33dffb7e"
+  },
+  "source_snapshot": {
+    "scripts/check_rebuild_readiness.py": "b47b37454fdd4ea7624101d8d4c097ea1338e65090221512d7db96d5dbc1ebe2",
+    "tests/test_rebuild_readiness.py": "6b006be979daa2a94c2e2dd303eefa85f767d96ea83746c0499605fdbeeca856",
+    "app.spec": "26a979c4eb313e8e51ed3c971dc5b91b209cacbbe7e53c22cd8b250a193949e2",
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538",
+    "installer/build_installer.py": "e3aa5b94a53971a9d63550b6436956c51e5c06649ae894f1636bd7cdea521a2a",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md": "cc41c0658719f0f0080b9ec8fb22e6576733af59986c439a0b5415dd6756535a",
+    "README.md": "f8ece23530d92631c3518fe51b484b4d1a57bf5aa772a46a8113c00875115664",
+    "docs/user/known-limitations.md": "f50761bdda4ce9ad03d8e1bf15d8847b96f6dcbb9d8156f571fd18f0e27d7fc6",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/status.md": "f7f70fcee19626f4c90f20334a89c04d3baef318aac65f905238c08c147e4eb0"
+  },
+  "e418_identities": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_rebuild_readiness.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_rebuild_readiness.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e418-raw/rebuild-readiness.json",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "synthetic_probes": {
+    "missing_desktop_entry": {
+      "problems": [],
+      "anchors": [
+        {
+          "path": "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/codex-review-20261117-e418/synthetic/anchor.txt",
+          "line": 1,
+          "quote": "valid synthetic anchor phrase",
+          "ok": true,
+          "issue": null
+        }
+      ],
+      "artifacts": 3
+    },
+    "help_nonzero_with_keywords": {
+      "problems": [],
+      "anchors": [
+        {
+          "path": "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/codex-review-20261117-e418/synthetic/anchor.txt",
+          "line": 1,
+          "quote": "valid synthetic anchor phrase",
+          "ok": true,
+          "issue": null
+        }
+      ],
+      "artifacts": 3
+    },
+    "line_zero": null,
+    "short_quote_on_wrong_line": null,
+    "foreign_root_anchor_reads_main_repository": {
+      "problems": [],
+      "anchors": [
+        {
+          "path": "README.md",
+          "line": 1,
+          "quote": "# 玄机子（XuanJiZi）",
+          "ok": true,
+          "issue": null
+        }
+      ],
+      "artifacts": 3
+    }
+  },
+  "checks": {
+    "readiness": {
+      "exit_code": 0,
+      "output": "pyinstaller=6.22.3 iscc=ok anchors=3 artifacts=3\r\nRESULT: PASS (0 issue(s))\r\n"
+    },
+    "focused": {
+      "exit_code": 0,
+      "output": ".........                                                                [100%]\r\n9 passed in 1.22s\r\n"
+    },
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=413 residues=56 open=20 links_checked=271\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"413\", \"residues_total\": \"56\", \"residues_open\": \"20\", \"links_checked\": \"271\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "scope": "readonly tool import/help and hashing; synthetic subprocess stub only; no builds/installations",
+  "final_acceptance": "NOT_ACCEPTED"
+}

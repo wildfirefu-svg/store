@@ -1,0 +1,203 @@
+{
+  "schema": "q2-packet-audit@1",
+  "status": "clean",
+  "generated_at": "2026-11-06T15:06:15+08:00",
+  "inputs": {
+    "sheet": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-sheet.csv",
+    "key": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-key.csv",
+    "manifest": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json",
+    "datasets_glob": "benchmark/datasets/*.jsonl"
+  },
+  "sources": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-sheet.csv",
+      "role": "sheet",
+      "bytes": 22012,
+      "sha256": "4af04913d01a9b65d8f80bcec9f7262223c214672a715e7362c74120c57bf246"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-key.csv",
+      "role": "key",
+      "bytes": 21075,
+      "sha256": "6e0b12e4d56f4ceddfbe080c80d767a909b37ffcd93432fd277c05ad239bd9f7"
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus.jsonl",
+      "bytes": 96140,
+      "sha256": "81416241aa1ce93b858cb4af74a9e406e7f5a114e7da824ecd8a1a9ec08f06c2",
+      "cases": 160,
+      "identity_keys": 33,
+      "birth_minutes": 33,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus_enriched.jsonl",
+      "bytes": 1606098,
+      "sha256": "16b4ea22cd0d658a64f966599c44807f19f9e0ab1ca20f01e7a9db986c6f8b13",
+      "cases": 160,
+      "identity_keys": 33,
+      "birth_minutes": 33,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2025.jsonl",
+      "bytes": 2624022,
+      "sha256": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+      "cases": 688,
+      "identity_keys": 91,
+      "birth_minutes": 91,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_holdout.jsonl",
+      "bytes": 24246,
+      "sha256": "b193b8b27f421ad093e55e85477d93f7c0c3e692e7b005b1c26d7973b47644c8",
+      "cases": 40,
+      "identity_keys": 9,
+      "birth_minutes": 9,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2022_holdout.jsonl",
+      "bytes": 23523,
+      "sha256": "dbd94294ebeb076f04797e481db15f4ab3d619a085dd18f1b1b7b3d7438b5106",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2023_holdout.jsonl",
+      "bytes": 22741,
+      "sha256": "8933783ef7da9084adeb0a9940d12277de6a1c3def41374f836bec48c4afcd3d",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2024_holdout.jsonl",
+      "bytes": 25790,
+      "sha256": "ad64a8259db5b109892b9cacba8de4f91090ec5e1a88840ae44b02b17314b478",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2024_holdout_enriched.jsonl",
+      "bytes": 400010,
+      "sha256": "219460fe4d001430664144328d054ca960b48486a1641f711be2b3f40f195c32",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2025_holdout.jsonl",
+      "bytes": 30280,
+      "sha256": "fe7f33f03613fcf5da3b56b0bad31b931aaaa88fd50fdffd0049c5868dac938d",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2025_holdout_enriched.jsonl",
+      "bytes": 406515,
+      "sha256": "96275b90f1304053e004cd7acab8fbd8f77a75c5caa5893b9d51d3da885ab1ad",
+      "cases": 40,
+      "identity_keys": 8,
+      "birth_minutes": 8,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2021_corpus.jsonl",
+      "bytes": 2600464,
+      "sha256": "472ae43945e9e1e8fe93676134ee4da2fa30afbf54f3a7eaaacd8b929559a4d1",
+      "cases": 648,
+      "identity_keys": 82,
+      "birth_minutes": 82,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2022_corpus.jsonl",
+      "bytes": 2601187,
+      "sha256": "d50c710d4cbc58ef8b955e4cd693ca84aff3948af2794d888d1baab381679cb3",
+      "cases": 648,
+      "identity_keys": 83,
+      "birth_minutes": 83,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2023_corpus.jsonl",
+      "bytes": 2601969,
+      "sha256": "072e97d37341dfeae200aada5168f2d9c8cf694276b04883fd735a3c058e8ca7",
+      "cases": 648,
+      "identity_keys": 83,
+      "birth_minutes": 83,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus.jsonl",
+      "bytes": 2598920,
+      "sha256": "a394d42a1beb935e8bf8fa5bb77db4ce76c401a25cfad266e7c0b25e14b7c4f4",
+      "cases": 648,
+      "identity_keys": 83,
+      "birth_minutes": 83,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus_enriched.jsonl",
+      "bytes": 8640542,
+      "sha256": "a5cdd02caebe030c566bb20cdaf6484c6dfa5e51ca13b2014fffd39a650ac724",
+      "cases": 648,
+      "identity_keys": 83,
+      "birth_minutes": 83,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2025_corpus.jsonl",
+      "bytes": 2594390,
+      "sha256": "5a9a4d24000558387556af5851b810610eaef12e86323f193b1286057b3b1473",
+      "cases": 648,
+      "identity_keys": 83,
+      "birth_minutes": 83,
+      "errors": []
+    },
+    {
+      "path": "benchmark/datasets/baziqa_mini_v1.jsonl",
+      "bytes": 8958,
+      "sha256": "7dd7b26c197f93f994131f072e18e87b682c7dbecd095ba5d0563be9b54a2a70",
+      "cases": 20,
+      "identity_keys": 20,
+      "birth_minutes": 20,
+      "errors": []
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json",
+      "role": "manifest",
+      "bytes": 107792,
+      "sha256": "bb10503afe9cc5aeaad846bdb0aeedea6c0d05b1b2543d68187ef8da9da15615"
+    }
+  ],
+  "counts": {
+    "sheet_rows": 200,
+    "sheet_unique_ids": 200,
+    "key_rows": 200,
+    "datasets_files": 17,
+    "datasets_cases": 5196,
+    "datasets_errors": 0,
+    "dataset_identity_keys": 111,
+    "dataset_birth_minutes": 111,
+    "sheet_birth_minutes": 200
+  },
+  "overlap": {
+    "basis": "birth minute (gender-blind) vs person.birth of all dataset cases",
+    "with_datasets": 0,
+    "with_datasets_gender_aware": 0,
+    "sample": []
+  },
+  "missing": null,
+  "problems": []
+}

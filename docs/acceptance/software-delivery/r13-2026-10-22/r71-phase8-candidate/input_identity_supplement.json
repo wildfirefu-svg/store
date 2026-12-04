@@ -1,0 +1,125 @@
+{
+ "doc_type": "candidate_input_identity_supplement",
+ "candidate": "r71-phase8-candidate",
+ "generated_at": "2026-10-28T10:41:28+08:00",
+ "purpose": "r81 §5①：补充候选生成输入身份，区分 [生成时有据可查]/[仅当前可查/生成时未知]，不以当前值冒充生成时值。不覆盖 candidate_manifest.json，不重建候选。",
+ "method_notes": [
+  "sha256=文件原始字节 SHA-256；blob=git rev-parse HEAD:path（blob SHA-1，仅对 tracked 文件有意义）；blob==hashobj 表示工作树字节与 HEAD blob 一致（git status 干净的等价核验）。",
+  "生成时点=Round 73（candidate_manifest.generated_at 2026-10-27T09:57:52Z）；全程 HEAD 未变（3226bc8bc41c0f0becff8595eb2982eccbd17c3d），期间无 commit/reset/stash/checkout。"
+ ],
+ "generation_time_recorded": {
+  "note": "生成时已登记身份（candidate_manifest.provenance / e104 artifacts），非事后推断",
+  "source_db": {
+   "path": "knowledge-base/bazi_kb.db",
+   "sha256_at_generation": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+   "note": "sha256_at_generation 抄录自 candidate_manifest.provenance.source_db（本轮逐字核对）；生产 DB 未触碰（r81 复核确认同值）",
+   "production_db_touched": false
+  },
+  "p8_kb_snapshot.py": {
+   "path": "docs/phase8/marriage-capability/p8_kb_snapshot.py",
+   "sha256_at_generation": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+   "sha256_current": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+   "unchanged_since_generation": true
+  },
+  "p8_probe.py": {
+   "path": "docs/phase8/marriage-capability/p8_probe.py",
+   "sha256_at_generation": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+   "sha256_current": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+   "unchanged_since_generation": true
+  },
+  "live_head": "3226bc8bc41c0f0becff8595eb2982eccbd17c3d",
+  "frozen_reference_commit": "a06a3373a9ac",
+  "generator_archive": {
+   "path": "r71-phase8-candidate/tools/r73_build_candidate_chain.py",
+   "sha256": "ed24b002ad1f84975ac690a5a8bfb8673f67c24ef7a86faf9983c451bbcb00d6",
+   "note": "Round 79 归档原文副本；e104 artifacts 登记",
+   "commands": "r71-phase8-candidate/tools/commands.md (cc0f351a9f7bb86b803e28e92812f2b0e5854c407b390ed22fdd09fd4e3ba23f)"
+  }
+ },
+ "generation_time_attributable_via_head_blob": {
+  "note": "生成时字节=HEAD blob：依据 (a) 生成时 live_head=3226bc8b 且至今未变；(b) r81 phase8 复核核实该四文件工作树对 HEAD 干净；(c) 本轮 git status 复核仍干净且 blob==git hash-object。此为强推断而非生成时直接字节记录，故单列。",
+  "entries": [
+   {
+    "path": "docs/phase8/marriage-capability/kb_query_set.json",
+    "sha256_current": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "head_blob_sha1": "078d8ef91f86af4d0652e110dbbe94a3481b336a",
+    "blob_eq_hashobj": true,
+    "git_status_clean": true
+   },
+   {
+    "path": "docs/phase8/marriage-capability/required_knowledge.jsonl",
+    "sha256_current": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "head_blob_sha1": "e0e2f6e46c3926564b4c00f67859782ddcb8971e",
+    "blob_eq_hashobj": true,
+    "git_status_clean": true
+   },
+   {
+    "path": "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/mingli_160.jsonl",
+    "sha256_current": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+    "head_blob_sha1": "3f4c8ceb99c7406d462bd604bedba056c64906d2",
+    "blob_eq_hashobj": true,
+    "git_status_clean": true
+   },
+   {
+    "path": "knowledge-base/bazi_kb.py",
+    "sha256_current": "4b8fa3e196750fbf3c5248de48d089fe1e61939c642432cbf73484ffea5c908a",
+    "head_blob_sha1": "4d545b3826f990daabe8c5db0a68598752c3f74d",
+    "blob_eq_hashobj": true,
+    "git_status_clean": true
+   }
+  ]
+ },
+ "current_only_generation_time_unknown": {
+  "note": "工作树已改（git status M），生成时工作树字节无直接记录——如实标注未知，不以当前值冒充",
+  "entries": [
+   {
+    "path": "bazi_calculator.py",
+    "git_status": "M",
+    "sha256_current": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+    "head_blob_sha1": "731066e32482c5654706f17c796eb3b925f2757f",
+    "generation_time_bytes": "unknown",
+    "indirect_corroboration": {
+     "source": "e103 evidence_chain.production_library.bazi_calculator (Round 72，2026-10-27，先于 Round 73 候选生成同日执行)",
+     "sha256": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+     "matches_current": true,
+     "caveat": "间接佐证非生成时直接记录；p8_probe dayun 输出依赖本引擎，其生成时字节身份保持 unknown"
+    }
+   },
+   {
+    "path": "knowledge-base/solar_terms.json",
+    "git_status": "M",
+    "sha256_current": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "head_blob_sha1": "6d5407118273a1e34b2e47eba6112087b56dabe7",
+    "generation_time_bytes": "unknown",
+    "indirect_corroboration": null
+   }
+  ]
+ },
+ "artifacts_missing_from_original_manifest": {
+  "note": "candidate_manifest.artifacts 未收录的产物/参照；此处补列，不回写旧 manifest",
+  "entries": [
+   {
+    "path": "r71-phase8-candidate/candidate_frozen_vs_candidate_equivalence.json",
+    "bytes": 22047,
+    "sha256": "2e1f9d88dc251d1b9a2b16e319ba2802f465ff248e40e6d5f608bec8999099f5"
+   },
+   {
+    "path": "r71-phase8-candidate/candidate_manifest.json",
+    "bytes": 2828,
+    "sha256": "679e52ee63a32a3f3729393ba6abd748b8e465532eb50f5b2e2c38cb287d16c6",
+    "note": "manifest 自身"
+   },
+   {
+    "path": "docs/phase8/marriage-capability/kb_snapshot.db",
+    "bytes": null,
+    "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "head_blob_sha1": "55509684f0f1 (eq git hash-object)",
+    "note": "tracked 冻结快照参照物（对照基线），git status 干净"
+   }
+  ]
+ },
+ "boundaries": [
+  "不覆盖 candidate_manifest.json；不重建候选；不触碰冻结历史与生产 DB",
+  "生成时未知项保持 unknown，不推测"
+ ]
+}

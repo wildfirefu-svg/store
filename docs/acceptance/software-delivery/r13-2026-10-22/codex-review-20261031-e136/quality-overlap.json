@@ -1,0 +1,32 @@
+{
+  "p1": {
+    "count": 100,
+    "empty": 32,
+    "completion_ge_8000": 33,
+    "overlap_ge_8000_and_empty": 11,
+    "empty_below_8000": 21,
+    "all_empty_reasoning_equals_completion": true,
+    "completion_over_8000": {
+      "8001": 2
+    },
+    "sample_summary": {
+      "mean_chars_including_empty": 1792.08,
+      "nonempty_count": 68,
+      "finish_reason_unavailable": 100
+    }
+  },
+  "p2": {
+    "count": 10,
+    "empty": 2,
+    "completion_ge_8000": 1,
+    "overlap_ge_8000_and_empty": 1,
+    "empty_below_8000": 1,
+    "all_empty_reasoning_equals_completion": true,
+    "completion_over_8000": {},
+    "sample_summary": {
+      "mean_chars_including_empty": 3331.4,
+      "nonempty_count": 8,
+      "finish_reason_unavailable": 10
+    }
+  }
+}

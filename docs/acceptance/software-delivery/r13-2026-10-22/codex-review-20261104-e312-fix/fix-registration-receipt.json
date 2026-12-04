@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-04",
+  "record": "2026-11-04-codex-e312-implementation-record.md",
+  "record_sha256": "047c4f79c25b6bf8daca8affa1e70bd824f10d4b8435d7f4e1ebb75bc18c1ee1",
+  "changed_source_before_after": {
+    "scripts/q2_core_judgment_score.py": {
+      "before": "9b5846f395a85ea4e16c0a4f13b6520a90f25f27d91fddafeeddda5add6edd3a",
+      "after": "fb5245310ac0a8e3504e75f76db5762b078434c812a6c50c8c80643616bd67c6"
+    },
+    "tests/test_q2_core_judgment_score.py": {
+      "before": "5b674dbff507a1ff1049ea995cc1c77927dba3175c66639069e1e4addc5c42c4",
+      "after": "f33bf18745e4f7a95e8705f2b3089f1236040f545fba888a6778fad559239869"
+    },
+    "scripts/q2_core_judgment_worklist.py": {
+      "before": "bd7e7f4f1c885c8be7bcdcde4b09680610f98ab0b8a2778a7af27758cd791643",
+      "after": "7b0f7aae98740cb0029a2639b66ea2c3b8e3cb6f7b276c50554a113f6131d4a4"
+    },
+    "docs/acceptance/software-delivery/r13-2026-10-22/q2-labeler-guide.md": {
+      "before": "ee457158f86c4a1e24fa13b0fe0d9772efdec1c21c8d0d80f368c8858dafd8e4",
+      "after": "b5c2ce8501a6588bdcbacf2507edff332412824fa74afd17805b68e04e718536"
+    },
+    "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md": {
+      "before": "bbb99393e81eb0f76dadd8b4285312ed0f99e966375174926ff54e1f658f7bd2",
+      "after": "7345f33adf0af49eb592f2647395c82aa73580df72931150923e8676bb4406b7"
+    }
+  },
+  "preserved_input_hashes": {
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-sheet.csv": "6590e1cf73ca6fedd8e8b22929719272e6be339c3588d5baa5f162b224586332",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-key.csv": "3aea28bd061c510b2207192c8c8db34b1c4e00e813ca61073172a0ea6f6c05af",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json": "1ee4bc809b8bea47759a38ebc70e6e96c11c2fa27a1ed56fabae6d3efb627c7e",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-extra-identity-pool.json": "03a0e033fec42ced51a138f04f3c091055537292311673d320c31b4ef1f0de73",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e310-raw/q2_identity_supply.py": "253283718c36991dd8e86c74c26aeafea4328c6d5e704c5e7f2dd75936365eee",
+    "scripts/q2_core_judgment_worklist.py": "bd7e7f4f1c885c8be7bcdcde4b09680610f98ab0b8a2778a7af27758cd791643",
+    "tests/build_case_db.py": "d3e7cbb3a1a4147501cb6711972b7d51c5135bcbecdb17025e58ca92d3096634",
+    "tests/test_accuracy.py": "8f6c8c9038bcf1ccc0b706dabf1a6f323181091f6d1d42bb88fa671863ab26f7"
+  },
+  "git_metadata_preserved": {
+    "HEAD": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "mtime_ns": 1786177061887360600
+    },
+    "index": {
+      "sha256": "b19db48f5839dabc8261f2183f2703f3480e89e83574290640ed0e8b58dd77fd",
+      "mtime_ns": 1792641081990787500
+    },
+    "index.lock": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime_ns": 1792641647913486800
+    }
+  },
+  "updated_direct_references": [
+    {
+      "id": "e239",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md"
+    },
+    {
+      "id": "e243",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e253",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e263",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md"
+    },
+    {
+      "id": "e264",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e292",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md"
+    },
+    {
+      "id": "e311",
+      "path": "scripts/q2_core_judgment_worklist.py"
+    },
+    {
+      "id": "e312",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-labeler-guide.md"
+    },
+    {
+      "id": "e312",
+      "path": "scripts/q2_core_judgment_score.py"
+    },
+    {
+      "id": "e312",
+      "path": "tests/test_q2_core_judgment_score.py"
+    }
+  ],
+  "evidence_entries": 309,
+  "new_evidence_id_created": false,
+  "historical_decisions_prefix_preserved": true,
+  "quality_gates_resigned": false,
+  "final_acceptance": false
+}

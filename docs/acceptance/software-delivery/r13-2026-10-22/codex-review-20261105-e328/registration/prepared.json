@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-05T13:57:28.687687+08:00",
+  "status": "PREPARED",
+  "ruling_sha256": "5713cda3c2b6115054ee2d9a261e4f0df28ca31b1e8f1409937e6be6e3dcc2da",
+  "files": {
+    "adjudication-index.md": {
+      "before": "32828866c97ada48c1d322a23d846af2998c445511e31a4dd1c75630dc1c029a",
+      "after": "922a5f31c0c85982fb09e36be27db58725a26dda37234f19a7dbec2ce35a7368"
+    },
+    "final-acceptance-readiness.md": {
+      "before": "f49b553ba576e70bb3a6b014aff9e52a50a4b96451e67ef8d1d1ec9f8184620b",
+      "after": "8c1b56cc8ac3ba66b2cccb9e5ed5e366e42e32dfd6fca1329906d71131de3938"
+    },
+    "decisions.md": {
+      "before": "b06265b84c522b8d1996325cc3244915366cd6f72f1f410ad55d580cdf264955",
+      "after": "b85db6bd44fd0517077a4ba5bfe6b5c46563b633f472e9d3c17cabb688e7f951"
+    },
+    "evidence-index.json": {
+      "before": "379e9afdc43bb8380cc350d265db479a80fda3a3512424f0616502e5609073e8",
+      "after": "0b9a7eacb9173815cf01d0eefa949e82333de9e7d6eb5c1e08c77bb1ac973ddc"
+    }
+  },
+  "active_revisions": [
+    [
+      "e148",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e172",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e243",
+      "adjudication-index.md"
+    ],
+    [
+      "e248",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e253",
+      "adjudication-index.md"
+    ],
+    [
+      "e258",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e264",
+      "adjudication-index.md"
+    ],
+    [
+      "e272",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e293",
+      "final-acceptance-readiness.md"
+    ],
+    [
+      "e307",
+      "final-acceptance-readiness.md"
+    ]
+  ],
+  "baseline_unchanged": true,
+  "final_acceptance": false
+}

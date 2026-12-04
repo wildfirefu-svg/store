@@ -1,0 +1,109 @@
+{
+  "schema": "q2-dataset-obligations@1",
+  "purpose": "Q2 holdout 重叠审计的具名对照义务集：缺失/多出/内容变化/行结构异常都判 unverified",
+  "glob": "benchmark/datasets/*.jsonl",
+  "files": [
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus.jsonl",
+      "sha256": "81416241aa1ce93b858cb4af74a9e406e7f5a114e7da824ecd8a1a9ec08f06c2",
+      "bytes": 96140,
+      "cases": 160
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus_enriched.jsonl",
+      "sha256": "16b4ea22cd0d658a64f966599c44807f19f9e0ab1ca20f01e7a9db986c6f8b13",
+      "bytes": 1606098,
+      "cases": 160
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_2025.jsonl",
+      "sha256": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+      "bytes": 2624022,
+      "cases": 688
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2021_holdout.jsonl",
+      "sha256": "b193b8b27f421ad093e55e85477d93f7c0c3e692e7b005b1c26d7973b47644c8",
+      "bytes": 24246,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2022_holdout.jsonl",
+      "sha256": "dbd94294ebeb076f04797e481db15f4ab3d619a085dd18f1b1b7b3d7438b5106",
+      "bytes": 23523,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2023_holdout.jsonl",
+      "sha256": "8933783ef7da9084adeb0a9940d12277de6a1c3def41374f836bec48c4afcd3d",
+      "bytes": 22741,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2024_holdout.jsonl",
+      "sha256": "ad64a8259db5b109892b9cacba8de4f91090ec5e1a88840ae44b02b17314b478",
+      "bytes": 25790,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2024_holdout_enriched.jsonl",
+      "sha256": "219460fe4d001430664144328d054ca960b48486a1641f711be2b3f40f195c32",
+      "bytes": 400010,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2025_holdout.jsonl",
+      "sha256": "fe7f33f03613fcf5da3b56b0bad31b931aaaa88fd50fdffd0049c5868dac938d",
+      "bytes": 30280,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_2025_holdout_enriched.jsonl",
+      "sha256": "96275b90f1304053e004cd7acab8fbd8f77a75c5caa5893b9d51d3da885ab1ad",
+      "bytes": 406515,
+      "cases": 40
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2021_corpus.jsonl",
+      "sha256": "472ae43945e9e1e8fe93676134ee4da2fa30afbf54f3a7eaaacd8b929559a4d1",
+      "bytes": 2600464,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2022_corpus.jsonl",
+      "sha256": "d50c710d4cbc58ef8b955e4cd693ca84aff3948af2794d888d1baab381679cb3",
+      "bytes": 2601187,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2023_corpus.jsonl",
+      "sha256": "072e97d37341dfeae200aada5168f2d9c8cf694276b04883fd735a3c058e8ca7",
+      "bytes": 2601969,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus.jsonl",
+      "sha256": "a394d42a1beb935e8bf8fa5bb77db4ce76c401a25cfad266e7c0b25e14b7c4f4",
+      "bytes": 2598920,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus_enriched.jsonl",
+      "sha256": "a5cdd02caebe030c566bb20cdaf6484c6dfa5e51ca13b2014fffd39a650ac724",
+      "bytes": 8640542,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_contest8_except_2025_corpus.jsonl",
+      "sha256": "5a9a4d24000558387556af5851b810610eaef12e86323f193b1286057b3b1473",
+      "bytes": 2594390,
+      "cases": 648
+    },
+    {
+      "path": "benchmark/datasets/baziqa_mini_v1.jsonl",
+      "sha256": "7dd7b26c197f93f994131f072e18e87b682c7dbecd095ba5d0563be9b54a2a70",
+      "bytes": 8958,
+      "cases": 20
+    }
+  ]
+}

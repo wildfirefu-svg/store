@@ -1,0 +1,20 @@
+{
+  "run_id": "run-2026-10-22-a",
+  "created": "2026-10-22T11:33:42+08:00",
+  "note": "P00 初始化骨架；状态口径：todo/prepared/implemented/tested/awaiting_review/accepted/blocked（项目台账，非 harness 原生状态）",
+  "phases": [
+    {"id": "P00", "title": "恢复真实现场并固定交付口径", "status": "awaiting_review", "owner": "dsh-session", "evidence": "status.md + residue-registry.json", "notes": "§10 四步对账完成：Round 11 残留已溯源并被 2026-10-23 基线（0 failed）取代；R1/R2 已实施（R1 有偏离待裁定）；D12/节气核验文档已存在；Q1=模式B 已裁定；§3 依据文档已全部确认存在（文件名误判已更正，r-8 resolved）；status/residue-registry round-4 重写落盘"},
+    {"id": "P01", "title": "冻结首版功能与用户验收", "status": "todo"},
+    {"id": "P02", "title": "可重复构建的产品基线", "status": "todo"},
+    {"id": "P03", "title": "排盘准确性与边界验收", "status": "todo", "notes": "目标文件 §10 称 Round 11 全量 7 failed、R1 退役/独立交叉未证实，均需复验"},
+    {"id": "P04", "title": "版本化资料与分析档案", "status": "prepared", "notes": "round 4 启动只读准备（§10 明示可并行）：档案契约为设计输入，不可假定已实现；待读 2026-10-21-analysis-archive-revision-contract.md 做差距映射"},
+    {"id": "P05", "title": "规则、知识与检索证据", "status": "todo", "notes": "四书准入按专门 goal 门；只消费获准固定身份成果"},
+    {"id": "P06", "title": "稳定复用、并发与中断恢复", "status": "todo"},
+    {"id": "P07", "title": "AI 候选校验与修订", "status": "todo"},
+    {"id": "P08", "title": "统一聊天/页面/PDF（M1）", "status": "todo"},
+    {"id": "P09", "title": "独立质量与稳定性评测", "status": "todo"},
+    {"id": "P10", "title": "可靠性、隐私与可恢复性", "status": "todo"},
+    {"id": "P11", "title": "安装、升级与干净 Windows 验收（M2）", "status": "todo"},
+    {"id": "P12", "title": "真实试用、修复与最终交付（M3）", "status": "todo"}
+  ]
+}

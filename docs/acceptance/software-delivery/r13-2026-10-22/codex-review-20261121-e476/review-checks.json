@@ -1,0 +1,25 @@
+{
+  "artifacts_verified": 12,
+  "same_path": true,
+  "first_contents": [
+    "c-a",
+    "c-b"
+  ],
+  "later_contents": [
+    "c-a",
+    "c-c"
+  ],
+  "source_snapshot": {
+    "data_store.py": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+    "tests/test_backup_restore.py": "08f6ba1eae423e532b6943fd5b8cbc51ef2af955654afde3cbf09cf328b3fefe"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "703bf0a737bfc203c24bb36ca0e67f4aaedca9e6ac4b25b4506835faee42f5e9",
+    "adjudication-index.md": "f21c76bf32e4168737b6f6c12f0c805827fd64686884f207eb19bc09acfa2837",
+    "decisions.md": "fa81829f5315fe48528b6604d0b5aba771a5af070a1aa196d5f24efa4301b589",
+    "final-acceptance-readiness.md": "1e928209309eaac0c44fb090e28979542ea1a256f19edae96342a681d966520d",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "565b5db292c38a82a1fbb5c556b3d2970a29d76c404c6bee41b048e5a0339971"
+  }
+}

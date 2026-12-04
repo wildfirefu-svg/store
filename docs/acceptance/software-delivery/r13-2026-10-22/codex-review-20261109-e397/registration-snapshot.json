@@ -1,0 +1,111 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "bc4424be2fdb7ae13cdd9ae90f1b5fb3b54cc2d3b7910227384022d8b1ab0b43",
+    "adjudication-index.md": "97a6ac095d4c3a695ec02e7482d9abdd3095f480d1626e99e0e73dfe54a3635b",
+    "decisions.md": "a662ef0835930bab8078a0189caec3b941ff86cf9395a588bf4efb3a385914ae",
+    "final-acceptance-readiness.md": "c7a6764c4d9b1ff02c34980d286cca638f904d996476654cd2e930858a68d6a1",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "4f697a590fe86d7eab1fae0ffbaf003d015244614e9f521f8f3e4063f3c84c40"
+  },
+  "source_snapshot": {
+    "scripts/check_secret_leaks.py": "b0b95543a94452c67afc4fc2b5c8f1d777bc233b6c939e1f42ef8f986d3210b8",
+    "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md": "38f7951fe3b341f4be18184315dd1700950e483a7a6a2cdc0808604f44ef699d",
+    "tests/test_secret_history.py": "8357748df2b1f4c4c1989e3ea1f1c2a39b60f8d2bd37f15066e4af024709c808",
+    "scripts/check_secret_history.py": "c757a2bebd936a7be925d482e8ea35b1914ab12228e4ae5eeffe6343cd9b4deb",
+    "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md": "42462f661231759c11a24c8d975605dd9cfbac0c3f4527de5b5594525b1f68b7",
+    "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json": "9e35a1c442ce060478ce1d8d365ebc38cab9722e951110c803e11a7e4a4cd7e0"
+  },
+  "e397_identities": [
+    {
+      "path": "scripts/check_secret_history.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_secret_history.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "real_readonly_scan": {
+    "objects_reachable": 13229,
+    "types": {
+      "commit": 932,
+      "tree": 5049,
+      "blob": 7243,
+      "tag": 5
+    },
+    "oversize_blobs": 36,
+    "eligible_blobs": 7207,
+    "reported_total": 7207,
+    "text_blobs_scanned": 7057,
+    "binary_skipped_by_difference": 150,
+    "finding_count": 0,
+    "commits": 932,
+    "stash_ref_present": true
+  },
+  "synthetic_probes_only_not_quality_samples": {
+    "synthetic_assignment_detected": true,
+    "synthetic_secret_reprinted_in_findings": true,
+    "synthetic_secret_reprinted_in_stdout": true,
+    "synthetic_assignment_exit": 1,
+    "json_assignment_recognized": false,
+    "worktree_json_assignment_recognized": false,
+    "prefix_value_is_allowed": true,
+    "truncated_batch": {
+      "wanted": 2,
+      "scanned": 1,
+      "findings": 0,
+      "exit_code": 0
+    },
+    "worktree_synthetic_secret_reprinted": true
+  },
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e302: artifact ��ϣ���� api_server.py\r\n[FAIL] e378: artifact ��ϣ���� api_server.py\r\n[FAIL] e378: artifact ��ϣ���� tests/test_auth_session_flow.py\r\n[FAIL] e379: artifact ��ϣ���� tests/test_auth_session_flow.py\r\n[FAIL] e379: artifact ��ϣ���� api_server.py\r\n[FAIL] e380: artifact ��ϣ���� tests/test_auth_session_flow.py\r\n[FAIL] e381: artifact ��ϣ���� api_server.py\r\n[FAIL] e382: artifact ��ϣ���� tests/test_auth_session_flow.py\r\n[FAIL] e394: artifact ��ϣ���� tests/test_auth_session_flow.py\r\n[FAIL] e394: artifact ��ϣ���� api_server.py\r\n[FAIL] e395: artifact ��ϣ���� api_server.py\r\n[FAIL] e395: artifact ��ϣ���� tests/test_auth_session_flow.py\r\nevidence_entries=392 residues=55 open=19 links_checked=268\r\nRESULT: FAIL (12 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e302: artifact 哈希不符 api_server.py; e378: artifact 哈希不符 api_server.py; e378: artifact 哈希不符 tests/test_auth_session_flow.py; e379: artifact 哈希不符 tests/test_auth_session_flow.py; e379: artifact 哈希不符 api_server.py; e380: artifact 哈希不符 tests/test_auth_session_flow.py; e381: artifact 哈希不符 api_server.py; e382: artifact 哈希不符 tests/test_auth_session_flow.py; e394: artifact 哈希不符 tests/test_auth_session_flow.py; e394: artifact 哈希不符 api_server.py; e395: artifact 哈希不符 api_server.py; e395: artifact 哈希不符 tests/test_auth_session_flow.py\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=38\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2�CQ5 ���֡�Q7/Q8 �� goal-11 ���пھ�����󶨵�������Դ)\r\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "scope": "read-only repository Git calls and mocked synthetic protocol; no commits or refs written",
+  "final_acceptance": "NOT_ACCEPTED"
+}

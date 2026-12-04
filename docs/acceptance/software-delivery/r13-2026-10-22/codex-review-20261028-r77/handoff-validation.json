@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-28",
+  "focused_exit": 0,
+  "input_identity_changes_this_turn": [],
+  "protected_data_and_frozen_main_file_changes_since_r71": [],
+  "index_unchanged": true,
+  "local_links_checked": 55,
+  "broken_links": [],
+  "hash_counts": {
+    "MATCH": 210,
+    "SKIPPED_SCOPE": 2
+  },
+  "registered_in_index": true,
+  "registered_in_decisions": true,
+  "scope": "Specific main-file hashes only; not whole filesystem, WAL/SHM, historical originals, all untracked changes, or final delivery acceptance"
+}

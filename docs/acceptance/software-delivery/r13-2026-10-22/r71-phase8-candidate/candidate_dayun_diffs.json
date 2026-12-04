@@ -1,0 +1,1056 @@
+{
+ "schema_version": "1.0",
+ "generated_at": "2026-10-27T09:57:52Z",
+ "frozen_probe_sha256": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+ "rerun_probe_sha256": "0f7e22ac5ea81421afe8b345964ce8cfba42e49b90d744fdb6745feab1245693",
+ "items_total": 58,
+ "items_differing": 19,
+ "fields_scope": "全部差异落在 calculate_dayun 输出（starting_age/starting_age_exact/days_to_junction/end_age/pillars[].years）；Round 11 节气修正改变起运节交界所致，须逐项独立节气依据后经授权再冻结",
+ "diffs": [
+  {
+   "item_id": "mingli_ftb_0002#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 10.33,
+     "rerun": 8.23
+    },
+    {
+     "field": ".output_summary.pillars[0].end_age",
+     "frozen": 12,
+     "rerun": 11
+    },
+    {
+     "field": ".output_summary.pillars[0].start_age",
+     "frozen": 3,
+     "rerun": 2
+    },
+    {
+     "field": ".output_summary.pillars[0].years",
+     "frozen": "1977-1986",
+     "rerun": "1976-1985"
+    },
+    {
+     "field": ".output_summary.pillars[1].end_age",
+     "frozen": 22,
+     "rerun": 21
+    },
+    {
+     "field": ".output_summary.pillars[1].start_age",
+     "frozen": 13,
+     "rerun": 12
+    },
+    {
+     "field": ".output_summary.pillars[1].years",
+     "frozen": "1987-1996",
+     "rerun": "1986-1995"
+    },
+    {
+     "field": ".output_summary.pillars[2].end_age",
+     "frozen": 32,
+     "rerun": 31
+    },
+    {
+     "field": ".output_summary.pillars[2].start_age",
+     "frozen": 23,
+     "rerun": 22
+    },
+    {
+     "field": ".output_summary.pillars[2].years",
+     "frozen": "1997-2006",
+     "rerun": "1996-2005"
+    },
+    {
+     "field": ".output_summary.pillars[3].end_age",
+     "frozen": 42,
+     "rerun": 41
+    },
+    {
+     "field": ".output_summary.pillars[3].start_age",
+     "frozen": 33,
+     "rerun": 32
+    },
+    {
+     "field": ".output_summary.pillars[3].years",
+     "frozen": "2007-2016",
+     "rerun": "2006-2015"
+    },
+    {
+     "field": ".output_summary.pillars[4].end_age",
+     "frozen": 52,
+     "rerun": 51
+    },
+    {
+     "field": ".output_summary.pillars[4].start_age",
+     "frozen": 43,
+     "rerun": 42
+    },
+    {
+     "field": ".output_summary.pillars[4].years",
+     "frozen": "2017-2026",
+     "rerun": "2016-2025"
+    },
+    {
+     "field": ".output_summary.pillars[5].end_age",
+     "frozen": 62,
+     "rerun": 61
+    },
+    {
+     "field": ".output_summary.pillars[5].start_age",
+     "frozen": 53,
+     "rerun": 52
+    },
+    {
+     "field": ".output_summary.pillars[5].years",
+     "frozen": "2027-2036",
+     "rerun": "2026-2035"
+    },
+    {
+     "field": ".output_summary.pillars[6].end_age",
+     "frozen": 72,
+     "rerun": 71
+    },
+    {
+     "field": ".output_summary.pillars[6].start_age",
+     "frozen": 63,
+     "rerun": 62
+    },
+    {
+     "field": ".output_summary.pillars[6].years",
+     "frozen": "2037-2046",
+     "rerun": "2036-2045"
+    },
+    {
+     "field": ".output_summary.pillars[7].end_age",
+     "frozen": 82,
+     "rerun": 81
+    },
+    {
+     "field": ".output_summary.pillars[7].start_age",
+     "frozen": 73,
+     "rerun": 72
+    },
+    {
+     "field": ".output_summary.pillars[7].years",
+     "frozen": "2047-2056",
+     "rerun": "2046-2055"
+    },
+    {
+     "field": ".output_summary.pillars[8].end_age",
+     "frozen": 92,
+     "rerun": 91
+    },
+    {
+     "field": ".output_summary.pillars[8].start_age",
+     "frozen": 83,
+     "rerun": 82
+    },
+    {
+     "field": ".output_summary.pillars[8].years",
+     "frozen": "2057-2066",
+     "rerun": "2056-2065"
+    },
+    {
+     "field": ".output_summary.pillars[9].end_age",
+     "frozen": 102,
+     "rerun": 101
+    },
+    {
+     "field": ".output_summary.pillars[9].start_age",
+     "frozen": 93,
+     "rerun": 92
+    },
+    {
+     "field": ".output_summary.pillars[9].years",
+     "frozen": "2067-2076",
+     "rerun": "2066-2075"
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 3.4,
+     "rerun": 2.7
+    },
+    {
+     "field": ".output_summary.starting_age_exact",
+     "frozen": "3岁",
+     "rerun": "2岁"
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0007#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 12.28,
+     "rerun": 11.12
+    },
+    {
+     "field": ".output_summary.pillars[0].end_age",
+     "frozen": 13,
+     "rerun": 12
+    },
+    {
+     "field": ".output_summary.pillars[0].start_age",
+     "frozen": 4,
+     "rerun": 3
+    },
+    {
+     "field": ".output_summary.pillars[0].years",
+     "frozen": "1985-1994",
+     "rerun": "1984-1993"
+    },
+    {
+     "field": ".output_summary.pillars[1].end_age",
+     "frozen": 23,
+     "rerun": 22
+    },
+    {
+     "field": ".output_summary.pillars[1].start_age",
+     "frozen": 14,
+     "rerun": 13
+    },
+    {
+     "field": ".output_summary.pillars[1].years",
+     "frozen": "1995-2004",
+     "rerun": "1994-2003"
+    },
+    {
+     "field": ".output_summary.pillars[2].end_age",
+     "frozen": 33,
+     "rerun": 32
+    },
+    {
+     "field": ".output_summary.pillars[2].start_age",
+     "frozen": 24,
+     "rerun": 23
+    },
+    {
+     "field": ".output_summary.pillars[2].years",
+     "frozen": "2005-2014",
+     "rerun": "2004-2013"
+    },
+    {
+     "field": ".output_summary.pillars[3].end_age",
+     "frozen": 43,
+     "rerun": 42
+    },
+    {
+     "field": ".output_summary.pillars[3].start_age",
+     "frozen": 34,
+     "rerun": 33
+    },
+    {
+     "field": ".output_summary.pillars[3].years",
+     "frozen": "2015-2024",
+     "rerun": "2014-2023"
+    },
+    {
+     "field": ".output_summary.pillars[4].end_age",
+     "frozen": 53,
+     "rerun": 52
+    },
+    {
+     "field": ".output_summary.pillars[4].start_age",
+     "frozen": 44,
+     "rerun": 43
+    },
+    {
+     "field": ".output_summary.pillars[4].years",
+     "frozen": "2025-2034",
+     "rerun": "2024-2033"
+    },
+    {
+     "field": ".output_summary.pillars[5].end_age",
+     "frozen": 63,
+     "rerun": 62
+    },
+    {
+     "field": ".output_summary.pillars[5].start_age",
+     "frozen": 54,
+     "rerun": 53
+    },
+    {
+     "field": ".output_summary.pillars[5].years",
+     "frozen": "2035-2044",
+     "rerun": "2034-2043"
+    },
+    {
+     "field": ".output_summary.pillars[6].end_age",
+     "frozen": 73,
+     "rerun": 72
+    },
+    {
+     "field": ".output_summary.pillars[6].start_age",
+     "frozen": 64,
+     "rerun": 63
+    },
+    {
+     "field": ".output_summary.pillars[6].years",
+     "frozen": "2045-2054",
+     "rerun": "2044-2053"
+    },
+    {
+     "field": ".output_summary.pillars[7].end_age",
+     "frozen": 83,
+     "rerun": 82
+    },
+    {
+     "field": ".output_summary.pillars[7].start_age",
+     "frozen": 74,
+     "rerun": 73
+    },
+    {
+     "field": ".output_summary.pillars[7].years",
+     "frozen": "2055-2064",
+     "rerun": "2054-2063"
+    },
+    {
+     "field": ".output_summary.pillars[8].end_age",
+     "frozen": 93,
+     "rerun": 92
+    },
+    {
+     "field": ".output_summary.pillars[8].start_age",
+     "frozen": 84,
+     "rerun": 83
+    },
+    {
+     "field": ".output_summary.pillars[8].years",
+     "frozen": "2065-2074",
+     "rerun": "2064-2073"
+    },
+    {
+     "field": ".output_summary.pillars[9].end_age",
+     "frozen": 103,
+     "rerun": 102
+    },
+    {
+     "field": ".output_summary.pillars[9].start_age",
+     "frozen": 94,
+     "rerun": 93
+    },
+    {
+     "field": ".output_summary.pillars[9].years",
+     "frozen": "2075-2084",
+     "rerun": "2074-2083"
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 4.1,
+     "rerun": 3.7
+    },
+    {
+     "field": ".output_summary.starting_age_exact",
+     "frozen": "4岁",
+     "rerun": "3岁"
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0017#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 12.85,
+     "rerun": 12.86
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0051#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 14.24,
+     "rerun": 12.15
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 4.7,
+     "rerun": 4.0
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0063#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 28.61,
+     "rerun": 29.72
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 9.5,
+     "rerun": 9.9
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0076#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 27.07,
+     "rerun": 27.71
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 9.0,
+     "rerun": 9.2
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0077#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 27.07,
+     "rerun": 27.71
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 9.0,
+     "rerun": 9.2
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0085#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 16.93,
+     "rerun": 16.29
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 5.6,
+     "rerun": 5.4
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0092#k3",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 21.24,
+     "rerun": 22.32
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 7.1,
+     "rerun": 7.4
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0097#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 11.3,
+     "rerun": 11.33
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0099#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 11.3,
+     "rerun": 11.33
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0101#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 26.6,
+     "rerun": 24.51
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 8.9,
+     "rerun": 8.2
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0102#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 26.6,
+     "rerun": 24.51
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 8.9,
+     "rerun": 8.2
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0106#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 12.82,
+     "rerun": 10.7
+    },
+    {
+     "field": ".output_summary.pillars[0].end_age",
+     "frozen": 13,
+     "rerun": 12
+    },
+    {
+     "field": ".output_summary.pillars[0].start_age",
+     "frozen": 4,
+     "rerun": 3
+    },
+    {
+     "field": ".output_summary.pillars[0].years",
+     "frozen": "1987-1996",
+     "rerun": "1986-1995"
+    },
+    {
+     "field": ".output_summary.pillars[1].end_age",
+     "frozen": 23,
+     "rerun": 22
+    },
+    {
+     "field": ".output_summary.pillars[1].start_age",
+     "frozen": 14,
+     "rerun": 13
+    },
+    {
+     "field": ".output_summary.pillars[1].years",
+     "frozen": "1997-2006",
+     "rerun": "1996-2005"
+    },
+    {
+     "field": ".output_summary.pillars[2].end_age",
+     "frozen": 33,
+     "rerun": 32
+    },
+    {
+     "field": ".output_summary.pillars[2].start_age",
+     "frozen": 24,
+     "rerun": 23
+    },
+    {
+     "field": ".output_summary.pillars[2].years",
+     "frozen": "2007-2016",
+     "rerun": "2006-2015"
+    },
+    {
+     "field": ".output_summary.pillars[3].end_age",
+     "frozen": 43,
+     "rerun": 42
+    },
+    {
+     "field": ".output_summary.pillars[3].start_age",
+     "frozen": 34,
+     "rerun": 33
+    },
+    {
+     "field": ".output_summary.pillars[3].years",
+     "frozen": "2017-2026",
+     "rerun": "2016-2025"
+    },
+    {
+     "field": ".output_summary.pillars[4].end_age",
+     "frozen": 53,
+     "rerun": 52
+    },
+    {
+     "field": ".output_summary.pillars[4].start_age",
+     "frozen": 44,
+     "rerun": 43
+    },
+    {
+     "field": ".output_summary.pillars[4].years",
+     "frozen": "2027-2036",
+     "rerun": "2026-2035"
+    },
+    {
+     "field": ".output_summary.pillars[5].end_age",
+     "frozen": 63,
+     "rerun": 62
+    },
+    {
+     "field": ".output_summary.pillars[5].start_age",
+     "frozen": 54,
+     "rerun": 53
+    },
+    {
+     "field": ".output_summary.pillars[5].years",
+     "frozen": "2037-2046",
+     "rerun": "2036-2045"
+    },
+    {
+     "field": ".output_summary.pillars[6].end_age",
+     "frozen": 73,
+     "rerun": 72
+    },
+    {
+     "field": ".output_summary.pillars[6].start_age",
+     "frozen": 64,
+     "rerun": 63
+    },
+    {
+     "field": ".output_summary.pillars[6].years",
+     "frozen": "2047-2056",
+     "rerun": "2046-2055"
+    },
+    {
+     "field": ".output_summary.pillars[7].end_age",
+     "frozen": 83,
+     "rerun": 82
+    },
+    {
+     "field": ".output_summary.pillars[7].start_age",
+     "frozen": 74,
+     "rerun": 73
+    },
+    {
+     "field": ".output_summary.pillars[7].years",
+     "frozen": "2057-2066",
+     "rerun": "2056-2065"
+    },
+    {
+     "field": ".output_summary.pillars[8].end_age",
+     "frozen": 93,
+     "rerun": 92
+    },
+    {
+     "field": ".output_summary.pillars[8].start_age",
+     "frozen": 84,
+     "rerun": 83
+    },
+    {
+     "field": ".output_summary.pillars[8].years",
+     "frozen": "2067-2076",
+     "rerun": "2066-2075"
+    },
+    {
+     "field": ".output_summary.pillars[9].end_age",
+     "frozen": 103,
+     "rerun": 102
+    },
+    {
+     "field": ".output_summary.pillars[9].start_age",
+     "frozen": 94,
+     "rerun": 93
+    },
+    {
+     "field": ".output_summary.pillars[9].years",
+     "frozen": "2077-2086",
+     "rerun": "2076-2085"
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 4.3,
+     "rerun": 3.6
+    },
+    {
+     "field": ".output_summary.starting_age_exact",
+     "frozen": "4岁",
+     "rerun": "3岁"
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0107#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 12.82,
+     "rerun": 10.7
+    },
+    {
+     "field": ".output_summary.pillars[0].end_age",
+     "frozen": 13,
+     "rerun": 12
+    },
+    {
+     "field": ".output_summary.pillars[0].start_age",
+     "frozen": 4,
+     "rerun": 3
+    },
+    {
+     "field": ".output_summary.pillars[0].years",
+     "frozen": "1987-1996",
+     "rerun": "1986-1995"
+    },
+    {
+     "field": ".output_summary.pillars[1].end_age",
+     "frozen": 23,
+     "rerun": 22
+    },
+    {
+     "field": ".output_summary.pillars[1].start_age",
+     "frozen": 14,
+     "rerun": 13
+    },
+    {
+     "field": ".output_summary.pillars[1].years",
+     "frozen": "1997-2006",
+     "rerun": "1996-2005"
+    },
+    {
+     "field": ".output_summary.pillars[2].end_age",
+     "frozen": 33,
+     "rerun": 32
+    },
+    {
+     "field": ".output_summary.pillars[2].start_age",
+     "frozen": 24,
+     "rerun": 23
+    },
+    {
+     "field": ".output_summary.pillars[2].years",
+     "frozen": "2007-2016",
+     "rerun": "2006-2015"
+    },
+    {
+     "field": ".output_summary.pillars[3].end_age",
+     "frozen": 43,
+     "rerun": 42
+    },
+    {
+     "field": ".output_summary.pillars[3].start_age",
+     "frozen": 34,
+     "rerun": 33
+    },
+    {
+     "field": ".output_summary.pillars[3].years",
+     "frozen": "2017-2026",
+     "rerun": "2016-2025"
+    },
+    {
+     "field": ".output_summary.pillars[4].end_age",
+     "frozen": 53,
+     "rerun": 52
+    },
+    {
+     "field": ".output_summary.pillars[4].start_age",
+     "frozen": 44,
+     "rerun": 43
+    },
+    {
+     "field": ".output_summary.pillars[4].years",
+     "frozen": "2027-2036",
+     "rerun": "2026-2035"
+    },
+    {
+     "field": ".output_summary.pillars[5].end_age",
+     "frozen": 63,
+     "rerun": 62
+    },
+    {
+     "field": ".output_summary.pillars[5].start_age",
+     "frozen": 54,
+     "rerun": 53
+    },
+    {
+     "field": ".output_summary.pillars[5].years",
+     "frozen": "2037-2046",
+     "rerun": "2036-2045"
+    },
+    {
+     "field": ".output_summary.pillars[6].end_age",
+     "frozen": 73,
+     "rerun": 72
+    },
+    {
+     "field": ".output_summary.pillars[6].start_age",
+     "frozen": 64,
+     "rerun": 63
+    },
+    {
+     "field": ".output_summary.pillars[6].years",
+     "frozen": "2047-2056",
+     "rerun": "2046-2055"
+    },
+    {
+     "field": ".output_summary.pillars[7].end_age",
+     "frozen": 83,
+     "rerun": 82
+    },
+    {
+     "field": ".output_summary.pillars[7].start_age",
+     "frozen": 74,
+     "rerun": 73
+    },
+    {
+     "field": ".output_summary.pillars[7].years",
+     "frozen": "2057-2066",
+     "rerun": "2056-2065"
+    },
+    {
+     "field": ".output_summary.pillars[8].end_age",
+     "frozen": 93,
+     "rerun": 92
+    },
+    {
+     "field": ".output_summary.pillars[8].start_age",
+     "frozen": 84,
+     "rerun": 83
+    },
+    {
+     "field": ".output_summary.pillars[8].years",
+     "frozen": "2067-2076",
+     "rerun": "2066-2075"
+    },
+    {
+     "field": ".output_summary.pillars[9].end_age",
+     "frozen": 103,
+     "rerun": 102
+    },
+    {
+     "field": ".output_summary.pillars[9].start_age",
+     "frozen": 94,
+     "rerun": 93
+    },
+    {
+     "field": ".output_summary.pillars[9].years",
+     "frozen": "2077-2086",
+     "rerun": "2076-2085"
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 4.3,
+     "rerun": 3.6
+    },
+    {
+     "field": ".output_summary.starting_age_exact",
+     "frozen": "4岁",
+     "rerun": "3岁"
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0108#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 12.82,
+     "rerun": 10.7
+    },
+    {
+     "field": ".output_summary.pillars[0].end_age",
+     "frozen": 13,
+     "rerun": 12
+    },
+    {
+     "field": ".output_summary.pillars[0].start_age",
+     "frozen": 4,
+     "rerun": 3
+    },
+    {
+     "field": ".output_summary.pillars[0].years",
+     "frozen": "1987-1996",
+     "rerun": "1986-1995"
+    },
+    {
+     "field": ".output_summary.pillars[1].end_age",
+     "frozen": 23,
+     "rerun": 22
+    },
+    {
+     "field": ".output_summary.pillars[1].start_age",
+     "frozen": 14,
+     "rerun": 13
+    },
+    {
+     "field": ".output_summary.pillars[1].years",
+     "frozen": "1997-2006",
+     "rerun": "1996-2005"
+    },
+    {
+     "field": ".output_summary.pillars[2].end_age",
+     "frozen": 33,
+     "rerun": 32
+    },
+    {
+     "field": ".output_summary.pillars[2].start_age",
+     "frozen": 24,
+     "rerun": 23
+    },
+    {
+     "field": ".output_summary.pillars[2].years",
+     "frozen": "2007-2016",
+     "rerun": "2006-2015"
+    },
+    {
+     "field": ".output_summary.pillars[3].end_age",
+     "frozen": 43,
+     "rerun": 42
+    },
+    {
+     "field": ".output_summary.pillars[3].start_age",
+     "frozen": 34,
+     "rerun": 33
+    },
+    {
+     "field": ".output_summary.pillars[3].years",
+     "frozen": "2017-2026",
+     "rerun": "2016-2025"
+    },
+    {
+     "field": ".output_summary.pillars[4].end_age",
+     "frozen": 53,
+     "rerun": 52
+    },
+    {
+     "field": ".output_summary.pillars[4].start_age",
+     "frozen": 44,
+     "rerun": 43
+    },
+    {
+     "field": ".output_summary.pillars[4].years",
+     "frozen": "2027-2036",
+     "rerun": "2026-2035"
+    },
+    {
+     "field": ".output_summary.pillars[5].end_age",
+     "frozen": 63,
+     "rerun": 62
+    },
+    {
+     "field": ".output_summary.pillars[5].start_age",
+     "frozen": 54,
+     "rerun": 53
+    },
+    {
+     "field": ".output_summary.pillars[5].years",
+     "frozen": "2037-2046",
+     "rerun": "2036-2045"
+    },
+    {
+     "field": ".output_summary.pillars[6].end_age",
+     "frozen": 73,
+     "rerun": 72
+    },
+    {
+     "field": ".output_summary.pillars[6].start_age",
+     "frozen": 64,
+     "rerun": 63
+    },
+    {
+     "field": ".output_summary.pillars[6].years",
+     "frozen": "2047-2056",
+     "rerun": "2046-2055"
+    },
+    {
+     "field": ".output_summary.pillars[7].end_age",
+     "frozen": 83,
+     "rerun": 82
+    },
+    {
+     "field": ".output_summary.pillars[7].start_age",
+     "frozen": 74,
+     "rerun": 73
+    },
+    {
+     "field": ".output_summary.pillars[7].years",
+     "frozen": "2057-2066",
+     "rerun": "2056-2065"
+    },
+    {
+     "field": ".output_summary.pillars[8].end_age",
+     "frozen": 93,
+     "rerun": 92
+    },
+    {
+     "field": ".output_summary.pillars[8].start_age",
+     "frozen": 84,
+     "rerun": 83
+    },
+    {
+     "field": ".output_summary.pillars[8].years",
+     "frozen": "2067-2076",
+     "rerun": "2066-2075"
+    },
+    {
+     "field": ".output_summary.pillars[9].end_age",
+     "frozen": 103,
+     "rerun": 102
+    },
+    {
+     "field": ".output_summary.pillars[9].start_age",
+     "frozen": 94,
+     "rerun": 93
+    },
+    {
+     "field": ".output_summary.pillars[9].years",
+     "frozen": "2077-2086",
+     "rerun": "2076-2085"
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 4.3,
+     "rerun": 3.6
+    },
+    {
+     "field": ".output_summary.starting_age_exact",
+     "frozen": "4岁",
+     "rerun": "3岁"
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0124#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 25.34,
+     "rerun": 24.25
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 8.4,
+     "rerun": 8.1
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0125#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 25.34,
+     "rerun": 24.25
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 8.4,
+     "rerun": 8.1
+    }
+   ]
+  },
+  {
+   "item_id": "mingli_ftb_0143#k2",
+   "fields": [
+    {
+     "field": ".output_summary.days_to_junction",
+     "frozen": 3.81,
+     "rerun": 3.54
+    },
+    {
+     "field": ".output_summary.starting_age",
+     "frozen": 1.3,
+     "rerun": 1.2
+    }
+   ]
+  }
+ ]
+}

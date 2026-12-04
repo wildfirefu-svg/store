@@ -1,0 +1,13 @@
+{
+  "run_id": "run-2026-10-22-a",
+  "status": "pending",
+  "note": "最终交付清单在 P02/P11 阶段填充：源码/WIP 身份、依赖、知识/规则、提示词、安装包、迁移与证据绑定。当前仅记录起点身份。",
+  "baseline_observed": {
+    "workspace": "G:\\project\\agent",
+    "head": "3226bc8bc41c0f0becff8595eb2982eccbd17c3d",
+    "branch": "main",
+    "uncommitted_changes": 206,
+    "observed_at": "2026-10-22T11:32+08:00",
+    "caveat": "HEAD 不是 206 项未提交变更的交付身份"
+  }
+}

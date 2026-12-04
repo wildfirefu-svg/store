@@ -1,0 +1,20 @@
+{
+  "missing_links": [],
+  "source_identity_matches": {
+    "config.py": true,
+    "claude_api.py": true,
+    ".env.example": true,
+    "scripts/p081_budget_gate.py": true,
+    "scripts/p081_exec_runner.py": true,
+    "tests/test_claude_api.py": true,
+    "deepseek_profile.py": true,
+    "tests/test_deepseek_flash_profile.py": true
+  },
+  "protected_identity_matches": {
+    "knowledge-base/solar_terms.json": true,
+    "knowledge-base/bazi_kb.db": true,
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.jsonl": true
+  },
+  "registered": true,
+  "scope": "named files only; no whole-tree audit"
+}

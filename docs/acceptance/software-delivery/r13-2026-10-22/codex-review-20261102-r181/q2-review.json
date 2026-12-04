@@ -1,0 +1,147 @@
+{
+  "scope": "Read-only archived evidence and public datasets; no .env/.tmp/.cache, model import, download, paid call, product or data mutation",
+  "holdout": {
+    "questions": 200,
+    "unique_people": 41,
+    "question_count_histogram": {
+      "5": 39,
+      "3": 1,
+      "2": 1
+    },
+    "corpus_rows": 688,
+    "clean_rows": 488,
+    "case_id_overlap": 200,
+    "same_person_rows_remaining": 0
+  },
+  "old_metrics": {
+    "rank_counts": {
+      "1": 57,
+      "3": 55,
+      "4": 43,
+      "2": 45
+    },
+    "first_option_counts": {
+      "C": 13,
+      "B": 186,
+      "A": 1
+    },
+    "iid_statistics": {
+      "correct": 57,
+      "p_two_sided": 0.2534291695805583,
+      "wilson_iid": [
+        0.22695003004617292,
+        0.3511534602960517
+      ],
+      "limitation": "IID assumption ignores shared-person clustering and adaptive holdout reuse"
+    }
+  },
+  "r23_fixed_metrics": {
+    "rank_counts": {
+      "1": 56,
+      "3": 47,
+      "4": 46,
+      "2": 51
+    },
+    "first_option_counts": {
+      "C": 36,
+      "A": 95,
+      "B": 24,
+      "D": 45
+    },
+    "iid_statistics": {
+      "correct": 56,
+      "p_two_sided": 0.3275824546668585,
+      "wilson_iid": [
+        0.22236889773949026,
+        0.3459230458665071
+      ],
+      "limitation": "IID assumption ignores shared-person clustering and adaptive holdout reuse"
+    }
+  },
+  "alternative_rules": {
+    "score": {
+      "correct": 51,
+      "first_option_counts": {
+        "C": 35,
+        "A": 86,
+        "B": 33,
+        "D": 46
+      },
+      "all_scores_zero_cases": 0,
+      "all_scores_tied_cases": 0
+    },
+    "count": {
+      "correct": 44,
+      "first_option_counts": {
+        "A": 200
+      },
+      "all_scores_zero_cases": 0,
+      "all_scores_tied_cases": 68
+    },
+    "overlap": {
+      "correct": 43,
+      "first_option_counts": {
+        "A": 199,
+        "C": 1
+      },
+      "all_scores_zero_cases": 199,
+      "all_scores_tied_cases": 199
+    },
+    "score_x_overlap": {
+      "correct": 43,
+      "first_option_counts": {
+        "A": 199,
+        "C": 1
+      },
+      "all_scores_zero_cases": 199,
+      "all_scores_tied_cases": 199
+    }
+  },
+  "input_contract": {
+    "invalid_option_labels": [
+      {
+        "case_id": "P010-Q6",
+        "position": 2,
+        "label": "跟"
+      }
+    ],
+    "questions_with_replacement_character": 0
+  },
+  "e220_original_field_selection": {
+    "correct": {
+      "n": 200,
+      "mean": 0.22384826710114247,
+      "ge_half": 40
+    },
+    "wrong": {
+      "n": 600,
+      "mean": 0.22075171298735402,
+      "ge_half": 115
+    },
+    "paired_complete_n": 200,
+    "paired_mean_difference": 0.0030965541137884123
+  },
+  "row_fact_fields_counterprobe": {
+    "correct": {
+      "n": 200,
+      "mean": 0.29174459840612144,
+      "ge_half": 46
+    },
+    "wrong": {
+      "n": 600,
+      "mean": 0.2693118261257195,
+      "ge_half": 134
+    },
+    "paired_complete_n": 200,
+    "paired_mean_difference": 0.02243277228040195
+  },
+  "coverage_limits": "Lexical descriptive counterprobe only; does not rerun embeddings, reproduce aggregated/truncated text_blob, establish semantic support, or prove a causal root cause",
+  "identities": {
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e209-raw\\holdout200.jsonl": "b5ce7f35736d284c97451e7ea12aec26fc81310ef5d0e7e75f9254ef83cddd12",
+    "benchmark\\datasets\\baziqa_contest8_2021_2025.jsonl": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+    "scripts\\evaluate_hybrid_offline.py": "a6f9e7ebd0f0308645063f6243c8653c8a8226072708fbb4257b059c882d9d9d",
+    "case_index.py": "151b5ba0032157229fe74ce1781bd2cb39d5f99d7b911a5ede58e5dc83dfffb2",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e219-raw\\r176_alt_rules.py": "1e71cd5c219925ee450d11a2e6a762f1a3c299a7b5d8ba036a48743acd4f71e8",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e220-raw\\r177_answer_in_corpus.py": "1a69105a82ead40c4242e2828d2c5c45688dcc2dd6d8d1110a03af4d63e5f448"
+  }
+}

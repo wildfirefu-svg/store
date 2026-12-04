@@ -1,0 +1,6 @@
+{
+  "status": "REFUSED_BEFORE_METADATA_WRITE",
+  "expected_q2_sha256": "dd512db5b41eda620f85260f9876ece8aca297b64b2919c781ae97592389d657",
+  "observed_q2_sha256": "81fa2e3889c5d239bea99986e271b33bcbf5f21ca121cd9f261149d0b0b0e16c",
+  "reason": "e339/e340 active artifact mismatch; preserve readiness and unrelated identities"
+}

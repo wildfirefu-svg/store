@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-05",
+  "files": [
+    {
+      "path": "scripts/check_doc_state_claims.py",
+      "sha256": "b79eea83795b404c5053ebc40465a62a590ab63f47e4bd25429785382149bd93",
+      "bytes": 13774,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "8138a167a8a8b56c62de50e4557bd532efe8a815a77a3e253f49444ae20a15fe"
+    },
+    {
+      "path": "tests/test_doc_state_claims.py",
+      "sha256": "9c30c68fce52dc641d00d7dcdf162934ccb4d7f29533170bb4297251893b8538",
+      "bytes": 11953,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "b03175f78f2349f63527436adb0bb1ee0f25c58cf9bb097ec886a4b1e2e3489b"
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "sha256": "6476949fe4cd536a2a8b2ddb10b3373530a7036b9f59a3fe870f422dc3c4c61c",
+      "bytes": 14795,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778"
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "sha256": "7e4ec61731ac5193cd763d7318e621215ea70a7aceab55d95616c62d62432798",
+      "bytes": 6626,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe"
+    },
+    {
+      "path": "tests/test_export_completeness.py",
+      "sha256": "23b581b599cea802d12bff873e83945508503d6d3c3ccda1f7fd4bb79f1347ca",
+      "bytes": 2283,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": null
+    },
+    {
+      "path": "data_store.py",
+      "sha256": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+      "bytes": 80960,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2"
+    },
+    {
+      "path": "docs/user/data-and-privacy.md",
+      "sha256": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+      "bytes": 3834,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": "a1ce1af706bd22f09ed5ccdbe420852d7ba41eb758ae763d66e3a1f72f430430"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha256": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+      "bytes": 12426,
+      "status": "VERIFIED_SNAPSHOT_ONLY_CHANGED_AFTER_TESTS",
+      "before_sha256": "722ba3c8f939f7c74a47d9031da9cc1287e89c10e1d3aaad1b2718b42baae6e5",
+      "additional_reviewed_delta": {
+        "previous_reviewed_sha256": "075d680a06f51f10c4aac182c8cbef92713d97a399254a5ea80837be1f7b5d85",
+        "kind": "exact claims_checked=27->30; live checker exit0 with30; no other delta",
+        "proof": "concurrent-runbook-count-check.log"
+      },
+      "current_observed_sha256": "1089c622960f3168c6614ceb5c59e2d0a98f06f2ce07d4dae20f0e2e19f36d5d"
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/fullsuite-baseline.json",
+      "sha256": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+      "bytes": 717,
+      "status": "SOURCE_IDENTITY_STILL_MATCHES_VERIFIED_RUN",
+      "before_sha256": null
+    }
+  ],
+  "final_acceptance": false,
+  "status": "VERIFIED_SOURCE_SNAPSHOT_WITH_LATER_RUNBOOK_CHANGE_NOT_RELEASE_ACCEPTANCE"
+}

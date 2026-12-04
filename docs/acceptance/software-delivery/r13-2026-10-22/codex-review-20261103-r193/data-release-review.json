@@ -1,0 +1,899 @@
+{
+  "date": "2026-11-03",
+  "scope": "Read-only classic text/checker/immutable DB and archived reports. No .env/.tmp/.cache/Git/goal, runtime imports, live recomputation, builds, writes to product/data/frozen/dist, or network.",
+  "source_sha256": {
+    "scripts\\check_citation_integrity.py": "312e9bd5d29e1b9c0a4fd7924c92e44c7a2fddebe84bb99d02b83729cb05a068",
+    "knowledge_base\\classic_texts\\qiongtongbaojian\\all_rules.json": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\proposals\\r18-chapter-mapping-patch.json": "38ec05ed259b5bb2ee896f435630be23b103789fece336211c362ff33f59fe99",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\proposals\\r18-zipingzhenquan-chapter-aliases.json": "92fd9e948022f306b1cdcf4b9e7d7def30aed996583a200af6d855fd8e6524fc",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e267-t7-equivalence-verification.json": "8694eaac73e66c2267926ba5852fe310a706455d935f48aa7a64fc2e57181282",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e267-raw\\t7-equivalence-diff.json": "01680afd633bf3429521bc3a3cbd59984b74479be27fa436c3e14924ad884bbb",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\p11-rebuild-runbook.md": "11e57a00f59832dbf7a3e77f9f84fab26ff8720cd4c1cc1fbca7ab4c52d6b29d",
+    "installer\\build_installer.py": "bbca003e0e38940a027abea8317fd2380f88bd2c8e5ef72518a5e7c4887ebb10",
+    "scripts\\verify_release_manifest.py": "6df38e25e9976d5a7a1990b8791cc2137df5d9bee36279206f403ecc53096df2"
+  },
+  "qiongtong_rule_corrections": [
+    {
+      "rule_id": "qtbj_015_008",
+      "current_source_chapter": "正月丙火",
+      "proposed_source_chapter": "114_五月丙火",
+      "target_file": "raw_114_五月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "正月丙火",
+      "subject": "正月丙火",
+      "condition": "用癸无根",
+      "original_text": "用癸无根，定主日疾。",
+      "target_first_line": "五月丙火，合炎上格，则不喜水破格、用癸无根，定主日疾。",
+      "literal_found": true,
+      "normalized_context": "五月丙火，合炎上格，则不喜水破格、用癸无根，定主日疾。用壬者，金妻水子。用庚者，土妻金子。时日月年庚丙庚丙寅午寅午两间不杂，按察时日月年壬丙戊庚辰寅寅寅庚壬两透，词林时日月年丁丙庚辛酉子寅亥状元时日月年戊丙壬丁戌子寅酉",
+      "target_sha256": "3d344d87d5dcadac69ebfbc8dd938477d46702d303427d6028488c8c75ed8642"
+    },
+    {
+      "rule_id": "qtbj_020_000",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "五月丙火，壬庚高透",
+      "original_text": "五月丙火愈炎，得壬庚高透，方为上命。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "制，名曰阴刑杀重，光棍之流。或支成水局，加之重重壬透，一无制伏，盗贼之命，如见己土，下贱鄙夫。用壬者金妻水子。时日月年戊丙乙丁子子巳巳庚运夺魁时日月年甲丙辛乙午午巳未时日月年丙丙辛庚申寅巳子五月丙火：五月丙火愈炎，得壬庚高透，方为上命。或一壬无庚，亦主页监，犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_001",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "不透庚壬，但有申宫长生之水及坐禄之金",
+      "original_text": "即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "。用壬者金妻水子。时日月年戊丙乙丁子子巳巳庚运夺魁时日月年甲丙辛乙午午巳未时日月年丙丙辛庚申寅巳子五月丙火：五月丙火愈炎，得壬庚高透，方为上命。或一壬无庚，亦主页监，犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_002",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "火局，戊己土透干泄火气",
+      "original_text": "得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_003",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "成炎上格，柱运不见庚辛，多见甲乙",
+      "original_text": "或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_004",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "庚癸透干，支火轻",
+      "original_text": "或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午申",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_005",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "地支成土局，泄火太过，得壬滋甲出干",
+      "original_text": "或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午申",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_006",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "五月丙火愈炎，得壬庚高透",
+      "original_text": "五月丙火愈炎，得壬庚高透，方为上命。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "制，名曰阴刑杀重，光棍之流。或支成水局，加之重重壬透，一无制伏，盗贼之命，如见己土，下贱鄙夫。用壬者金妻水子。时日月年戊丙乙丁子子巳巳庚运夺魁时日月年甲丙辛乙午午巳未时日月年丙丙辛庚申寅巳子五月丙火：五月丙火愈炎，得壬庚高透，方为上命。或一壬无庚，亦主页监，犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_007",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "不透庚壬，有申宫长生之水，坐禄之金",
+      "original_text": "即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "。用壬者金妻水子。时日月年戊丙乙丁子子巳巳庚运夺魁时日月年甲丙辛乙午午巳未时日月年丙丙辛庚申寅巳子五月丙火：五月丙火愈炎，得壬庚高透，方为上命。或一壬无庚，亦主页监，犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_008",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "得戊己透火气，行北运",
+      "original_text": "得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "犹防戊己出干，丁壬化合，则为平人，即不透庚壬。或有申宫长生之水，济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_009",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "成炎上格，柱运不见庚辛，多见甲乙",
+      "original_text": "或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "济之坐禄之金，至妙，必入词林，又怕戊己杂乱，则为异路。或成火局，不见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_010",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "有庚癸透，支火轻，支见水",
+      "original_text": "或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "见滴水者，乃僧道鳏独之命，即有一二癸水，多遇火土，用之无力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午申",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    },
+    {
+      "rule_id": "qtbj_020_011",
+      "current_source_chapter": "五月丙火",
+      "proposed_source_chapter": "113_四月丙火",
+      "target_file": "raw_113_四月丙火.txt",
+      "literal_verified_in_target": true,
+      "text_found_in_current_chapter": false,
+      "actual_rule_chapter": "五月丙火",
+      "subject": "五月丙火",
+      "condition": "成土局，得壬滋甲出干",
+      "original_text": "或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。",
+      "target_first_line": "四月丙火：",
+      "literal_found": true,
+      "normalized_context": "力，瞽目之人，得戊己透火气，亦主刑克孤寡，行北运多凶，何也，所谓燥烈水激反凶。或成炎上格，柱运不见庚辛，多见甲乙者，反主大富贵，然亦不可见水运。或有庚癸透者，衣禄充足，支火轻，无目疾，支见水者，异途。或成土局，又为泄太过，得壬滋甲出干，土被制而火得生扶，此必富贵寿考之格也。时日月年己丙壬庚亥戌午寅时日月年己丙戊戊丑午午戌时日月年甲丙戊戊午辰午申",
+      "target_sha256": "e7a82ed4879fd5d1fae441c6fb38f1af6de1303d62e40c6e9bb262ed46395023"
+    }
+  ],
+  "qiongtong_aliases": [
+    {
+      "declared_chapter": "三春甲木",
+      "mapped_chapter": "095_三春甲木总论",
+      "target_file": "raw_095_三春甲木总论.txt",
+      "target_exists": true,
+      "rules_affected": 27,
+      "literals_found_under_target": 27,
+      "actual_selected_rules": 27,
+      "actual_literal_hits": 27,
+      "all_group_literals_covered_in_files": [
+        "raw_095_三春甲木总论.txt"
+      ],
+      "declared_files": [
+        {
+          "file": "raw_096_三春甲木.txt",
+          "bytes": 0
+        }
+      ],
+      "target_sha256": "569f2129698dfa88c055c2c1090e06de66ccc3a3793a722f91de4a191cc162fa"
+    },
+    {
+      "declared_chapter": "三秋甲木",
+      "mapped_chapter": "098_三秋甲木总论",
+      "target_file": "raw_098_三秋甲木总论.txt",
+      "target_exists": true,
+      "rules_affected": 32,
+      "literals_found_under_target": 32,
+      "actual_selected_rules": 32,
+      "actual_literal_hits": 32,
+      "all_group_literals_covered_in_files": [
+        "raw_098_三秋甲木总论.txt"
+      ],
+      "declared_files": [
+        {
+          "file": "raw_099_三秋甲木.txt",
+          "bytes": 0
+        }
+      ],
+      "target_sha256": "f957296e6f223f9d63bb861efedc475f1332a4867cb1872b0bb1322433272403"
+    },
+    {
+      "declared_chapter": "三春乙木",
+      "mapped_chapter": "101_三春乙木总论",
+      "target_file": "raw_101_三春乙木总论.txt",
+      "target_exists": true,
+      "rules_affected": 32,
+      "literals_found_under_target": 32,
+      "actual_selected_rules": 32,
+      "actual_literal_hits": 32,
+      "all_group_literals_covered_in_files": [
+        "raw_101_三春乙木总论.txt"
+      ],
+      "declared_files": [
+        {
+          "file": "raw_102_三春乙木.txt",
+          "bytes": 0
+        }
+      ],
+      "target_sha256": "e727456add86ac687199abb6575bf01c28661f4387b669aec4c07077a2d0141a"
+    },
+    {
+      "declared_chapter": "三夏乙木",
+      "mapped_chapter": "103_三夏乙木总论",
+      "target_file": "raw_103_三夏乙木总论.txt",
+      "target_exists": true,
+      "rules_affected": 25,
+      "literals_found_under_target": 25,
+      "actual_selected_rules": 25,
+      "actual_literal_hits": 25,
+      "all_group_literals_covered_in_files": [
+        "raw_103_三夏乙木总论.txt"
+      ],
+      "declared_files": [
+        {
+          "file": "raw_104_三夏乙木.txt",
+          "bytes": 0
+        }
+      ],
+      "target_sha256": "ac0ef4db31309a9e95ce84a44aa94da7ea85b5a4409e1d4e61285c0b011b9bad"
+    },
+    {
+      "declared_chapter": "正二月戊土",
+      "mapped_chapter": "138_三春戊土",
+      "target_file": "raw_138_三春戊土.txt",
+      "target_exists": true,
+      "rules_affected": 14,
+      "literals_found_under_target": 14,
+      "actual_selected_rules": 14,
+      "actual_literal_hits": 14,
+      "all_group_literals_covered_in_files": [
+        "raw_138_三春戊土.txt"
+      ],
+      "declared_files": [],
+      "target_sha256": "ab3bb8107f4c56ff1cf336ea483217f052d5388c3304cf11de52296dcd309447"
+    }
+  ],
+  "checker_current_stats": {
+    "ditiansui": {
+      "rules": 799,
+      "chapter_resolved": 799,
+      "chapter_ok": 799,
+      "chapter_ok_via_alias": 0,
+      "chapter_mismatch": 0,
+      "book_level_ok": 799,
+      "literal_missing": 0,
+      "chapter_mismatch_but_in_book": 0,
+      "not_in_book": 0,
+      "generic_multi_chapter": 0
+    },
+    "qiongtongbaojian": {
+      "rules": 2312,
+      "chapter_resolved": 2298,
+      "chapter_ok": 2165,
+      "chapter_ok_via_alias": 116,
+      "chapter_mismatch": 13,
+      "book_level_ok": 2312,
+      "literal_missing": 0,
+      "chapter_mismatch_but_in_book": 17,
+      "not_in_book": 0,
+      "generic_multi_chapter": 4
+    },
+    "sanmingtonghui": {
+      "rules": 8043,
+      "chapter_resolved": 7891,
+      "chapter_ok": 7891,
+      "chapter_ok_via_alias": 0,
+      "chapter_mismatch": 0,
+      "book_level_ok": 8043,
+      "literal_missing": 0,
+      "chapter_mismatch_but_in_book": 0,
+      "not_in_book": 0,
+      "generic_multi_chapter": 0
+    },
+    "zipingzhenquan": {
+      "rules": 156,
+      "chapter_resolved": 0,
+      "chapter_ok": 0,
+      "chapter_ok_via_alias": 0,
+      "chapter_mismatch": 0,
+      "book_level_ok": 156,
+      "literal_missing": 0,
+      "chapter_mismatch_but_in_book": 0,
+      "not_in_book": 0,
+      "generic_multi_chapter": 0
+    }
+  },
+  "checker_actual_unresolved_by_book": {
+    "ditiansui": 0,
+    "qiongtongbaojian": 14,
+    "sanmingtonghui": 152,
+    "zipingzhenquan": 156
+  },
+  "checker_actual_unresolved_total": 322,
+  "ziping_aliases_with_real_headers": [
+    {
+      "declared_chapter": "一、论干支",
+      "rules_affected": 7,
+      "best_literals_found": 7,
+      "candidates": [
+        "raw_45.txt"
+      ],
+      "mapped_file": "raw_45.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "一、论干支",
+      "actual_literal_hits": 7,
+      "target_sha256": "d5c6d9479b092d704be45851852ad6e1c6f0365e7a4d4e9627186a7aaf98c7d7"
+    },
+    {
+      "declared_chapter": "七、论刑冲会合解法",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_06.txt"
+      ],
+      "mapped_file": "raw_06.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "七、论刑冲会合解法",
+      "actual_literal_hits": 1,
+      "target_sha256": "d7a098acfadae96ce13d51aa350070b4125d99922e06462c1d269fc906985275"
+    },
+    {
+      "declared_chapter": "三十、论时说以讹传讹",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_74.txt"
+      ],
+      "mapped_file": "raw_74.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十、论时说以讹传讹",
+      "actual_literal_hits": 8,
+      "target_sha256": "b27f7753315aefdcdddcd798295808ca3d51bc9c44e7269e140ec268de3e3b32"
+    },
+    {
+      "declared_chapter": "三十一、论正官格",
+      "rules_affected": 10,
+      "best_literals_found": 10,
+      "candidates": [
+        "raw_75.txt"
+      ],
+      "mapped_file": "raw_75.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十一、论正官格",
+      "actual_literal_hits": 10,
+      "target_sha256": "88a92e232bbf076440b782003f5acf7ccbbaee4462e0f02eeb2d1ec596319da9"
+    },
+    {
+      "declared_chapter": "三十七、论食神格",
+      "rules_affected": 14,
+      "best_literals_found": 14,
+      "candidates": [
+        "raw_81.txt"
+      ],
+      "mapped_file": "raw_81.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十七、论食神格",
+      "actual_literal_hits": 14,
+      "target_sha256": "0cb46b5b10ca591e0465d478eba209e2721fe3f32a4ed1480ee35933da6ff414"
+    },
+    {
+      "declared_chapter": "三十三、论财格",
+      "rules_affected": 15,
+      "best_literals_found": 15,
+      "candidates": [
+        "raw_77.txt"
+      ],
+      "mapped_file": "raw_77.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十三、论财格",
+      "actual_literal_hits": 15,
+      "target_sha256": "cd327e21d2b5bdb7db75fe330e2d960b68c01fc766a1f79a233be3eed76fbcbe"
+    },
+    {
+      "declared_chapter": "三十九、论偏官",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_36.txt",
+        "raw_83.txt",
+        "raw_84.txt",
+        "raw_92.txt"
+      ],
+      "mapped_file": null,
+      "ambiguous": true,
+      "review": "remains ambiguous"
+    },
+    {
+      "declared_chapter": "三十九、论偏官格",
+      "rules_affected": 11,
+      "best_literals_found": 11,
+      "candidates": [
+        "raw_83.txt"
+      ],
+      "mapped_file": "raw_83.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十九、论偏官格",
+      "actual_literal_hits": 11,
+      "target_sha256": "c996f9e998ea18d40985e096cec287478ea963c55b54a2547683531de9cad350"
+    },
+    {
+      "declared_chapter": "三十五、论印绶格",
+      "rules_affected": 5,
+      "best_literals_found": 5,
+      "candidates": [
+        "raw_79.txt"
+      ],
+      "mapped_file": "raw_79.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十五、论印绶格",
+      "actual_literal_hits": 5,
+      "target_sha256": "6efe1dec76f99a6e6f5ad0b44142658a5120a8157426876efdd9090342d6eaf2"
+    },
+    {
+      "declared_chapter": "三十六、论印绶取运",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_80.txt"
+      ],
+      "mapped_file": "raw_80.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十六、论印绶取运",
+      "actual_literal_hits": 8,
+      "target_sha256": "c50c37287b4e06437631d7466d0b7b7c9a564aad7789c10fc58e94d0b80e8331"
+    },
+    {
+      "declared_chapter": "三十四、论财格取运",
+      "rules_affected": 11,
+      "best_literals_found": 11,
+      "candidates": [
+        "raw_78.txt"
+      ],
+      "mapped_file": "raw_78.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "三十四、论财格取运",
+      "actual_literal_hits": 11,
+      "target_sha256": "60d1fe89ed7e979089cf1c211c20c0cc8323aa8a350dd458d08257b1693d1451"
+    },
+    {
+      "declared_chapter": "二十七、论喜忌干支有别",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_26.txt"
+      ],
+      "mapped_file": "raw_26.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "二十七、论喜忌干支有别",
+      "actual_literal_hits": 1,
+      "target_sha256": "b18251ba8090b98fbba9e67a5f18142e71f9ca00852d9ad53e73eab04b1fd11e"
+    },
+    {
+      "declared_chapter": "五、论十干合而不合",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_04.txt"
+      ],
+      "mapped_file": "raw_04.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "五、论十干合而不合",
+      "actual_literal_hits": 1,
+      "target_sha256": "172f917a3c2699e5976e79f48740af1bc026dbcb5ddb0ab098ae4d6a9257ca73"
+    },
+    {
+      "declared_chapter": "六、论十干得时不旺失时不弱",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_05.txt"
+      ],
+      "mapped_file": "raw_05.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "六、论十干得时不旺失时不弱",
+      "actual_literal_hits": 1,
+      "target_sha256": "1e2efef461ebdc5ae5e60118d4eff3c06e85933a6f0e73ec1ac76460100da070"
+    },
+    {
+      "declared_chapter": "十九、论四凶神能成格",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_18.txt"
+      ],
+      "mapped_file": "raw_18.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "十九、论四凶神能成格",
+      "actual_literal_hits": 1,
+      "target_sha256": "f648835a02bd28732a209d5b3b2755a8b8e19bd86690209815d9aa08db47cf62"
+    },
+    {
+      "declared_chapter": "四十、论偏官取运",
+      "rules_affected": 14,
+      "best_literals_found": 14,
+      "candidates": [
+        "raw_84.txt"
+      ],
+      "mapped_file": "raw_84.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十、论偏官取运",
+      "actual_literal_hits": 14,
+      "target_sha256": "c612b5923e1dc704f85f4d6d251dadcc97558465f668b353f09113650b129156"
+    },
+    {
+      "declared_chapter": "四十一、论伤官格",
+      "rules_affected": 7,
+      "best_literals_found": 7,
+      "candidates": [
+        "raw_85.txt"
+      ],
+      "mapped_file": "raw_85.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十一、论伤官格",
+      "actual_literal_hits": 7,
+      "target_sha256": "cf9d084b95f45279ad59fe9a04ff7fdbd3e37e40bf9a3db188838825150954fe"
+    },
+    {
+      "declared_chapter": "四十三、论阳刃格",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_87.txt"
+      ],
+      "mapped_file": "raw_87.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十三、论阳刃格",
+      "actual_literal_hits": 8,
+      "target_sha256": "f5b9d3ec3069f66f1514774f05932e202340f993a93de34df30ad8aeca504d4c"
+    },
+    {
+      "declared_chapter": "四十五、论建禄月劫格",
+      "rules_affected": 16,
+      "best_literals_found": 16,
+      "candidates": [
+        "raw_89.txt"
+      ],
+      "mapped_file": "raw_89.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十五、论建禄月劫格",
+      "actual_literal_hits": 16,
+      "target_sha256": "b5783ddd3cee3a8db5a5f808b325ed711b157163e7bb34c63557587edb6afcf0"
+    },
+    {
+      "declared_chapter": "四十八、论杂格取用",
+      "rules_affected": 15,
+      "best_literals_found": 15,
+      "candidates": [
+        "raw_92.txt"
+      ],
+      "mapped_file": "raw_92.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十八、论杂格取用",
+      "actual_literal_hits": 15,
+      "target_sha256": "b839a1f8b72a75629afe88ee66c66f402713793e364184c3c00b8744808ba4a8"
+    },
+    {
+      "declared_chapter": "四十四、论阳刃取运",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_92.txt"
+      ],
+      "mapped_file": "raw_92.txt",
+      "ambiguous": false,
+      "first_nonempty_line": "四十八、论杂格取用",
+      "actual_literal_hits": 1,
+      "target_sha256": "b839a1f8b72a75629afe88ee66c66f402713793e364184c3c00b8744808ba4a8"
+    }
+  ],
+  "immutable_db_review": {
+    "before_sha256": {
+      "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266"
+    },
+    "after_sha256": {
+      "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266"
+    },
+    "live_rows": 976,
+    "snapshot_rows": 976,
+    "id_sets_equal": true,
+    "text_diffs": 0,
+    "category_diffs_count": 29,
+    "category_diffs": [
+      {
+        "id": "B2_012",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "B2_013",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "B2_014",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "B2_015",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "B2_016",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "B2_017",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "B2_018",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "dylnj_001",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_002",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_003",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_004",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_005",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_006",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_007",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "dylnj_008",
+        "live": "流年",
+        "snapshot": "大运流年诀"
+      },
+      {
+        "id": "hydj_001",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_002",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_003",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_004",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_005",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_006",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_007",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "hydj_008",
+        "live": "婚姻",
+        "snapshot": "婚姻断诀"
+      },
+      {
+        "id": "syjej_001",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "syjej_002",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "syjej_003",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "syjej_004",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "syjej_005",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      },
+      {
+        "id": "syjej_006",
+        "live": "疾病",
+        "snapshot": "寿元疾厄诀"
+      }
+    ],
+    "snapshot_to_live_transitions": [
+      {
+        "snapshot": "大运流年诀",
+        "live": "流年",
+        "count": 11
+      },
+      {
+        "snapshot": "婚姻断诀",
+        "live": "婚姻",
+        "count": 10
+      },
+      {
+        "snapshot": "寿元疾厄诀",
+        "live": "疾病",
+        "count": 8
+      }
+    ]
+  },
+  "archived_dayun_diff_summary": {
+    "count": 19,
+    "unique_item_ids": 19,
+    "frozen_item_count": 58,
+    "types": {
+      "dayun": 19
+    },
+    "field_types": [
+      "days_to_junction",
+      "end_age",
+      "start_age",
+      "starting_age",
+      "starting_age_exact",
+      "years"
+    ],
+    "scope": "Recomputed recorded diff summary, not regenerated current probe or astronomical roots."
+  },
+  "semantic_packet": {
+    "rows": 53,
+    "full_original_literal_hits": 53,
+    "producer_checks_only_first_40_normalized_characters": true,
+    "semantic_judgment": "Not performed. Literal/context availability is not expert support judgment."
+  },
+  "choices": {
+    "T6": "DO_NOT_APPLY_TRACKED_PATCH. Keep rule/source data immutable for now; checker-side provenance-bound local location aliases/candidates only, distinguishing local text occurrence from chapter semantic identity. Four general-chapter aliases are already covered by current checker and should not be counted as newly unresolved or new gain. Subject/condition conflicts in 13 corrections and raw92 title mismatch remain substantive.",
+    "T7": "Preserve old frozen chain; no overwrite/rebaseline or product DB replacement. Retain current source-supported category direction already reviewed in r81, not e267's unsupported old/new terminology. Existing prepared v2 can be reviewed under exact prior scope; mapping live/snapshot equal proves copy identity only. No renewed astronomical roots required for the already reviewed date-only 19 items.",
+    "T8": "Batch rebuild after selected runtime fixes land, before any current-release claim. Scope exact runtime closure/assets/payload + separately invoked standard and noreg installers + consistent manifest and focused/frozen/install checks. Rebuild does not require refreezing Phase8 or editing classic rules. Retain stale status until actually built and verified."
+  },
+  "release_runbook_findings": [
+    {
+      "file": "installer/build_installer.py",
+      "lines": [
+        43,
+        45,
+        58,
+        83
+      ],
+      "finding": "One invocation emits one variant; runbook's one build command does not produce both standard and noreg. It needs two explicit invocations, second with --no-uninstall-regkey and independently captured manifests."
+    },
+    {
+      "file": "docs/acceptance/software-delivery/r13-2026-10-22/p11-rebuild-runbook.md",
+      "finding": "Installation cycle is a prose placeholder, not executable owned-dir/port/user-DB-safe command. Bind approved source snapshot, tool paths, output identities and actual install driver; use same interpreter consistently. Preserve outstanding Phase8 failures and calendar independent FAIL status rather than broad ALL PASS claim."
+    },
+    {
+      "file": "installer/build_installer.py",
+      "lines": [
+        64,
+        65,
+        68,
+        69,
+        70,
+        71,
+        76
+      ],
+      "finding": "Builder retries up to 3 and removes stage/tmp outputs; any one-attempt/failure-stop authorization must explicitly account for this or use bounded single-attempt path; do not imply the runbook's stop-on-failure language controls this loop."
+    }
+  ],
+  "external_calls": 0,
+  "not_claimed": [
+    "No live probe regeneration",
+    "No 58-item current-vs-frozen full-byte independent comparison",
+    "No authority on classic edition/chapter semantics",
+    "No expert trial or final acceptance",
+    "No build or installer execution"
+  ]
+}

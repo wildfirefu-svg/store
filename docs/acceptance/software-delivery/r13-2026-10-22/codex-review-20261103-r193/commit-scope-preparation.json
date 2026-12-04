@@ -1,0 +1,1681 @@
+{
+  "date": "2026-11-03",
+  "state": "INVENTORY_ONLY_NOT_AUTHORIZED_NOT_STAGING_WHITELIST",
+  "governance_candidates": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-23-codex-r1-time-basis-adjudication.md",
+      "bytes": 11262,
+      "sha256": "7fcefbc98bd9c82edba663dee32579b7470e1ebb3569093a958a1c5a12dcd7a1",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-26-codex-closeout-adjudication.md",
+      "bytes": 8802,
+      "sha256": "e65118b7298c7f73e3fd5f80f95381cb5da5c43bc7094690ab62fb4c6682655c",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-27-codex-e72-adjudication.md",
+      "bytes": 8445,
+      "sha256": "b356c386a0a72a8a1a5a81a961065d0fea32b0517928cf9902c3a583138f73f9",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-27-codex-r67-adjudication.md",
+      "bytes": 11567,
+      "sha256": "b52cb7e3c4047c55a1984b3067936bb80a7c24be07b19f5b9c804cc6f8819532",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-27-codex-r71-adjudication.md",
+      "bytes": 9898,
+      "sha256": "177e0622508074d685529ba801646d2b9a7d537bc18d615f0c5c8e30053200fa",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-28-codex-e124-adjudication.md",
+      "bytes": 10835,
+      "sha256": "8a21dd8578c2f89464d4cb9f90f03ab5bd7bb43cf125c8c5e23f4c249dd5b5d2",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-28-codex-r77-adjudication.md",
+      "bytes": 9900,
+      "sha256": "b3d964c57267bc4cf34b37a8dd824e69dd99f937a96bc9100338b1aff13baae7",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-28-codex-r81-adjudication.md",
+      "bytes": 6754,
+      "sha256": "2e9415a91082a5c482f107ee80b011a0e68a55ee4942630140a985c6988e9518",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-28-codex-r85-adjudication.md",
+      "bytes": 6842,
+      "sha256": "2c0ae5597629e72035b0db24e9415cc339e7f1db3e47678cfc7c667412220ba4",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-28-codex-r96-adjudication.md",
+      "bytes": 10956,
+      "sha256": "e03b5bc5fb62188927157152b6d0d8373066b0d2bee106952f537a0edb831121",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-29-codex-e131-adjudication.md",
+      "bytes": 9617,
+      "sha256": "3fd6832b73fbde7f28fab6a1cc8cfeee5440ba6333e747899ded523d3c19d571",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-29-codex-e132-adjudication.md",
+      "bytes": 8214,
+      "sha256": "ff1e7bd64496c03384a01dff24b3c9117234a4d18404f9f6dd00d069b8af64c2",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-29-codex-e133-adjudication.md",
+      "bytes": 7918,
+      "sha256": "c12134c8715c2e1fb70c3290325d9f9e65d1e74350a0750376c4b487edb9d838",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-29-codex-r48-adjudication.md",
+      "bytes": 12516,
+      "sha256": "d3065fceabdc79bbf2843f3e1708a7165f44ff2144bb6e3d0aba2f350936c4a4",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-29-codex-r54-adjudication.md",
+      "bytes": 10987,
+      "sha256": "edc5b2db4d573cb1e465ab1b811e6076f2144f8b54b7648454b9b824018a4a63",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-30-codex-e134-adjudication.md",
+      "bytes": 8296,
+      "sha256": "97c7e74ca3428318cba825133d2f7d8455f612ba147fbf16a4da68f1ccd24755",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-30-codex-e135-adjudication.md",
+      "bytes": 5036,
+      "sha256": "e4b84b0531ab11b16d9a37f0a2ed73d92162df6bedf2cd2a1632851cf3d1f523",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-31-codex-e136-adjudication.md",
+      "bytes": 8828,
+      "sha256": "a37e250e61866c239200610577066239671ec3497d551af707782f55257dcecd",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-31-codex-flash-max-adjudication.md",
+      "bytes": 6745,
+      "sha256": "050551aba5c22d6b73068b39944f48aa3bd0156d28aab78e27c2bacd58cc1889",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-10-31-codex-r120-adjudication.md",
+      "bytes": 15643,
+      "sha256": "4086740c1eff059a9e3535c448ca5a9f29a581ae8440060ad302accebb719250",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-02-codex-r181-adjudication.md",
+      "bytes": 19330,
+      "sha256": "72fd0892c7ad148b01d77f43c2616ad1570efcedbdd6e80ea90f3a5cdedb9885",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-03-codex-r193-adjudication.md",
+      "bytes": 19633,
+      "sha256": "92731bd8e5950bcc3197bc22b7ef92ccc237016e87a882b4d442ac4fcac5b66f",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "bytes": 59370,
+      "sha256": "967bf04dee3e2f72c83b03e5e509fe505c93efaeec38758bc84b2ec98845ecfc",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "bytes": 164862,
+      "sha256": "e5ee80e062174b841787c1b715674915b790753e98bcc6779cfa10187d7a5117",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence-index.json",
+      "bytes": 614106,
+      "sha256": "aaf8c29b9e79a4db75d85e0fa695dbe399e33be8a018642e9586d54f9dbb8cc5",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md",
+      "bytes": 32411,
+      "sha256": "cd3e9a05691931fa3abe4147534d1c8ad7e44fc308b84ae623cc30b5454193fe",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md",
+      "bytes": 8784,
+      "sha256": "71354f90e246b3ac5765ec367ebcf53b70f63b58d40154c43d7ef3fbc4514e2a",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-eval-contract.md",
+      "bytes": 23382,
+      "sha256": "936f6f1e65efe6bfcbb529bdb5dc2308beed63525a071043e5d0fb93336d0381",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md",
+      "bytes": 6531,
+      "sha256": "c23c5d5a22251a25fb0310b9cad3000e2c5b7c7790d894f1e4a8879793f4ebb3",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/quality-gates.md",
+      "bytes": 18540,
+      "sha256": "95a71509eda2b0ea9b1be627357b62c3ad04d8881687ec177353398382d0c114",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/residue-registry.json",
+      "bytes": 71184,
+      "sha256": "60b79844de6fa57b683da172a8b54fa07564f5d781cfb73de80181b1b7b29f39",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/stability-obligation-assertion-map.md",
+      "bytes": 40272,
+      "sha256": "84ff11857dccfad5eacfac784feb812f9e88b4e57656bde72a1028d8624e3f83",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "bytes": 312909,
+      "sha256": "f0f62733573542d1f6503b76803e30abd32208d461b76153292219422dfe6de7",
+      "content_review_complete": false
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/task-matrix.json",
+      "bytes": 24847,
+      "sha256": "381c636f3d8cedbf2936894fbe33fe4ee62684052cb0149be73be07fe86d6c44",
+      "content_review_complete": false
+    }
+  ],
+  "source_test_candidates_need_diff_review": [
+    {
+      "status": " M",
+      "path": "api_server.py"
+    },
+    {
+      "status": " M",
+      "path": "auto_analyzer.py"
+    },
+    {
+      "status": " M",
+      "path": "bazi_calculator.py"
+    },
+    {
+      "status": " M",
+      "path": "benchmark/reports/generate_report.py"
+    },
+    {
+      "status": " M",
+      "path": "benchmark/runners/run_benchmark.py"
+    },
+    {
+      "status": " M",
+      "path": "benchmark/runners/shuffle_options.py"
+    },
+    {
+      "status": " M",
+      "path": "benchmark/scorers/evidence_score.py"
+    },
+    {
+      "status": " M",
+      "path": "case_index.py"
+    },
+    {
+      "status": " M",
+      "path": "claude_api.py"
+    },
+    {
+      "status": " M",
+      "path": "config.py"
+    },
+    {
+      "status": " M",
+      "path": "data_store.py"
+    },
+    {
+      "status": " M",
+      "path": "desktop_app.py"
+    },
+    {
+      "status": " M",
+      "path": "hybrid_retrieval.py"
+    },
+    {
+      "status": " M",
+      "path": "lunar_calendar.py"
+    },
+    {
+      "status": " M",
+      "path": "mcp_server.py"
+    },
+    {
+      "status": " M",
+      "path": "prompt_engine.py"
+    },
+    {
+      "status": " M",
+      "path": "report_to_pdf.py"
+    },
+    {
+      "status": " M",
+      "path": "scripts/evaluate_hybrid_offline.py"
+    },
+    {
+      "status": " M",
+      "path": "scripts/verify_runtime.py"
+    },
+    {
+      "status": " M",
+      "path": "scripts/verify_smoke.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/bazi_snapshot_helper.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/fixtures/bazi_calculator_snapshots/regenerate.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_api.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_bazi_calculator_e2e.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_bazi_calculator_location_matching.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_bazi_calculator_pillars.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_benchmark_evidence_score.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_claude_api.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_data_store.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_frontend_assets.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_phase8_marriage_capability.py"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_tools.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-ci-identity.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-ci-merge-identity.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-diag-valid.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-fix-plan-r3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-pin-update.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-build.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-hist.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-hist2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-hist3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-patch-plan.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-patch-plan2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-patch-test.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-patch-top.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-repro.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-step3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-step4a.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-step4b.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t10-verify-hist.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t11-p1-fixture.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t11-p1-test.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t11-patch-plan.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t11-v1.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t11-v1b.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t12-e3test.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t12-patch-plan.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t12-plan-fix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t12-spec-fix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t12-spec.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-dbg.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-fixt.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-fixt2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-fixt3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-fixt4.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-fixt5.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-green.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-plan-sync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-plan-sync2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-plan-sync3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-plan-sync4.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-red.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-rev-code.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-rev-code2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t4-rev-test.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5-fixhelper.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5-plan-sync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5-stubs.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5f-fix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5f-sync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5r-fixrun.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5r-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5r-plan-sync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t5r-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-plansync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev-impl2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev-plansync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev2-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev2-plansync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev2-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev3-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev3-impl2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev3-plansync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-rev3-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t6-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-debug.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-fix-side.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-g7fix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-mcqfix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-plansync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-rev-fixblob.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-rev-fixregex.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-rev-impl.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-rev-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-sigfix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-tests.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp-t7-undebug.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_append_rail_test.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_audit_doc_refs.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_build_t6_proposal.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_build_zpzq.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_build_zpzq2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_case_index_old.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_check_trial_samples.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_count_coverage.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_decisions_e243.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_e244.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_e245.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_e246.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_e255_probe.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_e268_audit.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_empty_chapters.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_e265.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_manifest_fields.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_manifest_note.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_packet_ref.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_runbook_tmp.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_fix_status_e270.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e239.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e239_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e242.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e242_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e243.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e243_pin.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e244.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e245.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e246.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e246_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e247.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e247_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e248.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e248_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e249.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e249_rev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e250.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e251.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e252.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e253.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e261.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e262_e263.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e264.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e265.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e266.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e267.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e268.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e269.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e270.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e271.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e272.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_e273.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_r193c.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_r193d.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_ledger_rev_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_make_old_index.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_matrix_sync.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_contract_doc.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_idx_t7.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_index_t10.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_protocol.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_q3_e268.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_q3_e269.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_q4_e270.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_q7.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_q7_runk.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_qg_t5.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_rb.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_rb2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_readiness_runbook.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_report.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_req_t4.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_t6_item7.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_t7.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_trial_c.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_patch_trial_expected.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_probe_corpus.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_probe_env.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q2_dedupe_inventory.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q2_dedupe_perfile.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q2_recompute.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q2_stats.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q3_packet.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q3_sampler.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q3_sampler2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q3_sampler3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q4_md.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_q4_packet.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_quickstart_upgrade.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_r19_probe.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_readiness_depin.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_readiness_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_readiness_refresh.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_reorder_trial_c.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_repin_matrix.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_residue_r16.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_residue_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_rev_applier.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_docs_e261.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_e243.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_e244.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_e245.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_e262_e263.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_e264.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_status_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_detail.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_detail2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_detail3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_equiv.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_kb.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_kb2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_kb3.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_t7_kb4.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_taskmatrix_r193.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_unresolved.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_val_new.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_val_pre_full.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_val_prev.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_verify_13.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_verify_alias.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_verify_zpzq.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e261.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e262.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e263.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e265.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e266.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e267.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e268.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e269.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e270.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_e273.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_write_runbook.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_zpzq_probe.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_zpzq_probe2.py"
+    },
+    {
+      "status": "??",
+      "path": ".tmp_zpzq_probe3.py"
+    },
+    {
+      "status": "??",
+      "path": "_hunt_cmd.py"
+    },
+    {
+      "status": "??",
+      "path": "_tmp_b3_constants.py"
+    },
+    {
+      "status": "??",
+      "path": "analysis_conditions.py"
+    },
+    {
+      "status": "??",
+      "path": "analysis_validator.py"
+    },
+    {
+      "status": "??",
+      "path": "archive_contract.py"
+    },
+    {
+      "status": "??",
+      "path": "deepseek_profile.py"
+    },
+    {
+      "status": "??",
+      "path": "phase8-receipt-evidence.py"
+    },
+    {
+      "status": "??",
+      "path": "rule_registry.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/build_commit_candidates.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/check_citation_integrity.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/check_ledger_consistency.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/clean_workspace_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/cleanup_residue.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/crosscheck_hko_online_terms.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/eval_validator_heuristics.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/eval_validator_synthetic_defects.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/gate_conftest_plugin.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/generate_chart_acceptance_refs.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/generate_solar_terms.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/p081_budget_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/p081_exec_runner.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/p081_quality_report.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/refreeze_v2_executor.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/report_solar_term_conflicts.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify_chart_acceptance.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify_release_manifest.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify_solar_terms_independent.py"
+    },
+    {
+      "status": "??",
+      "path": "scripts/verify_spec_closure.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/mp_archive_server.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/s5_crash_server.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/stub_text.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_a_track_safety.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_analysis_validation_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_analysis_validator.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_archive_contract.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_archive_multiprocess.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_archive_reuse.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_archive_single_flight.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_audit_log.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_backup_restore.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_bazi_calculator_dayun_birthtime.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_bazi_calculator_hour_candidates.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_bazi_calculator_time_basis.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_bazi_calculator_true_solar_crossday.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_bazi_calculator_zi_hour_rule.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_chart_versions.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_chart_versions_api.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_clean_workspace_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_cleanup_residue_guard.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_consultation_facts.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_deepseek_flash_profile.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_diag_preflight_negatives.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_eval_leakage_guard.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_eval_vote_logic.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_f1_f11_f7.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_fault_matrix.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_fusion_contract.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_hko_crosscheck_parser.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_hybrid_dense_influence.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_kb_multiword_merge.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_kb_query_semantics.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_ledger_consistency.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_lunar_calendar_backend.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_m1_delivery_flow.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_model_request_ledger.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_p05_theme_conflicts.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_p07_render_consistency.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_p081_budget_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_p08_archive_viewer.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_pdf_inprocess.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_q1_input_domain_guards.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_q2_eval_contract.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_refreeze_executor.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_release_manifest_gate.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_report_archive_link.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_revision_publish.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_revision_regenerate.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_rule_evidence.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_solar_term_conflicts.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_solar_terms_buffer.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_solar_terms_contract.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_solar_terms_verifier.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s1.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s10.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s10_export.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s1_failed_candidates.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s2.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s3.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s3_process.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s3_year.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s4.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s4_process.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s5.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s5_crash.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s6.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s6_revision_meta.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s7.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s7_analyze.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s7_rules.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s8.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s8_chain.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s8_revision.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s8_years.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s9.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s9_semantic.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_stability_s9_states.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_user_data.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_validator_subject_and_truncation.py"
+    },
+    {
+      "status": "??",
+      "path": "tests/test_validator_subject_gap.py"
+    },
+    {
+      "status": "??",
+      "path": "tmp_gen.py"
+    },
+    {
+      "status": "??",
+      "path": "tmp_patch_ca.py"
+    },
+    {
+      "status": "??",
+      "path": "tmp_v279_apply.py"
+    },
+    {
+      "status": "??",
+      "path": "user_data.py"
+    }
+  ],
+  "total_status_paths_at_snapshot": 45645,
+  "tracked_changed": 57,
+  "untracked": 45588,
+  "excluded_by_design": [
+    "review temporary pytest/fixture directories",
+    "runtime outputs and caches",
+    "credentials and user databases",
+    "dist/build/installers",
+    "raw model runs pending artifact/content review",
+    "tracked knowledge data replacement not authorized"
+  ],
+  "evidence_closure": "Not complete in this first-stage document inventory. Raw evidence must be committed or externally archived with retrievable immutable identities before claiming checkout alone reproduces acceptance.",
+  "proposed_branch_prefix": "codex/",
+  "staged_files": 0,
+  "commit_authorized": false,
+  "push_authorized": false,
+  "diff_review_and_secret_scan_complete": false
+}

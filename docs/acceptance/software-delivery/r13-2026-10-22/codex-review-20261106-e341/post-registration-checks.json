@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-06 Asia/Shanghai",
+  "scope": "governance registration only; known source failure retained",
+  "gates": {
+    "check_ledger_consistency": {
+      "exit": 1,
+      "sha256": "a735fd7e27843bb20415d41e2b443bcb3753df7cc4427c107d43969cb2a01bcd"
+    },
+    "check_doc_state_claims": {
+      "exit": 2,
+      "sha256": "142b833d8166d78e15e510951f8e57b3be3186eba102e79155481ded8f50c28d"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "final_acceptance": false,
+  "owned_source_inputs_unchanged": true,
+  "preserved_inputs": {
+    "fullsuite-baseline.json": true,
+    "release-manifest.json": true,
+    "evidence-index-watermark.json": true,
+    "final-acceptance-readiness.md": true
+  },
+  "unowned_q2_source_current_sha256": "29daccf3b9f314346bb9966f69ba95140302a69a77849f063c63b7ef09ee3498",
+  "ruling_sha256": "94f13e07dd8931ebda7f9f859f50f5dda350f073608462f28d145be1843a1ca1",
+  "status": "GOVERNANCE_REGISTERED_SOURCE_GATES_NOT_PASSED"
+}

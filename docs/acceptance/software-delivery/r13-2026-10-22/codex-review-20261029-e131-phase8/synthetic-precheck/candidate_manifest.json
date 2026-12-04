@@ -1,0 +1,20 @@
+{
+ "status": "prepared_precheck",
+ "sha_entries": {
+  "candidate_dayun_diffs.json": "77b2f508872dff45d8aa8a3891dd109cdc613d04186fb12de65472d2bc70ea9e",
+  "candidate_kb_snapshot.db": "e46919bdda30d8f5a73310929ac930c12f05fe9fa3475620768c8f7c9892cfce",
+  "candidate_probe_run1.json": "4fff86d10f1bb79ba17107e1856bdc67c324382a6248c035fe4005779fdc2db7",
+  "candidate_probe_run2.json": "4fff86d10f1bb79ba17107e1856bdc67c324382a6248c035fe4005779fdc2db7",
+  "equivalence_run1.json": "ef793ffa9b7d1fece5a0d10e362f81a9381991e531c3dd6cadb8a2a07d9f6550",
+  "equivalence_run2.json": "78f6f3d424dbf1cbd14e9d3841c5019ee003c53a5568a03360f9049a62bb316c",
+  "synthetic_cases160.jsonl": "d5ddd966a1fe93c73747a5c16e6d11898aaca6f1128970c008e356f57dd1b3dd",
+  "synthetic_qset.json": "bec4590bc84675035c62caca9b001fd9839b1ae848666aa87372e49491fdfac3",
+  "synthetic_qset2.json": "edef199357a27eb12404d581f3ca2c50c88581293a073171b1ab63c830376be6",
+  "synthetic_required_knowledge.jsonl": "cc656ae6d84e359bbeff2cb34505573fc6d050fea0524cb2d3a55e581fc43007",
+  "synthetic_source.db": "91a365776bc57c4b99c141ebc73608a52271f15e7c1c8d8a8432cf512b5b2969"
+ },
+ "provenance": {
+  "tool": "refreeze_v2_executor",
+  "mode": "precheck_synthetic"
+ }
+}

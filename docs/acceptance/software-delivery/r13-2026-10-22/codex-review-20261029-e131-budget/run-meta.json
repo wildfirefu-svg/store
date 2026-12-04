@@ -1,0 +1,22 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+    "-B",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-budget\\pytest_guard.py",
+    "tests/test_p081_budget_gate.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-budget\\pytest"
+  ],
+  "returncode": 0,
+  "PYTHONIOENCODING_removed": true,
+  "source_after_tests": {
+    "scripts/p081_budget_gate.py": "2b40ce22d8784ab53555523218040e6d824b087b342a4a78b511628d61a94961",
+    "tests/test_p081_budget_gate.py": "753ff042d83aa7a13b279db2e4087f14e45966aea47b0a870d2e775a531a70c9",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e130-r54-s2-battery.json": "3361e8ab719733de5a32d40416a8c7f5966f6864738cac25065e5fc298dc6005"
+  }
+}

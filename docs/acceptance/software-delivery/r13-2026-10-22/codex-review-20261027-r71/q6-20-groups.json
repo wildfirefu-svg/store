@@ -1,0 +1,425 @@
+{
+  "schema": "q6-selected-fixtures-v1",
+  "date": "2026-10-27",
+  "status": "technical_selection_recorded_not_paid_execution_authorized",
+  "paid_execution_authorized": false,
+  "execution_ready": false,
+  "selection_scope": "20 positive known-birth groups; unknown-time/invalid settings are separate offline preflight negatives, not paid successes",
+  "source_sha256": {
+    "tests/test_charts.json": "22301cb6608b81c734dc54c97852efd45651143128f8458757dde424fb772599",
+    "tests/chart_acceptance/golden_100_provenance.csv": "a2a45ac6bbde8045ce7e7bfd22d46f6272c2f58e1e2e48653cae3b0c8d89581a"
+  },
+  "providers": [
+    "deepseek",
+    "anthropic"
+  ],
+  "total_q6_samples": 200,
+  "preconditions": [
+    "Compile production-normalized birth/chart/calculation profile, validated evidence snapshot and full analysis condition identity to a new append-only run manifest before sending; do not reinterpret legacy use_solar_time.",
+    "Keep 23:00 convention per D10 and explicitly record flags for TC014 and TC086.",
+    "Use synthetic fixture fields only; do not send event/person note fields.",
+    "Fixture selection is not a money/key authorization; request requires separately approved USD cap and request reservation enforcement."
+  ],
+  "groups": [
+    {
+      "group_id": "Q6-01",
+      "fixture_id": "TC001",
+      "birth_fixture": {
+        "year": 1989,
+        "month": 1,
+        "day": 15,
+        "hour": 8,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-02",
+      "fixture_id": "TC002",
+      "birth_fixture": {
+        "year": 1989,
+        "month": 2,
+        "day": 5,
+        "hour": 12,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-03",
+      "fixture_id": "TC004",
+      "birth_fixture": {
+        "year": 1993,
+        "month": 7,
+        "day": 15,
+        "hour": 14,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-04",
+      "fixture_id": "TC005",
+      "birth_fixture": {
+        "year": 1993,
+        "month": 7,
+        "day": 15,
+        "hour": 14,
+        "gender": "female"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-05",
+      "fixture_id": "TC006",
+      "birth_fixture": {
+        "year": 2000,
+        "month": 2,
+        "day": 4,
+        "hour": 6,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-06",
+      "fixture_id": "TC007",
+      "birth_fixture": {
+        "year": 2000,
+        "month": 2,
+        "day": 3,
+        "hour": 6,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-07",
+      "fixture_id": "TC008",
+      "birth_fixture": {
+        "year": 2018,
+        "month": 11,
+        "day": 6,
+        "hour": 6,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-08",
+      "fixture_id": "TC009",
+      "birth_fixture": {
+        "year": 2018,
+        "month": 11,
+        "day": 8,
+        "hour": 6,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-09",
+      "fixture_id": "TC013",
+      "birth_fixture": {
+        "year": 2005,
+        "month": 1,
+        "day": 5,
+        "hour": 0,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-10",
+      "fixture_id": "TC014",
+      "birth_fixture": {
+        "year": 2005,
+        "month": 1,
+        "day": 5,
+        "hour": 23,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified_flagged(hour23)",
+      "hour23_convention": "yes",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-11",
+      "fixture_id": "TC015",
+      "birth_fixture": {
+        "year": 2020,
+        "month": 7,
+        "day": 7,
+        "hour": 12,
+        "gender": "female"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-12",
+      "fixture_id": "TC016",
+      "birth_fixture": {
+        "year": 1995,
+        "month": 12,
+        "day": 22,
+        "hour": 8,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-13",
+      "fixture_id": "TC020",
+      "birth_fixture": {
+        "year": 2024,
+        "month": 2,
+        "day": 4,
+        "hour": 12,
+        "gender": "female"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-14",
+      "fixture_id": "TC021",
+      "birth_fixture": {
+        "year": 2024,
+        "month": 2,
+        "day": 3,
+        "hour": 12,
+        "gender": "female"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-15",
+      "fixture_id": "TC024",
+      "birth_fixture": {
+        "year": 1988,
+        "month": 6,
+        "day": 4,
+        "hour": 5,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-16",
+      "fixture_id": "TC025",
+      "birth_fixture": {
+        "year": 1988,
+        "month": 6,
+        "day": 6,
+        "hour": 5,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-17",
+      "fixture_id": "TC049",
+      "birth_fixture": {
+        "year": 1998,
+        "month": 8,
+        "day": 15,
+        "hour": 18,
+        "gender": "female"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-18",
+      "fixture_id": "TC050",
+      "birth_fixture": {
+        "year": 1998,
+        "month": 8,
+        "day": 15,
+        "hour": 18,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-19",
+      "fixture_id": "TC086",
+      "birth_fixture": {
+        "year": 2002,
+        "month": 12,
+        "day": 31,
+        "hour": 23,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified_flagged(hour23)",
+      "hour23_convention": "yes",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    },
+    {
+      "group_id": "Q6-20",
+      "fixture_id": "TC087",
+      "birth_fixture": {
+        "year": 2003,
+        "month": 1,
+        "day": 1,
+        "hour": 0,
+        "gender": "male"
+      },
+      "minute": 0,
+      "fixture_clock": "UTC+8 civil clock; no actual person identity or event note sent",
+      "analysis_year": 2026,
+      "topic": "general",
+      "provenance_status": "verified",
+      "hour23_convention": "no",
+      "boundary_sensitive": "no",
+      "expected_pillars_scope": "Pillar fixture/provenance only, not a gold standard for AI interpretation",
+      "runs_per_provider": 5
+    }
+  ]
+}

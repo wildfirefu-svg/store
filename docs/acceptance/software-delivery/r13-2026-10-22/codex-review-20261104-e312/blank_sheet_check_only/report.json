@@ -1,0 +1,17 @@
+{
+  "schema": "q2-core-judgment-score@1",
+  "counts": {
+    "sheet_rows": 200,
+    "key_rows": 200
+  },
+  "identity_problems": [],
+  "validation": {
+    "missing_rows": {
+      "labeler_a": 200,
+      "labeler_b": 200,
+      "adjudicated": 200
+    },
+    "invalid_cells": [],
+    "complete": false
+  }
+}

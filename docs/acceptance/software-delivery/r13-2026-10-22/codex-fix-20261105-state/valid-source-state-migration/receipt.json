@@ -1,0 +1,16 @@
+{
+  "status": "MIGRATED_PENDING_GATES",
+  "readiness_sha256": "38ab976e9ebd07961a7e6d0d65683e5d1c646ea1ce63bfcbaa7cbcefc1d9e274",
+  "index_sha256": "1e0b0e77fd29979d449b882a271888978e635c3080cd63e2c6dca62b38b19dc3",
+  "state": {
+    "entries": "322",
+    "residues_total": "51",
+    "residues_open": "17",
+    "links_checked": "255",
+    "delivery_build": "20261103r125",
+    "delivery_payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+    "latest_fullsuite_evidence": "e323",
+    "latest_fullsuite_numbers": "3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors"
+  },
+  "final_acceptance": false
+}

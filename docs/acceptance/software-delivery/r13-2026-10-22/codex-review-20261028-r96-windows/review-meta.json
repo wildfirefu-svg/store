@@ -1,0 +1,31 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_a_track_safety.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-r96-windows\\pytest"
+  ],
+  "exit_code": 0,
+  "before": {
+    "installer\\a_track_verification.py": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+    "tests\\test_a_track_safety.py": "5215ac187de3cc6b868e24bf0f5a8565a9f4072994412e66d6afe91d615f11bc",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r-p11-clean-windows-operation-pack-20261027.md": "9d6c256706acfcacae8f5a455db7d8bd4ae6f7ac2625f4913ecea1ca16d2537f"
+  },
+  "after": {
+    "installer\\a_track_verification.py": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+    "tests\\test_a_track_safety.py": "5215ac187de3cc6b868e24bf0f5a8565a9f4072994412e66d6afe91d615f11bc",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r-p11-clean-windows-operation-pack-20261027.md": "9d6c256706acfcacae8f5a455db7d8bd4ae6f7ac2625f4913ecea1ca16d2537f"
+  },
+  "changed": [],
+  "scope": "Only mocked/local safety tests; no real installer, app kill, provider, or user directory cleanup."
+}

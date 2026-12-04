@@ -1,0 +1,2567 @@
+{
+  "scope": "Own receipt/script only; no .env/.tmp/.cache reads, no downloads/model calls, no production/database/Git/goal changes",
+  "inventory": {
+    "files": 17,
+    "rows": 5196,
+    "identity_keys": 111,
+    "development_keys": 41,
+    "remaining_candidate_keys": 70,
+    "expected_evidence_empty": 200
+  },
+  "archived_pair_arithmetic": {
+    "both_correct": 42,
+    "both_wrong": 126,
+    "wrong_to_right": 18,
+    "right_to_wrong": 14,
+    "mcnemar_exact_p_iid": 0.5966148958541453,
+    "limitation": "Repeated-development questions clustered within 41 people; not release inference"
+  },
+  "empty_option_probes": {
+    "''": {
+      "clean": "",
+      "evidence_count": 0,
+      "shuffle_strip": ""
+    },
+    "'A.'": {
+      "clean": "",
+      "evidence_count": 0,
+      "shuffle_strip": "A."
+    },
+    "'A)'": {
+      "clean": ")",
+      "evidence_count": 1,
+      "shuffle_strip": "A)"
+    },
+    "'A．'": {
+      "clean": "．",
+      "evidence_count": 1,
+      "shuffle_strip": "A．"
+    },
+    "'A:'": {
+      "clean": ":",
+      "evidence_count": 1,
+      "shuffle_strip": "A:"
+    },
+    "'A '": {
+      "clean": "",
+      "evidence_count": 0,
+      "shuffle_strip": "A "
+    }
+  },
+  "explicit_label_shuffle_counterexample": {
+    "output": [
+      "A. 丁",
+      "B. 甲",
+      "C. 乙",
+      "D. 丙"
+    ],
+    "new_answer": "C",
+    "chosen_body": "C. 乙",
+    "required_original_body": "甲"
+  },
+  "parser_probe": {
+    "empty_mapping": "unshuffle_map_failed",
+    "absent_mapping": null
+  },
+  "no_gold_probe": {
+    "coverage": null,
+    "matched": [],
+    "missing": [],
+    "extra": [
+      "anything"
+    ],
+    "excluded": "no_expected_evidence"
+  },
+  "old_reconstruction_failure": "Current source does not match archived e261 diff hunk",
+  "independent_paired_recompute": {
+    "after_current": {
+      "top1": 60,
+      "top2": 105,
+      "mean_rank": 2.435,
+      "first_choice": {
+        "C": 42,
+        "A": 75,
+        "B": 37,
+        "D": 46
+      },
+      "per_case": [
+        {
+          "case_id": "P025-Q1",
+          "domain": "wealth",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P025-Q2",
+          "domain": "family",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P025-Q3",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P025-Q4",
+          "domain": "health",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P025-Q5",
+          "domain": "family",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "A",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P026-Q6",
+          "domain": "career",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P026-Q7",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P026-Q8",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P026-Q9",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P026-Q10",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P027-Q11",
+          "domain": "study",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P027-Q12",
+          "domain": "career",
+          "answer": "A",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P027-Q13",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "A",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P027-Q14",
+          "domain": "annual_fortune",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P027-Q15",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P028-Q16",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P028-Q17",
+          "domain": "career",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P028-Q18",
+          "domain": "career",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P028-Q19",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P028-Q20",
+          "domain": "health",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P029-Q21",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P029-Q22",
+          "domain": "career",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P029-Q23",
+          "domain": "family",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P029-Q24",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P029-Q25",
+          "domain": "health",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P030-Q26",
+          "domain": "study",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "A",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P030-Q27",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P030-Q28",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P030-Q29",
+          "domain": "career",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P030-Q30",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P031-Q31",
+          "domain": "career",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P031-Q32",
+          "domain": "family",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P031-Q33",
+          "domain": "career",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P031-Q34",
+          "domain": "career",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P031-Q35",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P033-Q36",
+          "domain": "career",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P033-Q37",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P033-Q38",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P033-Q39",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P033-Q40",
+          "domain": "career",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P017-Q1",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P017-Q2",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P017-Q3",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P017-Q4",
+          "domain": "family",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P017-Q5",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P018-Q6",
+          "domain": "study",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "A",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P018-Q7",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P018-Q8",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P018-Q9",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "A",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P018-Q10",
+          "domain": "family",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P019-Q11",
+          "domain": "family",
+          "answer": "D",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "A",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P019-Q12",
+          "domain": "career",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P019-Q13",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P019-Q14",
+          "domain": "career",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P019-Q15",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P020-Q16",
+          "domain": "career",
+          "answer": "A",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P020-Q17",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P020-Q18",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P020-Q19",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P020-Q20",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P021-Q21",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P021-Q22",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P021-Q23",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P021-Q24",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P021-Q25",
+          "domain": "study",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P022-Q26",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P022-Q27",
+          "domain": "career",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P022-Q28",
+          "domain": "wealth",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P022-Q29",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P022-Q30",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P023-Q31",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P023-Q32",
+          "domain": "wealth",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P023-Q33",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P023-Q34",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P023-Q35",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P024-Q36",
+          "domain": "family",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "A",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P024-Q37",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P024-Q38",
+          "domain": "career",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P024-Q39",
+          "domain": "career",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P024-Q40",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P009-Q1",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P009-Q2",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P009-Q3",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P009-Q4",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "A",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P009-Q5",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P010-Q6",
+          "domain": "family",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P010-Q7",
+          "domain": "family",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P010-Q8",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P010-Q9",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P010-Q10",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P011-Q11",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P011-Q12",
+          "domain": "annual_fortune",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P011-Q13",
+          "domain": "wealth",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P011-Q14",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P011-Q15",
+          "domain": "career",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P012-Q16",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "A",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P012-Q17",
+          "domain": "study",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P012-Q18",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P012-Q19",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P012-Q20",
+          "domain": "health",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P013-Q21",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P013-Q22",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P013-Q23",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P013-Q24",
+          "domain": "annual_fortune",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P013-Q25",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P014-Q26",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P014-Q27",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P014-Q28",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P014-Q29",
+          "domain": "wealth",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P014-Q30",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P015-Q31",
+          "domain": "wealth",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P015-Q32",
+          "domain": "study",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P015-Q33",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "P015-Q34",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P015-Q35",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P016-Q36",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P016-Q37",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "P016-Q38",
+          "domain": "career",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "P016-Q39",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "C",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "P016-Q40",
+          "domain": "wealth",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19800824_P001-Q1",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19800824_P001-Q2",
+          "domain": "study",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19800824_P001-Q3",
+          "domain": "career",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19800824_P001-Q4",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19800824_P001-Q5",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "chaozhou_male_19720108_P002-Q6",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "chaozhou_male_19720108_P002-Q7",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "chaozhou_male_19720108_P002-Q8",
+          "domain": "career",
+          "answer": "D",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "chaozhou_male_19720108_P002-Q9",
+          "domain": "family",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "chaozhou_male_19720108_P002-Q10",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "male_19611230_P003-Q11",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "male_19611230_P003-Q12",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "male_19611230_P003-Q13",
+          "domain": "career",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "male_19611230_P003-Q14",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "male_19611230_P003-Q15",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "female_19831028_P004-Q16",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "A",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "female_19831028_P004-Q17",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "female_19831028_P004-Q18",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "female_19831028_P004-Q19",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "female_19831028_P004-Q20",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "D",
+            "C"
+          ]
+        },
+        {
+          "case_id": "male_19710412_P005-Q21",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "male_19710412_P005-Q22",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "male_19710412_P005-Q23",
+          "domain": "career",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "C",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "male_19710412_P005-Q24",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "male_19710412_P005-Q25",
+          "domain": "health",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "female_19830326_P006-Q26",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "female_19830326_P006-Q27",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "D",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "female_19830326_P006-Q28",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "C",
+            "D",
+            "B"
+          ]
+        },
+        {
+          "case_id": "female_19830326_P006-Q29",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "female_19830326_P006-Q30",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "female_19800921_P007-Q31",
+          "domain": "study",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "female_19800921_P007-Q32",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "female_19800921_P007-Q33",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "female_19800921_P007-Q34",
+          "domain": "annual_fortune",
+          "answer": "D",
+          "rank": 3,
+          "ranked_options": [
+            "B",
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "female_19800921_P007-Q35",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "male_20070131_P008-Q36",
+          "domain": "health",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "male_20070131_P008-Q37",
+          "domain": "wealth",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "male_20070131_P008-Q38",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "male_20070131_P008-Q39",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "male_20070131_P008-Q40",
+          "domain": "family",
+          "answer": "C",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19511114_P001-Q1",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19511114_P001-Q2",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19511114_P001-Q3",
+          "domain": "career",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "A",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19511114_P001-Q4",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "guangdong_female_19511114_P001-Q5",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "hongkong_female_19870705_P002-Q6",
+          "domain": "health",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "hongkong_female_19870705_P002-Q7",
+          "domain": "career",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "hongkong_female_19870705_P002-Q8",
+          "domain": "career",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "hongkong_female_19870705_P002-Q9",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "hongkong_female_19870705_P002-Q10",
+          "domain": "family",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "C",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "miyazaki_male_19830421_P003-Q11",
+          "domain": "family",
+          "answer": "B",
+          "rank": 4,
+          "ranked_options": [
+            "D",
+            "C",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "miyazaki_male_19830421_P003-Q12",
+          "domain": "career",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "miyazaki_male_19830421_P003-Q13",
+          "domain": "career",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "miyazaki_male_19830421_P003-Q14",
+          "domain": "relationship",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "miyazaki_male_19830421_P003-Q15",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 4,
+          "ranked_options": [
+            "B",
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "singapore_male_19930408_P004-Q16",
+          "domain": "family",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "D",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "case_id": "singapore_male_19930408_P004-Q17",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "C",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "singapore_male_19930408_P004-Q18",
+          "domain": "career",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "singapore_male_19930408_P004-Q19",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "case_id": "singapore_male_19930408_P004-Q20",
+          "domain": "annual_fortune",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19880110_P005-Q21",
+          "domain": "career",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19880110_P005-Q22",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19880110_P005-Q23",
+          "domain": "relationship",
+          "answer": "D",
+          "rank": 1,
+          "ranked_options": [
+            "D",
+            "B",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19880110_P005-Q24",
+          "domain": "relationship",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "C",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19880110_P005-Q25",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "D",
+            "B",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19730824_P006-Q26",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19730824_P006-Q27",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19730824_P006-Q28",
+          "domain": "annual_fortune",
+          "answer": "B",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "D",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19730824_P006-Q29",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "malaysia_male_19730824_P006-Q30",
+          "domain": "health",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "taiwan_female_19880215_P007-Q31",
+          "domain": "family",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "taiwan_female_19880215_P007-Q32",
+          "domain": "unknown",
+          "answer": "C",
+          "rank": 2,
+          "ranked_options": [
+            "B",
+            "C",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "taiwan_female_19880215_P007-Q33",
+          "domain": "relationship",
+          "answer": "B",
+          "rank": 1,
+          "ranked_options": [
+            "B",
+            "D",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "case_id": "taiwan_female_19880215_P007-Q34",
+          "domain": "unknown",
+          "answer": "D",
+          "rank": 4,
+          "ranked_options": [
+            "C",
+            "A",
+            "B",
+            "D"
+          ]
+        },
+        {
+          "case_id": "taiwan_female_19880215_P007-Q35",
+          "domain": "unknown",
+          "answer": "B",
+          "rank": 2,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "beijing_male_19700722_P008-Q36",
+          "domain": "study",
+          "answer": "C",
+          "rank": 1,
+          "ranked_options": [
+            "C",
+            "B",
+            "D",
+            "A"
+          ]
+        },
+        {
+          "case_id": "beijing_male_19700722_P008-Q37",
+          "domain": "career",
+          "answer": "A",
+          "rank": 3,
+          "ranked_options": [
+            "C",
+            "B",
+            "A",
+            "D"
+          ]
+        },
+        {
+          "case_id": "beijing_male_19700722_P008-Q38",
+          "domain": "career",
+          "answer": "D",
+          "rank": 2,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "beijing_male_19700722_P008-Q39",
+          "domain": "health",
+          "answer": "C",
+          "rank": 3,
+          "ranked_options": [
+            "A",
+            "D",
+            "C",
+            "B"
+          ]
+        },
+        {
+          "case_id": "beijing_male_19700722_P008-Q40",
+          "domain": "unknown",
+          "answer": "A",
+          "rank": 1,
+          "ranked_options": [
+            "A",
+            "D",
+            "B",
+            "C"
+          ]
+        }
+      ]
+    }
+  },
+  "reconstruction": {
+    "old_source_sha256": null,
+    "clean_corpus_canonical_rows": 488,
+    "note": "Uses public source rows filtered in memory, current vector branch explicitly disabled; original .tmp corpus bytes not read or authenticated"
+  },
+  "identities": {
+    "case_index.py": "c7686756373e35238794f7d2552a92e6b77b70d13b4a88fa48cc8893ce52cb9f",
+    "benchmark\\runners\\shuffle_options.py": "5e060fda6118c93c8ff89947b0e60d3b16ae783ff32c75e08828afcd41150aa3",
+    "benchmark\\scorers\\evidence_score.py": "1764a48a44ac9498fce7f818c0bbf2dfad0cd405b1ce8a18b0e0b4d6c330678d",
+    "scripts\\evaluate_hybrid_offline.py": "a6f9e7ebd0f0308645063f6243c8653c8a8226072708fbb4257b059c882d9d9d",
+    "rag_prompt_builder.py": "a31c0099b723eec61aa99cea34b4fa402df04c04faa067a8afe48b32a03c8518",
+    "benchmark\\phase3.py": "0b65165852cc875ab9c3322f4ecd95984012d6af4b78fcd6e18cabd5368a7824",
+    "benchmark\\runners\\run_benchmark.py": "3b9534f26da03ae49970447e1a27d6e197e1f11e9c93ad81210b1a5d3df77250",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e209-raw\\holdout200.jsonl": "b5ce7f35736d284c97451e7ea12aec26fc81310ef5d0e7e75f9254ef83cddd12",
+    "benchmark\\datasets\\baziqa_contest8_2021_2025.jsonl": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e261-raw\\q2-contract-fixes.diff": "640135c6bd843e4c5789bb904032396934ca86ab7d1f2db1f9167ce77a03cc72"
+  },
+  "final_review_addendum": {
+    "paired_identity_limit": {
+      "e261_before": {
+        "mode": "option_grounded",
+        "dense_model": null,
+        "top1": 56,
+        "top2": 103,
+        "mean_rank": 2.45,
+        "first_choice": {
+          "A": 108,
+          "B": 28,
+          "C": 32,
+          "D": 32
+        }
+      },
+      "e218_old_reference": {
+        "mode": "option_grounded_hybrid",
+        "dense_model": "MiniLM-L12-v2",
+        "top1": 56,
+        "top2": 107,
+        "mean_rank": 2.415,
+        "first_choice": {
+          "A": 95,
+          "B": 24,
+          "C": 36,
+          "D": 45
+        }
+      },
+      "finding": "Equal top1 and derived intervals/p-values do not establish identical input/configuration/source. Paired arithmetic is reproduced, historical pre-change source and original temporary corpus bytes are not independently authenticated; archived arrays are positional booleans without case IDs."
+    },
+    "dedupe_countercheck": {
+      "all_files_same_person_pairs": 17422,
+      "same_file_pairs": 42,
+      "cross_file_pairs": 17380,
+      "core688_all_person_pairs": 172,
+      "core688_same_person_pairs": 6,
+      "core688_cross_person_pairs": 166,
+      "core688_components_under_all_172_edges": 615,
+      "finding": "N minus pair count is not deduplicated sample count or its upper bound. Inventory script compares within people, per-file script compares across people. Normalization removes whitespace only; does not implement declared punctuation/width/digit normalization or option-set check. Identity-key counts 111/70 verified but not proof of independent/new/annotated holdout eligibility."
+    },
+    "i8_overall_limit": {
+      "file": "benchmark/reports/generate_report.py",
+      "lines": [
+        39,
+        50,
+        55
+      ],
+      "finding": "Per-case and mean missing-gold exclusion works, but report substitutes 0 for missing evidence dimension in Overall. Must label composite unavailable/incomparable or explicitly disclose conservative missing-dimension policy; do not equate it with a complete quality score."
+    },
+    "local_route": "Complete existing bounded input/label/body/evidence/empty/tie/parser/score-trace contracts; permit explicit retrieval-mode wiring while preserving current default and fusion/gold. Recompute matched offline inputs with code/data/config identities; retain repeated 200-question set as diagnostic only. No paid calls, data procurement, relabeling, full acceptance, or false-rejection estimation from unannotated questions.",
+    "remaining_i3_i5_i6_i7_i9": {
+      "I3": "Map prompt evidence and body by canonical label, eliminate duplicate prefixes; do not silently realign reference answers.",
+      "I5": "Expose explicit requested/effective retrieval mode and fail/report unsupported hybrid; preserve existing default and fusion formula.",
+      "I6": "Distinguish absent/no-shuffle mapping from malformed required mapping; off-3 success remains success.",
+      "I7": "Add auditable source/option/RRF/final-score contributions without changing sort formula.",
+      "I9": "Specify content/identity-based deterministic tie handling and separate all-zero/tied unresolved cases; no label-order pseudo-evidence."
+    },
+    "test_count_limit": "Current tests/test_q2_eval_contract.py contains 8 non-parametrized test functions; historical 14-passed claim not independently confirmed; affected log records aggregate 81 passed/1 xfailed without command."
+  }
+}

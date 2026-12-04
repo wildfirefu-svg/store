@@ -1,0 +1,32 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "df0e299ea791b2238d76ec3caa3fdf1cb0c94ab1fd2a5416052d7abba357a035",
+    "adjudication-index.md": "f2468288e933907a9765b9ac6d689383b3bb4c6e9801c9405ceb12cad60b7adc",
+    "decisions.md": "a43e48e895055d610dfc23f64f3701381f23eb71b52e7d39e0aec36f52002daf",
+    "final-acceptance-readiness.md": "4598f7218a9ca663f1bf1b03cccb5f97c0cb391741289eed1b7e040cafa2ffe9",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "c184ba61e23e5c780baee2f89f942afcfcfe5bd53283ccf613747e3dce9be835"
+  },
+  "source_snapshot": {
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "tests/test_desktop_app.py": "38b8c2b3c6d0a634f22f0276d397b0d77b6bdbdc5d442c5bf58f8da2633c7a2c",
+    "scripts/check_entry_point_coverage.py": "7f0dbc307a5a62d9d94bc2606bfc51bc58d4878c6dae83ca7bb027d9748496bb",
+    "tests/test_check_entry_point_coverage.py": "742d0a0d903c045e357181f61fd5ad09c3280de33db36f1f5bb6beaecd670013"
+  },
+  "entries": 465,
+  "artifacts": 18,
+  "bad": [],
+  "false_refs": [
+    "tests/test_doc.py",
+    "tests/test_suffix.py"
+  ],
+  "port": 8000,
+  "actual_refs": [
+    "tests/test_check_entry_point_coverage.py",
+    "tests/test_desktop_app.py",
+    "tests/test_env_docs_check.py",
+    "tests/test_packaging_inputs.py",
+    "tests/test_rebuild_readiness.py"
+  ]
+}

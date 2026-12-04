@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_deepseek_flash_profile.py",
+    "tests/test_claude_api.py",
+    "tests/test_p081_budget_gate.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261031-flash-max\\pytest-green"
+  ],
+  "exit_code": 0,
+  "network": "mocked; no paid calls"
+}

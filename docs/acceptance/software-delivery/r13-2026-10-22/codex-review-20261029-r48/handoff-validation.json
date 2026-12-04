@@ -1,0 +1,47 @@
+{
+  "local_links_checked": 24,
+  "broken_links": [],
+  "registry_links": {
+    "adjudication-index.md": true,
+    "decisions.md": true
+  },
+  "identities": {
+    "2026-10-29-codex-r48-adjudication.md": {
+      "sha256": "d3065fceabdc79bbf2843f3e1708a7165f44ff2144bb6e3d0aba2f350936c4a4",
+      "bytes": 12516
+    },
+    "2026-10-29-codex-r48-budget-review.md": {
+      "sha256": "b3d3dde196b208882fe1f13bfe3bb33b9b62ff65788d54b635a9846bbe445a26",
+      "bytes": 6011
+    },
+    "2026-10-29-codex-r48-phase8-review.md": {
+      "sha256": "5bf8431ee0256f35a552f01b8e4cc61fe83731fa771c7be054399e88bb5b63ce",
+      "bytes": 5316
+    },
+    "2026-10-29-codex-r48-windows-review.md": {
+      "sha256": "f3259de4c39746501e59fa17e9790f6fba6965a6984bc6b04c7f93a384e6b85c",
+      "bytes": 5043
+    },
+    "adjudication-index.md": {
+      "sha256": "6d483a909f31872e50af386632be99b66919bfc1f030cd0ff179e620f64e493b",
+      "bytes": 22728
+    },
+    "decisions.md": {
+      "sha256": "9f965b75d08c80a842f6f7382d5cfce64feea951991b58051b1c08aaac362607",
+      "bytes": 74797
+    },
+    "codex-review-20261029-r48/review_checks.py": {
+      "sha256": "20f1c1ee0c526c01788dcdd1ff12f278de09da4c416c943544c30cb7a89865c2",
+      "bytes": 3914
+    },
+    "codex-review-20261029-r48/focused.meta.json": {
+      "sha256": "390aa16ed81eecd5e646b728442e523fc318bbff3949cb21c88831969ea09dde",
+      "bytes": 5079
+    },
+    "codex-review-20261029-r48/artifact-hashes.json": {
+      "sha256": "c232d9a26f2b54c007bdbbfa67f529cc991171a0880a4d69f411e4f04e5d7954",
+      "bytes": 4579
+    }
+  },
+  "all_ok": true
+}

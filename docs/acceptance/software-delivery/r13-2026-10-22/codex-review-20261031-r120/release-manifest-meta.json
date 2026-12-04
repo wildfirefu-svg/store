@@ -1,0 +1,9 @@
+{
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "scripts/verify_release_manifest.py"
+  ],
+  "exit_code": 0,
+  "scope": "read-only manifest presence, Python import closure, mtime monitor and declared binary hashes; not build provenance or installation"
+}

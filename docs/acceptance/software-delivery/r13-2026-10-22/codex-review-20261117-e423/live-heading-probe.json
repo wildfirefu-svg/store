@@ -1,0 +1,16 @@
+{
+  "first_substring_line": 3298,
+  "actual_heading_lines": [
+    3311
+  ],
+  "parsed_gap_rows": 0,
+  "anchored_gap_rows": 18,
+  "anchored_exact_count": 401,
+  "anchored_range_count": 1,
+  "exact_gap_overlap": [],
+  "range_gap_overlap": [
+    "e47"
+  ],
+  "missing": [],
+  "quoted_heading_precedes_actual": true
+}

@@ -1,0 +1,4 @@
+{
+  "decision_note": "\n\n## 桌面入口审核（2026-11-20，e470）\n\ne470 定向复核：18 份身份吻合，隔离服务后 19 passed。写死默认端口的副本仍 6 passed；引用门把文档字符串与近名文件算入。授权定向修正与反例复验。整体 NOT_ACCEPTED。入口为 2026-11-20-codex-e470-adjudication.md。\n",
+  "index_note": "## 桌面入口复核（2026-11-20，e470）\n\ne470 定向复核：18 份身份吻合，隔离服务后 19 passed。写死默认端口的副本仍 6 passed；引用门把文档字符串与近名文件算入。授权定向修正与反例复验。整体 NOT_ACCEPTED。入口为 2026-11-20-codex-e470-adjudication.md。\n\n"
+}

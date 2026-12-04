@@ -1,0 +1,228 @@
+{
+  "date": "2026-11-06 Asia/Shanghai",
+  "scope": "toy-ledger probes only; no live watermark write",
+  "artifacts": [
+    {
+      "path": "scripts/check_ledger_consistency.py",
+      "sha256": "cec96fe9458904a08bf2c47e5f023ced5d405273331c4c160c66f754f7e148b6",
+      "matches": true
+    },
+    {
+      "path": "tests/test_ledger_consistency.py",
+      "sha256": "149762c59acd57a97f176e98f6eff950ebf9c58f366f2bedfa34e5e6914a56e2",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence-index-watermark.json",
+      "sha256": "451ff4a1be0fcca428defe4275953311af3dab8b18f4a07142e030c0512cbdc1",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e341-raw/pytest-ledger-guards.log",
+      "sha256": "6dddf615d4420569bf295ab7d9dc37ca21fb5327aa4b616f40bb762175fe00ba",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e341-raw/ruff-guards.log",
+      "sha256": "e0af5e08a7ef46da5421b01a4ef0562a8b8873ea00d36522b4c928b565eef4dd",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e341-raw/gates-ledger.log",
+      "sha256": "9a14087cc21bebe4a2eb94273460b7a0d7d1d1096a9ad782691577ca62d609ba",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e341-raw/gates-state.log",
+      "sha256": "7971ee71be8166f6a968daf1567aff0f691801266fb6d9cc47d766c6c2eb5966",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e341-raw/gates-userdocs.log",
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4",
+      "matches": true
+    }
+  ],
+  "probes": {
+    "positive": {
+      "exit": 0,
+      "watermark_changed": false,
+      "before": {
+        "entries": 1,
+        "max_id": "e01"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "e01"
+      }
+    },
+    "maximum_regression_readonly": {
+      "exit": 1,
+      "watermark_changed": false,
+      "before": {
+        "entries": 1,
+        "max_id": "e02"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "e02"
+      }
+    },
+    "maximum_regression_update": {
+      "exit": 0,
+      "watermark_changed": true,
+      "before": {
+        "entries": 1,
+        "max_id": "e02"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "e01",
+        "note": "\u53f0\u8d26\u6c34\u4f4d\u7ebf\uff1a\u6761\u76ee\u6570/\u6700\u5927\u7f16\u53f7\u4e0d\u5f97\u4f4e\u4e8e\u6b64\u5904\u8bb0\u5f55\uff0c\u7528\u4e8e\u53d1\u73b0\u6574\u4f53\u8986\u76d6\u6216\u622a\u65ad\u3002"
+      }
+    },
+    "watermark_array": {
+      "exception": "AttributeError",
+      "error": "'list' object has no attribute 'get'",
+      "watermark_changed": false,
+      "before": [],
+      "after": []
+    },
+    "watermark_bad_max": {
+      "exit": 0,
+      "watermark_changed": false,
+      "before": {
+        "entries": 1,
+        "max_id": "invalid"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "invalid"
+      }
+    },
+    "watermark_negative_count": {
+      "exit": 0,
+      "watermark_changed": false,
+      "before": {
+        "entries": -1,
+        "max_id": "e0"
+      },
+      "after": {
+        "entries": -1,
+        "max_id": "e0"
+      }
+    },
+    "watermark_boolean_count": {
+      "exit": 0,
+      "watermark_changed": false,
+      "before": {
+        "entries": true,
+        "max_id": "e01"
+      },
+      "after": {
+        "entries": true,
+        "max_id": "e01"
+      }
+    },
+    "watermark_corrupt_count_update": {
+      "exit": 0,
+      "watermark_changed": true,
+      "before": {
+        "entries": "corrupt",
+        "max_id": "e01"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "e01",
+        "note": "\u53f0\u8d26\u6c34\u4f4d\u7ebf\uff1a\u6761\u76ee\u6570/\u6700\u5927\u7f16\u53f7\u4e0d\u5f97\u4f4e\u4e8e\u6b64\u5904\u8bb0\u5f55\uff0c\u7528\u4e8e\u53d1\u73b0\u6574\u4f53\u8986\u76d6\u6216\u622a\u65ad\u3002"
+      }
+    },
+    "invalid_index_advances_watermark": {
+      "exit": 1,
+      "watermark_changed": true,
+      "before": {
+        "entries": 1,
+        "max_id": "e01"
+      },
+      "after": {
+        "entries": 2,
+        "max_id": "e02",
+        "note": "\u53f0\u8d26\u6c34\u4f4d\u7ebf\uff1a\u6761\u76ee\u6570/\u6700\u5927\u7f16\u53f7\u4e0d\u5f97\u4f4e\u4e8e\u6b64\u5904\u8bb0\u5f55\uff0c\u7528\u4e8e\u53d1\u73b0\u6574\u4f53\u8986\u76d6\u6216\u622a\u65ad\u3002"
+      }
+    },
+    "legacy_suffix_and_gaps": {
+      "exit": 0,
+      "watermark_changed": false,
+      "before": {
+        "entries": 1,
+        "max_id": "e01"
+      },
+      "after": {
+        "entries": 1,
+        "max_id": "e01"
+      }
+    }
+  },
+  "gates": {
+    "focused_ledger": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/test_ledger_consistency.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261106-e341\\isolated\\pytest"
+      ],
+      "exit": 0,
+      "sha256": "85b33446ed64c1daf5c849f43012bc8ece2465d8045bc54be00fac5dfcd3bcca"
+    },
+    "ledger": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_ledger_consistency.py"
+      ],
+      "exit": 0,
+      "sha256": "9bf81dc44134c59c1cc43f1fd254443022db18b475c6da59fc87e96fec8f6846"
+    },
+    "state": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_doc_state_claims.py"
+      ],
+      "exit": 0,
+      "sha256": "885c68859aaa94814e67b5a70d0093f988bfad1d75df02f3a5ceb4cb0c8285ed"
+    },
+    "user_docs": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_user_docs_contract.py"
+      ],
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "source_snapshot": {
+    "scripts/check_ledger_consistency.py": "cec96fe9458904a08bf2c47e5f023ced5d405273331c4c160c66f754f7e148b6",
+    "tests/test_ledger_consistency.py": "149762c59acd57a97f176e98f6eff950ebf9c58f366f2bedfa34e5e6914a56e2",
+    "scripts/check_doc_state_claims.py": "b79eea83795b404c5053ebc40465a62a590ab63f47e4bd25429785382149bd93"
+  },
+  "source_inputs_unchanged": true,
+  "metadata_snapshot": {
+    "evidence-index.json": "c99da22e446be2639e7504b73d5675014d7b69abc15684959524c93f4e5afdbb",
+    "adjudication-index.md": "922d1ca46bc49074c822d208768ca7f571e3548ce536042de7cca0fa1a465f34",
+    "decisions.md": "53c5f33494827ffcf0e797f846ed4c06b5bab456dc8481091883fff956e4386f",
+    "final-acceptance-readiness.md": "63d2e62bc5653281c539e15e9ac1557a08194106309ac687cf2b50af267d0a7e",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff",
+    "evidence-index-watermark.json": "451ff4a1be0fcca428defe4275953311af3dab8b18f4a07142e030c0512cbdc1"
+  },
+  "live_watermark": {
+    "entries": 337,
+    "max_id": "e342",
+    "note": "\u53f0\u8d26\u6c34\u4f4d\u7ebf\uff1a\u6761\u76ee\u6570/\u6700\u5927\u7f16\u53f7\u4e0d\u5f97\u4f4e\u4e8e\u6b64\u5904\u8bb0\u5f55\uff0c\u7528\u4e8e\u53d1\u73b0\u6574\u4f53\u8986\u76d6\u6216\u622a\u65ad\u3002"
+  },
+  "final_acceptance": false
+}

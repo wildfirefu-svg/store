@@ -1,0 +1,97 @@
+{
+  "runs": [
+    {
+      "file": "junit-run1.xml",
+      "targets": [
+        "test_bootstrap_merges_80_plus_303_to_383",
+        "test_idempotent_reuse_verifies_all_identity_fields",
+        "test_parse_rejects_duplicate_url_and_index",
+        "test_parse_requires_383_contiguous",
+        "test_pointer_and_manifest_sha_are_file_bytes",
+        "test_publish_leaves_unmaterialized_then_restore_materializes",
+        "test_publish_recomputes_hashes_from_actual_bytes",
+        "test_publish_writes_exact_bytes_and_verifies",
+        "test_restore_atomic_no_partial_on_failure",
+        "test_restore_idempotent_skip_when_consistent",
+        "test_restore_rejects_active_pointer_drift",
+        "test_restore_rejects_active_pointer_drift_after_materialized",
+        "test_restore_rejects_unsafe_member",
+        "test_restore_requires_exact_member_set"
+      ],
+      "failed": [
+        "tests.test_phase8_marriage_capability.TestComputabilityProbe.test_double_run_byte_identical",
+        "tests.test_phase8_marriage_capability.TestKbEquivalence.test_regeneration_deterministic",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_full_sections",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_subtype_passes"
+      ]
+    },
+    {
+      "file": "junit-run2.xml",
+      "targets": [
+        "test_bootstrap_merges_80_plus_303_to_383",
+        "test_idempotent_reuse_verifies_all_identity_fields",
+        "test_parse_rejects_duplicate_url_and_index",
+        "test_parse_requires_383_contiguous",
+        "test_pointer_and_manifest_sha_are_file_bytes",
+        "test_publish_leaves_unmaterialized_then_restore_materializes",
+        "test_publish_recomputes_hashes_from_actual_bytes",
+        "test_publish_writes_exact_bytes_and_verifies",
+        "test_restore_atomic_no_partial_on_failure",
+        "test_restore_idempotent_skip_when_consistent",
+        "test_restore_rejects_active_pointer_drift",
+        "test_restore_rejects_active_pointer_drift_after_materialized",
+        "test_restore_rejects_unsafe_member",
+        "test_restore_requires_exact_member_set"
+      ],
+      "failed": [
+        "tests.test_phase8_marriage_capability.TestComputabilityProbe.test_double_run_byte_identical",
+        "tests.test_phase8_marriage_capability.TestKbEquivalence.test_regeneration_deterministic",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_full_sections",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_subtype_passes"
+      ]
+    },
+    {
+      "file": "junit-run3.xml",
+      "targets": [
+        "test_bootstrap_merges_80_plus_303_to_383",
+        "test_idempotent_reuse_verifies_all_identity_fields",
+        "test_parse_rejects_duplicate_url_and_index",
+        "test_parse_requires_383_contiguous",
+        "test_pointer_and_manifest_sha_are_file_bytes",
+        "test_publish_leaves_unmaterialized_then_restore_materializes",
+        "test_publish_recomputes_hashes_from_actual_bytes",
+        "test_publish_writes_exact_bytes_and_verifies",
+        "test_restore_atomic_no_partial_on_failure",
+        "test_restore_idempotent_skip_when_consistent",
+        "test_restore_rejects_active_pointer_drift",
+        "test_restore_rejects_active_pointer_drift_after_materialized",
+        "test_restore_rejects_unsafe_member",
+        "test_restore_requires_exact_member_set"
+      ],
+      "failed": [
+        "tests.test_phase8_marriage_capability.TestComputabilityProbe.test_double_run_byte_identical",
+        "tests.test_phase8_marriage_capability.TestKbEquivalence.test_regeneration_deterministic",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_full_sections",
+        "tests.test_phase8_marriage_capability.TestReconcileSubtype.test_reconcile_subtype_passes"
+      ]
+    }
+  ],
+  "source_snapshot": {
+    "knowledge-base/case_retrieval.py": "ad7351de6e73d91c2feff239f7ffa3b5e61e9acb23df01ed3d1c2f2461500abd",
+    "app.spec": "2637ff82a85bd00dee1d57ea1311f80ba286b90481eb24a2978354d5a11825fe",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\pending-decisions-20261127.md": "72c08e59efb8c47147fb9f2afdeca82dd627cdeeef48cab7a885cd249adee086",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\proposals\\r72-benchmark-path.md": "a8b9918e6f2fcfb4cfe197e2b175a5eb25aecc3049d6c2c891659d3eba526ae2",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e564-raw\\junit-run1.xml": "af6dab570ac7f54b1f1f54f95799c84d18c2c1d98a479e1d934a03a4e9056e57",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e564-raw\\junit-run2.xml": "c96715b360d8bab8265ee362ee57aec12562d99baf52b7983c1713fae8305f89",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e564-raw\\junit-run3.xml": "8ced915df4316cd6dbe2361202e7948d6995ebc741590de22310037b23947a07"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "1a12016dd0ccbfd296c32d36a64fb206f7ff70fd064ee9930d76f681ff9e7799",
+    "adjudication-index.md": "1ccc0002b6b240226b8d6e7aeb3548bb050fd447d150a5f6492f33203271cbc5",
+    "decisions.md": "228196d3c0e300966abd759ef4d9408dec05ac9caa49d07fdfb4d0e3105a0120",
+    "final-acceptance-readiness.md": "b79d6b616a0f69416fb37342963b1300e250e25591e3e3c6ab1b2632a39795e5",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "99f99ebd4df075e6a98286e06b53db40c6670e1e0d738798b68b2389e3903b8e"
+  }
+}

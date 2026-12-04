@@ -1,0 +1,218 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "cda291f0ef441e4b720e698c658a04f77e8c00e08b66fbeba26e943b745d9d1d",
+    "adjudication-index.md": "2324b4e997f3497dbefef8bb99e69ce52061360bf0f51fc53cf330074c4add61",
+    "decisions.md": "05477f469155038b520300a191774e5eccd796a5af13bdff0714251bdcdbe085",
+    "final-acceptance-readiness.md": "16b9d0a5905e1e4cbb05a15dde6949e26f749b2b1179884cf12f5be67956e6db",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "85856b5727404debc8ea0d7b0156fa37847d725dc50c215f971e41c5f6a06d24"
+  },
+  "source_snapshot": {
+    "scripts/check_verify_script_inventory.py": "62de7c9cf038b9a9715091dcdea76a1a814e0f4ee01e561a127ee3e9d20023e0",
+    "scripts/verify_spec_closure.py": "fd964e79e02e6ccbdc71166bd724db83286e1e0ebfbf2b50c05ef764ca15ecef",
+    "scripts/check_phase_matrix.py": "ac1029da4a05c858166799a5a6f41e9ea6eaa16e85dfb2f8fadd5d9dfcb2b91a",
+    "scripts/check_api_route_inventory.py": "decba2516763ebbb5fe73dc9f1b77af7484ccd64148d3e5bd6b2e93ed7f33c63",
+    "scripts/verify_quickstart_flow.py": "6c398d5100407777b1be64045675e49ebef448da75813e34f26469eeb798c459",
+    "tests/test_verify_quickstart_flow.py": "ba7594384d0d31c8e180381149b05124ed3a89cb20a8b9a5c0f712cbdbf6ee28",
+    "app.spec": "e281c6d11685a5f8bd1f3300684da915defaa4f921d7b6681f71b45dbda66b89",
+    "api_server.py": "0f12c3d9dc1a13265976e275b80e205fd32a769da34c06927872d92ecd3e06f3",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\api-route-inventory.md": "19da86bc2c67cd55659994d1270ae06d88bc99427a67bfda7dec99b6284177e2",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\p01-p12-completion-matrix.md": "b5e49edb95a6c50871bf6c4720fb81268828447d1706e93227e63db82ad9a65f"
+  },
+  "checks": {
+    "phase": 0,
+    "route": 0,
+    "shadow_keyword": 0,
+    "omitted_modules": 1,
+    "focused": 0,
+    "ledger": 0,
+    "state": 0
+  },
+  "entries": 461,
+  "artifacts": [
+    {
+      "path": "scripts/check_verify_script_inventory.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_check_verify_script_inventory.py",
+      "match": true
+    },
+    {
+      "path": "scripts/verify_spec_closure.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_verify_spec_closure.py",
+      "match": true
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "match": true
+    },
+    {
+      "path": "docs/user/data-and-privacy.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/api-route-inventory.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-request-20261119-r156.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/2026-11-20-codex-e465-adjudication.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/quickstart-flow.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-artifacts.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/refresh-rolling-hashes.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "match": true
+    },
+    {
+      "path": "scripts/check_phase_matrix.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_check_phase_matrix.py",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/p01-p12-completion-matrix.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/gate-battery.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-gate-battery.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-request-2.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-watermark.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/refresh-readiness.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-gate-battery-log.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e466-raw/revise-gate-battery-log-2.json",
+      "match": true
+    }
+  ],
+  "probes": {
+    "extra_phase": [],
+    "unrelated_anchor": [],
+    "invalid_residue_phase": []
+  },
+  "quickstart_existing_receipt": {
+    "path": "quickstart_flow__gk4uiwi/flow-result.json",
+    "sha256": "8b75952347161ec44e41d60e04eaa153d7f3a4d965e30d6cf2a7ca219ccaf6cf",
+    "status": "PASS",
+    "zero_model_calls": true,
+    "sources_before_after_equal": true,
+    "sources_still_match": true,
+    "requests": [
+      {
+        "method": "GET",
+        "template": "/api/charts/{chart_id}/versions",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "template": "/api/charts/save",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/charts/{chart_id}/versions",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/charts/{chart_id}/versions/{version}",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/charts/{chart_id}/versions/{version}",
+        "status": 404
+      },
+      {
+        "method": "GET",
+        "template": "/api/archives/{archive_id}",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/archives/{archive_id}",
+        "status": 404
+      }
+    ]
+  },
+  "routes": {
+    "gap_count": 58,
+    "declared_total": 58,
+    "extra_in_tail": [
+      [
+        "GET",
+        "/api/archives/{archive_id}"
+      ],
+      [
+        "GET",
+        "/api/charts/{chart_id}/versions"
+      ],
+      [
+        "GET",
+        "/api/charts/{chart_id}/versions/{version}"
+      ],
+      [
+        "POST",
+        "/api/charts/save"
+      ]
+    ],
+    "missing_in_tail": []
+  },
+  "metadata_unchanged": true,
+  "sources_unchanged": true
+}

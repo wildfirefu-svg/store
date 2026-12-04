@@ -1,0 +1,17 @@
+{
+  "args": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_p081_budget_gate.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r48-budget\\pytest"
+  ],
+  "exit": 0
+}

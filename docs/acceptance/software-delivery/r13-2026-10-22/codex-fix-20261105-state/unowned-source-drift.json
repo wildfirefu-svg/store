@@ -1,0 +1,10 @@
+{
+  "path": "docs/user/known-limitations.md",
+  "observed_sha256": "12f25fd6431fda2980b93e7f8ca379d79281722e57e006bbc57c5bb32479e897",
+  "observed_bytes": 14809,
+  "observed_mtime_ns": 1793840993900898500,
+  "registered_sha256": "a9c66740dc439b1f0709ae2e58e280a6accaf4bc924e764be951a47aab374aef",
+  "registered_bytes": 14038,
+  "automatic_resign": false,
+  "owner_change_record": "NOT_FOUND_IN_REVIEWED_SCOPE"
+}

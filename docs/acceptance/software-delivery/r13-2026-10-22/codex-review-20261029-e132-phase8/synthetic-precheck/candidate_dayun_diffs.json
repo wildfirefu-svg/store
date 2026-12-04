@@ -1,0 +1,26 @@
+{
+ "schema_version": "1.0",
+ "items": [
+  {
+   "item_id": "c2-it1",
+   "field": "inputs_used.birth_day",
+   "old": 15,
+   "new": 16
+  },
+  {
+   "item_id": "c2-it1",
+   "field": "output_summary.days_to_junction",
+   "old": 22.71,
+   "new": 21.71
+  },
+  {
+   "item_id": "c2-it1",
+   "field": "output_summary.starting_age",
+   "old": 7.6,
+   "new": 7.2
+  }
+ ],
+ "total": 3,
+ "baseline": "candidate_probe_run1.json",
+ "candidate": "candidate_probe_variant.json"
+}

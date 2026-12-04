@@ -1,0 +1,428 @@
+{
+  "date": "2026-11-04",
+  "scope": "Local AST/SQLite-memory fault injection, no live server, network or user files; not human/cross-model acceptance.",
+  "source_sha256": {
+    "scripts/verify_quickstart_flow.py": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778",
+    "tests/test_verify_quickstart_flow.py": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe",
+    "api_server.py": "621ea4bfdaf7c45867a12777f53de977e62e63f51e4f77b9b152fdefb1d05930",
+    "data_store.py": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+    "config.py": "8075f5a62a1d2cb9005497a7ba221335a2eb0740eaa5360667c0210c2246c8a7",
+    "user_data.py": "4d165c385a823a699fe63c4e97c5acc2be258c9f761f59e8703aa543b0feb9e5",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-quickstart-flow-verification.json": "91e5b1855d584fb8de13950e1c0a19c6085ad604ee7ffd43bacc1711af45b027",
+    "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e320-raw/flow.log": "05fa97dc36b77c29b8d3bc9795ffa7464d9294717147b161ee4d59aa617d0472"
+  },
+  "cases": [
+    {
+      "mode": "restore_noop",
+      "synthetic_only": true,
+      "exit_code": 0,
+      "stdout": "[PASS] 文档端点与脚本覆盖一致 — 全部覆盖\n[PASS] 服务启动 /api/health 可用 — synthetic healthy response\n[PASS] 打开首页（文档：启动后访问 8000 端口） — status=200 bytes=20\n[PASS] 排盘 POST /api/chart 返回命盘 — status=200 chart_id=fixture-chart\n[PASS] 命盘落库 GET /api/charts/{id}/data — status=200 version=1\n[PASS] 导出 GET /api/charts/{id}/export（文档 §4） — status=200 keys=['chart', 'export_version']\n[PASS] 时辰未知候选 POST /api/chart/candidates（13 窗口） — status=200 count=13\n[PASS] 备份 POST /api/admin/backup（文档 §5） — status=200 sha256=aaaaaaaaaaaa\n[PASS] 备份下载 POST /api/admin/backup/download（R-P10-1 桌面入口） — status=200 bytes=10\n[PASS] 列表 GET /api/charts — status=200 count=1\n[PASS] 恢复 POST /api/admin/restore（文档 §5） — status=200 keys=['status']\n[PASS] 恢复后命盘仍可读 — status=200\n[PASS] 新建命主 POST /api/clients — status=200 client_id=fixture-client\n[PASS] 删除命主 DELETE /api/clients/{id}（文档 §3） — status=200 body={'ok': True}\n[PASS] 删除后命主不可读（404） — status=404\n[PASS] 删除 DELETE /api/charts/{id}（文档 §3） — status=200 body={'status': 'ok'}\n[PASS] 删除后列表为空 — status=200 count=0\n---- server tail ----\nsynthetic server; no subprocess was started\nRESULT: PASS (17 step(s))\n",
+      "trace": [
+        [
+          "GET",
+          "/"
+        ],
+        [
+          "POST",
+          "/api/chart"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/export"
+        ],
+        [
+          "POST",
+          "/api/chart/candidates"
+        ],
+        [
+          "POST",
+          "/api/admin/backup"
+        ],
+        [
+          "POST",
+          "/api/admin/backup/download"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ],
+        [
+          "POST",
+          "/api/admin/restore"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "POST",
+          "/api/clients"
+        ],
+        [
+          "DELETE",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "GET",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "DELETE",
+          "/api/charts/fixture-chart"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ]
+      ],
+      "final_state": {
+        "chart_exists": false,
+        "client_exists": false,
+        "backup_exists": true,
+        "restore_calls": 1,
+        "chart_delete_called": true
+      },
+      "isolation_probe": {
+        "inherited_api_auth_retained": true,
+        "inherited_bind_host_retained": true,
+        "xdg_data_home_not_isolated": true,
+        "provider_keys_empty": true
+      }
+    },
+    {
+      "mode": "delete_noop_bad_list",
+      "synthetic_only": true,
+      "exit_code": 0,
+      "stdout": "[PASS] 文档端点与脚本覆盖一致 — 全部覆盖\n[PASS] 服务启动 /api/health 可用 — synthetic healthy response\n[PASS] 打开首页（文档：启动后访问 8000 端口） — status=200 bytes=20\n[PASS] 排盘 POST /api/chart 返回命盘 — status=200 chart_id=fixture-chart\n[PASS] 命盘落库 GET /api/charts/{id}/data — status=200 version=1\n[PASS] 导出 GET /api/charts/{id}/export（文档 §4） — status=200 keys=['chart', 'export_version']\n[PASS] 时辰未知候选 POST /api/chart/candidates（13 窗口） — status=200 count=13\n[PASS] 备份 POST /api/admin/backup（文档 §5） — status=200 sha256=aaaaaaaaaaaa\n[PASS] 备份下载 POST /api/admin/backup/download（R-P10-1 桌面入口） — status=200 bytes=10\n[PASS] 列表 GET /api/charts — status=200 count=1\n[PASS] 恢复 POST /api/admin/restore（文档 §5） — status=200 keys=['status']\n[PASS] 恢复后命盘仍可读 — status=200\n[PASS] 新建命主 POST /api/clients — status=200 client_id=fixture-client\n[PASS] 删除命主 DELETE /api/clients/{id}（文档 §3） — status=200 body={'ok': True}\n[PASS] 删除后命主不可读（404） — status=404\n[PASS] 删除 DELETE /api/charts/{id}（文档 §3） — status=200 body={'status': 'ok'}\n[PASS] 删除后列表为空 — status=200 count=0\n---- server tail ----\nsynthetic server; no subprocess was started\nRESULT: PASS (17 step(s))\n",
+      "trace": [
+        [
+          "GET",
+          "/"
+        ],
+        [
+          "POST",
+          "/api/chart"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/export"
+        ],
+        [
+          "POST",
+          "/api/chart/candidates"
+        ],
+        [
+          "POST",
+          "/api/admin/backup"
+        ],
+        [
+          "POST",
+          "/api/admin/backup/download"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ],
+        [
+          "POST",
+          "/api/admin/restore"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "POST",
+          "/api/clients"
+        ],
+        [
+          "DELETE",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "GET",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "DELETE",
+          "/api/charts/fixture-chart"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ]
+      ],
+      "final_state": {
+        "chart_exists": true,
+        "client_exists": false,
+        "backup_exists": true,
+        "restore_calls": 1,
+        "chart_delete_called": true
+      },
+      "isolation_probe": {
+        "inherited_api_auth_retained": true,
+        "inherited_bind_host_retained": true,
+        "xdg_data_home_not_isolated": true,
+        "provider_keys_empty": true
+      }
+    },
+    {
+      "mode": "invalid_export_backup",
+      "synthetic_only": true,
+      "exit_code": 0,
+      "stdout": "[PASS] 文档端点与脚本覆盖一致 — 全部覆盖\n[PASS] 服务启动 /api/health 可用 — synthetic healthy response\n[PASS] 打开首页（文档：启动后访问 8000 端口） — status=200 bytes=20\n[PASS] 排盘 POST /api/chart 返回命盘 — status=200 chart_id=fixture-chart\n[PASS] 命盘落库 GET /api/charts/{id}/data — status=200 version=1\n[PASS] 导出 GET /api/charts/{id}/export（文档 §4） — status=200 keys=['chart', 'export_version']\n[PASS] 时辰未知候选 POST /api/chart/candidates（13 窗口） — status=200 count=13\n[PASS] 备份 POST /api/admin/backup（文档 §5） — status=200 sha256=not-a-valid-\n[PASS] 备份下载 POST /api/admin/backup/download（R-P10-1 桌面入口） — status=200 bytes=10\n[PASS] 列表 GET /api/charts — status=200 count=1\n[PASS] 恢复 POST /api/admin/restore（文档 §5） — status=200 keys=['status']\n[PASS] 恢复后命盘仍可读 — status=200\n[PASS] 新建命主 POST /api/clients — status=200 client_id=fixture-client\n[PASS] 删除命主 DELETE /api/clients/{id}（文档 §3） — status=200 body={'ok': True}\n[PASS] 删除后命主不可读（404） — status=404\n[PASS] 删除 DELETE /api/charts/{id}（文档 §3） — status=200 body={'status': 'ok'}\n[PASS] 删除后列表为空 — status=200 count=0\n---- server tail ----\nsynthetic server; no subprocess was started\nRESULT: PASS (17 step(s))\n",
+      "trace": [
+        [
+          "GET",
+          "/"
+        ],
+        [
+          "POST",
+          "/api/chart"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/export"
+        ],
+        [
+          "POST",
+          "/api/chart/candidates"
+        ],
+        [
+          "POST",
+          "/api/admin/backup"
+        ],
+        [
+          "POST",
+          "/api/admin/backup/download"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ],
+        [
+          "POST",
+          "/api/admin/restore"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "POST",
+          "/api/clients"
+        ],
+        [
+          "DELETE",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "GET",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "DELETE",
+          "/api/charts/fixture-chart"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ]
+      ],
+      "final_state": {
+        "chart_exists": false,
+        "client_exists": false,
+        "backup_exists": true,
+        "restore_calls": 1,
+        "chart_delete_called": true
+      },
+      "isolation_probe": {
+        "inherited_api_auth_retained": true,
+        "inherited_bind_host_retained": true,
+        "xdg_data_home_not_isolated": true,
+        "provider_keys_empty": true
+      }
+    },
+    {
+      "mode": "restore_call_removed",
+      "synthetic_only": true,
+      "exit_code": 0,
+      "stdout": "[PASS] 文档端点与脚本覆盖一致 — 全部覆盖\n[PASS] 服务启动 /api/health 可用 — synthetic healthy response\n[PASS] 打开首页（文档：启动后访问 8000 端口） — status=200 bytes=20\n[PASS] 排盘 POST /api/chart 返回命盘 — status=200 chart_id=fixture-chart\n[PASS] 命盘落库 GET /api/charts/{id}/data — status=200 version=1\n[PASS] 导出 GET /api/charts/{id}/export（文档 §4） — status=200 keys=['chart', 'export_version']\n[PASS] 时辰未知候选 POST /api/chart/candidates（13 窗口） — status=200 count=13\n[PASS] 备份 POST /api/admin/backup（文档 §5） — status=200 sha256=aaaaaaaaaaaa\n[PASS] 备份下载 POST /api/admin/backup/download（R-P10-1 桌面入口） — status=200 bytes=10\n[PASS] 列表 GET /api/charts — status=200 count=1\n[PASS] 恢复 POST /api/admin/restore（文档 §5） — status=200 keys=['status']\n[PASS] 恢复后命盘仍可读 — status=200\n[PASS] 新建命主 POST /api/clients — status=200 client_id=fixture-client\n[PASS] 删除命主 DELETE /api/clients/{id}（文档 §3） — status=200 body={'ok': True}\n[PASS] 删除后命主不可读（404） — status=404\n[PASS] 删除 DELETE /api/charts/{id}（文档 §3） — status=200 body={'status': 'ok'}\n[PASS] 删除后列表为空 — status=200 count=0\n---- server tail ----\nsynthetic server; no subprocess was started\nRESULT: PASS (17 step(s))\n",
+      "trace": [
+        [
+          "GET",
+          "/"
+        ],
+        [
+          "POST",
+          "/api/chart"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/export"
+        ],
+        [
+          "POST",
+          "/api/chart/candidates"
+        ],
+        [
+          "POST",
+          "/api/admin/backup"
+        ],
+        [
+          "POST",
+          "/api/admin/backup/download"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "POST",
+          "/api/clients"
+        ],
+        [
+          "DELETE",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "GET",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "DELETE",
+          "/api/charts/fixture-chart"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ]
+      ],
+      "final_state": {
+        "chart_exists": false,
+        "client_exists": false,
+        "backup_exists": true,
+        "chart_delete_called": true
+      },
+      "isolation_probe": {
+        "inherited_api_auth_retained": true,
+        "inherited_bind_host_retained": true,
+        "xdg_data_home_not_isolated": true,
+        "provider_keys_empty": true
+      }
+    },
+    {
+      "mode": "client_never_persisted",
+      "synthetic_only": true,
+      "exit_code": 0,
+      "stdout": "[PASS] 文档端点与脚本覆盖一致 — 全部覆盖\n[PASS] 服务启动 /api/health 可用 — synthetic healthy response\n[PASS] 打开首页（文档：启动后访问 8000 端口） — status=200 bytes=20\n[PASS] 排盘 POST /api/chart 返回命盘 — status=200 chart_id=fixture-chart\n[PASS] 命盘落库 GET /api/charts/{id}/data — status=200 version=1\n[PASS] 导出 GET /api/charts/{id}/export（文档 §4） — status=200 keys=['chart', 'export_version']\n[PASS] 时辰未知候选 POST /api/chart/candidates（13 窗口） — status=200 count=13\n[PASS] 备份 POST /api/admin/backup（文档 §5） — status=200 sha256=aaaaaaaaaaaa\n[PASS] 备份下载 POST /api/admin/backup/download（R-P10-1 桌面入口） — status=200 bytes=10\n[PASS] 列表 GET /api/charts — status=200 count=1\n[PASS] 恢复 POST /api/admin/restore（文档 §5） — status=200 keys=['status']\n[PASS] 恢复后命盘仍可读 — status=200\n[PASS] 新建命主 POST /api/clients — status=200 client_id=fixture-client\n[PASS] 删除命主 DELETE /api/clients/{id}（文档 §3） — status=200 body={'ok': True}\n[PASS] 删除后命主不可读（404） — status=404\n[PASS] 删除 DELETE /api/charts/{id}（文档 §3） — status=200 body={'status': 'ok'}\n[PASS] 删除后列表为空 — status=200 count=0\n---- server tail ----\nsynthetic server; no subprocess was started\nRESULT: PASS (17 step(s))\n",
+      "trace": [
+        [
+          "GET",
+          "/"
+        ],
+        [
+          "POST",
+          "/api/chart"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/export"
+        ],
+        [
+          "POST",
+          "/api/chart/candidates"
+        ],
+        [
+          "POST",
+          "/api/admin/backup"
+        ],
+        [
+          "POST",
+          "/api/admin/backup/download"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ],
+        [
+          "POST",
+          "/api/admin/restore"
+        ],
+        [
+          "GET",
+          "/api/charts/fixture-chart/data"
+        ],
+        [
+          "POST",
+          "/api/clients"
+        ],
+        [
+          "DELETE",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "GET",
+          "/api/clients/fixture-client"
+        ],
+        [
+          "DELETE",
+          "/api/charts/fixture-chart"
+        ],
+        [
+          "GET",
+          "/api/charts"
+        ]
+      ],
+      "final_state": {
+        "chart_exists": false,
+        "client_exists": false,
+        "backup_exists": true,
+        "restore_calls": 1,
+        "chart_delete_called": true
+      },
+      "isolation_probe": {
+        "inherited_api_auth_retained": true,
+        "inherited_bind_host_retained": true,
+        "xdg_data_home_not_isolated": true,
+        "provider_keys_empty": true
+      }
+    }
+  ],
+  "real_delete_client_memory_probe": {
+    "rows_after": {
+      "clients": 0,
+      "client_charts": 0,
+      "charts": 1,
+      "chat_history": 1,
+      "reports": 1,
+      "analyses": 1
+    },
+    "analysis_client_id": null,
+    "trigger_count": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "conflicting_payload": {
+    "sent": true,
+    "transport_received_payload": {
+      "model": "other-model",
+      "max_tokens": 999999999,
+      "messages": [
+        {
+          "role": "user",
+          "content": "offline fixture"
+        }
+      ]
+    },
+    "retry_marker": true,
+    "worst_charged": 0.07808064
+  },
+  "normal_duplicate_fixed": {
+    "first": {
+      "sent": true,
+      "entry_id": "7de25d208123",
+      "estimated": true,
+      "state": "ok"
+    },
+    "second": {
+      "sent": false,
+      "state": "duplicate_call_id",
+      "snapshot": {
+        "spent_usd": 0.07808064,
+        "reserved_usd": 0,
+        "next_worst_usd": 0.07808064,
+        "committed_plus_next_usd": 0.15616128,
+        "hard_cap_usd": 50.0,
+        "warn_threshold_usd": 40.0
+      }
+    }
+  },
+  "empty_id_reuse": {
+    "inflight_reserved_observed": [
+      0.07808064,
+      0
+    ],
+    "reserve_count": 2
+  },
+  "recovery_active_lock_bypass": {
+    "live_gate_not_closed": true,
+    "lock_existed_before_helper": true,
+    "second_gate_opened_while_first_live": true,
+    "second_committed": 0,
+    "release_records": [
+      {
+        "call_id": "inflight",
+        "policy": "release"
+      }
+    ],
+    "claimed_evidence_exists": false
+  },
+  "tests": {
+    "command": [
+      "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_p081_budget_gate.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "-o",
+      "addopts=",
+      "--basetemp",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-r96-budget\\pytest"
+    ],
+    "exit_code": 0
+  },
+  "identities": {
+    "scripts\\p081_budget_gate.py": "d1ea874b8c4cf5af1648bd293b0d2b2e41d21c7a8533d01190aa43b9d562ce85",
+    "tests\\test_p081_budget_gate.py": "5e2f74ec7bc5642fdc53d5eb0b50fed75c915dc96f85d7d584124b6fa153794d"
+  }
+}

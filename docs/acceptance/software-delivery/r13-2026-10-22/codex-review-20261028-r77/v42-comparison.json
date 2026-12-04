@@ -1,0 +1,43 @@
+{
+  "rows_equal": true,
+  "numeric_summary_equal": true,
+  "table_identity_equal": true,
+  "e103_gates": {
+    "anchors_pass": true,
+    "table_pass": true,
+    "arithmetic_pass": true,
+    "astronomy_pass": true,
+    "precision_civil_pass": false,
+    "declared_coverage_pass": true,
+    "declared_coverage_rows": 1296,
+    "out_of_coverage_rows": 3576,
+    "out_of_coverage_conditional": true,
+    "out_of_coverage_max_abs_dev_civil_seconds": 178.884872,
+    "decomposition_pass": true,
+    "identity_pass": true,
+    "utc_chain_pass": true,
+    "ut1_chain_pass": true,
+    "utc_chain_closure_present": true,
+    "ut1_chain_closure_present": true,
+    "row_contract_pass": true,
+    "utc_drift_regime_rows": 264,
+    "max_abs_utc_drift_regime_closure_seconds": 8.571257510584225,
+    "offset_sources_pass": true,
+    "prediction_labels_valid": true,
+    "official_conflicts_pending": 6,
+    "ok": false
+  },
+  "e103_table_identity": {
+    "path": "knowledge-base/solar_terms.json",
+    "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "items": 4872
+  },
+  "e103_tools": {
+    "skyfield": "1.55",
+    "jplephem": "2.24",
+    "ephemeris": {
+      "file": "de440s.bsp",
+      "sha256": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2"
+    }
+  }
+}

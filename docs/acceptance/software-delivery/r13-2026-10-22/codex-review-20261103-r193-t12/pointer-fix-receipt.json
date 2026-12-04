@@ -1,0 +1,11 @@
+{
+  "index_sha256": "19e7de5775fb6117d487315bdecaf7c4a3499e5adae5f7f07636b4fd2d527299",
+  "evidence_index_sha256": "f61fdbdaea9d8996934482144f15a759148d2367a642c3ea6d79993842bfb13e",
+  "entries": 294,
+  "updated_refs": [
+    "e243",
+    "e253",
+    "e264"
+  ],
+  "reason": "Latest pointer wording corrected; original snapshots preserved."
+}

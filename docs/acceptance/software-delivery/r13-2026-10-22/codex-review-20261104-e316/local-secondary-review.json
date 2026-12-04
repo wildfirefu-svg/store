@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-04",
+  "actor": "/root/r120_diag_review",
+  "scope": "Local same-family read-only review, not external human/cross-model acceptance.",
+  "supported": [
+    "raw log SHA and bytes match",
+    "3198 passed and four P8 failure headings",
+    "collection counts arithmetically consistent"
+  ],
+  "not_proved": [
+    "source tree stability during run",
+    "collection node identity",
+    "complete acceptance"
+  ],
+  "issues": [
+    "summary-text latest selection",
+    "source failures ignored",
+    "counts omitted for comma summary",
+    "nested self-hashes and test-file identity stale"
+  ]
+}

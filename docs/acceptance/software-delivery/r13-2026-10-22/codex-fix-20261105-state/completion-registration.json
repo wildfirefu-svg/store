@@ -1,0 +1,120 @@
+{
+  "status": "REGISTERED_PENDING_FINAL_CHECKS",
+  "stage": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\closure-2a7b664699",
+  "planned_state_not_a_pass": {
+    "entries": "319",
+    "residues_total": "51",
+    "residues_open": "17",
+    "links_checked": "254",
+    "delivery_build": "20261103r125",
+    "delivery_payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+    "latest_fullsuite_evidence": "e323",
+    "latest_fullsuite_numbers": "3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors"
+  },
+  "readiness_refreshed": false,
+  "unowned_source_failures_not_resigned": [
+    "e78: sha256 \u6620\u5c04\u54c8\u5e0c\u4e0d\u7b26 docs/user/known-limitations.md",
+    "e137: artifact \u54c8\u5e0c\u4e0d\u7b26 docs/user/known-limitations.md",
+    "e147: artifact \u54c8\u5e0c\u4e0d\u7b26 docs/user/known-limitations.md",
+    "e208: artifact \u54c8\u5e0c\u4e0d\u7b26 docs/user/known-limitations.md"
+  ],
+  "revisions": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha256_previous": "3f41801836e7c780408ad13637f0154903f39bc2ce2b6a2c5170e3a40d7da981",
+      "sha256_current": "95399fa71e5a93b21d2b87ae229e86cc4ac42fe656bdd3499fa308d29f1ae931",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha256_previous": "3f41801836e7c780408ad13637f0154903f39bc2ce2b6a2c5170e3a40d7da981",
+      "sha256_current": "95399fa71e5a93b21d2b87ae229e86cc4ac42fe656bdd3499fa308d29f1ae931",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha256_previous": "3f41801836e7c780408ad13637f0154903f39bc2ce2b6a2c5170e3a40d7da981",
+      "sha256_current": "95399fa71e5a93b21d2b87ae229e86cc4ac42fe656bdd3499fa308d29f1ae931",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha256_previous": "722ba3c8f939f7c74a47d9031da9cc1287e89c10e1d3aaad1b2718b42baae6e5",
+      "sha256_current": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha256_previous": "722ba3c8f939f7c74a47d9031da9cc1287e89c10e1d3aaad1b2718b42baae6e5",
+      "sha256_current": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha256_previous": "722ba3c8f939f7c74a47d9031da9cc1287e89c10e1d3aaad1b2718b42baae6e5",
+      "sha256_current": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/user/data-and-privacy.md",
+      "sha256_previous": "a1ce1af706bd22f09ed5ccdbe420852d7ba41eb758ae763d66e3a1f72f430430",
+      "sha256_current": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "docs/user/data-and-privacy.md",
+      "sha256_previous": "a1ce1af706bd22f09ed5ccdbe420852d7ba41eb758ae763d66e3a1f72f430430",
+      "sha256_current": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "sha256_previous": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778",
+      "sha256_current": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "sha256_previous": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe",
+      "sha256_current": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "sha256_previous": "92ff89804092a3962f8089f2ee7a1db16dd28e91b9b9e15b8dfb784ff3582778",
+      "sha256_current": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "sha256_previous": "851cb55d60c5f69e1cefee430ba95107dbab57f1b6a43941febaa4ff71f43ffe",
+      "sha256_current": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+      "registered_by": "codex-fix-20261105-state\\2026-11-05-codex-state-flow-implementation.md",
+      "at": "2026-11-05",
+      "reason": "Approved e316/e320 local fix; original bytes retained; no final acceptance."
+    }
+  ],
+  "final_acceptance": false
+}

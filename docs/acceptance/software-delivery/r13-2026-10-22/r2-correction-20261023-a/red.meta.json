@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_independent.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--tb=short"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 1,
+  "script_before_sha256": "36460580fbcfc0d94b85fe1b5bcdc373cd0951f2c543ad264928715ee1095785",
+  "table_before_sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+  "plugin_autoload": false
+}

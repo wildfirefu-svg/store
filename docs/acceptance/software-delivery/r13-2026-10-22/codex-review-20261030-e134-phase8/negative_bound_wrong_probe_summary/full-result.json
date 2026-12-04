@@ -1,0 +1,68 @@
+{
+  "reconcile_rows": [
+    {
+      "file": "v2_dayun_diffs.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_equivalence_live_vs_v2.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_kb_snapshot.db",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_probe_run1.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_probe_run2.json",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "semantic_rows": [
+    {
+      "file": "v2_kb_snapshot.db",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "tables ok (12)"
+    },
+    {
+      "file": "v2_equivalence_live_vs_v2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "ok==total==2 (recomputed from rows, fallback=0, obligations covered)"
+    },
+    {
+      "file": "v2_probe_run1.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical (items=2)"
+    },
+    {
+      "file": "v2_probe_run2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical (items=2)"
+    },
+    {
+      "file": "v2_dayun_diffs.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "dayun diffs reproduce via real diff function (items=0, sources bound+valid)"
+    },
+    {
+      "file": "v2_manifest.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "manifest excluded from own sha_entries"
+    }
+  ],
+  "ok": true
+}

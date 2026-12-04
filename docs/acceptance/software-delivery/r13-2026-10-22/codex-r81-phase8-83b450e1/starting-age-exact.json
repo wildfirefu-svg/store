@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "item_id": "mingli_ftb_0002#k2",
+      "actual": "2岁",
+      "expected": "2岁",
+      "ok": true
+    },
+    {
+      "item_id": "mingli_ftb_0007#k2",
+      "actual": "3岁",
+      "expected": "3岁",
+      "ok": true
+    },
+    {
+      "item_id": "mingli_ftb_0106#k2",
+      "actual": "3岁",
+      "expected": "3岁",
+      "ok": true
+    },
+    {
+      "item_id": "mingli_ftb_0107#k2",
+      "actual": "3岁",
+      "expected": "3岁",
+      "ok": true
+    },
+    {
+      "item_id": "mingli_ftb_0108#k2",
+      "actual": "3岁",
+      "expected": "3岁",
+      "ok": true
+    }
+  ],
+  "all_ok": true
+}

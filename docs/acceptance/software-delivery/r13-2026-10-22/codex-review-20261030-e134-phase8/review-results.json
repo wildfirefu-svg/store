@@ -1,0 +1,92 @@
+{
+  "pytest_exit": 1,
+  "precheck_verdict": "PASS",
+  "full_checks_ok": true,
+  "dry_run_verdict": "NOT_READY",
+  "planned_dir_exists": false,
+  "protected_file_count": 15,
+  "protected_unchanged": true,
+  "observations": [
+    {
+      "case": "positive_bound_old_new",
+      "full_ok": true,
+      "failed_rows": []
+    },
+    {
+      "case": "negative_duplicate_query",
+      "full_ok": false,
+      "failed_rows": [
+        {
+          "file": "v2_equivalence_live_vs_v2.json",
+          "kind": "semantic",
+          "ok": false,
+          "detail": "query_id invalid/duplicate: bad=[] dup=1"
+        }
+      ]
+    },
+    {
+      "case": "negative_duplicate_source_ids",
+      "full_ok": false,
+      "failed_rows": [
+        {
+          "file": "v2_equivalence_live_vs_v2.json",
+          "kind": "semantic",
+          "ok": false,
+          "detail": "source obligation ids invalid/duplicate: bad=[] dup=1"
+        }
+      ]
+    },
+    {
+      "case": "negative_invalid_source_id",
+      "full_ok": false,
+      "failed_rows": [
+        {
+          "file": "v2_equivalence_live_vs_v2.json",
+          "kind": "semantic",
+          "ok": false,
+          "detail": "source obligation ids invalid/duplicate: bad=[''] dup=0"
+        }
+      ]
+    },
+    {
+      "case": "negative_bound_empty_object",
+      "full_ok": false,
+      "failed_rows": [
+        {
+          "file": "v2_dayun_diffs.json",
+          "kind": "semantic",
+          "ok": false,
+          "detail": "baseline source is not a valid probe structure: baseline_original.json"
+        }
+      ]
+    },
+    {
+      "case": "negative_unbound_source",
+      "full_ok": false,
+      "failed_rows": [
+        {
+          "file": "v2_dayun_diffs.json",
+          "kind": "semantic",
+          "ok": false,
+          "detail": "dayun comparison sources not bound (e133 §4.2: explicit baseline/candidate paths+identities required)"
+        }
+      ]
+    },
+    {
+      "case": "negative_bound_duplicate_probe_id",
+      "full_ok": true,
+      "failed_rows": []
+    },
+    {
+      "case": "negative_bound_wrong_probe_summary",
+      "full_ok": true,
+      "failed_rows": []
+    },
+    {
+      "case": "negative_bound_illegal_probe_status",
+      "full_ok": true,
+      "failed_rows": []
+    }
+  ],
+  "network_disabled": true
+}

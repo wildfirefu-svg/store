@@ -1,0 +1,3759 @@
+{
+  "generated_at": "2026-12-03T11:40:00+08:00",
+  "items": [
+    {
+      "eliminate": "实施 R1：删除内置算法+回退开关，2315 例迁至生产后端，D1 标 RETIRED 并保留失败分类",
+      "evidence": [
+        "docs/superpowers/specs/2026-10-21-chart-core-acceptance.md"
+      ],
+      "id": "R-01",
+      "impact": "D1 长期红；闭合 P03 前必须解决（R1 退役或迁移）",
+      "kind": "fail",
+      "owner": "P03",
+      "prep": "2026-10-23 授权批次材料已备齐：r1-retirement-batch.md。关键证据 e50（D1 2315 fail 基线）+ e51（D2 iztro full 2315 例 0 fail）。待用户批准 tracked 文件修改（lunar_calendar.py/verify_chart_acceptance.py/快照 helper+regenerate+5 快照/后端单测/门禁探针）后执行。",
+      "resolution": "R1 按 2026-10-23 Codex 裁定修正范围实施：lunar_calendar.py 删内置年表/算法/_ALLOW_BUILTIN_FALLBACK（271→100 行，保留探针与结构化失败语义）；runner D1=RETIRED 历史分母保留、D2 默认 full、后端不可用/零检查显式失败；9 份快照（5 e2e+3 shensha+1 ziwei）迁移至 iztro_py==0.3.5 并逐字段审核（e57），旧字节保留于 evidence/r1-snapshots-before/；门禁探针与伪后端保护测试未删；验收批次 e58（229 passed / D2 full ALL PASS / smoke verified / ruff）+ e59（68 passed）；附带修复消费者既有失败（F1 字段 schema 断言，Round 33 遗留）。实施完成≠验收通过；全量回归另列。",
+      "resolved_at": "2026-10-23T15:36:53+08:00",
+      "resolved_by": [
+        "e57",
+        "e58",
+        "e59"
+      ],
+      "status": "resolved",
+      "subject": "verify_chart_acceptance D1 内置后端 2315 例 FAIL",
+      "evidence_note": "§9/§10"
+    },
+    {
+      "eliminate": "引入 Skyfield+JPL 星历，固定版本摘要与时基，逐条定性 4794/4800 与 6 条分歧",
+      "evidence": [
+        "docs/superpowers/specs/2026-10-22-mvp-decisions.md"
+      ],
+      "id": "R-02",
+      "impact": "Q1 不能闭合；6 条官方日期午夜分歧未定性",
+      "kind": "gap",
+      "owner": "P03",
+      "resolution": "【Round 44 按 e60 新口径改写，原 e49 归因已废】独立轨基础设施建成：Skyfield 1.55 + JPL DE440s（sha256 c1c7feea…）+ 验收器 v2（NASA_EM2004 分段 ΔT + lunar_python dtCalc + TT 对照 + 纯门禁 evaluate_gates）。正确性结论以 e60 为准：RESULT FAIL（astronomy; civil 323 超差; 6 官方冲突 PENDING_ADJUDICATION）——轨可用性（resolved）与表正确性验收（R-P03-1 open）分离。",
+      "resolved_at": "2026-10-23T13:28:12+08:00",
+      "resolved_by": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-solar-terms-tt-comparison.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-devtt-distribution.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-run.log"
+      ],
+      "status": "resolved",
+      "subject": "R2 独立天文验收轨未建立",
+      "evidence_note": "§6",
+      "resolved_by_note": "原记「Round 44 (e60/e61)」中的 e60/e61 为早期会话编号，未入正式索引；对应当前产物为 e60 系列文件（e61 无独立产物，其分析并入 e60）"
+    },
+    {
+      "eliminate": "Skyfield 独立轨覆盖全部年份并留存摘要",
+      "evidence": [
+        "docs/superpowers/specs/2026-10-21-chart-core-acceptance.md"
+      ],
+      "id": "R-03",
+      "impact": "1900-2100 其余年份时刻依赖 L2 单一来源",
+      "kind": "limit",
+      "owner": "P03",
+      "resolution": "【Round 44 按 e60 新口径改写，原 e49 归因已废】独立轨覆盖全部 203 年（1899-2101×24=4872 项），逐年 ΔT 对照随 e60 报告留存（dt_them/dt_sky/dt_nasa 三列 + dt_source 标注）；精度门与冲突核验状态见 R-P03-1（open）。",
+      "resolved_at": "2026-10-23T13:28:12+08:00",
+      "resolved_by": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-solar-terms-tt-comparison.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-devtt-distribution.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e60-run.log"
+      ],
+      "status": "resolved",
+      "subject": "节气时刻 L1 仅 2024/2025（48 条）",
+      "evidence_note": "§12 残余风险",
+      "resolved_by_note": "原记「Round 44 (e60/e61)」中的 e60/e61 为早期会话编号，未入正式索引；对应当前产物为 e60 系列文件（e61 无独立产物，其分析并入 e60）"
+    },
+    {
+      "id": "R-04",
+      "phase": "P05",
+      "eliminate": "按获准范围重建 bazi_kb.db 或更新基线 SHA，需授权",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e76-full-suite-v4.log"
+      ],
+      "history": [
+        {
+          "at": "2026-10-27T10:05:00+08:00",
+          "note": "e76 实测为 5 项（原记 4 项，补 test_regeneration_deterministic）；仍属既有失败，非本版回归",
+          "round": "Round 55"
+        }
+      ],
+      "impact": "全量非 e2e 非绿（e76 实测 5 failed：test_blob_sha_matches_head、test_regeneration_deterministic、test_double_run_byte_identical、test_reconcile_subtype_passes、test_reconcile_full_sections）",
+      "kind": "fail",
+      "owner": "P02/P05",
+      "subject": "phase8 5 项既有失败（bazi_kb.db SHA 不一致 / KB 重生成不确定 / 可计算性探针）",
+      "progress": [
+        "(2026-10-27 Round 69) Round 69（2026-10-27，e99）：r67 §6.2 五失败独立归因完成——同根=冻结产物链未随产品演进重生成（blob 绑定冻结点正确、6 条 KB 查询语义差异、probe 19 项大运字段差异、bazi_kb.db raw_bytes 三串互异字节）。修复需显式路径再冻结仪式或 raw_bytes 策略变更授权；生产库替换另行批准。",
+        "Round 73：候选链 r71-phase8-candidate/（e104）prepared/awaiting_review——live 快照+双口径等价性+双跑探针+19 项差异+候选 manifest；替换/再冻结待授权。",
+        {
+          "round": 78,
+          "evidence": "e109",
+          "note": "Round 78 (e109): 六查询语义核证 PASS——差异全部由 hydj 类别迁移（c6f3c570）机械解释；根因修正为冻结时点 kb_snapshot.db 陈旧（快照未随冻结重生成），候选/生产库为正确状态；正式修复仍=获准后的整链再冻结仪式。"
+        },
+        {
+          "round": 78,
+          "evidence": "e110",
+          "note": "Round 78 (e110): 19 项起运差异独立依据 PASS——rerun 值 19/19 由 e103 独立轨（utc8_real）复算确认；frozen 偏差即旧 junction 口径陈旧的量化证据；正式修复仍=获准后整链再冻结。"
+        },
+        "Round 90 巡检：status 字段缺失（历史脚本写入 None）归位为 open。现状=归因已闭环（e99/e109/e110：同根=冻结产物链未随演进重生成；六查询差异由类别改名机械解释；19 项起运与独立轨一致），候选链 prepared/awaiting_review（e104），再冻结具体方案已备（e121，prepared/awaiting_authorization）。正式修复=授权后再冻结。",
+        {
+          "round": 74,
+          "evidence": "e135-adjudication",
+          "note": "Round 74 (e135 裁定): 候选预检 REVIEW_PASSED / PRECHECK_READY（仅预检）——本地候选链（候选库/equivalence/probe/dayun/执行器预检）无剩余待办；正式再冻结与生产替换仍 EXECUTION_NOT_AUTHORIZED，须外部授权到达后按其具名范围执行。"
+        },
+        {
+          "round": "193",
+          "evidence": "e242",
+          "note": "Round 193 (e242): 全量 run_f 3033 passed/4 failed/11 errors，4 failed 与 e195 同集合；只读重生成核证已把两处漂移定量定位——(1) computability_probe.json 首差 mingli_ftb_0002#k2：days_to_junction 10.33→8.23、起运 3→2、years 1977-1986→1976-1985，根因是 chart 引擎改用 solar_terms.json 精确节气（_find_jie_junction）替代近似公式；(2) kb_equivalence.json 首差 mingli_ftb_0026#k1#q2：source_hits 1→2，两库 gejue id 集合相同但同 id 的 category 不同（hydj_006 实时库=婚姻被「姻缘」命中）。本轮未改任何 tracked 冻结件，修复路径仍=获准后再冻结，已登记 T7（A 再冻结 / B 仅登记不宣称通过 / C 先补新旧引擎等价性对照）待裁定。"
+        }
+      ],
+      "status": "open",
+      "evidence_note": ".tmp/r12-full.log（会话临时，未归档）；Round 55 e76 为正式基线日志",
+      "notes": [
+        "open：phase8 冻结链 4 项失败，修复须再冻结授权（e121 方案 / e135 PRECHECK_READY）"
+      ]
+    },
+    {
+      "id": "R-05",
+      "phase": "P05",
+      "eliminate": "获授权后按新引擎重生成并记录差异",
+      "evidence": [],
+      "impact": "TestComputabilityProbe 预期失败",
+      "kind": "limit",
+      "owner": "P03",
+      "subject": "docs/phase8/marriage-capability/computability_probe.json 为旧值",
+      "progress": [
+        "(2026-10-27 Round 69) Round 69（2026-10-27，e99）：r67 §6.2 五失败独立归因完成——同根=冻结产物链未随产品演进重生成（blob 绑定冻结点正确、6 条 KB 查询语义差异、probe 19 项大运字段差异、bazi_kb.db raw_bytes 三串互异字节）。修复需显式路径再冻结仪式或 raw_bytes 策略变更授权；生产库替换另行批准。",
+        "Round 73：候选链 r71-phase8-candidate/（e104）prepared/awaiting_review——live 快照+双口径等价性+双跑探针+19 项差异+候选 manifest；替换/再冻结待授权。",
+        {
+          "round": 78,
+          "evidence": "e109",
+          "note": "Round 78 (e109): 六查询语义核证 PASS——差异全部由 hydj 类别迁移（c6f3c570）机械解释；根因修正为冻结时点 kb_snapshot.db 陈旧（快照未随冻结重生成），候选/生产库为正确状态；正式修复仍=获准后的整链再冻结仪式。"
+        },
+        {
+          "round": 78,
+          "evidence": "e110",
+          "note": "Round 78 (e110): 19 项起运差异独立依据 PASS——rerun 值 19/19 由 e103 独立轨（utc8_real）复算确认；frozen 偏差即旧 junction 口径陈旧的量化证据；正式修复仍=获准后整链再冻结。"
+        },
+        "Round 90 巡检：status 字段缺失归位为 open。computability_probe.json 冻结值与重跑差19 项大运字段（e99 归因③/e110 独立轨一致确认），修复路径同 R-04=授权后再冻结。",
+        {
+          "round": 74,
+          "evidence": "e135-adjudication",
+          "note": "Round 74 (e135 裁定): 候选预检 REVIEW_PASSED / PRECHECK_READY（仅预检）——本地候选链（候选库/equivalence/probe/dayun/执行器预检）无剩余待办；正式再冻结与生产替换仍 EXECUTION_NOT_AUTHORIZED，须外部授权到达后按其具名范围执行。"
+        },
+        {
+          "round": "193",
+          "evidence": "e242",
+          "note": "Round 193 (e242): 全量 run_f 3033 passed/4 failed/11 errors，4 failed 与 e195 同集合；只读重生成核证已把两处漂移定量定位——(1) computability_probe.json 首差 mingli_ftb_0002#k2：days_to_junction 10.33→8.23、起运 3→2、years 1977-1986→1976-1985，根因是 chart 引擎改用 solar_terms.json 精确节气（_find_jie_junction）替代近似公式；(2) kb_equivalence.json 首差 mingli_ftb_0026#k1#q2：source_hits 1→2，两库 gejue id 集合相同但同 id 的 category 不同（hydj_006 实时库=婚姻被「姻缘」命中）。本轮未改任何 tracked 冻结件，修复路径仍=获准后再冻结，已登记 T7（A 再冻结 / B 仅登记不宣称通过 / C 先补新旧引擎等价性对照）待裁定。"
+        }
+      ],
+      "status": "open",
+      "evidence_note": "Round 8 定性记录（当时的会话记录，无独立产物）"
+    },
+    {
+      "eliminate": "隔离 sqlite 状态或修正测试顺序依赖",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e12-chat-archive-suite.txt"
+      ],
+      "id": "R-06",
+      "impact": "全量偶发失败",
+      "kind": "flake",
+      "owner": "P02",
+      "resolution": "test_api.py 增加模块级独立 SQLite fixture（tmp DB + init_db），并把 list_conversation_summaries/list_model_outputs 排序改为 updated_at/created_at DESC + rowid DESC，消除同秒并列与跨运行历史档案泄漏导致的复用判定漂移；原证据路径 .tmp/r12c-full.log 于 2026-12-03 发现已随 .tmp 清理消失（e685），改指长期留存的 resolution_evidence。",
+      "resolution_evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e12-chat-archive-suite.txt",
+      "resolved_at": "2026-10-22T15:18:50+08:00",
+      "status": "resolved",
+      "subject": "test_api.py::TestChatStreamModelOutputs 顺序依赖",
+      "resolved_by": [
+        "tests/test_api.py"
+      ],
+      "evidence_note": ".tmp/r12c-full.log（会话临时日志，未归档）"
+    },
+    {
+      "eliminate": "改用 pwsh 或在 fixture 中禁用 bash 路径",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e89-manifests-pwsh-host.log"
+      ],
+      "history": [
+        {
+          "at": "2026-10-27T10:05:00+08:00",
+          "note": "e76 复现 11 项错误，归类为 DSH bash/msys git 环境问题，未改测试",
+          "round": "Round 55"
+        }
+      ],
+      "id": "R-07",
+      "impact": "全量非 e2e 下错误 11 项（e76）；`python -m pytest tests/test_generate_acceptance_manifests.py -q` 在 pwsh 下 28 passed",
+      "kind": "env",
+      "owner": "P02",
+      "subject": "test_generate_acceptance_manifests 在 DSH bash 下 msys git clone 崩",
+      "status": "resolved",
+      "resolved_by": [
+        "e89"
+      ],
+      "resolution": "环境限定成立但已有可靠验证通道：pwsh（Windows 原生）host 下 28/28 passed（e89，570.60s，EXIT=0）。DSH bash msys git clone 崩溃保留为会话环境事实（不重开），验证矩阵以 pwsh 通道为准。",
+      "evidence_note": ".tmp/r12-full.log（会话临时）；pwsh host 28/28 passed 见 e89；r13 R55 e76 记录 12 errors 组成"
+    },
+    {
+      "eliminate": "固定缓存目录/跳过标记需裁定",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e155-r08-hf-hub-hang-diagnosis.json"
+      ],
+      "id": "R-08",
+      "impact": "偶发失败",
+      "kind": "flake",
+      "owner": "P02",
+      "subject": "test_tools::test_case_retrieval 环境 flake（只读 HF 缓存）",
+      "round_notes": [
+        {
+          "round": "Round 61",
+          "recorded_at": "2026-10-27T14:05:00+08:00",
+          "note": "复测 tests/test_tools.py::test_case_retrieval 单跑 PASSED（61.66s，DSH bash）；单次通过不能证明 flake 消除，维持 open，待多次复测或环境隔离结论。"
+        },
+        {
+          "round": "Round 63",
+          "recorded_at": "2026-10-27T14:40:00+08:00",
+          "note": "e92 连续 3 次单跑通过（65.22s/49.39s/78.25s，累计近 4 连过）；偶发未根除，维持 open，不影响发布阻断判定。"
+        },
+        {
+          "round": "Round 90",
+          "note": "status 字段缺失（历史脚本写入 None）归位为 open。累计 4 次单跑通过（Round 61–63），偶发未证消除，维持观察；不影响发布判定。"
+        },
+        {
+          "round": "Round 94",
+          "note": "复跑 2 次通过（38.72s/59.86s），累计 6 连过；偶发未证消除，维持 open 观察。"
+        },
+        {
+          "round": 47,
+          "at": "2026-10-28",
+          "note": "复跑 2 次通过（64.02s/44.35s），累计 8 连过；维持 open 观察，不宣告 flake 消除。"
+        },
+        {
+          "round": 48,
+          "at": "2026-10-28",
+          "note": "复跑 1 次通过（46.61s），累计 9 连过；维持 open 观察。"
+        },
+        {
+          "round": 49,
+          "at": "2026-10-29",
+          "note": "复跑 1 次通过，累计 10 连过；维持 open 观察。"
+        },
+        {
+          "round": 51,
+          "at": "2026-10-29",
+          "note": "复跑 1 次通过，累计 11 连过；维持 open 观察。"
+        }
+      ],
+      "status": "resolved",
+      "notes": [
+        "2026-10-31 Round 95（e155）：根因非 flake——case_retrieval --chart 触发 HF Hub 在线探测挂起（656.9s vs 离线 7.8s，81×）。已在 tests/test_tools.py 声明 HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE，单测 17.16s passed；全量套件复验待下一轮电池，未关闭。",
+        "2026-10-31 Round 96（e156）：全量复验通过，R-08 关闭；套件总时长 2452.75→2208.83s。"
+      ],
+      "resolved_by": [
+        "e155",
+        "e156"
+      ],
+      "resolution": "根因为 HuggingFace Hub 在线探测在不可达网络下挂起（实测 656.9s vs 离线 7.8s，81×），已在 tests/test_tools.py 声明 HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE（仅测试层）；单测 17.16s passed（e155），全量套件复验 2900 passed / 4 failed 中 test_case_retrieval 不再出现（e156）。",
+      "evidence_note": "Round 12 复跑记录（会话记录）；根因与修复见 e155/e156"
+    },
+    {
+      "eliminate": "逐例绑定来源；无来源者单列",
+      "evidence": [
+        "docs/superpowers/specs/2026-10-21-chart-core-acceptance.md"
+      ],
+      "id": "R-09",
+      "impact": "Q2 参考独立性存疑",
+      "kind": "gap",
+      "owner": "P03",
+      "subject": "C9 金标缺逐例来源",
+      "status": "resolved",
+      "resolved_by": [
+        "e88",
+        "tests/chart_acceptance/golden_100_provenance.csv"
+      ],
+      "resolution": "golden_100_provenance.csv 逐例绑定独立源（skyfield e74 轨 + lunar_python Exact + L3 规则），100/100 通过（6 例 hour23 晚子时口径显式标注，非静默归一）；边界歧义窗 ±60min 内无案例，分钟级重核无必要。Q2 参考独立性缺口消除。",
+      "evidence_note": "C9 逐例溯源条款"
+    },
+    {
+      "eliminate": "安装 PyInstaller（需依赖授权）→ 冻结构建 → 从冻结产物跑 chart+PDF 并留日志与哈希",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e05-spec-closure.log"
+      ],
+      "id": "R-10",
+      "impact": "PyInstaller 未安装；冻结产物缺模块/PDF 子进程问题只能在 P11 实机证实",
+      "kind": "gap",
+      "owner": "P11",
+      "subject": "app.spec 闭包与 frozen PDF 仅源码层修复，未实机打包验证",
+      "status": "resolved",
+      "resolved_by": [
+        "e69",
+        "e87"
+      ],
+      "resolution": "过时条目：PyInstaller 已安装（requirements-dev），冻结产物已构建并经 e69/e87 冻结电池实跑（chart+PDF+备份端点），前置条件消失；Round 60 收口。"
+    },
+    {
+      "id": "R-12",
+      "kind": "gap",
+      "owner": "P05",
+      "phase": "P05",
+      "recorded_at": "2026-10-27T14:05:00+08:00",
+      "status": "resolved",
+      "subject": "tests/test_revision_rail_dbg.py::test_debug_dangling_baseline 引用未定义 fixture rail_wt",
+      "detail": "全仓无 `def rail_wt`（tests/ 与 conftest 均无）；该 dbg 测试自入库起即 collection error，为 e76 全量回归 12 errors 中唯一非环境项。属调试残件误入交付树。",
+      "eliminate": "补 rail_wt fixture（git worktree 基建）或删除该 dbg 测试；两者都改 tests/ 需按外科手术边界执行。",
+      "impact": "全量 pytest 恒有 1 error（不影响其余用例与门禁判定，pytest exit 1）。bazi_calculator.py 排盘核心与修订轨实现本身不受影响。",
+      "resolved_by": [
+        "e90"
+      ],
+      "resolution": "根因=未跟踪散落 dbg 文件（git 无历史），非交付树缺陷；原样归档 .tmp/archive/test_revision_rail_dbg.py（sha 2152b98f…），不删除内容；修订轨覆盖由 test_revision_publish/test_revision_regenerate 7 passed 证明（e90）。"
+    },
+    {
+      "id": "R-13",
+      "kind": "flake",
+      "owner": "P05",
+      "status": "resolved",
+      "recorded_at": "2026-10-27T14:40:00+08:00",
+      "subject": "tests/test_archive_multiprocess.py::test_two_processes_publish_single_archive 全量负载下 setup 偶发 error",
+      "detail": "e91 全量套件中 setup error 1 次（581.61s 负载窗口内）；单跑 2.03s passed；e76 未出现。多进程+资源竞争类偶发，非产品缺陷证据。",
+      "eliminate": "复现后定位 setup 资源冲突（临时目录/端口/句柄），必要时隔离标记；不因单次 error 改产品代码。",
+      "evidence": [
+        "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e91-full-suite-post-e90.log"
+      ],
+      "resolved_at": "2026-10-27T15:30:00+08:00",
+      "resolved_by": [
+        "e93",
+        "e94",
+        "e95"
+      ],
+      "resolution": "根因=双进程并发 init_db()→_ensure_columns 的跨进程 TOCTOU（data_store.py:80-84，_conn_lock 仅进程内线程锁），败者抛 sqlite3.OperationalError: duplicate column name: chart_version 致 server exited early。修复=ALTER 容忍 duplicate column（e93，TDD：_RaceLoserConn 红→绿，34 passed）→载荷重建 r66 + e87 同构冻结电池 11/11 PASS（e94）+ r66-noreg 安装-健康-卸载单次循环 PASS（e95）。",
+      "history": [
+        {
+          "at": "2026-10-27T15:30:00+08:00",
+          "round": "Round 66",
+          "note": "eliminate 原文「不因单次 error 改产品代码」系根因未知时的防 flake-chasing 预设；本轮经全量日志取证复现了真实产品级竞态机制（server exited early 1 + duplicate column 堆栈），属根因修复而非 flake 掩盖，且经重建+电池复验纳入交付（C 裁定「修复全部纳入交付」）。"
+        }
+      ]
+    },
+    {
+      "id": "R-14",
+      "kind": "defect",
+      "owner": "P05/P08",
+      "status": "resolved",
+      "recorded_at": "2026-10-31T09:51:54+08:00",
+      "subject": "聊天入口歌诀检索恒为空（多词 FTS AND 语义 + 零行不回落 LIKE）",
+      "detail": "api_server.py:2311-2320 八条 topic 查询均多词；knowledge-base/bazi_kb.py:262-265 直接 MATCH，FTS5 多词为隐式 AND；gejue_fts 单词命中 '格局' 32/'用神' 4/'旺衰' 1/'命运' 0，任一 AND 组合为 0；零行不进入 LIKE 回落分支（仅 OperationalError 回落）。e140 只读复现；P081 110/110 kb_gejue_count=0 由此解释。",
+      "eliminate": "修复需产品代码改动（多词改 OR 或零行回落 LIKE / 分词后逐词检索），并回归 P05 知识证据、M1 三入口输出与既有评测基准；改动前须取得授权，不得顺手修改。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e140-chat-kb-query-zero-hits.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e142-kb-query-semantics-pinning.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e143-r14-fix-recall-matrix.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e164-r14-method-c-landed.json"
+      ],
+      "blocks": false,
+      "notes": [
+        "2026-10-31 Round 80b：只读复现，未改产品；修复方案待裁定",
+        "2026-10-31 Round 82：现状已固化为 xfail(strict) 修复门（tests/test_kb_query_semantics.py），修复落地后必须先更新本条与 R-14 再跑回归",
+        "2026-10-31 Round 83：A/C 均 5/5，B 全 0；建议 C（逐词 MATCH 按 rank 合并去重）；name 主题为独立缺口见 R-15"
+      ],
+      "resolved_by": [
+        "e164",
+        "e143",
+        "e142"
+      ],
+      "resolved_at": "2026-10-31T16:06:27+08:00",
+      "resolution": "r120 §3 合同已落地：search_gejue 对普通空白分隔多词做逐词候选合并（稳定 ID 去重保最佳 rank，(rank,rowid) 排序后截 top_n）；单词/显式 AND/OR/NOT/引号短语/category 分支及 LIKE 回落语义不变。真实库只读复测 7 主题 0→5，name 主题仍 0 归 R-15。命中数增加仅为召回修复证据，不构成准确率提升证明。"
+    },
+    {
+      "id": "R-15",
+      "status": "open",
+      "severity": "low",
+      "phase": "P05",
+      "kind": "knowledge_gap",
+      "blocks": false,
+      "subject": "name 主题（取名 姓名）在 gejue 中零命中——检索修好后仍无歌诀可返回",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e143-r14-fix-recall-matrix.json"
+      ],
+      "eliminate": "补 name 主题歌诀（取名/姓名/改名相关条目）或把该主题标注为「本知识库暂不供证」并在提示词中显式说明",
+      "notes": [
+        "2026-10-31 Round 83：三修法（A/B/C）在真实 KB 上均为 0，与检索语义无关，属知识供给缺口",
+        "2026-10-31 Round 121：R-14 修法 C 落地后复测，name 主题仍为 0，确认与检索语义无关"
+      ],
+      "owner": "P05"
+    },
+    {
+      "id": "R-16",
+      "subject": "交付载荷落后于运行时源码（r66 构建早于 2026-10-31 flash-max 改动）",
+      "disposition": "resolved",
+      "status": "resolved",
+      "severity": "high",
+      "blocks": true,
+      "eliminate": "每次运行时源码/配置变更后重建载荷并复跑冻结电池+安装循环；发布清单必须包含新增运行时模块",
+      "resolved_by": [
+        "e152",
+        "e330"
+      ],
+      "resolved_at": "2026-11-05T14:35:00+08:00",
+      "resolution": "r126 有界候选重建：载荷 SHA-256 491734fa…febe（62,011,457 B，2026-11-05T14:05:07）晚于 data_store.py（2026-11-05T09:07:14）；双变体 default 47b9dd0f… / noreg e8097716…；verify_release_manifest.py ALL PASS；冻结电池 11/11。",
+      "history": [
+        {
+          "at": "2026-10-31T11:10:36+08:00",
+          "round": "92",
+          "action": "registered+resolved",
+          "evidence": "e152"
+        },
+        {
+          "at": "2026-11-02T15:20:00+08:00",
+          "round": "193",
+          "action": "reopened",
+          "evidence": "e246",
+          "note": "运行时源码再次变更（analysis_validator 身强词表修复）后载荷未重建，新鲜度门禁 FAIL。"
+        },
+        {
+          "at": "2026-11-05T14:35:00+08:00",
+          "round": "193",
+          "action": "resolved",
+          "evidence": "e330",
+          "note": "按 T8 既有具名范围统一更新候选；新鲜度门禁 exit 0。任何后续运行时源码变更都会再次使载荷过期，门禁会重新 FAIL。"
+        }
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e152-r92-rebuild-and-verify.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e246-verification-entries-and-freshness.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-t8-r126-candidate-rebuild.json"
+      ],
+      "reopened_at": "2026-11-02T15:20:00+08:00",
+      "round_notes": [
+        "Round 193 复发（e246）：analysis_validator.py 的 e238 修复（2026-11-02 11:51:22）晚于 r124 载荷构建（2026-10-31 16:51:08），verify_release_manifest.py 报「载荷早于运行时源码」FAIL；交付身份 r124 与工作树不一致，§11 判据 4 退回不满足；重建时点待 T8 裁定（A 立即 / B 等 T1/T2/T5 后一次重建 / C 暂不重建不宣称通过）。"
+      ]
+    },
+    {
+      "id": "R-17",
+      "title": "校验失败候选无保留策略：按尝试次数线性累加",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P07",
+      "status": "open",
+      "blocks_delivery": false,
+      "detail": "同一条件每次生成失败都会写一条 status=failed 的候选行并保留被拒正文；连续失败 N 次即 N 行，无去重与保留上限，长期运行会累积重复内容。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e190-s1-failed-candidate-retention.json",
+        "tests/test_stability_s1_failed_candidates.py",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e191-r17-growth-impact.json"
+      ],
+      "eliminate": "三选一（须授权）：①同条件仅保留最新 1 条 failed；②按正文 hash 去重；③按时间 TTL 清理。任一方案均属产品数据行为变更。",
+      "opened_at": "2026-10-31T19:55:06+08:00",
+      "round": "147",
+      "round_notes": [
+        "Round 148：体积影响已量化——单行≈43 KB（正文仅 360 B），1 万行≈410 MB；连续失败第 31 次起被 429 拦截（短时天然上限）。策略选择仍待授权。"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-04T12:05:00+08:00",
+          "evidence": "e308",
+          "summary": "隔离库读取兼容已验证：加 archive_failure_snapshots/attempts + 视图后，get_archive/get_archive_by_condition 对 published 与 failed 行逐字段不变、DDL 幂等、视图可补 failed 正文、同载荷 1 快照 N attempt（tests/test_r17_read_compat.py 3 passed）。仍缺：产品库迁移、data_store 写路径接入、并发 UNIQUE 重试——均需授权。"
+        }
+      ],
+      "owner": "P04"
+    },
+    {
+      "id": "R-18",
+      "status": "open",
+      "severity": "low",
+      "phase": "P05",
+      "kind": "data_quality",
+      "blocks": false,
+      "subject": "古文章名归属不准（qiongtongbaojian 133/2312 条引文不在所标注章节文件内，但均在该书语料中）",
+      "why": "引文本身可查（e196 literal_missing=0），但 source_chapter 标注与原文实际位置不符，会误导『按章溯源』的使用者与审核",
+      "eliminate": "重新按章切分或在蒸馏时校验章名；属数据修正，须授权后重生成对应 rules 文件",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e196-citation-integrity.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e241-r18-readonly-verification-note.json"
+      ],
+      "round_notes": [
+        {
+          "round": "153",
+          "date": "2026-10-31",
+          "note": "e196 机器核验发现；133 条全部可在本书其他章节查到，非伪造引文"
+        },
+        {
+          "round": "193",
+          "date": "2026-11-02",
+          "note": "r181 §7 只读核证完成（e241）：修好检查器两侧章名归一与 mismatch_but_in_book 双计后，13 条修正候选全部成立；4 条总论映射实测覆盖 116 条（e201 记 114）；另核出 e201 少覆 14 条 qtbj_095_*（声明「正二月戊土」，原文在 raw_138_三春戊土.txt），补该映射后投影章级有效率 99.83%，仅余 4 条真实多章通用句。数据补丁仍未应用，待授权。"
+        }
+      ],
+      "owner": "P05"
+    },
+    {
+      "id": "R-19",
+      "status": "resolved",
+      "severity": "medium",
+      "kind": "defect",
+      "blocks": false,
+      "subject": "校验器主语归因缺口：『日主{干}{五行}身旺』（无逗号）被判为题外主语，矛盾与基础翻转均漏检",
+      "why": "_wangshuai_claims 把以五行字结尾的前词当实体主语；常见写法因此绕过 wangshuai 判定，校验门比声称的弱",
+      "eliminate": "在主语判定里优先识别「日主/日元/日干」前缀（即使后面跟天干五行），补反例测试并回归 test_analysis_validator",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e197-validator-synthetic-defects.json",
+        "tests/test_validator_subject_gap.py",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e234-r19-attribution-and-truncation-fix.json"
+      ],
+      "fix_gate": "tests/test_validator_subject_gap.py::test_bare_day_master_form_contradiction_is_blocked（xfail strict）",
+      "round_notes": [
+        {
+          "round": "154",
+          "date": "2026-10-31",
+          "note": "合成负例实测 contradiction 检出仅 23.4%，定位到主语归因"
+        },
+        "Round 191：按 r181 §5 修复并转正（e234，36 passed）；仍 open 的原因是「无人工真值→误拒/漏拒不可测」，不是实现缺口"
+      ],
+      "progress": [
+        "2026-11-02 Round 193（e256）：r181 §5 点名的残余误拒已修——①分句无主语时只有空前缀/连接副词/「可视为」类框架才继承日主主语（「日主庚金身旺，表达能力偏弱」不再判自相矛盾）；②token 后接「判定/判断/口径/结论」不算断言；③「本地预分析/算法判」引出的结论不算正方断言。111 份真实输出重放：internal_contradiction 12→0、非空阻断 62→56（截断 56 不变），真矛盾用例仍被拦；反例测试 tests/test_validator_subject_gap.py 3→9、test_analysis_validator 32 passed。**R-19 关闭**；「误拒率无人工真值」属另一条风险，继续记在 R-P07-2。"
+      ],
+      "resolved_at": "2026-11-02T17:30:00+08:00",
+      "resolved_by": [
+        "e234",
+        "e256"
+      ],
+      "resolution": "R-19 已按 r181 §5 关闭：无逗号「日主庚金身旺」归日主（e234），定语/引用他人结论/讨论判定本身不再算日主断言（e256）；反例测试 9 条常驻。残余不可测项（人工误拒率）转 R-P07-2。"
+    },
+    {
+      "id": "R-20",
+      "title": "引文章级归因覆盖不足（322 条不可解析）",
+      "kind": "data_quality",
+      "severity": "low",
+      "phase": "P05",
+      "status": "open",
+      "blocks": false,
+      "opened_at": "2026-10-31T20:55:21+08:00",
+      "detail": "子平真诠 156 条（raw_NN.txt 无章名，需中文序号映射）、三命通会 152 条、穷通宝鉴 14 条声明章名与文件名不完全一致；不影响引文字面存在性（literal_missing=0）",
+      "eliminate": "为子平真诠补中文序号→raw_NN 映射；核清三命通会 152 条与穷通宝鉴 14 条声明章名",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e202-citation-checker-fixes.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e203-r20-ziping-mapping.json"
+      ],
+      "fix_proposal": {
+        "steps": [
+          "按 e203 映射表写入检查器 ZP_CHAPTER_MAP（先人工确认 3 处异常）",
+          "重跑 check_citation_integrity.py 复核章级覆盖",
+          "R-18 的 13 条错标另按 e201 提案处理"
+        ]
+      },
+      "round_notes": [
+        {
+          "round": "160",
+          "date": "2026-10-31",
+          "note": "映射 156/156 实测命中；raw 编次为两套拼接，3 处异常待人工确认"
+        }
+      ],
+      "owner": "P05"
+    },
+    {
+      "id": "R-21",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P05",
+      "status": "open",
+      "blocks": false,
+      "detail": "option_grounded_hybrid 的稠密分支对最终证据排序无影响（200/200 例逐例一致）；修法需调整融合权重或改为先稠密召回再打分，属产品行为变更",
+      "evidence": [
+        "tests/test_hybrid_dense_influence.py"
+      ],
+      "registered_round": "168",
+      "registered_at": "2026-10-31T21:39:18+08:00",
+      "evidence_note": "修复门为 xfail(strict)；修复后该用例会 XPASS 失败，届时须转正并更新本条与 e211",
+      "evidence_artifacts": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e211-hybrid-dense-influence.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e212-r21-dense-weight-prototype.json"
+      ],
+      "progress": [
+        {
+          "round": "169",
+          "at": "2026-10-31T21:47:22+08:00",
+          "note": "原型实测（e212）：dev 2023 上加权到 W=0.5–1 有提升，但 test 2024 变差（top1 42.5%→37.5%），W≥10 在 200 例上跌到 32% → 简单加权不可行；修法方向须改为『稠密仅扩池』或换领域适配向量/重排器，且须 dev 调参、未见年验证"
+        }
+      ],
+      "owner": "P05",
+      "next_action": "按 e212 结论改用「稠密仅扩池」或换领域适配向量/重排器，先在 dev 调参、再以未见年验证；简单加权已被原型否掉，且改产品行为须先获授权。",
+      "clear_when": "按 2026-11-25-codex-e521-adjudication.md：以「检索所需证据的质量」为评测对象；D 项先冻结独立参考、计分单位、目标值以及拒答时的覆盖要求；开发集可调参，在预留未见年份按冻结规则实测，报告分子、分母与覆盖并达到预定目标，再提请关闭。既有四选一分数不可替代证据检索评测；本项不改变 Q2 正式准入范围或阈值。"
+    },
+    {
+      "id": "R-22",
+      "status": "resolved",
+      "severity": "high",
+      "blocks": false,
+      "category": "evaluation_validity",
+      "subject": "Q2 评测语料包含被测 holdout 用例（200/200），历史指标为上界",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e214-q2-leakage-audit-and-clean-metrics.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e215-r22-corpus-leakage-guard.json"
+      ],
+      "eliminate": "把语料组装流程固定为『剔除全部 holdout』并在评测入口校验（含 e214 干净口径复测）；同时复核其他评测（P081 提示词含语料？）",
+      "round_notes": [
+        "Round 171：污染确认与干净口径已量化（top1 39.5→28.5）；语料组装守卫待补",
+        "Round 172：守卫落地并验证；R-22 关闭"
+      ],
+      "resolved_by": [
+        "e215",
+        "e214"
+      ],
+      "resolution": "评测入口已加 case 级守卫（CaseIndex.forbid_case_ids）：真实污染语料被拒、干净语料指标与 e214 一致；另复核 P081 提示词不含评测语料。历史污染数值按 e214 标为上界"
+    },
+    {
+      "id": "R-23",
+      "title": "评测选项投票把分数转移给来源答案字母，导致排序恒定",
+      "kind": "evaluation_defect",
+      "severity": "high",
+      "status": "resolved",
+      "blocks": false,
+      "found_round": "175",
+      "description": "旧投票实现按 source_answer_option_text 字母累加分数，使 186/200 例首选固定为 B，Q2 早期指标受此偏置影响",
+      "resolve": "只用选项自证 top-1 分；新增回归测试",
+      "resolved_by": [
+        "e218"
+      ],
+      "resolved_at": "2026-10-31T22:17:59+08:00",
+      "round_notes": [
+        "Round 175：修正后首选分布 A95/B24/C36/D45，指标仍随机水平"
+      ]
+    },
+    {
+      "id": "R-24",
+      "kind": "defect",
+      "owner": "P05/P06",
+      "subject": "修订版档案缺 knowledge_retrieval 证据快照",
+      "impact": "S9-1「检索随档案冻结」对修订版档案不成立；评审只读修订版时看不到检索状态与降级原因",
+      "eliminate": "修订发布时继承 baseline 的 knowledge_retrieval，或写入 state=reused_from + source_archive_id；属产品行为变更需具名授权",
+      "progress": [
+        "2026-11-03（Round 193，e274）：Q5 核心一致性测试实测确认——baseline evidence 含 knowledge_retrieval(state=ok)，修订版只有 rule_set；用例 test_revision_with_new_wording_keeps_core_bytes 锁定现状并注明修复后改相等断言",
+        {
+          "at": "2026-11-03T12:05:00+08:00",
+          "note": "e279：T1/T2 落地后修订版不再缺检索快照"
+        }
+      ],
+      "status": "resolved",
+      "evidence": [
+        "e274"
+      ],
+      "resolved_by": [
+        "e279"
+      ],
+      "resolved_at": "2026-11-03T12:05:00+08:00",
+      "resolution": "修订发布（_publish_revision_archive api_server.py:2193-2199）继承基版冻结 evidence_snapshot 与 knowledge_retrieval，并用同一 claim 支撑门；tests/test_q5_core_content_consistency.py:152 断言继承与状态一致。"
+    },
+    {
+      "id": "R-25",
+      "kind": "gap",
+      "owner": "P08/T3",
+      "status": "resolved",
+      "subject": "复用路径（reused=true）聊天面无结构化 claim",
+      "impact": "三面一致性只能经 archive_id 定位结论；复用面自身不带 local_analysis / 值 / 极性 / 支持状态，无法单独核验",
+      "eliminate": "复用 done 携带 analysis_id 与 structured claim（继承已发布档案冻结结论），或在文档明确复用面不承载 claim 并改判据",
+      "evidence": [
+        "e278"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-03T11:50:00+08:00",
+          "note": "e278 实测：reused done 无 analysis_id，analyses.structured_summary 仅 {archive_reuse, archive_id, condition_key}；已提交 T12 待裁定"
+        },
+        {
+          "at": "2026-11-03T17:35:00+08:00",
+          "evidence": "e302",
+          "note": "5 契约用例（真实 ID/摘要/审计逐字段等于冻结核、篡改当前分析不改回填、写失败与审计失败分别上报、缺失结构显式 unavailable）+ 受影响集 43 passed"
+        }
+      ],
+      "resolved_at": "2026-11-03T17:35:00+08:00",
+      "resolved_by": [
+        "e302"
+      ],
+      "resolution": "T12（裁定选 A）实施：复用分支新增 _frozen_core_projection，从已发布档案 structured_json 投影 {local_analysis,claims,validation}，在 SSE done、analysis.structured_summary、model_output.structured_reasoning_json 三处同时回填；analysis_id 取 save_analysis 真实返回值，分析写失败置 null 并记录 analysis_persist_error，输出审计失败保留真实 ID 并单独记录 output_audit_error。契约与回归见 tests/test_q5_t12_reuse_core.py（5 passed）与 e302。"
+    },
+    {
+      "id": "R-26",
+      "phase": "P05",
+      "kind": "gap",
+      "owner": "P03",
+      "subject": "穷通宝鉴蒸馏切章边界与章文件名不一致（前章文件吸收下一章开头、下一章文件只剩尾部）",
+      "impact": "章级指标 13 条 mismatch 中至少 12 条是文件粒度问题而非章名错标；按错标注处理会误改 source_chapter；影响 Q3 章级口径解释与 R-18 章名归属复核",
+      "eliminate": "需要重新蒸馏/切章（改 knowledge_base 生产数据，须具名授权）或按位置证据人工逐条裁决；定位候选层已提供可复核证据",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-03T16:25:00+08:00",
+          "evidence": "e290",
+          "text": "定位候选层实测：raw_113_四月丙火.txt 第 39 行起混入「五月丙火：」正文（1958 B/63 行）；raw_114_五月丙火.txt 仅 395 B/29 行只剩尾部；raw_109_正月丙火.txt 缺 qtbj_015_008 引文。12 条声明五月丙火的规则因此落在 raw_113。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-04T12:50:00+08:00",
+          "evidence": "e313",
+          "text": "全库定量（只读）：619 个章文件中仅 5 个有切分问题——装两章 raw_113_四月丙火/raw_132_七月丁火/raw_28/raw_36，名实错位 raw_138_三春戊土（首章「正二月戊土：」）；紫平真诠 13 个文件因 chapter_list.txt 跳号导致章名不可解析（正文正常）。串章面小，修数据仍待 T6。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-04T14:35:00+08:00",
+          "evidence": "e313",
+          "text": "更正（同轮自查）：初版「紫平真诠 13 个文件章名不可解析」不成立——raw_NN 沿用原书章序、与 chapter_list.txt 顺序条目非同体系，按正文首标题解析后不可解析数为 0；仍成立的是 chapter_list.txt 自身仅 58 条且内部跳号（元数据缺口），以及 5 个文件切分问题（4 装两章 + 1 名实错位）。"
+        }
+      ],
+      "resolution": "未关闭：需人工裁决或授权重新切章；本轮不改知识库数据",
+      "status": "open",
+      "resolved_by": [],
+      "evidence": [
+        "e290"
+      ]
+    },
+    {
+      "id": "R-27",
+      "phase": "P10",
+      "kind": "gap",
+      "owner": "P03",
+      "subject": "启用 BAZI_API_KEY 后桌面端界面全部 401（app.js 无 Authorization 支持，desktop_app.py 不注入）",
+      "impact": "把可选的「服务鉴权」当成通用安全开关会直接把桌面端用坏；README 只写「服务鉴权 Key（留空不启用）」，未提示桌面端影响",
+      "eliminate": "方向已由2026-11-09-codex-e371-adjudication.md裁定：同源登录换取短期不透明HttpOnly服务端会话，REST Bearer兼容；不向静态产物、URL、启动参数或localStorage注入长期key，不因loopback绕过鉴权。允许最小代码候选和定向零费用测试；验证后安排具名发布更新，旧r126不代表已修复。",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T10:28:22+08:00",
+          "evidence": "e371",
+          "text": "真实服务实测 6 种组合（无 key / 有 key 的公开路径、业务接口、Bearer）；确认 app.js 与 desktop_app.py 均无 Authorization 代码；known-limitations 已补 §4.1 边界说明"
+        },
+        {
+          "at": "2026-11-09T11:09:00.374220+08:00",
+          "evidence": "e375",
+          "adjudication_ref": "2026-11-09-codex-e375-adjudication.md",
+          "text": "e375复核同步既有e371裁定：支持桌面鉴权，以同源登录/服务端会话修复。只更新交接状态，未修改运行时、未重建；保留open及其他残留。旧记录完整保全于审核目录registration/*.before。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T11:51:47+08:00",
+          "evidence": "e378",
+          "text": "按 e371 裁定实现最小会话合同：/api/auth/login 校验 key 后签发 8h HttpOnly( SameSite=Lax ) 会话，logout/过期即失效；cookie 会话的写操作强制同源；页面弹登录框并在 401 后重放请求。真实 HTTP 12 项与真实 Chromium 主流程通过；鉴权关闭时页面无登录框、业务接口照常。**r126 载荷未包含**，故仍 open。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T11:52:59+08:00",
+          "evidence": "e378",
+          "text": "按 e371 裁定实现最小会话合同：/api/auth/login 校验 key 后签发 8h HttpOnly( SameSite=Lax ) 会话，logout/过期即失效；cookie 会话的写操作强制同源；页面弹登录框并在 401 后重放请求。真实 HTTP 12 项与真实 Chromium 主流程通过；鉴权关闭时页面无登录框、业务接口照常。**r126 载荷未包含**，故仍 open。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T11:58:21+08:00",
+          "evidence": "e379",
+          "text": "补流式与下载入口的鉴权覆盖：真实 HTTP 下 /api/chat/stream、/api/analyze/pdf、/api/admin/backup/download、/api/charts/{id}/export、/api/jobs/{id}/download、/api/admin/restore 无凭据均 401；带会话 + 同源 Origin 均进入业务层（200/404/422），证明这些路径没有被误列入公开路径。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T15:50:19+08:00",
+          "evidence": "e395",
+          "text": "e371 裁定 13 条方向要求 + 8 条覆盖清单对表（r27-auth-compliance-matrix.md）：10 条满足、3 条部分（登录态错误处理、部署 cookie 属性、.bazi_api_key 来源已补测试）；C8「最终载荷含修复」仍未满足（r126 早于修复），故 R-27 保持 open。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T16:06:00+08:00",
+          "evidence": "e396",
+          "text": "C6「日志未系统检查」在仓库范围内补齐：新增 check_secret_leaks.py，扫 4,761 个受跟踪文件与本地日志/证据，0 泄漏、6 处占位符按白名单排除。仍不覆盖生产/外部日志与运行期 stdout，C8（载荷含修复）仍未满足 → R-27 保持 open。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T16:12:10+08:00",
+          "evidence": "e397",
+          "text": "C6 的历史面补齐：check_secret_history.py 扫全部唯一 blob（7,207 个，7,057 文本），0 泄漏。R-27 仍 open（C8：r126 载荷不含修复）。"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T16:23:13+08:00",
+          "evidence": "e398",
+          "text": "合规矩阵 #9（部署 cookie 属性）补实：登录按 scheme/X-Forwarded-Proto 决定 Secure；真实 TLS 实测 HTTPS 带 Secure、HTTP 不带，HttpOnly/SameSite 均正确。源码级满足，r126 载荷仍不含（C8 未变）。"
+        },
+        {
+          "round": 179,
+          "at": "2026-11-20T17:12+08:00",
+          "note": "前端会话登录路径首次获得行为验证：test_e2e_auth_login.py 用真实 uvicorn（BAZI_API_KEY 已设）+ 真实 Chromium，验证未登录弹覆盖层、错 key 提示、正确 key 后业务界面可用、key 不落 localStorage/sessionStorage、刷新后靠会话 cookie 免登录；变异检查：把拦截器 credentials 改 omit → 1 failed（cookie 不随请求走），说明测试能抓住真实破坏。",
+          "evidence": "e473"
+        },
+        "Round 335（e631）：独立复核完成——HTTP 与真实 Chromium 全链路通过（未认证 401 → 正确 key 登录 200 → 带 cookie 200 → 登出后 401；覆盖层出现/错 key 提示/正确 key 进入/刷新免登录），既有 test_e2e_auth_login.py 4 passed。载荷侧确认：r131 候选含 static/js/auth.js 与 initAuth，r126 已发布载荷两者皆无。残留卡点已从「源码缺功能」变为「发布哪份载荷」（与 F 项同一决定）。"
+      ],
+      "resolution": "open（部分修正）：源码已实现会话鉴权（/api/auth/login|logout、/api/auth/status、HttpOnly bazi_session、_same_origin、BAZI_SESSION_TTL）；候选载荷 r128 静态 6/6（e430）与运行 11/11（e432：401/403/登出/到期/重启失效）均通过。未闭合部分：安装器未构建、未签名、未分发，正式发布未发生，C8 需随发布那一步复验。",
+      "status": "open",
+      "resolved_by": [],
+      "evidence": [
+        "e371"
+      ],
+      "prep": "候选重建 r128 已完成（授权 r135 裁定 §4，额度 CONSUMED_ON_FIRST_CALL）；运行侧环境阻塞已于 e432 解除。"
+    },
+    {
+      "id": "R-28",
+      "phase": "P10",
+      "kind": "defect",
+      "owner": "P03",
+      "subject": "MCP SSE 端点既无 token 校验、默认又监听 0.0.0.0（同网段可直接连接）",
+      "impact": "默认配置下同网段任何主机都能连上 MCP 并调用工具；REST 侧默认只绑 127.0.0.1 且有 key 校验，MCP 侧两者都没有。",
+      "eliminate": "①把 `mcp.settings.host` 收窄为 127.0.0.1（或加 `BAZI_MCP_HOST` 配置）；②给 MCP 传输层加 token 校验；任一都需要产品改动 + 重新打包（T8 额度已消费）",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T10:37:48+08:00",
+          "evidence": "e372",
+          "text": "裸 socket 实测：设 key 后 GET /sse 返回 200 text/event-stream 并下发 session 端点，无需 Authorization；known-limitations 已补 §4.2 与规避方式"
+        },
+        {
+          "round": "193",
+          "at": "2026-11-09T11:11:03+08:00",
+          "evidence": "e377",
+          "text": "实测 netstat 为 0.0.0.0:<port>，经局域网地址 192.168.31.194 可建连；源码 mcp_server.py:409 固定 0.0.0.0，无环境变量可改"
+        },
+        {
+          "round": "135",
+          "at": "2026-11-17T17:02:00+08:00",
+          "evidence": "e426",
+          "text": "按裁定选项 B 改源码：新增 BAZI_MCP_HOST（默认 127.0.0.1），mcp_server.py 不再硬编码 0.0.0.0，空值/非法值启动拒绝，非 loopback 告警；真实 SSE 进程 netstat 核验监听 127.0.0.1。仍无 token 校验；安装版是否包含待候选重建。"
+        },
+        {
+          "round": 214,
+          "at": "2026-11-23T18:10:00+08:00",
+          "note": "R-28 已按 e506 裁定 (a) 修复：非回环在监听前拒绝，正反例与实际监听均验证；e508 落账。",
+          "evidence": "e508"
+        }
+      ],
+      "resolution": "按 e506 裁定选项 a 收紧：mcp_server.py 新增 resolve_sse_host()，MCP SSE 只接受明确的本机回环地址（默认 127.0.0.1，localhost/ip6-localhost 归一为 127.0.0.1，::1 原样），非回环、通配符与任意主机名在启动监听前以 SystemExit 拒绝；tests/test_mcp_host.py 11 条断言（别名归一、八种非回环拒绝、回环实际可连、非回环拒启）通过；.env.example、README.md、docs/user/known-limitations.md 同步为「只接受回环」。",
+      "status": "resolved",
+      "resolved_by": [
+        "e508"
+      ],
+      "evidence": [
+        "e372",
+        "e377",
+        "e426"
+      ],
+      "resolved_at": "2026-11-23T18:10:00+08:00",
+      "next_action": "无（已关闭）"
+    },
+    {
+      "id": "R-29",
+      "kind": "limit",
+      "owner": "P12",
+      "subject": "10 个已关闭残留没有任何证据指针（无 evidence、无 evidence_note）",
+      "impact": "这些条目的「已解决」无法被独立复核；审核方要么逐个接受，要么补可核证据。涉及：R-P06-1、R-P06-4、R-P07-1、R-P05-1、R-P05-2、R-P10-4、R-P08-2、R-P11-2、R-12、R-23",
+      "eliminate": "逐条补上可核证据指针（若能找到），或由审核方明确接受「历史关闭、无证可补」",
+      "progress": [
+        {
+          "at": "2026-11-09T14:52:42+08:00",
+          "evidence": "e389",
+          "summary": "由 scripts/check_residues.py 首次机械核验发现：10 条 resolved 无任何证据指针"
+        }
+      ],
+      "resolution": "本条基于检查器缺陷，已撤回：`check_residues.py` 原只把 `evidence`/`evidence_note` 当关闭指针，未把 `resolved_by` 计入，于是 10 个只有 `resolved_by` 的条目被误判为「关闭无据」。实际这 10 条都带登记过的 resolved_by（e30/e31/e32/e38/e39/e52/e54/e55/e90/e218）。已修正检查器并新增反例测试（resolved_by 单指不告警、三处全空才告警）。",
+      "status": "resolved",
+      "resolved_by": [
+        "e392"
+      ],
+      "evidence": [
+        "e389"
+      ],
+      "resolved_at": "2026-11-09T15:27:33+08:00"
+    },
+    {
+      "id": "R-30",
+      "phase": "P12",
+      "kind": "limit",
+      "owner": "P12",
+      "subject": "README.md 与 docs/user/known-limitations.md 的修订链各有两个链头，且 20/22 个历史态已不可恢复",
+      "impact": "迁移到「快照 + 当前清单」后，这两条链只能在「有字节的状态」上验证；断点之前的中间态无法字节级复现。起点是 e78 中 e140 的双路径 sha256_previous + 单哈希 sha256_current，把同一哈希 53ee763a 记成两个文件的当前态。",
+      "eliminate": "由裁定决定：迁移时声明为 DECLARED_GAP（快照自当前态起算），或明确接受历史链不可验证到起点；不通过修改历史记录“补链”。",
+      "progress": [
+        {
+          "round": "124",
+          "at": "2026-11-17T11:55:00+08:00",
+          "evidence": "e417",
+          "text": "只读检查：10 条链 / 41 条边 / 2 条不连续；README 1 个提交、known-limitations 0 个提交；9,521 个归档文件中仅 1 个命中历史态 → 20/22 不可恢复"
+        },
+        {
+          "round": "135",
+          "at": "2026-11-17T17:02:00+08:00",
+          "evidence": "e427",
+          "text": "裁定选 DECLARED_GAP：登记 r30-declared-gap.md（两条断链、悬空 prev、53ee763a 标 AMBIGUOUS、检索范围与 UNRECOVERED、本次采集的前向链起点）；链检查继续按设计 FAIL，不补造历史边；迁移与默认门切换仍未授权。"
+        }
+      ],
+      "resolution": "按裁定选项 A 以 DECLARED_GAP 向前留证（e427）；历史缺证事实保留，链检查 FAIL 保留，不视为修复关闭。",
+      "status": "open",
+      "resolved_by": [],
+      "evidence": [
+        "e417",
+        "e427"
+      ]
+    },
+    {
+      "id": "R-31",
+      "kind": "limit",
+      "owner": "P12",
+      "subject": "用户反馈的 archive_id 只校验存在，不校验该档案是否属于这条分析所在的命盘",
+      "impact": "F11 判据要求「反馈与具体判断、档案版本关联保存」。当前 `api_server.api_save_feedback` 对 archive_id 只做 `data_store.get_archive(archive_id)` 存在性检查，跨命盘档案会被照单存下——记录看起来带版本，实际指向另一个命盘，正是判据反例「无法定位到是哪一版哪条判断」的变体。",
+      "eliminate": "需要产品修改（未经裁定不自行改）：在保存反馈前校验 `archive['chart_id'] == analysis['chart_id']`（必要时再加「档案状态必须为 published」），不符返回 400/409；`tests/test_f11_feedback_archive_scope.py` 已用 strict xfail 钉住该行为，补上校验后 XPASS 会使整轮失败，强制同步矩阵与残留。",
+      "progress": [
+        {
+          "round": "154",
+          "at": "2026-11-19T09:03:00+08:00",
+          "evidence": "e446",
+          "text": "读到实现：get_archive 存在即通过，无归属校验；同命盘正例绿、跨命盘反例 strict xfail（XPASS 即失败）"
+        },
+        {
+          "round": "166",
+          "at": "2026-11-19T16:05:00+08:00",
+          "evidence": "e459",
+          "text": "归属校验落地；strict xfail 摘除；隔离库+HTTP 复核错绑不入库"
+        }
+      ],
+      "status": "resolved",
+      "opened_at": "2026-11-19T09:03:00+08:00",
+      "opened_round": "154",
+      "resolved_at": "2026-11-19T16:05:00+08:00",
+      "resolved_by": [
+        "e459"
+      ],
+      "resolution": "已按 e458 裁定 E 项做最小修复：`api_server.api_save_feedback` 取回分析所属 `chart_id`，档案存在性通过后要求 `archive.chart_id == analysis.chart_id`，不符 409 且不落库；档案缺 chart_id 同样 409；同命盘归档与不存在档案的行为保持不变。`tests/test_f11_feedback_archive_scope.py` 的 strict xfail 转正例（4 passed），并以隔离库 + 真实 uvicorn 流复核（跨盘 409 / 同盘 200 / 缺档 404，feedback 表仅 1 行）。"
+    },
+    {
+      "detail": "独立轨与表在 2077-2101 年有 323 项偏差超过 ±2 分钟（最大 178.9s）；全部可由两种公开 ΔT 模型（Espenak-Meeus 2006 vs Skyfield）分歧 110-136 秒加分钟截断解释，不是黄经计算错误。未来 ΔT 属不可观测预测。",
+      "detail_correction": "【e74/e75 勘误】原 detail「2077-2101 年 323 项偏差」按真实 UTC 复算应表述为「预测期 2027–2101 共 323/1800 行超差（max 178.885s）；测定期 1899–2026 为 0/3072 行（max 61.222s）」；原文年份边界系 e70 旧口径产物，原 detail 与 resolution 保留为历史。",
+      "eliminate": "裁定远期时基口径：钉定单一 ΔT 模型（并按授权重生成表）或对 2077+ 年份明确降精度宣称；不自动放宽 ±2 分钟门，不静默缩小支持域。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e49-solar-terms-independent.json",
+        "e79"
+      ],
+      "evidence_extra": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e62-conflict-vsop87-crosscheck.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/r-p03-1-gate-semantics-adjudication-request.md"
+      ],
+      "history": [
+        {
+          "at": "2026-10-27T10:20:00+08:00",
+          "note": "C 路径补核：无 HKO 勘误通告、无可机读第二权威；新获官方口径来源（HMNAO/USNO）与时标基线（1904 GMT+8 / 1972 UTC）两条事实；六条仍 PENDING_SOURCE_REVIEW，等外部裁定人裁决",
+          "round": "Round 55"
+        }
+      ],
+      "id": "R-P03-1",
+      "impact": "若不做范围裁定，Q1 的『节气分钟时刻 ±2 分钟』在 2077-2101 年无法同时被两种模型满足。",
+      "kind": "limit",
+      "owner": "P03（需用户/独立审核范围裁定）",
+      "phase": "P03",
+      "recorded_at": "2026-10-23T13:28:12+08:00",
+      "resolution": "【Round 44 更新】验收器 v2 已按裁定 §2.2 落地（失败测试先行，8 passed；e60 全量重算 RESULT FAIL 不再假 PASS）。e61 分布分析：dev_TT 均匀量化特征成立（[0,60s] 平坦 + 纯算法差 ∈[-1.5,+2.2]s，全 4872 项 ≤62.5s）→天文差门 4688 项超 2s 完全由已发布表分钟截断解释，无未解释算法分歧；民用超差 323 项全在 2077-2101（max 178.9s，ΔT 外推分歧 + 截断）；6 条官方日期冲突维持 PENDING_ADJUDICATION。剩余：①天文差门语义（对照分钟截断表不可能 ≤2s）是否按量化修正 → 待裁定；②6 条官方冲突核验；③民用 ±2min 门维持不放宽。 【Round 52 更新】门语义已由收尾裁定 §2 关闭（量化区间对照，e70 四门全过）；剩余唯一开放项 = 6 条官方冲突终核（e72 附录三选项待裁定人）。",
+      "round_notes": [
+        {
+          "note": "e62 第三源（PyEphem/VSOP87）交叉：6 条冲突全部距午夜 ±22min（1917 仅 41s），3 表侧 3 HKO 侧，与 de440s 非同侧→午夜边界分钟级精度问题，非算法错误。裁定请求材料 r-p03-1-gate-semantics-adjudication-request.md 已交付（门语义三选项 A/B/C 供裁定），未改任何门/代码/表。",
+          "recorded_at": "2026-10-26T12:47:27+0800",
+          "round": 45
+        },
+        {
+          "note": "收尾裁定落地：验收器 v3 量化区间门（比较对象对齐，2s 数值容差保留，民用 ±120s 未放宽）；§4 六处缺陷修复 + 隔离覆盖恢复（契约测试 41 项 + verifier 9 项 = 50 passed）；e70 全量重算 FAIL 仅因 6 条官方冲突 PENDING_SOURCE_REVIEW（民用超差 0、TT 区间距离 max 1.242s、锚点 48/48）；e60 时代 323 项民用超差系 ΔT 对照模型错配（对照 NASA 而非生产链逐事件 dtT），对齐后在 ±120s 内；e71 apparent 第三源 6/6 落表侧（午夜 ±12min 内，含完整契约）；e62 astrometric/apparent 错配的 3:3 归因撤回。剩余：6 条官方冲突待外部核。",
+          "recorded_at": "2026-10-26T17:10:54+08:00",
+          "round": 51
+        },
+        {
+          "note": "Conflict final-review request addendum delivered: r-p03-1-conflict-final-review-request.md (e72). Remaining open item for external adjudicator = final review of the 6 official dates (options A/B/C in the addendum). Gate semantics already closed by closeout adjudication; no gate/code/table change this round.",
+          "recorded_at": "2026-10-26T17:17:00+08:00",
+          "round": 52
+        },
+        {
+          "note": "e80 官方在线历书日期级全量核对：HKO 1901–2100 共 200 份 PDF，4800 行可核对中 4794 行与表一致，仅 6 行（即六冲突）不一致；72 行（1899/1900/2101）无在线 PDF。表侧六条时刻距子夜 ≤12min → 冲突性质收敛为历史时基/口径差异，仍待裁定人裁决。",
+          "recorded_at": "2026-10-27T10:44:15+08:00",
+          "round": 56
+        },
+        {
+          "note": "e81 六冲突偏移量化：采官方日期所需偏移 +712.6/+438.1/−59.5/−325.6/−382.1/+5.6 秒（max 11m52.6s），实算与表差 ≤59.5s、距午夜 ≤12min；冲突形态定为历史历表/取整口径差异，官方基线不可得 → 归因不再下钻，状态仍 open（PENDING_SOURCE_REVIEW）。",
+          "recorded_at": "2026-10-27T10:49:48+08:00",
+          "round": 56
+        }
+      ],
+      "status": "open",
+      "title": "2077-2101 节气时刻的 ΔT 模型分歧（未来预测不确定性）",
+      "updated_at": "2026-10-26T09:10:54.717261+00:00",
+      "progress": [
+        "Round 68：v4.1 落实 r67 §2①–④（e97）；USNO 附注撤回待页码（e98）；六冲突仍 PENDING_SOURCE_REVIEW。",
+        "Round 72（r71 §2）：v4.2 行契约修正落地（e103 row_contract_violations=0，负例测试固化）；六冲突仍 PENDING_SOURCE_REVIEW。",
+        "Round 75：e106 核证三份 HKO PDF 原件无观测标注，三条「观测/实测」解释声明撤回；六冲突日期差维持，PENDING_SOURCE_REVIEW 不变。"
+      ],
+      "evidence_note": "C 路径检索日志见 e79/e80/e81"
+    },
+    {
+      "clear_when": "chart_version 落地且旧档案按发布时版本渲染。",
+      "id": "R-P04-1",
+      "impact": "同 chart_id 原地覆盖 chart_data，旧 archive 只存 chart_id，页面/PDF 会用新命盘渲染旧结论。",
+      "owner": "本目标执行方",
+      "repro": "发布档案后 POST /api/charts/save 改 chart_data，再 GET /api/analyze?archive_id。",
+      "resolution": "charts.current_version + chart_versions 不可变版本；analysis_archives.chart_version；渲染入口按档案版本取盘。e35/e36 验证。",
+      "status": "resolved",
+      "title": "改出生资料/命盘内容后旧档案被新命盘改写（S7）",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e35-p04-chart-versions.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e36-p04-chartversion-regression.txt"
+      ],
+      "resolved_by": [
+        "e35",
+        "e36"
+      ]
+    },
+    {
+      "detail": "data_store.get_chart_version 在 with _conn_lock 内对缺失版本调用 get_chart（再次抢同一把不可重入锁）→ 请求线程永久挂起；此前无任何路径请求过缺失版本所以未暴露。",
+      "eliminate": "已修复：缺失版本返回 None（_chart_for_archive 本就处理 None 回落，语义不变）；e56 回归含 404 用例。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e56-f2-chart-versions-regression.log"
+      ],
+      "id": "R-P04-2",
+      "impact": "公开 API 后，任何 404 版本请求都会挂死一个工作线程。",
+      "kind": "defect",
+      "phase": "P04",
+      "resolved_at": "2026-10-23T15:14:36+08:00",
+      "resolved_by": [
+        "e56"
+      ],
+      "status": "resolved",
+      "title": "get_chart_version 对缺失版本在 _conn_lock 内回落 get_chart 导致自锁死锁（S7 遗留，F2 API 测试暴露）"
+    },
+    {
+      "id": "R-P05-1",
+      "note": "sihechu/career/marriage 的报告模板规则仍散在 PromptEngine，未登记到 rule_registry",
+      "recorded_at": "2026-10-22T18:22:00+08:00",
+      "resolution": "rule_registry.THEME_RULES 登记 sihechu/career/marriage 三分支规则清单（与 prompt_engine.SYSTEM_PROMPTS 键一一对应，测试断言）；发布档案 rule_set 证据冻结 topic+theme_rule_ids；口径：主题分支不裁剪规则集。",
+      "resolved_at": "2026-10-23T13:50:25+08:00",
+      "resolved_by": [
+        "e52"
+      ],
+      "status": "resolved",
+      "title": "提示词分支无独立规则清单",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_p05_theme_conflicts.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e52；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "id": "R-P05-2",
+      "note": "调候 vs 扶抑用神的冲突对已声明，但页面/PDF 尚无并列展示与选择影响说明",
+      "recorded_at": "2026-10-22T18:22:00+08:00",
+      "resolution": "冲突对随档案发布冻结进 rule_set 证据；_archive_conflict_note 从档案证据读取（旧档案冻结口径）；analyze 响应、聊天 done 事件、历史版本徽标（app.js/stream.js）与 PDF 封面统一显示「流派冲突 调候×格局用神（两法并列保留）」；PDF 行不加 emoji（KaiTi 缺 ⚖ 字形）。",
+      "resolved_at": "2026-10-23T13:50:25+08:00",
+      "resolved_by": [
+        "e52"
+      ],
+      "status": "resolved",
+      "title": "冲突规则只进证据层",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_p05_theme_conflicts.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e52；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "closure": "落地 consultation_fact 表 + 修订候选生成 + 差异展示，并有 S6 测试通过",
+      "id": "R-P06-1",
+      "impact": "S6：新增/纠正/撤回咨询事实不会产生修订候选与新版本，旧版本仍可回读但无差异记录",
+      "owner": "P06 后续片",
+      "phase": "P06",
+      "recorded_at": "2026-10-22T15:37:13+08:00",
+      "remaining": "事实登记/撤回与修订提案已实现；修订版发布需模型重生成（付费调用未授权），fact_set_hash 尚未并入 condition_key。",
+      "repro": "tests 中无 consultation_fact 表与修订接口；data_store 仅有 analysis_archives 状态机",
+      "resolution": "咨询事实→修订提案→事实集合入条件身份→校验→新版发布→旧版 superseded 的链路已实现并测试。",
+      "resolved_by": [
+        "e38",
+        "e39"
+      ],
+      "status": "resolved",
+      "title": "咨询事实修订链（consultation_fact → revision）未实现",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_revision_publish.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e38/e39；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "closure": "新增 ledger 表与恢复扫描，构造崩溃/取消用例并通过",
+      "id": "R-P06-2",
+      "impact": "生成中崩溃/超时/取消时无显式请求账本，无法证明\"已发布不丢、半成品不发布、未知响应不重复收费\"",
+      "owner": "P06 后续片",
+      "phase": "P06",
+      "recorded_at": "2026-10-22T15:37:13+08:00",
+      "repro": "api_server 无 request ledger 表；流式生成中断仅靠异常日志",
+      "resolution": "model_requests 请求账本落地：调用前写 pending，正常结束 succeeded，上游异常 failed、进程中断/重启恢复 unknown；发布门禁要求流正常结束（半成品不发布，已发布不丢）；多进程竞争仍由 R-P06-3 覆盖。证据 evidence/e16-p06-request-ledger.txt",
+      "resolved_at": "2026-10-22T16:08:09+08:00",
+      "status": "resolved",
+      "title": "请求账本与中断恢复（S5）未实现",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e16-p06-request-ledger.txt"
+      ],
+      "resolved_by": [
+        "tests/test_archive_reuse.py"
+      ]
+    },
+    {
+      "closure": "起两个真实 uvicorn 进程并发同条件请求，断言只发布一次",
+      "id": "R-P06-3",
+      "impact": "当前单飞为进程内事件注册 + DB 唯一索引；跨进程并发仅由唯一索引兜底，未做多进程压测证据",
+      "owner": "P06 后续片",
+      "phase": "P06",
+      "recorded_at": "2026-10-22T15:37:13+08:00",
+      "repro": "tests/test_archive_single_flight.py 使用线程级并发与独立 TestClient",
+      "resolution": "tests/test_archive_multiprocess.py：两个真实 uvicorn 子进程共享同一 SQLite，6 个并发 /api/chat/stream 只产生一个 condition_key 与一行 published 档案；顺带修复并发启动时 PRAGMA journal_mode=WAL 抛 database is locked 的崩溃。",
+      "resolved_at": "2026-10-22T16:15:51+08:00",
+      "status": "resolved",
+      "title": "S4 真实多进程竞争未验证",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e17-p06-multiprocess.txt"
+      ],
+      "resolved_by": [
+        "tests/test_archive_multiprocess.py"
+      ]
+    },
+    {
+      "blocked_by": "费用授权（模型调用）+ 设计确认",
+      "id": "R-P06-4",
+      "impact": "S6 只能到提案态，无法产出新正式版本并 supersede 旧版",
+      "owner": "P06",
+      "phase": "P06",
+      "repro": "POST /api/archives/{id}/revisions 后无 accept/publish 端点",
+      "resolution": "修订发布链已实现并测试：事实集合入身份 → 候选经规则校验 → 新版 published → 旧版 superseded（内容冻结）；e38b 3 passed / e39 97 passed。候选正文目前由 API 调用方提供。",
+      "resolved_by": [
+        "e38",
+        "e39"
+      ],
+      "status": "resolved",
+      "summary": "修订版发布（新候选经校验后取代旧版）未实现",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_revision_publish.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e38/e39；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "blocked_by": "无（可在下一轮实现）",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e15-p06-fact-set-identity.txt"
+      ],
+      "id": "R-P06-5",
+      "impact": "新增事实不会自动改变 condition_key，存在旧条件复用风险（S6/S8）",
+      "owner": "P06",
+      "phase": "P06",
+      "repro": "analysis_conditions.compute_condition_key 的 fact_set_hash 恒为空",
+      "resolution": "api_server._build_archive_identity 计算活跃事实集 canonical 哈希并传入 build_condition_factors(fact_set_hash=...)；测试证明新增事实后同一问句不复用旧档案且 condition_key 变化、旧版保留。",
+      "status": "resolved",
+      "summary": "咨询事实未进入分析条件身份（fact_set_hash 仍为空位）",
+      "resolved_by": [
+        "tests/test_archive_reuse.py"
+      ]
+    },
+    {
+      "detail": "跨进程并发时，另一个进程算出的候选在唯一索引冲突后被收敛为 validated，但从未发布；当前不做 superseded 收敛，会累积成孤儿候选行。",
+      "eliminate": "archive_contract 允许 validated→superseded（仅在竞态落败时使用）；api_server._publish_archive 捕获 ArchiveConflictError 后按 published 胜者写入 superseded_by 事件。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e18-p06-race-supersede.txt"
+      ],
+      "id": "R-P06-6",
+      "impact": "多进程同条件并发时，落败方的候选停在 validated，既不发布也不被取代，污染\"已校验未发布\"账目。",
+      "kind": "defect",
+      "next_action": "在 _publish_archive 冲突分支把落败候选置为 superseded 并留事件。",
+      "owner": "P06",
+      "phase": "P06",
+      "recorded_at": "2026-10-22T16:15:51+08:00",
+      "resolution": "tests/test_archive_reuse.py::test_losing_candidate_marked_superseded 与 tests/test_archive_multiprocess.py 孤儿断言覆盖；P06 归档套件 36 passed。",
+      "resolved_at": "2026-10-22T16:24:18+08:00",
+      "severity": "low",
+      "status": "resolved",
+      "subject": "并发发布落败进程留下无主 validated 候选（永不再发布也不收敛）",
+      "title": "落败进程遗留未发布的 validated 候选",
+      "resolved_by": [
+        "tests/test_archive_reuse.py",
+        "tests/test_archive_multiprocess.py"
+      ]
+    },
+    {
+      "id": "R-P06-7",
+      "phase": "P06",
+      "clear_when": "修订重生成走既有模型流式链路并计入请求账本，前端提供确认入口，离线/真实 provider 分别留证。",
+      "evidence_extra": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e63-run.log",
+        "tests/test_revision_regenerate.py"
+      ],
+      "impact": "修订发布 API 需要调用方提供候选正文；聊天“指正”与页面尚无“确认修订并重新生成”入口，真实模型生成待预算。",
+      "owner": "本目标执行方（模型调用需预算授权）",
+      "repro": "POST /api/archives/{id}/revisions/{rid}/publish 需 narrative_text。",
+      "round_notes": [
+        {
+          "note": "离线部分完成（e63）：修订重生成已接既有模型流式链路（SSE regenerate/stream）并计入请求账本；前端档案弹窗提供「确认修订并重新生成」确认入口；上游失败/校验拒绝时修订保持 proposed 不误发布。clear_when 中「离线留证」已满足；剩余=真实 provider 留证，与 R-P08-1 同一外部条件（模型预算），故保持 open。",
+          "recorded_at": "2026-10-26T13:13:24+0800",
+          "round": 46
+        }
+      ],
+      "status": "open",
+      "title": "修订发布未接聊天/UI 与真实模型自动生成"
+    },
+    {
+      "detail": "/api/analyze 与 /api/analyze/pdf 只消费已发布档案，靠 archive_id 绑定与 404/409 防护；若有人绕过档案直接改结论字段，渲染前不会再次触发分析校验。",
+      "id": "R-P07-1",
+      "kind": "gap",
+      "next_action": "渲染入口对 conclusions 与所绑档案做结构一致性比对（非模型调用）。",
+      "owner": "P07",
+      "phase": "P07",
+      "recorded_at": "2026-10-22T18:11:55+08:00",
+      "resolution": "_assert_conclusions_match_archive：/api/analyze 与 /api/analyze/pdf 在 archive_id 绑定渲染时，若调用方同时传 conclusions，必须是档案派生结论的递归子集（键级值一致），篡改旺衰/格局/捏造键一律 409；UI 既有的不传 conclusions 路径不变。语义依据：_archive_conclusions 返回派生视图（非冻结 blob），外部拿不到原文，故用子集而非全等。",
+      "resolved_at": "2026-10-23T14:51:51+08:00",
+      "resolved_by": [
+        "e55"
+      ],
+      "severity": "low",
+      "status": "resolved",
+      "subject": "archive-bound rendering",
+      "title": "校验层只覆盖 chat 发布路径，渲染入口不重复校验",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_p07_render_consistency.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e55；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "detail": "旺衰极性词、章节标题、引用逐字核验均为启发式；对文言化表达或长报告可能误拒/漏拒，尚未用真实模型输出样本集做误拒率与漏拒率评估（需付费模型授权）。",
+      "id": "R-P07-2",
+      "kind": "quality",
+      "next_action": "M3 真实试用阶段收集模型输出样本，统计误拒/漏拒并调整规则阈值。",
+      "owner": "P07",
+      "phase": "P07",
+      "recorded_at": "2026-10-22T18:11:55+08:00",
+      "severity": "medium",
+      "status": "open",
+      "subject": "validator heuristics",
+      "title": "校验词表规则未经样本校准",
+      "progress": [
+        "Round 74：预算单 v2（r71 修正版 B）收口，费用门离线 stub 三场景全过（e105）；待用户明示授权后按预算单执行（212 次、$50 硬上限）。",
+        "2026-10-31 Round 97（e157）：误拒已定量——111 份真实输出中空正文 34 全阻断（正确）、非空 77 中 70 阻断（代理误拒率 0.9091），其中 internal_contradiction 27 份确认为旺衰词子串匹配误报（如「能力偏弱」被计入）；漏拒率仍无法测量（无标注坏样本集）；修法（限日主分句或降级为 warning）需授权。",
+        "2026-10-31 Round 98（e158）：修法原型已在 .tmp 预验证——按日主分句作用域后 internal_contradiction 27→6（-78%），但因阻断主因为截断，blocked 70→64；残留 6 份属「并列讨论两种口径」类误报。落地需授权+2 条反例测试。",
+        "2026-10-31 Round 122（e165）：r120 §4 有界修复落地——旺衰断言改按分句+主语归因+否定作用范围抽取，引述/条件/并列口径不计断言，Markdown 收尾与完稿标记不算截断，注入只认命令式覆盖。111 份重放：internal_contradiction 27→0、prompt_injection 1→0、截断 64→64（20 at-cap/44 below，finish_reason UNKNOWN）、空正文 34→34；解除 6 份、新增阻断 0；产品合同回归 48 passed。**仍然 open**：无人工真值 → 误拒/漏拒率不可测；残余 0 不等于无误报，也不等于可发布。",
+        "2026-11-02 Round 193（e256）：误拒代理口径从 0.8052 降到 0.7273（111 份，非空 77 中阻断 56），剩余阻断全部是 truncated_response（56），internal_contradiction 已归零；仍**无人工真值**，代理口径把「非空即应放行」当假设，不能据此宣称可发布。"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e157-validator-heuristics-report.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e158-validator-fix-prototype.json",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e256-r19-residual-false-reject-fix.json"
+      ],
+      "clear_when": "按 2026-11-25-codex-e521-adjudication.md：M3 真人标注须区分「有效候选被拒」与「矛盾或无依据候选被放行」；用校准样本选择工作点，分别冻结可接受的误拒与漏拒界限，再在独立留出样本按该工作点判定；两类分母、计数与结果均须可核，两项均达标方可申请关闭；任一类缺样本记「不可评估」；登记阈值本身只完成校准，不得从验收样本反选通过线。"
+    },
+    {
+      "id": "R-P08-1",
+      "phase": "P08",
+      "clear_when": "在授权预算内按 P09 Q6 规模对每个拟发布 provider 实测，并记录调用账本、费用与结果。",
+      "impact": "M1 目前只有离线固定内容证据；DeepSeek 默认 / Anthropic 可选两条发布路径的跨聊天-页面-PDF 一致性尚未用真实模型验证。",
+      "owner": "本目标执行方（待预算授权）",
+      "repro": "需 DEEPSEEK_API_KEY/ANTHROPIC_API_KEY 与预算授权后，用合成命主跑同条件发布与复用。",
+      "status": "open",
+      "title": "M1 真实 provider 跨入口验收未执行",
+      "progress": [
+        "Round 74：预算单 v2（r71 修正版 B）收口，费用门离线 stub 三场景全过（e105）；待用户明示授权后按预算单执行（212 次、$50 硬上限）。",
+        "Round 86 (e118): r85 §3 模块缺口全修（请求身份绑定/唯一 call_id/重试逐次过门/孤儿证据释放/恢复留证），28 passed + e118 电池 7/7 零 HTTP；等待用户明示预算授权（USD 50 / 212 次上限，授权前零真实调用）",
+        "Round 68 (e133 §5): 费用门代码侧改列 LOCAL_ENGINEERING_PASS——输入界=官方完整窗口 1048576 预留（e133 9/9 电池实测 reserve.in_tokens=1048576、结算退差）、server tools 门前拒绝、发送前门/批停止/usage 审计见 e125/e130；付费状态仍为未授权（paid_execution_authorized=false，真实 HTTP 未执行）；剩余条件不变：用户明示 USD 50 预算授权 + 凭据可用 + 真实 212 次发送。",
+        "Round 77 (e136): 用户明示授权后已执行 DeepSeek 单路真实验收 112 次（P0/P0b/P1/P2），账本 6.4916082 USD（≤50 上限、≤212 次），费用门/批停止/usage 审计全程生效；P1 32/100 正文为空（reasoning 占满 8000 上限）已如实登记为已知限制；Anthropic 分支因无 ANTHROPIC_API_KEY 未执行（非通过）——残余外部条件=Anthropic 凭据与对应授权。"
+      ],
+      "updated_at": "2026-10-30T12:55:00Z",
+      "round_notes": [
+        "Round 78（2026-10-31）：e136 裁定确认 112 次真实调用与冻结费率记账核对通过，但产品质量与 M1 跨入口未通过；R-P08-1 只部分完成，保留「DeepSeek 跨入口发布与复用未覆盖」。质量口径已按 e136 §3 勘误（e137）。"
+      ],
+      "evidence_ids": [
+        "e105",
+        "e118",
+        "e133",
+        "e136"
+      ]
+    },
+    {
+      "clear_when": "实现 revision→candidate→validator→published（旧版 superseded）链，并有 S6 端到端测试与证据。",
+      "id": "R-P08-2",
+      "impact": "修订提案只记录原因/事实/差异，不生成新候选并 supersede 旧版；用户可见“修订→新版→旧版可回读”闭环仍差发布段。",
+      "owner": "本目标执行方（需模型调用授权以重新生成候选）",
+      "repro": "POST /api/archives/{id}/revisions 后 list 档案，旧版仍为唯一 published。",
+      "resolution": "修订发布链已实现并测试：事实集合入身份 → 候选经规则校验 → 新版 published → 旧版 superseded（内容冻结）；e38b 3 passed / e39 97 passed。候选正文目前由 API 调用方提供。",
+      "resolved_by": [
+        "e38",
+        "e39"
+      ],
+      "status": "resolved",
+      "title": "修订版重发布链路未实现（承接 R-P06-4）",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_revision_publish.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e38/e39；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "id": "R-P09-1",
+      "phase": "P09",
+      "category": "quality",
+      "created_at": "2026-10-22T18:53:46+08:00",
+      "notes": "绕过缓存的重复生成漂移率、真实候选规则符合率需付费模型调用授权（P08），未测不得视为通过。",
+      "owner_phase": "P09/P08",
+      "status": "open",
+      "title": "模型依赖的质量指标未测",
+      "progress": [
+        "Round 74：预算单 v2（r71 修正版 B）收口，费用门离线 stub 三场景全过（e105）；待用户明示授权后按预算单执行（212 次、$50 硬上限）。"
+      ],
+      "clear_when": "在 P08 付费调用授权后实测绕过缓存的重复生成漂移率与真实候选规则符合率，并留证。",
+      "evidence_ids": [
+        "e105"
+      ]
+    },
+    {
+      "eliminate": "桌面端设置页接入备份/恢复按钮并在安装验收中覆盖",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e21-p10-reliability.txt"
+      ],
+      "id": "R-P10-1",
+      "impact": "普通用户无法自助备份",
+      "kind": "gap",
+      "owner": "P11",
+      "subject": "备份/恢复/导出仅有 HTTP 端点，桌面 UI 未接入",
+      "status": "resolved",
+      "progress": [
+        {
+          "at": null,
+          "evidence": null,
+          "summary": "Round 59（2026-10-27，e86）：UI 接入半已本机完成——app.js 接线 + 端点测试 + 运行时探针，smoke 通过；剩余=下一次安装产物构建将变更纳入载荷并做安装验收（与 R-P11-1 同链路），故保持 open。",
+          "note": "历史 progress 原文（字符串形态），时间与证据编号未记录；2026-11-09 由 e389 规范为数组"
+        }
+      ],
+      "evidence_extra": [
+        "evidence/e86-rp10-1-ui-wiring.json"
+      ],
+      "resolved_by": [
+        "e86",
+        "e87"
+      ],
+      "resolution": "Round 59（e86）UI 接入 + Round 60（e87）载荷重建与冻结电池 11/11 覆盖；干净 Windows 安装验收归 R-P11-1/R-P11-4 外部，不随本条关闭。"
+    },
+    {
+      "id": "R-P10-2",
+      "phase": "P10",
+      "eliminate": "评估 SQLCipher 或操作系统级加密，纳入发布说明",
+      "evidence": [
+        "data_store.py"
+      ],
+      "impact": "磁盘泄露即全量泄露",
+      "kind": "limit",
+      "owner": "P12",
+      "subject": "命理库与备份文件明文落盘，无静态加密与密钥轮换",
+      "status": "open",
+      "progress": [
+        "Round 90 巡检：status 字段缺失归位为 open。备份文件无静态加密为产品已知限制，已在 docs/user/known-limitations.md 披露并随发布文档维护；SQLCipher 级加固需产品决策。"
+      ],
+      "evidence_note": "backup_to/restore_from 实现位置"
+    },
+    {
+      "eliminate": "已补 corrupted-db 注入用例：restore 对非 SQLite 文件返回 400 且原库可继续查询（tests/test_fault_matrix.py::test_restore_rejects_corrupted_database）",
+      "evidence": [
+        "tests/test_backup_restore.py"
+      ],
+      "id": "R-P10-3",
+      "impact": "极端故障下的恢复行为未实测",
+      "kind": "tested",
+      "owner": "P10",
+      "resolution": "损坏库/非法文件由 restore_from 的 integrity_check + 必需表校验拒收，原库不动；用例见 tests/test_backup_restore.py",
+      "status": "resolved",
+      "subject": "故障矩阵未覆盖磁盘损坏与 SQLite 写入中断",
+      "resolved_by": [
+        "tests/test_backup_restore.py"
+      ]
+    },
+    {
+      "category": "reliability",
+      "created_at": "2026-10-22T18:52:30+08:00",
+      "id": "R-P10-4",
+      "notes": "当前可追溯依赖 archive_events 与 model_requests；尚无覆盖命主创建/删除/导出/恢复的统一审计日志。",
+      "owner_phase": "P10",
+      "resolution": "audit_log 表（动作元数据级，不含出生资料/分析正文）+ save_chart/delete_chart/transition_archive/consultation_fact/retract/save_archive_revision/mark_revision_published/backup_to/restore_from 全部挂接；GET /api/admin/audit 过滤查询；测试证明审计随备份/恢复持久、无 PII 泄漏。",
+      "resolved_at": "2026-10-23T14:44:02+08:00",
+      "resolved_by": [
+        "e54"
+      ],
+      "status": "resolved",
+      "title": "无统一审计日志",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_audit_log.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e54；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "id": "R-P11-1",
+      "phase": "P11",
+      "clear_when": "产出带版本/摘要的安装产物（MSI/安装器），在干净 Windows 完成 P11 主流程实测并留证；签名状态如实记录。",
+      "impact": "干净 Windows（无 Python、普通用户）上的 P11 主流程仍未实测；但「只有 portable onedir 产物」已不成立——r126 与候选 r131 均有带版本/SHA 的安装器，并在本机完成 default 变体默认目录安装 → 起窗 → 重启读回 → 「应用和功能」卸载的完整周期（e645/e646），卸载后用户库哈希不变（e648）。",
+      "owner": "本目标执行方（需干净环境与安装器构建/签名资源）",
+      "repro": "需要在干净 Windows（普通用户、无 Python/无开发机缓存）运行安装包并逐项验收。",
+      "status": "open",
+      "title": "无安装器/签名，干净 Windows 验收未执行（M2 未达成）",
+      "progress": [
+        {
+          "at": null,
+          "evidence": null,
+          "summary": "Round 56（2026-10-27，e82）：已产出带版本+sha256 的 lzma2 安装器（标准 c 版 / -noreg d 版），并在本机对 -noreg 变体完成静默安装/卸载实测；干净 Windows（无 Python、普通用户）完整主流程仍无证据。\nRound 87 (e119): r85 §4 工具侧安全化完成（副作用前全校验/全新 base/junction 拒绝/owned_tree_only 进程域）+ 操作包 v3（旧版身份/跨重启正式口径/无 Python 分项/免责修正）；干净 Windows 实测仍待外部执行",
+          "note": "历史 progress 原文，时间与证据编号未记录"
+        },
+        {
+          "at": "2026-11-05T15:49:10+08:00",
+          "evidence": "e335",
+          "summary": "在显式目录对**当前载荷** r126 实测覆盖升级：r125 装的旧命盘/命主在升级后可读、卸载后用户库 282,624 B 逐字节保留（16/16 PASS）。仍缺干净 Windows/普通用户/签名/默认目录形态。"
+        },
+        {
+          "at": "2026-12-02T16:10:00+08:00",
+          "evidence": "e645",
+          "summary": "本机实测已扩到 default 变体 + 默认目录：安装 rc=0、HKCU 卸载项创建成功、开始菜单两项、GUI 起窗、重启后读回既有命盘、按 UninstallString 卸载 rc=0 且零残留、用户库 SHA-256 前后一致（e645）；同一次安装内的 M2 四步另见 e646。R-P11-1 剩下的是「干净 Windows / 普通用户」，不再是「有没有安装器」。"
+        }
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e335-r125-to-r126-upgrade.json"
+      ]
+    },
+    {
+      "clear_when": "资源解包/复制到 %LOCALAPPDATA%\\\\XuanJiZi\\\\resources、用户库默认 %LOCALAPPDATA%\\\\XuanJiZi\\\\bazi_data.db（显式路径优先），附迁移/一致性备份与只读资源目录测试。",
+      "id": "R-P11-2",
+      "impact": "desktop_app 首次运行把 templates/static/prompts/knowledge-base 复制到 exe 同目录；data_store 默认库仍为程序目录（仅 BAZI_DB_PATH 可覆盖）。装在 Program Files 时将写入失败，且未按 D05/D08 使用 %LOCALAPPDATA%\\\\XuanJiZi\\\\bazi_data.db。",
+      "owner": "本目标执行方",
+      "repro": "以只读目录模拟 exe 位置启动 frozen 包，或检查默认 DB 路径。",
+      "resolution": "user_data.py 统一 D05/D08：用户库默认 %LOCALAPPDATA%\\\\XuanJiZi\\\\bazi_data.db；资源按 exe 身份释放到用户目录（.complete 标记、中断重建、升级新增目录）；frozen 临时目录/MPL 缓存重定向用户目录；旧库一致性迁移（exe 同目录/仓库目录，备份 API，不覆盖）。e31 实测安装目录零新增文件。",
+      "resolved_by": [
+        "e30",
+        "e31",
+        "e32"
+      ],
+      "status": "resolved",
+      "title": "frozen 资源与用户库默认位置不符合 D05/D08，且依赖 exe 目录可写",
+      "progress": [
+        {
+          "round": "193",
+          "at": "2026-11-09T15:27:33+08:00",
+          "evidence": "e392",
+          "text": "现行树复核：`tests/test_user_data.py` 通过（e392 五文件合计 32 passed）。本条关闭的原始证据仍是 resolved_by 的 e30/e31/e32；此次只是确认该修复在当前树上仍成立，不替代原始证据。"
+        }
+      ]
+    },
+    {
+      "clear_when": "在安装器形态下实测升级失败回滚与卸载保留，并留证。",
+      "id": "R-P11-3",
+      "impact": "资源按 exe 身份分目录保留旧版本，但未实测“升级失败回退旧 exe 仍可读旧库/旧资源”和“卸载保留用户数据”的完整路径。",
+      "owner": "本目标执行方（需干净 Windows 安装器）",
+      "repro": "安装 v1 → 产生数据 → 替换为 v2 → 回退 v1 exe；以及卸载后检查 %LOCALAPPDATA%\\\\XuanJiZi 保留策略。",
+      "status": "resolved",
+      "title": "升级回滚与卸载保留未实测（旧资源目录/旧版本回退）",
+      "progress": [
+        "Round 58（2026-10-27，e85）升级回滚与卸载保留本机全部闭环。",
+        "2026-10-31 Round 127（e170）：对 r124（载荷 6f893bba…、安装器 546b42ea…）复跑 edge 16/16 与 rollback 16/16 均 PASS；此前 e83/e85 绑定旧载荷，现已按当前版本重新绑定；干净 Windows/签名/HKCU 仍为外部或未验证项。"
+      ],
+      "resolved_at": "2026-10-27T13:15:00+08:00",
+      "resolved_by": [
+        "e85",
+        "e85",
+        "e85",
+        "e82",
+        "e83"
+      ],
+      "resolution": "Round 58：installer/rollback_scenario.py 本机闭环 R-P11-3 全部路径（e85，16/16 检查 PASS）：①卸载保留（e82：用户库哈希不变）；②覆盖升级中断后新载荷可服务、用户数据保留（e83 B）；③升级失败回退旧 exe 读旧库/旧资源（e85：v1 建库 → v2 升级并新写 chart2 → 整目录回退 v1，旧 exe health ok 且 chart1/chart2 均可读、v1 资源目录保留、db sha 逐字节不变 → 卸载保留）。限制：仅本机 -noreg 测试变体；干净 Windows 复跑归 R-P11-1。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e170-r124-edge-and-rollback.json"
+      ]
+    },
+    {
+      "id": "R-P11-4",
+      "phase": "P11",
+      "clear_when": "标准安装器在干净 Windows 完成安装、应用列表卸载入口、升级与卸载保留实测并留证。",
+      "impact": "「本机受管环境禁止写 HKCU\\...\\Uninstall」已不成立：e645 在默认目录静默安装时成功创建 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3D2A1B-...}_is1`，并按其 UninstallString 触发卸载；e646 另走过开始菜单两项与「应用和功能」卸载入口。仍缺的是**干净 Windows / 普通用户**这一条件本身。",
+      "owner": "本目标执行方（需干净 Windows/正常用户环境）",
+      "repro": "在正常 Windows 用户下运行标准 setup.exe，检查“应用和功能”中的卸载入口与卸载流程。",
+      "status": "open",
+      "title": "标准安装器（HKCU 卸载键）与 Add/Remove Programs 卸载未在正常 Windows 验证",
+      "progress": [
+        {
+          "at": null,
+          "evidence": null,
+          "summary": "Round 56（2026-10-27，e82）：阻塞点原文已留证——标准变体创建 HKCU\\...\\Uninstall\\{8F3D2A1B-...}_is1 时 RegCreateKeyEx 错误代码 5（拒绝访问）→ Inno 回滚；压缩构建『句柄无效』已归因为本机偶发干扰（同日 4/4 构建成功）。正常 Windows 用户下注册表注册与『应用和功能』卸载入口仍未验证。 Round 57（e84）：同令牌 winreg 直写 HKCU 探针返回拒绝访问 5，确认标准安装器 exit 4 为会话环境限制；Add/Remove Programs 入口仍须正常用户环境验证。",
+          "note": "历史 progress 原文（字符串形态），时间与证据编号未记录；2026-11-09 由 e389 规范为数组"
+        },
+        {
+          "at": "2026-12-02T16:10:00+08:00",
+          "evidence": "e645",
+          "summary": "默认目录安装后 HKCU 卸载键（DisplayName「玄机子 0.1.0-20261128r131」、InstallLocation、UninstallString）齐全，开始菜单「玄机子」含主程序与卸载两项；按 UninstallString 卸载 rc=0、目录与注册表项全清、用户库哈希不变；e646 另证「应用和功能」入口。本条保持 open 仅因干净 Windows/普通用户未覆盖。"
+        }
+      ],
+      "evidence_ids": [
+        "e82"
+      ],
+      "round_notes": [
+        "Round 157（e449）：补 evidence_ids 时发现本条散文引用的 e84 在现行台账里不存在（台账 e82→e83→e85），故 evidence_ids 只登记 e82；该悬空编号作为文档勘误保留原文，并记入 runbook §66。"
+      ]
+    },
+    {
+      "detail": [
+        "e53：noreg-nocomp 与标准安装器均 rc=1（先于日志/解包），bash-python、cmd、pwsh-python 三种孵化路径复现；pwsh Start-Process 直启（无 /SUPPRESSMSGBOXES）出现模态对话框后挂起，说明失败发生在静默参数处理之前的初始化阶段。产物 sha256 与 build/installer manifest 一致，排除文件损坏；无残留 setup 进程/临时目录。同批产物在本 run Round 32-34（e41）曾装机成功，失败为会话环境条件所致（具体触发未知，R-07 属同类『DSH 会话环境特有』现象）。"
+      ],
+      "eliminate": "在干净 Windows 或可交互桌面会话重跑 .tmp/p11_edge_verify.py 四场景并留证；确认模态对话框文案以定位 rc=1 根因。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e53-p11-edge-cases.log",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e170-r124-edge-and-rollback.json"
+      ],
+      "id": "R-P11-5",
+      "impact": "P11 退出条件中的四个边缘场景在本机无法闭环；M2 的干净 Windows 验收（R-P11-1）不受此影响，但需在该环境中重跑这四个场景。",
+      "kind": "env",
+      "owner": "P11（需干净 Windows / 可交互桌面环境）",
+      "phase": "P11",
+      "recorded_at": "2026-10-23T14:26:36+08:00",
+      "status": "resolved",
+      "title": "安装器在当前会话环境 rc=1 初始化失败，边缘场景（中文/空格路径、升级中断、端口冲突、资源只读）无法在本会话实测",
+      "resolved_by": [
+        "e83",
+        "e83",
+        "e83",
+        "e83",
+        "e83"
+      ],
+      "resolution": "Round 57：installer/edge_scenarios.py 在本机会话内完成四场景闭环（16/16 检查 PASS，e83）：A 中文+空格路径安装/运行/卸载 rc0 且目录清空；B 覆盖升级中断后新载荷可服务、用户数据保留、再次升级与卸载 rc0；C 端口占用时 exit 1（Errno 10048）且释放后恢复；D 安装目录只读时 health ok 且零写入。e53 的 rc=1 初始化失败本次未复现，未宣告该根因；干净 Windows 复跑由 R-P11-1 承接。",
+      "progress": [
+        "Round 57（2026-10-27，e83）本会话四场景 PASS。",
+        "2026-10-31 Round 127（e170）：对 r124（载荷 6f893bba…、安装器 546b42ea…）复跑 edge 16/16 与 rollback 16/16 均 PASS；此前 e83/e85 绑定旧载荷，现已按当前版本重新绑定；干净 Windows/签名/HKCU 仍为外部或未验证项。"
+      ]
+    },
+    {
+      "id": "R-P11-6",
+      "title": "本会话无法在默认目录 %LOCALAPPDATA%\\Programs\\XuanJiZi 完成安装（error 5）",
+      "kind": "env",
+      "severity": "medium",
+      "status": "resolved",
+      "blocks_delivery": true,
+      "phase": "P11",
+      "detail": [
+        "r126 两变体在默认目录 %LOCALAPPDATA%\\Programs\\XuanJiZi 处「错误 5: 拒绝访问」→ exit 4 自动回滚（e330）。e332 收窄：以 High IL cmd 启动仍同样失败；显式 /DIR 指向 %LOCALAPPDATA%\\Programs、%LOCALAPPDATA%、C:\\Windows\\Temp 全部 exit 4，指向工作区 exit 0；同 shell 的 cmd 能在 Program 目录 mkdir，而 python 子进程（Low IL）在工作区外 mkdir 一律 WinError 5；旧 r125 安装器同样 exit 4。结论：本会话对受限/沙箱子进程实施**工作区外写入限制**，安装器进程同受限；不是路径 ACL、不是 Low IL 专属、不是 r126 回归。未直读安装器令牌。"
+      ],
+      "impact": "本机无法验证「安装→快捷方式→启动」完整形态；e511 把失败点从「默认目录」精确到每用户外壳集成与注册表：659 个载荷文件全部写出成功，随后创建 AppData\\Roaming\\...\\Start Menu\\Programs\\玄机子 与 HKCU\\...\\Uninstall\\{...}_is1 两处均 error 5，安装器回滚并清空目标目录。与 R-P11-1/R-P11-4 同族，不替代它们。安装器缺陷假设已由 e332 排除。",
+      "owner": "本目标执行方（需干净 Windows / 正常用户会话）",
+      "repro": "正常用户会话运行 dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe /VERYSILENT /LOG=<path>，检查默认目录是否创建成功；再以 /DIR=<可写目录> 复跑对照。",
+      "clear_when": "在正常 Windows 用户会话（或干净 Windows 主机）完成默认目录安装、快捷方式、卸载保留实测并留证。",
+      "opened_at": "2026-11-05T14:40:00+08:00",
+      "round": "193",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e511-raw/install-r130-attempt.txt",
+      "progress": [
+        {
+          "at": "2026-11-05T14:40:00+08:00",
+          "evidence": "e330",
+          "summary": "r126 双变体实测：默认目录两变体均 error 5 → exit 4 回滚；显式目录 noreg 装/卸均 exit 0。根因未完全定位（python 子进程 Low IL；Setup 令牌未直接测得）。"
+        },
+        {
+          "at": "2026-11-05T15:05:00+08:00",
+          "evidence": "e332",
+          "summary": "High IL 启动仍失败；三个工作区外路径全 exit 4、工作区 exit 0；cmd 可 mkdir 而 python(Low) 不可；旧 r125 同样失败 → 判定为会话级工作区外写入限制。"
+        },
+        {
+          "round": 217,
+          "at": "2026-11-24T10:15:00+08:00",
+          "note": "用 r130 候选对当前可写目录重跑 /VERYSILENT：载荷 660 条文件写出成功，卡在 Start Menu 目录与 HKCU 卸载键（error 5），安装器回滚。失败点从「默认目录」精确到外壳集成与注册表。",
+          "evidence": "e511"
+        },
+        {
+          "round": 218,
+          "at": "2026-11-24T10:45:00+08:00",
+          "note": "round 218 / e512：同一 r130 候选的 noreg 变体（无卸载注册键）在仓库内可写 /DIR 下静默安装 rc=0、4.8 s、661 文件 / 133,132,476 B，安装后 exe sha256 = ff4d73b1…（与 manifest 一致），日志 660 条 Successfully installed、2 条错误 5（开始菜单目录）。默认变体同条件 rc=4 回滚、失败点在开始菜单目录与 HKCU 卸载键——载荷本身能装进去，失败集中在外壳集成与注册表写入。",
+          "evidence": "e512"
+        },
+        {
+          "round": 222,
+          "evidence": "e516",
+          "at": "2026-11-24T17:40:00+08:00",
+          "note": "可复现定位：默认变体 rc=4 的唯一致命点是「写 HKCU 卸载键」这一步（开始菜单两条错误 5 非致命，noreg 变体在同一机器上仅有这 2 条错误却安装成功）。同会话最小探针：Python 子进程 winreg.CreateKeyEx / OpenKey(KEY_WRITE) / Path.mkdir 全为 WinError 5，其令牌实测为 Low Mandatory Level S-1-16-4096；而同一 shell 的 reg.exe 能写该键且值可被 Python 读回 —— 说明不是目标键 ACL，而是调用方完整性级别。安装器 PrivilegesRequired=lowest、无提权清单，继承 Low 令牌故被判死。"
+        },
+        {
+          "round": 349,
+          "evidence": "e645",
+          "text": "默认目录安装 rc=0、HKCU 卸载项与开始菜单快捷方式均写入、卸载 rc=0 且用户库保留——本轮不再出现 error 5 回滚。clear_when（默认目录安装/快捷方式/卸载保留实测并留证）已满足。"
+        }
+      ],
+      "evidence_ids": [
+        "e511"
+      ],
+      "next_action": "在中等完整性（普通用户桌面）会话里完成默认目录安装 → 快捷方式启动 → 重启读回 → 应用和功能卸载并核对资料保留；本会话为 Low 完整性，无法产出该回执（不得再用「换安装参数」的方式重试）。",
+      "closed_round": 349,
+      "resolved_by": [
+        "e645"
+      ]
+    },
+    {
+      "id": "R-32",
+      "title": "快速启动流测试文件的 8 个既有用例被截断删除后按 pytest nodeids 重建，非原字节",
+      "kind": "process",
+      "severity": "medium",
+      "status": "open",
+      "blocks_delivery": false,
+      "phase": "P11",
+      "detail": [
+        "e451 给 tests/test_verify_quickstart_flow.py（未被 git 跟踪，git status = ??）加 auth stub 时，用 index() 切片「截掉」自己刚追加的坏用例，该用例记在文件尾部用例组之后，于是其后的 8 个既有用例被一并删除。",
+        "该文件 git log --all -- 为空（从未提交），唯一副本 tests/__pycache__/*.pyc 被同一次 pytest 覆盖（mtime = 删除后那次运行），git fsck --lost-found --dangling 里也搜不到内容 → 原字节不可恢复。",
+        "已按 .pytest_cache/v/cache/nodeids 的 25 个用例名重建 8 个（正则抽取、doc_script_gaps 报告、documented_endpoints ⊆ EXERCISED 的 fresh import、核心流程清单、_as_list 的 6 个反例、观测请求归一化到模板），当前该文件 24 passed。"
+      ],
+      "impact": "该文件是「docs/user 里写的端点必须被快速启动流真调用」这一硬契约的唯一执行点；重建后契约仍在，但无法自证与原断言等价，可能偏弱或偏强。",
+      "owner": "本目标执行方（需独立复核重建版断言强度）",
+      "clear_when": "独立审核逐条确认 8 个重建用例覆盖原意图且未放水（或从任何外部副本恢复原字节并重跑 24+ passed 后对比）。",
+      "next_action": "按 r32-reconstructed-tests-review.md 逐条比对（原节点名/现节点及参数化/真实义务/正负例）；此后编辑该文件一律先 git add -N 或备份，不用 index() 切片。",
+      "opened_at": "2026-11-19T13:20:00+08:00",
+      "round": "159",
+      "evidence_ids": [
+        "e451"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e451-raw/focused-tests.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/r32-reconstructed-tests-review.md"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-19T13:20:00+08:00",
+          "evidence": "e451",
+          "summary": "误删 8 个用例；按 nodeids 重建并跑 24 passed；原字节确认不可恢复（未跟踪 + pyc 覆盖 + fsck 无内容）。"
+        },
+        {
+          "at": "2026-11-19T16:35:00+08:00",
+          "evidence": "e460",
+          "summary": "出 R-32 复核表（8 项逐项对表）；重建版 24 passed 未变；仍等独立审核逐条确认断言强度。"
+        },
+        {
+          "at": "2026-12-01T09:05:00+08:00",
+          "evidence": "e608",
+          "summary": "变异审计（9 案）：7 类定向缺陷各自把目标用例打红，8 条断言非空转；另发现文档端点集合的真空洞（documented_endpoints() 为空时 #5/#6 真空通过）与冷启动红（连接泄漏，另立 R-73）；现文件收集 25 节点、全绿时应为 25 passed，与台账写的 24 passed 不符需澄清；仍等独立审核逐条确认。"
+        },
+        {
+          "evidence": "e613",
+          "round": 317,
+          "date": "2026-12-01",
+          "note": "澄清上一条的「24 passed vs 25 节点」：第 25 个节点本身没丢，此前单文件冷启动恒红的根因是验证脚本的连接泄漏（R-73 A），修掉泄漏后冷启动 25 passed / 24 passed 两种计数不再分叉；重建用例的等价性判定仍等独立审核。"
+        }
+      ]
+    },
+    {
+      "id": "R-33",
+      "title": "全量运行下 sanming 快照发布 os.replace(.staging→source_snapshots/<sha>) 偶发 WinError 5",
+      "kind": "flaky",
+      "severity": "medium",
+      "status": "resolved",
+      "blocks_delivery": false,
+      "phase": "P08",
+      "detail": [
+        "e451 第二次全量套件里 tests/test_fetch_sanming_chapters.py 2 条失败：PermissionError: [WinError 5] 拒绝访问，scripts/fetch_sanming_chapters.py:118 的 os.replace(staging, target)（目录改名发布）。",
+        "同一份代码单独跑 tests/test_fetch_sanming_chapters.py = 14 passed（两次：15.92 s 与更早 0.57 s），第一次全量套件（e451-raw/fullsuite.txt）里这 2 条也没失败 → 非确定性，最可能是全量运行下目录仍有句柄（前序用例/扫描器/AV 实时扫描）造成的 Windows 目录改名竞争。"
+      ],
+      "impact": "不影响快照内容正确性（内容/哈希闭环校验都在发布前），只影响发布动作在并发或实时扫描下的成功率；S10 稳定性证据需把「单独运行」与「全量运行」两种形态分开记。",
+      "owner": "本目标执行方（修法属产品脚本改动，需 E 类裁定后实施）",
+      "clear_when": "scripts/fetch_sanming_chapters.py 用有界重试（禁止 shutil.move 回退）且重试耗尽保留现场后，连续 3 次全量套件里该文件 0 失败并留证。",
+      "next_action": "已关闭；四个 phase8 失败继续按原链（R-66）追踪，三份记录不代表其后每个源码修订。",
+      "opened_at": "2026-11-19T13:22:00+08:00",
+      "round": "159",
+      "evidence_ids": [
+        "e451",
+        "e460"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e451-raw/fullsuite-after-auth.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e451-raw/sanming-isolated.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e460-raw/retry-tests.txt"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-19T13:22:00+08:00",
+          "evidence": "e451",
+          "summary": "全量套件 2 条 WinError 5；单独跑 14 passed；倾向句柄/扫描竞争，未改产品脚本。"
+        },
+        {
+          "at": "2026-11-19T16:35:00+08:00",
+          "evidence": "e460",
+          "summary": "离线复现 PermissionError 注入 + 有界重试（attempts=6，递增退避，耗尽保留 staging 并抛原始 PermissionError）；新增 tests/test_sanming_publish_retry.py 3 passed；相关 4 文件 40 passed；原两条失败用例连跑 3 次 2 passed。真实 OS 竞争未复现（复现是注入式）。"
+        },
+        {
+          "round": 172,
+          "at": "2026-11-19T18:14+08:00",
+          "note": "全量套件第二次连续复跑（e465，TEMP 指向仓库内可写目录）：4,031 passed / 4 failed（全为 phase8 R-04/R-05）/ 13 skipped / 1 xfailed / 0 errors，801.73 s，tests/test_fetch_sanming_chapters.py 两条未复现。按 clear_when「连续 3 次全量 0 失败」计为 2/3，仍 open；第三次复跑通过后才结案。",
+          "evidence": "e465"
+        },
+        "Round 257（e552）：按裁定核对已有记录——e66 全量日志里该文件既有 traceback 也有 FAILED 行，e451 日志只出现文件内行号与失败清单，均不能证明「该文件被收集、执行并全部通过」。本轮直接跑该文件 14 passed（evidence/e552-raw/r33-sanming-file.txt），只能证明当前可收集执行通过，不构成「连续三次全量中零失败」的台账证据。结论：证据不足，R-33 保持 open。",
+        "round 258（e554）：提供机器证据工具 scripts/verify_suite_coverage.py（读 pytest --junitxml，逐个测试文件回答「收集/执行/通过/失败/跳过」），并在实测中对 tests/test_fetch_sanming_chapters.py 给出 14 收集 / 14 执行 / 14 通过。三次干净全量仍未达成（R-66 的 4 条 phase8 失败未收口），状态保持 open。",
+        {
+          "round": 268,
+          "at": "2026-11-27T16:47:00+08:00",
+          "evidence": "e564",
+          "note": "三次连续全量逐例回执齐备：4509 testcase/次，三次 testcase id 集合完全相同，失败集合完全相同（仅 R-66 的 4 条 phase8）；对象文件 tests/test_fetch_sanming_chapters.py 三次均 14 收集/14 执行/14 通过。按 next_action「三份收据齐备后再请裁定」，不自行结案。"
+        },
+        {
+          "round": 290,
+          "evidence": "e586",
+          "note": "按 2026-11-28 r289 裁定关闭：独立解析 e564 三份不同 SHA 的 JUnit，每份 4509 testcase、同一组 14 个 sanming 节点三次均实际通过、四个失败名三次一致（phase8）；复核记录 codex-review-20261128-handoff/review-checks.json。"
+        }
+      ],
+      "resolved_by": [
+        "e564"
+      ]
+    },
+    {
+      "id": "R-34",
+      "title": "goal §11 第 1/10 项在 matrix 与 checklist 里状态不一致（合计 4/6/1 掩盖逐项分歧）",
+      "kind": "declared_gap",
+      "severity": "medium",
+      "status": "resolved",
+      "blocks_delivery": false,
+      "phase": "P12",
+      "detail": [
+        "goal-11-deliverable-matrix.md 第 1 项「部分（本机闭环）」，delivery-package-checklist.md 第 1 项「已有」：r126 已发布且哈希可核（实体存在），但候选 r128 未发布、未签名、干净 Windows 未验（不可交付）。",
+        "matrix 第 10 项「已具备」，checklist 第 10 项「部分」：residue-registry/status/decisions 实体齐全，但 23 条残留仍 open，其中 R-27/R-28/R-30 与交付直接相关。",
+        "两份文档各自合计都是 4/6/1，此前没有任何门比较同一项的状态；新增 check_goal11_status_consistency.py 后才暴露（e454）。"
+      ],
+      "impact": "§11 的第 1 项与第 10 项状态在交付叙述里两义：读 matrix 会认为「全部问题处理结论」已具备，读 checklist 会认为安装产物未达标。交付包与验收引用若只抄其中一份，结论会不同。",
+      "owner": "裁定方（Codex / 用户）：需要给出「实体存在」与「可交付」两种口径谁适用于 §11 第 1 项，以及第 10 项在 23 条残留未关时是否可以是「已具备」。执行方不得自选一种口径。",
+      "clear_when": "裁定明确第 1、10 项的判定口径后，两份文档改到逐项一致，`goal11-status-divergences.md` 对应行删除，`check_goal11_status_consistency.py` 报 divergent=0。",
+      "next_action": "列入待裁定（E 类相邻：交付状态口径）；裁定落地前保留双方原文与本登记，不擅自改任一份。",
+      "opened_at": "2026-11-19T14:22:00+08:00",
+      "round": "162",
+      "evidence_ids": [
+        "e454"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/goal11-status-divergences.md"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-19T14:22:00+08:00",
+          "evidence": "e454",
+          "summary": "新门 check_goal11_status_consistency.py 报 divergent=2（第 1、10 项）；两份合计均 4/6/1。"
+        },
+        {
+          "at": "2026-11-19T15:35:00+08:00",
+          "note": "按 e458 §3 同步两份表并撤销分歧声明；撤销前原文快照 evidence/e458-raw/goal11-status-divergences-before.md。",
+          "evidence": "e458"
+        }
+      ],
+      "resolved_at": "2026-11-19T15:35:00+08:00",
+      "resolved_by": [
+        "e458"
+      ],
+      "resolution": "e458 裁定：第 1 项「已有」（只判交付件实体与身份，签名/干净机/发布授权各自核查），第 10 项「部分」（仍有未形成结论或回执的事项）。两份现行表已同步，check_goal11_status_consistency.py 现场 divergent=0。"
+    },
+    {
+      "id": "R-35",
+      "status": "open",
+      "kind": "declared_gap",
+      "phase": "P12",
+      "owner": "执行方",
+      "subject": "28 个被滚动文档引用的历史证据文件，其身份是 2026-11-19 补登记的，无法证明自产出后未被改动",
+      "impact": "引用链条现在能防「以后再被改」，不能追认「当时就是这样」；若其中某份在补登记前已被改过，引用它的历史结论仍然不可复核。",
+      "resolution": "独立审核逐份确认（或按被引用处的结论重新产出）后关闭。",
+      "clear_when": "独立审核接受这 28 份的补登记仅作为「从此不再漂移」的锚，不复核其历史内容。",
+      "evidence_ids": [
+        "e457"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-19T15:10:00+08:00",
+          "note": "新增第 32 道门时发现 28 个文件（30 处引用）存在但无哈希；补登记于 e457，并在 runbook §78 明确边界。",
+          "evidence": "e457"
+        }
+      ],
+      "opened_at": "2026-11-19T15:10:00+08:00"
+    },
+    {
+      "id": "R-36",
+      "subject": "磁盘上的交付载荷与 release-manifest 不一致，且载荷早于当前运行时源码",
+      "kind": "release",
+      "severity": "high",
+      "status": "resolved",
+      "blocks_delivery": true,
+      "phase": "P11",
+      "detail": [
+        "e464 现场跑 scripts/verify_release_manifest.py：10 failure(s)。dist/XuanJiZi 实测 263,230,562 B / 5,677 文件、构建于 2026-11-17 17:53:49，而 release-manifest 声明 62,011,457 B / 658 文件、payload sha 491734fa99c3d8…（r126）。",
+        "同一脚本报「载荷早于运行时源码（R-16 形态）」：api_server.py 在 2026-11-19 15:58 被 e459（R-31 归属校验）改动，载荷时间早于它，因此当前载荷不可能包含该修复。",
+        "另报 payload 目录有清单外文件 5 个（MSVCP140_1.dll、MSVCP140_ATOMIC_WAIT.dll、VCOMP140.DLL、aiohttp/_http_parser.cp314-win_amd64.pyd、aiohttp/_http_writer.cp314-win_amd64.pyd）与清单声明但缺失的 VCRUNTIME140.dll、VCRUNTIME140_1.dll —— 与 PyInstaller 版本/VC 运行时绑定差异一致，未逐项归因。",
+        "R-16 是同一形态的旧实例（已 resolved）；本例是 r128 候选构建覆盖 dist/XuanJiZi 之后的新实例，不能沿用旧结论。"
+      ],
+      "impact": "从当前磁盘安装得到的软件与 release-manifest 声明的身份不符，且不含 2026-11-19 的产品修复；任何「安装即交付」的说法在此项关闭前不成立。",
+      "owner": "本目标执行方（重建属发布动作，须 F 项授权；-y 清理仅限 r135 裁定给的那一次）",
+      "clear_when": "在授权范围内重建载荷并重算 release-manifest 后，scripts/verify_release_manifest.py 现场 PASS（0 failure），且载荷时间不早于运行时源码。",
+      "phase_note": "P11",
+      "opened_at": "2026-11-19T17:40:00+08:00",
+      "round": "171",
+      "evidence_ids": [
+        "e464"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e464-raw/release-manifest-verify.txt"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-19T17:40:00+08:00",
+          "evidence": "e464",
+          "summary": "现场 10 failure：载荷 263,230,562 B/5677 文件 ≠ 清单 62,011,457 B/658 文件；载荷早于 2026-11-19 的 api_server.py 改动。"
+        },
+        {
+          "at": "2026-11-23T12:20:00+08:00",
+          "evidence": "e497",
+          "summary": "e497 现场复跑 verify_release_manifest：10 → 11 failure。新增一条「运行时可达但未列入清单: bazi_report_validator.py」——R-41 于 e494 接线后它静态可达，载荷清单（r126 时点）里自然没有；PyInstaller 会随 api_server.py:57 的模块级 import 收集，app.spec 无需改。载荷 exe 构建于 2026-11-17 17:53:49（387544ca16e9…/263,230,562 B/5,677 文件），而 4 个运行时文件更新于其后：api_server.py（2026-11-22 09:45:12，含 R-31+R-37+R-41）、data_store.py（2026-11-22 09:29:43，R-39）、static/js/auth.js（2026-11-20 17:14:56）、static/js/api.js（2026-11-18 17:37:15）。"
+        },
+        {
+          "round": 207,
+          "at": "2026-11-23T14:05:00+08:00",
+          "note": "e501 实测：直接启动 dist/XuanJiZi/XuanJiZi.exe（BAZI_DB_PATH 与 TEMP 都指到 .tmp 下），三次均起来并返回 /api/health 200（15.1 / 16.1 / 20.8 s）；清单里缺失的 VCRUNTIME140*.dll 并未导致启动失败。故 R-36 是「清单与磁盘不符」的交付账问题（另加每次启动的解包开销），不是「载荷打不开」",
+          "evidence": "e501"
+        },
+        {
+          "round": 208,
+          "at": "2026-11-23T14:35:00+08:00",
+          "note": "e502 对照实测：同一排盘请求分别打给 r128 载荷 exe 与当前源码 api_server.py（各自隔离 BAZI_DB_PATH/TEMP），三个边界样本（1984-02-15 08:30 男 北京、1999-12-31 23:45 女 上海、2020-02-29 00:05 男 广州）返回 JSON 去掉 chart_id/created_at/generated_at/timestamp/elapsed_ms/duration_ms 后**逐字段相同**，两次运行均 PASS。即载荷的排盘计算与当前源码等价；但载荷构建于 2026-11-17，**不含** R-31/R-37/R-39/R-41 之后的修改，等价性只覆盖排盘口径",
+          "evidence": "e502"
+        },
+        {
+          "round": 327,
+          "evidence": "e623",
+          "note": "e623（round 327）：把「载荷早于源码」定点到一个文件——候选 r131 的 knowledge-base/bazi_kb.py 22,945 B / a025903a…（mtime 15:06:12），工作树 23,888 B / cbab5517…（mtime 16:52:54），差异正是 R-66 的 _GEJUE_CATEGORY_ALIASES；exe 内也无该常量。"
+        },
+        {
+          "round": 360,
+          "evidence": "e656",
+          "text": "补充：当初 freshness_ok=true 是假绿（检查范围漏 knowledge-base/*.py）；当前树按同一检查已判 r131 不新鲜。"
+        },
+        {
+          "round": 392,
+          "at": "2026-12-03T21:50:00+08:00",
+          "evidence": "e690",
+          "note": "F 批重建 r132 后 verify_release_manifest 现场 PASS（0 failure / 0 warning），载荷 17,155,970 B / 6bba3c0f…，清单与字节一致且不早于源码。e690 基线：重建前 dist/XuanJiZi 只剩 r131 exe 单件（`_internal/` 已丢），r126 双安装器与 r128/r130 产物均不在盘上（R-86）；重建前用 `installer/preserve_release.py` 把 r131 exe 保全为 `dist/preserved/r131-20261203/`（verification.ok=true，honest note 记 `_internal/` 已丢）。"
+        }
+      ],
+      "updated_at": "2026-12-03T21:50:00+08:00",
+      "resolved_at": "2026-12-03T21:50:00+08:00",
+      "resolved_by": [
+        "e690"
+      ],
+      "resolution": "【2026-12-03 F 批授权（用户原话「F 批：按工作树引擎交付，授权重建并补齐 dist」）→ e690】按工作树源码重建 r132：`.venv/Scripts/python.exe -m PyInstaller -y --workpath build/r132 app.spec` 退出 0，载荷 `dist/XuanJiZi/XuanJiZi.exe` 17,155,970 B / 733 文件 / 125 MB、sha256 6bba3c0f742df69513f6ea676e8308918019a777bb2f872865fa024b8a7ff137（含 HEAD 之后未提交的节气修复——HEAD 节气公式平均错 22.1 h，故 r126 与 r132 不是同一口径）；双安装器 `XuanJiZi-Setup-0.1.0-20261203r132.exe`（45,088,494 B / d5beae7f643831a2bc37ce13207265a24af1bdc08c2dc631397af2cd0140cd5d）与 `…-noreg.exe`（45,088,494 B / c76895049cc625e3247fc996ccfc36e6f7b99dfcecf49b26dbb178020c444b47），两件 freshness_ok=true、built_at 20:26:39 / 20:28:18。release-manifest 重算（installer + test_variant + bundle + payload-inventory 733 文件 files_sha256 9e6144a2d9bd…，revision_history 追加 F-batch），`scripts/verify_release_manifest.py` 现场 **RESULT: PASS (0 failure(s), 0 warning(s))**——清单 44 文件 + 3 目录、入口闭包 29 模块、载荷时间不早于运行时源码，本项 clear_when 字面达成。为达成「0 failure」，另补登记 3 个运行时可达模块到 `RELEASE_MANIFEST.txt`（`bazi_report_validator.py` 由 `api_server.py:57` 顶层导入；`knowledge-base/classic_rule_supply.py` 与 `classic_supply_identity.py` 由 `api_server.py:2079/2104/2105` 动态导入），三个模块名在载荷 exe 内各命中 1 次（已进载荷，非清单外）。注意边界：本条只证明「磁盘载荷与清单一致、且不早于源码」；r132 未做实机安装/冒烟/试用，该缺口另立 R-90。"
+    },
+    {
+      "id": "R-37",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "blocks_delivery": false,
+      "phase": "P10",
+      "owner": "P10",
+      "subject": "api_server 的静态目录/页面模板用进程工作目录相对路径：非仓库根启动时 import 期即崩溃（RuntimeError: Directory 'static' does not exist，api_server.py:397）",
+      "impact": "打包桌面端不受影响（desktop_app.py:44 os.chdir 到 bundle_resource_dir 释放目录，其中含 templates/static/knowledge-base/prompts）；但从其他目录 `python api_server.py` / `python -m uvicorn api_server:app` 会直接崩溃，且报错只指向 StaticFiles，不说明是工作目录问题。M2 干净机若用快捷方式或其他工作目录启动，需先确认实际行为。",
+      "evidence_ids": [
+        "e474"
+      ],
+      "evidence_note": "evidence/e474-raw/cwd-probe.txt：仓库根启动时 / /tools /card /test /benchmark 全 200；换到临时目录启动时服务未起来，完整栈显示 api_server.py:397 StaticFiles(directory='static') 抛错。",
+      "clear_when": "静态目录与 templates 路径改为基于 __file__ 解析（或启动时显式 chdir 并说明），并有测试断言「工作目录不在仓库根时仍能 import 应用并返回 200」",
+      "next_action": "需要 E 类裁定授权最小源码修改：api_server.py 的 StaticFiles(directory=...) 与 open('templates/...') 改为 Path(__file__).resolve().parent 派生路径；执行方不得自行改产品源码。",
+      "prep": "改动点已定位（api_server.py:397 挂载、515-541 页面路由、523 FileResponse）",
+      "progress": [
+        {
+          "round": 180,
+          "at": "2026-11-20T17:40+08:00",
+          "note": "发现路径：查「运行期读取的仓库内资源 vs app.spec datas」时，从 api_server.py 的 相对路径 open/FileResponse 追到 StaticFiles 挂载；实测非仓库根启动直接崩溃。",
+          "evidence": "e474"
+        }
+      ],
+      "resolution": "api_server.py 在 import 期固定 BASE_DIR = Path(__file__).resolve().parent，静态目录挂载改为 BASE_DIR/'static'，四处 templates 读取与 benchmark 页改用 BASE_DIR；tests/test_api_paths.py 用「换工作目录的子进程 + 真实 import + 两个 200 请求」钉住，非仓库根启动不再抛 RuntimeError: Directory 'static' does not exist。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-38",
+      "kind": "defect",
+      "phase": "P10",
+      "owner": "P10",
+      "subject": "同一秒内连续两次恢复会复用同一个回退副本文件名，第二次覆盖第一次的副本",
+      "impact": "`data_store.restore_from` 用 `f\"{DB_PATH}.pre-restore-{int(time.time())}\"` 命名回退副本；同一秒内的第二次恢复算出同一路径，`backup_to` 直接写进去，第一次恢复前的数据被覆盖——「恢复失败可退回」这条安全承诺在最需要它的时候失效（P10「资料可恢复」义务）。",
+      "status": "resolved",
+      "opened_at": "2026-11-21T08:25:00+08:00",
+      "opened_round": "183",
+      "resolved_at": "2026-11-21T08:35:00+08:00",
+      "resolved_by": [
+        "e477"
+      ],
+      "resolution": "按 e476 裁定做定向修复：新增 `_reserve_pre_restore_path()`，用 `os.open(..., O_CREAT|O_EXCL)` 原子占位，占不到就换 `-<n>` 后缀，直到拿到当前不存在的路径；占位后 `backup_to` 写真实快照，写失败且文件仍为 0 字节时删除占位再抛出。`tests/test_backup_restore.py` 增两条断言：同秒两次恢复路径不同且第一份在第二次之后仍读到原数据；已存在的同名副本不被覆盖。",
+      "progress": [
+        {
+          "round": "183",
+          "at": "2026-11-21T08:30:00+08:00",
+          "evidence": "e477",
+          "text": "复现（COLLISION）→ 原子占位修复 → 复现脚本转 distinct；14→16 passed，quickstart 流 PASS"
+        }
+      ],
+      "evidence_ids": [
+        "e477"
+      ]
+    },
+    {
+      "id": "R-39",
+      "kind": "defect",
+      "status": "resolved",
+      "severity": "medium",
+      "phase": "P10",
+      "owner": "P10",
+      "blocks_delivery": false,
+      "opened_round": 184,
+      "subject": "restore_from 覆盖写入不是原子的：中途失败后当前库停在部分覆盖状态",
+      "detail": "`data_store.restore_from` 的回退副本阶段已按 e477 修好（同秒不再互相覆盖、占位失败会清理），但覆盖阶段直接用 `src.backup(dst)` 写入 DB_PATH。backup API 中途失败（进程被杀、磁盘满、句柄失效）时目标库已被部分写入，docstring 声称的「失败时当前库保持原样」在写入阶段不成立。回退副本仍在，但要求操作者知道去 `<DB>.pre-restore-<ts>` 手动恢复。",
+      "impact": "恢复动作本身失败时，用户数据库可能从「旧数据」变成「部分覆盖」，需要人工从回退副本恢复；不会静默丢数据（副本在），但错误提示不会告诉用户去哪找。",
+      "clear_when": "restore_from 改为先把源库复制/备份到临时文件，再用 `os.replace` 原子换入（或等价的原子方案），并把 `tests/test_backup_restore.py::test_mid_write_failure_leaves_db_unchanged` 的 strict xfail 摘除转正例。",
+      "next_action": "需 E 类授权改 data_store.restore_from 的覆盖写入路径与 docstring",
+      "evidence_ids": [
+        "e478"
+      ],
+      "progress": [
+        {
+          "round": 184,
+          "at": "2026-11-21T08:55+08:00",
+          "note": "注入式中途失败复现（.tmp/e478_partial.py）：失败后当前库 charts 由 ['c-a'] 变空；pre-restore 副本存在；严格 xfail 钉住",
+          "evidence": "e478"
+        }
+      ],
+      "resolution": "data_store.restore_from 改为先写同目录临时库（bazi.db.restore-staging-<pid>-<ms>）再 os.replace 原子换入，换入前清掉陈旧 -wal/-shm；tests/test_backup_restore.py 摘掉 strict xfail，并断言中途失败后无临时库残留且当前库行数不变。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-40",
+      "kind": "defect",
+      "status": "resolved",
+      "severity": "low",
+      "phase": "P11",
+      "owner": "P11",
+      "blocks_delivery": false,
+      "opened_round": 185,
+      "subject": "playwright 写在生产依赖里，且 requirements.txt 注释对它的用途描述不实",
+      "detail": "`requirements.txt` 末尾写着 `playwright>=1.40.0`，注释是「Browser automation (used by chart_to_image / e2e tests)」。实测 `chart_to_image.py` 只导入 matplotlib 与 numpy，`git grep -l playwright -- '*.py'` 命中的全是 `scripts/` 与 `tests/`。干净 Windows 安装（M2）跑 `pip install -r requirements.txt` 会装一个用不到的浏览器自动化栈，而它的浏览器二进制还要另跑 `playwright install` 才有用。",
+      "impact": "安装体积与失败面白增（playwright 依赖体积大且需要额外浏览器下载）；依赖清单与注释对不上，属交付文件里的不实描述。不阻断功能。",
+      "clear_when": "把 playwright 移入 `requirements-dev.txt`（或明确它属于哪条运行时路径并给出调用点），同时更正 requirements.txt 的注释；`scripts/check_requirements_contract.py` 的 `TOOLING_ALLOWED` 里去掉该条并在门里 PASS。",
+      "next_action": "需授权改依赖清单（影响 M2 安装内容），执行方未改动 requirements.txt",
+      "evidence_ids": [
+        "e479"
+      ],
+      "progress": [
+        {
+          "round": 185,
+          "at": "2026-11-21T09:15+08:00",
+          "note": "新门现场 imports=13 deps=14 tooling=1：唯一工具依赖就是 playwright，注释与实现不符",
+          "evidence": "e479"
+        }
+      ],
+      "resolution": "playwright 从 requirements.txt 移到 requirements-dev.txt（E2E/UI 报告脚本用），scripts/check_requirements_contract.py 的 TOOLING_ALLOWED 清空，门 PASS（imports=13 deps=13 tooling=0）。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-41",
+      "kind": "declared_gap",
+      "status": "resolved",
+      "severity": "medium",
+      "phase": "P07",
+      "owner": "P07",
+      "blocks_delivery": false,
+      "opened_round": 187,
+      "subject": "chat 流的两条接线义务只存在于被跳过的测试里（八字校验警告、RAG 相似案例注入）",
+      "detail": "`tests/test_api.py::test_chat_stream_appends_bazi_validation_warning` 与 `::test_chat_stream_uses_rag_when_flag_enabled` 都无条件 `pytest.skip`，跳过理由分别是「`bazi_report_validator` 尚未接入 `_stream_claude`」「RAG 相似案例注入尚未接入 chat 流」。这两条义务因此在仓库验证里没有任何运行时证据：既没有通过的断言，也没有失败的断言，报告里只有两个 skip。",
+      "impact": "chat 入口的校验警告与 RAG 注入若被误以为「已实现（只是没测）」，交付口径会错；实际是没接线。不阻断既有功能，但阻断「chat 流已具备校验/RAG 能力」这类声明。",
+      "clear_when": "两条接线落地后把 `pytest.skip` 摘掉、断言转正例（或明确裁定这两条义务不在首版范围内并从测试里删除，同时记录裁定）。",
+      "next_action": "需 E 类授权决定「接线」还是「裁定剔除」；执行方未改产品代码",
+      "evidence_ids": [
+        "e481"
+      ],
+      "progress": [
+        {
+          "round": 187,
+          "at": "2026-11-21T10:05+08:00",
+          "note": "新增 tests-skip-inventory.md 与 check_skip_inventory.py 时清出的两条无替代覆盖的跳过点",
+          "evidence": "e481"
+        }
+      ],
+      "resolution": "chat 流两条接线落地：BAZI_RAG=1 时把「类似命例（非当前命主）」检索小节拼进 system_prompt；流结束按 bazi_report_validator 去掉模型寒暄并追加「系统校验提示」。为实现「提示可追加且寒暄不收不回」，开头文本先扣住再放行（_PRELUDE_HOLD_CHARS=40 / _PRELUDE_HOLD_HARD=400，正则认出「一、八字排盘」即丢弃前置寒暄）。tests/test_api.py 两条 skip 已摘除并通过。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-42",
+      "kind": "declared_gap",
+      "status": "resolved",
+      "severity": "medium",
+      "phase": "P10",
+      "owner": "P10",
+      "blocks_delivery": false,
+      "opened_round": 187,
+      "subject": "重解析点守卫的三条测试：两条 junction 用例本机可跑且已通过（e495 实测 2 passed / 1 skipped），仅 `test_resolved_outside_tests_rejected` 因符号链接特权缺失跳过——门槛不是管理员身份。",
+      "detail": "`tests/test_a_track_safety.py::test_prepare_base_rejects_junction`、`::test_resolve_out_rejects_junction_escape` 用 `mklink /J`，本机可执行并通过；`tests/test_f_completion_matrix.py:179 test_resolved_outside_tests_rejected` 用 `os.symlink`，本进程令牌不持有 `SeCreateSymbolicLinkPrivilege`（`whoami /priv` 显示 Disabled；`AdjustTokenPrivileges` 返回 ERROR_NOT_ALL_ASSIGNED=1300，无法自行启用），且开发者模式未开启（`HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock` 键不存在）→ `os.symlink` 抛 `WinError 1314 客户端没有所需的特权`。e495 实测：`..s`，2 passed / 1 skipped，0.55 s。原「建链接需管理员权限」的说法不成立——当前会话 IsUserAnAdmin=1，仍然不能建符号链接。",
+      "impact": "三条重解析点守卫里两条已有执行证据（junction 逃逸被拒）；剩一条（符号链接解析逃逸）仍只有代码没有执行证据。该条不在 `blocks_delivery` 内，但「路径安全」这一类在证据面上仍不完整。",
+      "clear_when": "`test_resolved_outside_tests_rejected` 在某个环境真实跑通并留证（三选一：开启开发者模式；授予 SeCreateSymbolicLinkPrivilege；或经裁定把该用例改用 junction 等不依赖特权的等价做法），且 runbook 记录具体做法。",
+      "next_action": "无（已关闭）。若后续环境具备符号链接特权，仍会自动走 symlink 分支。",
+      "evidence_ids": [
+        "e481",
+        "e495"
+      ],
+      "progress": [
+        {
+          "round": 187,
+          "at": "2026-11-21T10:05+08:00",
+          "note": "skip 清单清出三处无替代覆盖的链接相关跳过",
+          "evidence": "e481"
+        },
+        {
+          "round": 201,
+          "at": "2026-11-22T10:40+08:00",
+          "note": "实测三条守卫：junction 两条通过、symlink 一条跳过；订正旧前提（不是管理员权限问题），给出三选一裁定项",
+          "evidence": "e495"
+        },
+        {
+          "round": 202,
+          "at": "2026-11-23T11:40+08:00",
+          "note": "用户裁定 (c)：用例改用 junction 等价写法；三条重解析点守卫现在全部真实执行并通过（3 passed，无 skip）",
+          "evidence": "e496"
+        }
+      ],
+      "resolved_at": "2026-11-23T11:40:00+08:00",
+      "resolved_by": [
+        "e496"
+      ],
+      "resolution": "按用户裁定 (c)：`tests/test_f_completion_matrix.py::test_resolved_outside_tests_rejected` 在有符号链接特权时仍用 `os.symlink`，无特权时（本机 WinError 1314）退化为目录 junction（`mklink /J`，不需要该特权），解析后同样落在 `tests/` 之外，命中的仍是 `scripts/check_f_completion_matrix.py:113` 的 realpath 拒绝分支。守卫逻辑未改；该用例不再 skip。"
+    },
+    {
+      "id": "R-43",
+      "kind": "declared_gap",
+      "status": "open",
+      "severity": "medium",
+      "phase": "P06",
+      "owner": "P06",
+      "blocks_delivery": false,
+      "opened_round": 187,
+      "subject": "phase6.6d 的 5 条路由提示词断言在本机冻结数据集上全部跳过（找不到对应案例）",
+      "detail": "`tests/test_phase6_6d_runner.py` 五条断言分别以「No ROUTED_WITHOUT_TARGETS case found」「No ROUTED_WITH_TARGETS case found」「…with target_years found」为由跳过。冻结数据集里没有这些路由状态的案例，因此「时间路由开关只影响时间块」「detail sha 等于实际上下文 sha」「目标年份来自冻结清单」这三类性质在本机没有执行证据。",
+      "impact": "P06 的时间路由行为只被部分数据集覆盖；缺的恰好是路由状态相关的关键分支。不阻断交付，但「路由提示词已按冻结清单验证」的说法只能限定在已覆盖的案例上。",
+      "clear_when": "补一份包含 `ROUTED_WITHOUT_TARGETS` 与带 `target_years` 的 `ROUTED_WITH_TARGETS` 案例的冻结数据（需 C 类授权改被跟踪数据），或让五条断言在不依赖该状态时也能给出结论。",
+      "next_action": "需 C 类授权补冻结数据；执行方未改被跟踪数据",
+      "evidence_ids": [
+        "e481"
+      ],
+      "progress": [
+        {
+          "round": 187,
+          "at": "2026-11-21T10:05+08:00",
+          "note": "skip 清单清出 phase6.6d 五条数据依赖型跳过",
+          "evidence": "e481"
+        }
+      ]
+    },
+    {
+      "id": "R-44",
+      "kind": "defect",
+      "status": "open",
+      "severity": "high",
+      "phase": "P03",
+      "owner": "执行方",
+      "blocks_delivery": false,
+      "opened_round": 189,
+      "subject": "受保护数据产物与金标准快照在工作树被改动，且没有任何具名裁定或记录",
+      "detail": "11 个受保护/金标准路径与 HEAD 字节不同（`\r\n` 归一后仍不等，属内容变化）：knowledge-base/solar_terms.json（136,751 → 181,064 B）、tests/test_charts.json（36,583 → 40,676 B）、tests/fixtures/bazi_calculator_snapshots 下 9 份快照（+70~953 B）。同批还改了两个代码文件：knowledge-base/bazi_kb.py（+1,827 B）与 regenerate.py（+353 B）。`AGENTS.md` §4 明令不要修改这类被跟踪数据产物，而此前没有任何门检查这条约束，因此改动可以静默存在并让所有对表门保持全绿；更麻烦的是 `regenerate.py` 与 10 份快照同时变化，金标准可能已跟着产品输出一起重生成，凡与快照比较的测试都可能变成自证。",
+      "impact": "P01/P02 排盘与 P05 知识库的「金标准」独立性无法仅凭仓库内证据成立；节气表被扩写也直接影响未来日期盘面。不阻断构建，但阻断「测试证明产品正确」这一论证链。",
+      "clear_when": "C 类裁定给出处置：要么恢复 HEAD 原字节，要么按裁定重生成并出具「快照独立于被测实现」的验证材料；处置后 `scripts/check_protected_data.py` 报 0 问题或声明表转为具名裁定记录。",
+      "next_action": "需 C 类裁定（被跟踪数据修改）；执行方未改任何受保护数据，只做了记录与门禁",
+      "evidence_ids": [
+        "e483"
+      ],
+      "progress": [
+        {
+          "round": 189,
+          "at": "2026-11-21T10:40+08:00",
+          "note": "新增第 48 道门与 11 行声明表，把「改了但没人知道」变成显式账目",
+          "evidence": "e483"
+        }
+      ]
+    },
+    {
+      "id": "R-45",
+      "kind": "declared_gap",
+      "status": "resolved",
+      "severity": "medium",
+      "phase": "P09",
+      "owner": "执行方",
+      "blocks_delivery": false,
+      "opened_round": 194,
+      "subject": "两项 P5 准确率断言只存在于报告脚本里，从未作为测试执行",
+      "detail": "`tests/test_bingyao.py`（病药自洽率 ≥95%）与 `tests/test_gejue_search.py`（歌诀检索准确率 ≥80%）都在 `tests/` 下、名字以 `test_` 开头，但内容是脚本：只有 `run()` 打印结论并写 `*_report.json`，没有任何 `def test_*`。`pytest --collect-only` 对两者收集到 0 个节点。`scripts/affected_tests.py` 的目录映射却把它们当成 `knowledge-base/` 改动的测试，于是快速门禁选中三个文件、真正断言的只有 `tests/test_bazi_kb.py` 一个；pytest 因为其余文件有节点而退出 0，CI 显示通过。第 53 道门（`scripts/check_affected_tests_map.py`）现在把这两项移入 `NON_PYTEST_SCRIPTS` 并核其收集数为 0，「映射还在、覆盖没了」不会再静默成立。",
+      "impact": "「病药自洽率 ≥95%」「歌诀检索准确率 ≥80%」这两个指标只在有人手工跑脚本时才算过，从未进入任何门禁或 CI；相关改动的回归保护实际是 0。",
+      "clear_when": "裁定方复核确认两项处置（歌诀真断言已接入映射、病药按人工汇总保留且措辞正确）后关闭；若要升级病药为产品门，须另获授权并取得系统实际输出与独立参考。",
+      "next_action": "已按裁定实施（e490），等复核结论",
+      "evidence_ids": [
+        "e488",
+        "e490"
+      ],
+      "progress": [
+        {
+          "round": 194,
+          "at": "2026-11-21T13:05+08:00",
+          "note": "第 53 道门发现两文件收集 0 节点；已与测试映射分离并登记",
+          "evidence": "e488"
+        },
+        {
+          "round": 196,
+          "at": "2026-11-21T13:30:00+08:00",
+          "note": "歌诀已改为真 pytest 断言（tests/test_gejue_retrieval_gate.py，实测 50/50 = 100%，已接入 knowledge-base/ 映射）；病药按 e488 裁定保留为人工标注汇总，措辞已更正（实测标注自洽 93.8%，低于其宣称的 95%）。待裁定方复核两项分类后关闭。",
+          "evidence": "e490"
+        }
+      ],
+      "resolution": "tests/test_bingyao.py 把人工标注样本提为模块常量并加两条 pytest 断言（KB 条目含 disease/medicine、样本条目字段齐全）；tests/test_gejue_search.py 加两条断言（查询集非空、阈值比较为整数语义）。两文件现在都被 pytest 收集；affected_tests.py 的 NON_PYTEST_SCRIPTS 清空。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-46",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "high",
+      "phase": "P12",
+      "owner": "执行方",
+      "subject": "CI 的 ruff check . 在当前交付树上会红：错误全部落在 docs/acceptance 的评审副本里",
+      "impact": "提交推送（A 项）一旦获批，CI 的 Lint (ruff) 步骤会立即失败，M2 的 CI 证据随之不成立。",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e491-raw/ci-lint-scope.txt",
+      "evidence_ids": [
+        "e491"
+      ],
+      "clear_when": "裁定 lint 扫描面（在 ruff.toml 排除 docs/acceptance 证据目录，或清理/移出那些副本）后，scripts/check_ci_lint_scope.py 报 0 错误",
+      "next_action": "等 A 项（提交推送）与 lint 扫描面裁定：排除证据目录属配置变更，需具名授权",
+      "blocks_delivery": false,
+      "opened_round": 197,
+      "progress": [
+        {
+          "round": 197,
+          "at": "2026-11-21T13:45+08:00",
+          "note": "e491：新增 check_ci_lint_scope.py 实测，51 条错误全部是 codex-review-* 副本（含 18 条 invalid-syntax），产品源码 0 条；未改 ruff.toml。",
+          "evidence": "e491"
+        }
+      ],
+      "resolution": "ruff.toml 的 extend-exclude 增加 docs/acceptance（评审副本含故意写坏的探针）与 evidence（候选运行时快照）；ruff check . → All checks passed，scripts/check_ci_lint_scope.py PASS（errors=0），CI 的 Lint 不再常红。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-47",
+      "status": "resolved",
+      "kind": "declared_gap",
+      "severity": "medium",
+      "phase": "P09",
+      "owner": "执行方",
+      "subject": "「格局一致性 ≥90%」里程碑只存在于 tests/test_consistency.py 的 run()，pytest 收集 0 节点；且每次运行都会改写被跟踪的 tests/consistency_report.json",
+      "impact": "格局一致性这个被 P05 当里程碑引用的数字，不在任何 pytest 节点里，回归时不会红、也不会被 CI 覆盖；同时脚本顺带写回受跟踪报告，让「跑一下自检」变成一次静默的数据改写",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e492-raw/test-file-collection.txt",
+      "evidence_ids": [
+        "e492"
+      ],
+      "clear_when": "格局一致性阈值由 pytest 节点断言（例如 tests/test_consistency.py 里一个 test_ 函数跑 validate_consistency 并断言 >=90，报告改写改为显式参数或写入未跟踪路径），或该文件按具名裁定降级为人工报告脚本并把本人从声明表移除",
+      "next_action": "等具名裁定：是改成 pytest 断言（属新增测试，不改产品源码），还是与 R-45 一起把「手工报告脚本」这层口径一次定掉",
+      "blocks_delivery": false,
+      "opened_round": 198,
+      "progress": [
+        {
+          "round": 198,
+          "at": "2026-11-21T15:48:00+08:00",
+          "note": "第 56 道门 scripts/check_test_file_collection.py 首次跑出该文件：tests 下 317 个 test 文件、4353 个收集节点、3 个零节点；另两个（test_bingyao/test_gejue_search）已有 R-45，本文件此前无人登记",
+          "evidence": "e492"
+        }
+      ],
+      "resolution": "tests/test_consistency.py 抽出 consistency_score() 并加两条 pytest 断言（语料可加载、0 规则错误且一致率 ≥90），run() 仍保留手动写报告入口（报告文件被跟踪，测试不写盘）。声明表 ZERO_NODE_DECLARED 清空。",
+      "resolved_at": "2026-11-22T09:55:00+08:00",
+      "resolved_by": [
+        "e494"
+      ]
+    },
+    {
+      "id": "R-48",
+      "status": "open",
+      "kind": "release",
+      "severity": "medium",
+      "phase": "P11",
+      "owner": "本目标执行方（体积口径属 F 项裁定范围）",
+      "subject": "r128 候选载荷 874 MB（安装包 372 MB）：两个独立机制叠加——训练栈被 hiddenimports 拖进包，且二进制同时打进 exe 与 _internal",
+      "detail": [
+        "e499 定位的因果链（`build/r128/app/xref-app.html` 只读解析）：`case_retrieval` → `chromadb` → `chromadb.utils.embedding_functions.*` → `sentence_transformers` → `transformers` → `torch`；`onnxruntime` 由 `chromadb`/`transformers.onnx` 带入。根因不是源码里多了模块级 import，而是 `app.spec` 的 `hiddenimports` 里加了 `case_retrieval`，PyInstaller 会分析模块内的**函数体** import，于是即便 `import chromadb` 写在函数里也会被收集。",
+        "e500 追加测量（原「447 MB 差额」的说法已精确为两个可分离的机制）：",
+        "机制一 · 训练栈进 _internal：按包体量差分，训练栈相关目录合计 **494,916,753 B（472.0 MB）**；`build/r128/app/PYZ-00.toc` 里训练栈的纯 Python 模块（torch/transformers/sympy/sklearn/networkx/huggingface_hub/tokenizers/safetensors/onnxruntime）合计 117,409,493 B（112.0 MB），PYZ 整体 162.0 MB。",
+        "机制二 · 同一批二进制被打包两遍：`build/r128/app/EXE-00.toc` 与 `COLLECT-00.toc` 各含 **4,874** 行 `torch`；`app.spec` 的 `EXE(...)` 实参是 `EXE(pyz, a.scripts, a.binaries, a.datas, [], …)`，缺 `exclude_binaries=True`，于是 `a.binaries`/`a.datas` 既进 exe 又进 `_internal`。载荷 exe 因此从 59.1 MB 涨到 251.0 MB（+201,219,105 B）。",
+        "两机制叠加后的估算：874,495,340 − 494,916,753（训练栈）− 201,219,105（exe 内重复二进制）≈ **178,359,482 B（178 MB）**，与 r126 的 172,019,020 B 同量级。即修好两处即可回到 r126 量级，不必二选一地牺牲功能与体积。",
+        "对照 `app.spec` 的未提交 diff：工作树把 `pathex` 加了 `knowledge-base`、`hiddenimports` 加了 `case_retrieval`/`bazi_kb`/`zeri`/… 并把 `matplotlib`/`numpy` 从 `excludes` 移到 `hiddenimports`；r126 构建时用的是 HEAD 版 spec（没有 `case_retrieval`），所以 r126 载荷 172,019,020 B / 658 文件里没有训练栈。",
+        "e499 实测包体量对照：`torch` r126 absent / r128 360.9 MB；`transformers` absent / 44.0 MB；`onnxruntime` absent / 33.7 MB；`sklearn` absent / 12.0 MB；`matplotlib` 13.7 / 13.7 MB；`numpy` 6.0 / 6.0 MB。即 450.6 MB 的差额全部来自训练栈。",
+        "e499 运行时证明（`evidence/e499-raw/no-ml-runtime-probe.txt`）：用 `sys.meta_path` 拦截让 torch/transformers/sentence_transformers/chromadb/onnxruntime/sklearn/scipy/pandas 一律 ImportError 后，`import api_server` 通过、`GET /api/health` 200、`case_retrieval.CaseRetriever().chroma_available=False`（降级而非崩溃）、`build_index()` 返回 None、`case_dense_index`/`case_reranker`/`chart_to_image`/`auto_analyzer` 均可导入。这些用法在产品里本来就是「默认关闭的向量检索分支 + 函数级 ImportError 兜底」。",
+        "e501 追加测量（运行时开销，与机制 ② 同源）：exe 内嵌 a.binaries/a.datas 后成了自解包归档，每次启动都要把 611,264,778 B / 5,676 个文件解包到 TEMP（`_MEI…`），实测首次响应 /api/health 需 15.1–20.8 s；`exclude_binaries=True` 之后这一层解包应消失。",
+        "[e509] (b) 已按裁定执行并量化：onedir 874,495,340 → 128,499,481 B（6.8×）、exe 263,230,562 → 18,484,968 B、安装器 372,717,150 → 46,730,417 B（8.0×）、冷启解包 611,264,778 B → 0 B。"
+      ],
+      "impact": "若按 r128 切换发布身份，安装包是 372 MB（r126 的 4.16 倍），粘贴安装、下载与首次启动都要按这个体量重估；M2 的「粘贴安装」体验与交付说明里的体积口径都会被这一项改写。不影响功能正确性。 除安装体积外，用户每次启动都要付出一次 611 MB 解包与 15 s 以上的首响应等待。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e498-raw/payload-size-breakdown.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e499-raw/xref-chain.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e499-raw/app-spec-diff.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e499-raw/r126-vs-r128-packages.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e499-raw/no-ml-runtime-probe.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e500-raw/package-size-delta.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e500-raw/pyz-composition.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e500-raw/double-bundle.txt"
+      ],
+      "evidence_ids": [
+        "e498",
+        "e499",
+        "e500",
+        "e501",
+        "e509"
+      ],
+      "clear_when": "在 F 项裁定范围内落地：(a) 明确接受 372 MB 并把体积写进交付说明与 M2 流程；或 (b) 修打包清单后重建——①`app.spec` 的 `excludes` 加 `torch`/`transformers`/`sentence_transformers`/`onnxruntime`（保留 `case_retrieval` 声明），②`EXE(...)` 改为 `EXE(pyz, a.scripts, [], exclude_binaries=True, …)` 让二进制只进 `_internal`；重建后载荷应回到 178 MB 量级，并留构建日志与体积对照。 (b) 的验收除体积回落到 178 MB 量级外，还要看启动不再向 TEMP 解包 611 MB、首响应时间明显下降（e501 基线：15.1 / 16.1 / 20.8 s）。",
+      "next_action": "随 F 项（发布身份 r126→r128）一并裁定 (a)/(b)；选 (b) 需构建授权，本条不自改 spec、不构建。",
+      "blocks_delivery": false,
+      "opened_round": 204,
+      "opened_at": "2026-11-23T12:50:00+08:00",
+      "progress": [
+        {
+          "at": "2026-11-23T12:50:00+08:00",
+          "evidence": "e498",
+          "summary": "只读量化：r128 树 874 MB / 5,677 文件，安装包 372,717,150 B；r126 树 172 MB / 658 文件，安装包 89,642,996 B；ML 栈占 57.8%。根因未定位（缺构建 spec 快照）。"
+        },
+        {
+          "at": "2026-11-23T13:15:00+08:00",
+          "evidence": "e499",
+          "summary": "根因定位：app.spec 的 hiddenimports 新增 case_retrieval → PyInstaller 分析函数体内 import chromadb → sentence_transformers → transformers → torch；450.6 MB 差额全部来自训练栈。另以 meta_path 拦截证明无训练栈时产品入口与检索器降级均正常，(b) 在运行时层面可行。"
+        },
+        {
+          "at": "2026-11-23T13:30:00+08:00",
+          "evidence": "e500",
+          "summary": "把「450 MB 差额」拆成两个独立机制：训练栈在 _internal 占 472.0 MB；且 EXE() 缺 exclude_binaries=True 使同一批二进制同时进 exe 与 _internal（两份 toc 各 4,874 行 torch），exe 由此 59.1 → 251.0 MB。修好两处估算回落 178 MB。"
+        },
+        {
+          "round": 207,
+          "at": "2026-11-23T14:05:00+08:00",
+          "note": "e501 补测运行时：载荷可启动并服务 /api/health 200，但每次启动解包 611,264,778 B / 5,676 文件到 TEMP，首响应 15.1–20.8 s",
+          "evidence": "e501"
+        },
+        {
+          "round": 215,
+          "at": "2026-11-23T18:10:00+08:00",
+          "note": "R-48 选 (b) 已执行：app.spec 的 excludes 追加 torch/transformers/sentence_transformers/chromadb/onnxruntime/sklearn，EXE() 改 exclude_binaries=True；r129 候选 onedir 659 文件 / 128,499,481 B、exe 18,484,968 B（r128 874,495,340 / 263,230,562），安装器 46,730,417 B（默认）/ 46,730,426 B（noreg），冷启 TEMP 解包 0 文件 0 字节、health 1.1 s；R-48 仍 open，待 F 项发布身份与签名裁定。",
+          "evidence": "e509"
+        }
+      ],
+      "updated_at": "2026-11-23T14:05:00+08:00"
+    },
+    {
+      "id": "R-49",
+      "status": "resolved",
+      "kind": "env",
+      "severity": "high",
+      "phase": "P11",
+      "owner": "本目标执行方",
+      "subject": "桌面端窗口从未在交互式桌面会话下验证过；本验收环境的 shell 里 pywebview 初始化失败（pythonnet 报 `Failed to resolve Python.Runtime.Loader.Initialize`，源码与 r128 载荷同样失败，`import clr` 单独也失败），且 GUI 初始化失败会把整个进程带走、REST 一起消失",
+      "impact": "桌面端是「双击即用」的交付形态：没有一次交互式会话下的启动记录，M1 的桌面入口与 M2 的「安装后能用」都没有证据。REST 侧在同一进程里是好的（载荷跑 quickstart 前 11 步全过），所以问题不在业务代码；本轮无法区分是会话隔离、CLR/依赖绑定，还是打包缺件。",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e503-raw/desktop-gui-probe.txt",
+      "evidence_ids": [
+        "e503"
+      ],
+      "clear_when": "同一次默认目录安装既产出 GUI 可用回执（窗口/健康端点同时可用），又产出 M2 四步回执；并在安装说明里写明「从网络位置或受限令牌启动的会话中 GUI 初始化可能失败，REST 仍可用」。",
+      "next_action": "只走一条路：在一台可还原的干净 Windows、普通交互账号、中等完整性桌面里，从默认目录安装 r130，打开快捷方式看窗口并同时取 `/api/health`（R-49 回执）；同一次安装顺带完成 M2 四步。不得再用「在 G: 项目卷上直接跑」的方式重试，也不得用调整安装参数代替。",
+      "blocks_delivery": true,
+      "opened_round": 209,
+      "opened_at": "2026-11-23T14:45:00+08:00",
+      "progress": [
+        {
+          "round": 209,
+          "at": "2026-11-23T14:45:00+08:00",
+          "note": "e503 实测：payload 跑 documented quickstart 流程 11 步全过（含 Bearer 鉴权、备份/恢复、客户端关联），第 12 步请求超时，server.log 显示 pywebview 初始化失败导致进程退出；源码 desktop_app.py 同样失败；`import clr` 单独也失败",
+          "evidence": "e503"
+        },
+        {
+          "round": 218,
+          "at": "2026-11-24T10:45:00+08:00",
+          "note": "round 218 / e512：在 r130 noreg 安装目录里直接启动安装后的 XuanJiZi.exe，仍复现 pythonnet `Failed to resolve Python.Runtime.Loader.Initialize`；REST 只在 GUI 初始化窗口内短暂可用（四次观测：健康出现于 1.0 s / 3.0 s / 5.6 s，另有一次 180 s 内从未就绪），9.6 s 起不可达，进程 33.6 s 以退出码 1 结束。加 `--server-only` 则 health 1.0 s、/api/kb/search 200（7 条）、/api/chart 200（壬/水），冷启动 TEMP 0 文件 0 B。",
+          "evidence": "e512"
+        },
+        {
+          "round": 223,
+          "at": "2026-11-25T08:40:00+08:00",
+          "note": "e517 定位 .NET 侧成因：同一字节的 Python.Runtime.dll 从 G: 用 Assembly.LoadFrom 加载得 FileLoadException/NotSupportedException「尝试从一个网络位置加载程序集…启用 loadFromRemoteSources 开关」（0x80131515），复制到 C: 本地卷后 LOADFROM_OK 并取到 Python.Runtime.Loader；程序集身份 3.1.0.0 / .NETStandard 2.0 / 445,952 B / 无 Zone.Identifier，G: 与 C: 均为 Fixed Drive、无 net use/subst 条目、.NET Framework 4.8.04084、无 CoreCLR。故「Failed to resolve Python.Runtime.Loader.Initialize」是卷位置判定所致，非 pythonnet 或产品代码缺陷；但真实可用性仍需在默认目录（C:）完成一次中等完整性安装才能出证。",
+          "evidence": "e517"
+        },
+        {
+          "round": 322,
+          "date": "2026-12-01",
+          "evidence_ids": [
+            "e618"
+          ],
+          "text": "文档侧已落：`docs/user/known-limitations.md` §4.3 补齐 e517 的根因（G: 卷被判远程程序集 → 0x80131515；复制到 C: 即 LOADFROM_OK）并写明规避与「仍未完成」的实机回执；`docs/user/quickstart.md` 安装一节加同一条警告。GUI 交互式桌面回执仍缺，R-49 保持 open。"
+        },
+        "Round 338（e634）：同一份 r126 载荷 exe 在 G: 盘 60 秒内不监听端口、日志 0 字节；复制到 C: 盘后 20 秒内 health 200 并正常输出日志。再次印证根因是卷位置（e517），不是产品缺陷；GUI 交互式回执仍缺。",
+        {
+          "round": 342,
+          "evidence": "e638",
+          "text": "C: 卷安装 r131 候选载荷后 GUI 实际起窗（句柄 5771452、标题「玄机子 · 八字命理分析」、1400x900 截图可见命盘），REST 同时可用，卸载后目录清空；G: 卷为 e517 的 CLR 失败。GUI 半侧已有实机回执；仍缺默认目录安装（Low 完整性 error 5，R-P11-6）与干净 Windows。"
+        },
+        {
+          "round": 349,
+          "evidence": "e645",
+          "text": "默认目录（%LOCALAPPDATA%）安装后 GUI 从默认路径起窗（句柄 14026138、1400x900、截图留存），REST health ok、118 条命盘；GUI 半侧已在默认目录成立。仍缺 M2 四步回执与干净 Windows 主机。"
+        },
+        {
+          "round": 350,
+          "evidence": "e646",
+          "text": "同一次默认目录安装完成 M2 四步（安装/快捷方式/重启读回/应用和功能卸载）并同时产出 GUI 回执（窗口+health+119 条命盘），卸载保留用户库；安装说明的受限会话说明见 e618。clear_when 三项全部满足。"
+        }
+      ],
+      "updated_at": "2026-11-25T08:40:00+08:00",
+      "detail": "观测链：①r128 载荷跑 documented quickstart 流程，11 步全过，第 12 步超时；②进程 server.log 显示 `webview.start()` 处 pythonnet 解析不到 `Python.Runtime.Loader.Initialize`，异常使进程退出；③源码 `python desktop_app.py` 同样失败；④`python -c \"import clr\"` 同样失败；⑤本机 .NET Framework Release 0x80ff4（4.8）在、无 dotnet CLI、`PYTHONNET_RUNTIME=coreclr` 报无法创建运行时、站点包与载荷里的 `Python.Runtime.dll` 同为 445,952 B。已知文档 §4 早已记「无头/远程会话中 pywebview GUI 直启崩溃，属环境行为」，故本条的判定是「未验证」而不是「产品坏」，但「GUI 失败带走 REST」是确定的现状。",
+      "resolved_by": [
+        "e638",
+        "e645",
+        "e646"
+      ]
+    },
+    {
+      "id": "R-50",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P08",
+      "owner": "本目标执行方",
+      "subject": "降级兜底文案恒为「身弱（日主占比0%）」：`api_server.py:3268` 的 `_generate_fallback` 用中文键读 pinyin 键的 `wuxing_stats`",
+      "impact": "触发面比 e506 记的更宽：`_generate_fallback` 不是「没配 key」专用分支，而是**任何**上游模型错误事件（`api_server.py:3061` 的 `event.get('type') == 'error'` 分支）都会调它 —— 上游 5xx、网络失败、额度耗尽、key 失效都一样。e507 用离线探针把 `_stream_claude` 换成一个 error 事件（模拟 503）复现：用户看到的仍是「身弱（日主占比0%）」，而同一命盘正确占比是 12.5%（水 1/8）。此外这段字符串末尾的「以获取四合出深度报告」是明显错句，也应一并改掉。",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e506-raw/wuxing-key-mismatch.txt",
+      "evidence_ids": [
+        "e506",
+        "e507"
+      ],
+      "clear_when": "`_generate_fallback` 读取 `wuxing_stats` 的键与 `bazi_calculator.calculate_wuxing_stats` 的产出一致（或按 `api_server.py:981` 的两键兼容写法），把同一字符串里的「以获取四合出深度报告」改成通顺表述，并有断言覆盖「降级文案里的占比等于 日主五行计数 / 五行合计」与「错误路径文案不含 0% 的伪结论」。",
+      "next_action": "无（已关闭）",
+      "blocks_delivery": false,
+      "opened_round": 212,
+      "opened_at": "2026-11-23T15:52:00+08:00",
+      "progress": [
+        {
+          "round": 212,
+          "at": "2026-11-23T15:52:00+08:00",
+          "note": "e506 实测：无模型 key 时 `/api/chat/stream` 200/0.5 s 正常降级，但文案恒为「身弱（日主占比0%）」；读源码确认 `_generate_fallback` 用中文键读 pinyin 键字典，五项全 0 后被 `or 1` 兜成 total=1",
+          "evidence": "e506"
+        },
+        {
+          "round": 213,
+          "at": "2026-11-23T16:22:00+08:00",
+          "note": "e507 离线探针：把 `_stream_claude` 换成单个 error 事件（模拟上游 503），`/api/chat/stream` 仍 200 且回「身弱（日主占比0%）」→ 触发面不限于「没配 key」；同一字符串还有「以获取四合出深度报告」错句。键名审计：`wuxing_stats` 是 pinyin 键、`knowledge-base/case_retrieval.py` 的 `wu_counts` 是中文键，只有 `api_server.py:3277` 中文单读",
+          "evidence": "e507"
+        },
+        {
+          "round": 214,
+          "at": "2026-11-23T18:10:00+08:00",
+          "note": "R-50 已按 e506 裁定 (b) 修复并回归，6 条定向断言通过；e508 落账。",
+          "evidence": "e508"
+        }
+      ],
+      "updated_at": "2026-11-23T16:26:00+08:00",
+      "detail": "观测链：①载荷 `--server-only` 起服务（17.5 s，`/api/health` ok）；②空模型 key 下建盘 200 → `GET /api/chat/stream` 200（0.5 s，事件 tool/reply×3/done）；③文案含「**本地分析**: 日主壬水，身弱（日主占比0%）」；④`bazi_calculator.compute_chart(1990,5,17,9,0,'male')['wuxing_stats']` = `{'jin':2,'mu':1,'shui':1,'huo':4,'tu':0,…}`，日主五行「水」→ 正确占比 1/8=12.5%；⑤`api_server.py:3276-3277` 的 `ws.get('金',0)…` 全落 0，`total` 被 `or 1` 兜成 1，`dm_pct=0`。对照实现：`auto_analyzer.py:51`（pinyin 键）、`api_server.py:979`（`wuxing_raw.get('金', wuxing_raw.get('jin', 0))`）。",
+      "resolved_by": [
+        "e508"
+      ],
+      "resolved_at": "2026-11-23T18:10:00+08:00",
+      "resolution": "按 e506 裁定选项 b 修复：api_server.py 新增 _wuxing_counts()（中文键优先、拼音键兜底，每项只计一次）、_format_share()（保留一位小数，不再整数截断），_generate_fallback() 改报「日主所属五行的计数占比」，分母缺失/为零时报「资料不足」，不再用比例另判身旺/身弱；错句「四合出」改为「更深入的报告」。tests/test_chat_fallback.py 六条断言（12.5%、拼音键、混合别名只计一次、缺统计、零分母、无凭据 SSE 到 done 且无正式档案）全通过。"
+    },
+    {
+      "id": "R-51",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "high",
+      "phase": "P11",
+      "owner": "执行方",
+      "blocks_delivery": true,
+      "opened_round": 215,
+      "opened_at": "2026-11-23T18:10:00+08:00",
+      "subject": "打包版的知识库检索会返回 500（/api/kb/search），r128 与 r129 候选都复现",
+      "detail": "冻结版里 _import_tool(\"bazi_kb\",\"knowledge-base/bazi_kb.py\") 的 cwd 相对路径失效，回落到 import bazi_kb；而模块内 KB_DIR = dirname(abspath(__file__)) 在 onedir 里指向 _internal，数据文件却在 _internal/knowledge-base/bazi_kb.db，于是 sqlite3.connect 在 _internal/bazi_kb.db 新建空库，查询报 no such table → 500。源码树正常。",
+      "impact": "用户在桌面端/浏览器里用知识库检索会拿到 500；聊天流因此一直 degraded=知识检索失败。与本次裁剪无关，r128 同样 500。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e510-raw/payload-r130-verify.txt"
+      ],
+      "evidence_ids": [
+        "e509",
+        "e510"
+      ],
+      "clear_when": "打包版的 KB 数据路径与模块解析出的路径一致（或冻结模式下显式指向 _internal/knowledge-base/bazi_kb.db），候选载荷里 /api/kb/search 返回 200 与非空结果，且该断言进入载荷冒烟探针。",
+      "next_action": "无源码动作；发布身份切到 r130 后，把该探针对新安装产物的复跑结果补进 R-51 回执（F 项裁定后执行）",
+      "progress": [
+        {
+          "round": 215,
+          "at": "2026-11-23T18:10:00+08:00",
+          "note": "r129 载荷探针发现 /api/kb/search 500；随后用同一探针跑 r128 也 500，确认既有缺陷、非本次裁剪引入；空库 _internal/bazi_kb.db 已作为探针副作用删除。",
+          "evidence": "e509"
+        },
+        {
+          "round": 216,
+          "at": "2026-11-24T10:10:00+08:00",
+          "note": "R-51 修复并重建 r130 候选，载荷 /api/kb/search 200 count=5、degraded 为空；e510 落账。",
+          "evidence": "e510"
+        },
+        "round 229（e524）：三个冻结载荷受控复现——r128 与 r129 各 3 次全 500（sqlite3.OperationalError: no such table: gejue），r130 各 3 次全 200（2764 B / 7 条）；库文件与表结构三者一致，差异在 knowledge-base/bazi_kb.py:20-33 的冻结路径解析。判据已固化为 scripts/probe_frozen_kb_search.py（对 r129 判 FAIL）。"
+      ],
+      "resolved_by": [
+        "e510"
+      ],
+      "resolved_at": "2026-11-24T10:10:00+08:00",
+      "resolution": "按用户 2026-11-24 批准的选项修复：knowledge-base/bazi_kb.py 新增 _resolve_kb_dir()，冻结版按 sys._MEIPASS（无则 exe 所在目录）拼 knowledge-base 子目录，源码树行为不变；tests/test_bazi_kb_paths.py 四条断言（源码树目录、冻结 _MEIPASS、无 _MEIPASS 回退、源码树检索仍可用）通过。重建候选 20261124r130 后载荷探针 /api/kb/search 返回 200 且 count=5，聊天流 degraded 由「知识检索失败」变为空。",
+      "updated_at": "2026-11-25T12:35:00+08:00"
+    },
+    {
+      "id": "R-52",
+      "status": "open",
+      "kind": "env",
+      "severity": "low",
+      "phase": "P11",
+      "owner": "执行方",
+      "subject": "e512 那次 noreg 安装目录里的 unins000.exe/.dat 后来消失，卸载途径随之缺失；原因未定位（同一构建的全新安装会生成这两个文件，故不认定为构建缺陷）",
+      "impact": "noreg 变体本就不写 HKCU 卸载键，若卸载器文件在用户机上也会消失，用户将既不能在「应用和功能」里看到它，也没有可执行的卸载程序，只能手工删目录。",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e514-raw/anomaly-m2-noreg-uninstaller.txt",
+      "evidence_ids": [
+        "e512",
+        "e514"
+      ],
+      "clear_when": "定位两个卸载器文件消失的原因（安全软件隔离/清理脚本/其它），或证明在干净环境不可复现",
+      "next_action": "在干净测试机上装一次后放置观察（隔夜/隔天再查 unins000.*），并从该机安全软件的隔离记录取证；不再把原因归到产品进程（e515 已证伪）",
+      "blocks_delivery": false,
+      "opened_round": 220,
+      "opened_at": "2026-11-24T16:55:00+08:00",
+      "progress": [
+        {
+          "round": 220,
+          "at": "2026-11-24T16:55:00+08:00",
+          "note": "e514 实测：全新 noreg 安装 661 文件含 unins000.exe/.dat，静默卸载 rc=0、安装目录整体删除、用户资料逐字节不变",
+          "evidence": "e514"
+        },
+        {
+          "round": 221,
+          "at": "2026-11-24T17:20:00+08:00",
+          "note": "e515 假设检验：--server-only 连跑两次后卸载器字节与 sha256 不变，程序运行为原因被证伪",
+          "evidence": "e515"
+        },
+        {
+          "round": 351,
+          "evidence": "e647",
+          "text": "本机无安全软件（Defender 模块缺失、SecurityCenter2 无 provider）；noreg 安装后 unins000.exe/dat 在位且运行应用后哈希不变；只有卸载成功才随目录一起消失。结论：在本机不可复现，仍需干净主机隔夜放置观察。"
+        }
+      ]
+    },
+    {
+      "id": "R-53",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P11",
+      "owner": "执行方",
+      "blocks_delivery": false,
+      "opened_round": 225,
+      "opened_at": "2026-11-25T09:30:00+08:00",
+      "subject": "干净 Windows 操作包把传输物钉在 r66，回执会绑到过期载荷",
+      "detail": "r-p11-clean-windows-operation-pack-20261027.md §2/§3/§6.1 用的是 2026-10-27 的 r66 安装器（两个文件仍在磁盘、哈希也对），安装后 exe 对照值 20296b29…/61,992,888 B 同属 r66；而 M2 与 R-49 的验收候选是 r130（载荷 ff4d73b1…/18,485,546 B）。包内又写「以 release-manifest.json 当前 installer 区块为准」，该区块是已发布身份 r126。照旧包执行能装成功，但回执绑在过期载荷上，不能作为 R-49/M2 的封闭证据。",
+      "impact": "人工执行 M2/R-49 会产出无法采信的回执；不涉及产品运行行为。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e519-raw/before-pack-stale.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e519-raw/pack-hash-check.txt"
+      ],
+      "evidence_ids": [
+        "e519"
+      ],
+      "clear_when": "操作包有唯一有效的传输物表且指向当前候选，门禁每次核对其文件存在、SHA-256 与磁盘及随附 manifest 一致",
+      "next_action": "已由 e519 改写 §9（v4）并接入 check_delivery_checklist.py；后续换候选时同步改 §9 表",
+      "resolved_by": [
+        "e519"
+      ],
+      "progress": [
+        {
+          "round": 225,
+          "at": "2026-11-25T09:30:00+08:00",
+          "evidence": "e519",
+          "note": "新增 §9 修订 v4：传输物换成 r130 两个安装器 + 随附 manifest，写入执行前提（普通交互账号/中等完整性、不在高位卷评估 GUI、不改默认目录），并明确 r126 仍是已发布身份、切换属待裁 F 项；门禁按 §9 表核文件存在/哈希/manifest 一致，21 条单测通过"
+        }
+      ]
+    },
+    {
+      "id": "R-54",
+      "title": "裁定请求漏列 5 条 open 残留，水位线声明停在 459/e464",
+      "kind": "process",
+      "severity": "medium",
+      "status": "resolved",
+      "resolved_by": [
+        "e520"
+      ],
+      "blocks_delivery": false,
+      "phase": "P12",
+      "detail": [
+        "28 条 open 残留中有 5 条从未出现在任何一版 adjudication-request 里：R-P07-2、R-32、R-33、R-35、R-43。裁定方读不到这些项，就不会有结论，它们会一直 open。",
+        "请求文件 §4 的「未下调水位线（现 459/e464）」早于实况：watermark 已到 514/e519。这句话是裁定方判断水位线有没有被下调的唯一入口。",
+        "两条都不是文档笔误，而是「谁来核这份给裁定方看的文件」缺一层：此前只核 §1 表格里的机械数字，不核「该露面的项是否都露面」。"
+      ],
+      "impact": "裁定方可能按不完整的清单做决定，且无法察觉水位线声明过期。",
+      "owner": "本目标执行方",
+      "clear_when": "§2D 列出全部 5 条、§4 水位线绑定现行值，且门禁机械核「每条 open 残留都在请求里出现」与「水位线声明 = watermark 文件」。",
+      "next_action": "无需动作；此后每轮由 check_adjudication_request_facts.py 自动核。",
+      "opened_at": "2026-11-25T10:05:00+08:00",
+      "round": "226",
+      "evidence_ids": [
+        "e520"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e520-raw/before-drift.txt"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-25T10:05:00+08:00",
+          "evidence": "e520",
+          "summary": "补 §2D 五条（各带现状/需要什么裁定/批准后动作）；§4 水位线改为 514/e519；门新增两项机械核对并配 6 条单测。"
+        }
+      ]
+    },
+    {
+      "id": "R-55",
+      "title": "28 条 open 残留里 2 条没有任何结案条件，等于永久 open",
+      "kind": "process",
+      "severity": "medium",
+      "status": "resolved",
+      "resolved_by": [
+        "e521"
+      ],
+      "blocks_delivery": false,
+      "phase": "P12",
+      "detail": [
+        "R-21（多级拒答/检索质量）与 R-P07-2（校验词表未校准）都只有「下一步做什么」，没有「什么条件下算关闭」。",
+        "此前 check_residues.py 核 status / resolved_by / 引用有效性，不核 open 项是否写清结案条件——于是「open」可以是一个永久标签，谁都不知道它什么时候能消失。"
+      ],
+      "impact": "裁定方与后续执行者都无法判断这两条何时能关闭，残留总数只会单调上升。",
+      "owner": "本目标执行方",
+      "clear_when": "每条 open 残留都写清结案条件（`clear_when` 或 `eliminate`），且门禁机械核验。",
+      "next_action": "无需动作；此后新增 open 残留若缺结案条件即 FAIL。",
+      "opened_at": "2026-11-25T10:45:00+08:00",
+      "round": "227",
+      "evidence_ids": [
+        "e521"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e521-raw/before-closure-audit.txt"
+      ],
+      "progress": [
+        {
+          "at": "2026-11-25T10:45:00+08:00",
+          "evidence": "e521",
+          "summary": "两条补写「关闭条件未定 + 由哪项裁定给出阈值」，check_residues.py 增规则（open 必须有 clear_when 或 eliminate），配 3 条单测（缺条件 FAIL / eliminate 等效 / 干净通过）。"
+        }
+      ]
+    },
+    {
+      "id": "R-56",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P04",
+      "owner": "本目标执行方",
+      "blocks_delivery": false,
+      "opened_round": 228,
+      "opened_at": "2026-11-25T11:20:00+08:00",
+      "subject": "POST /api/charts/save 的部分载荷会静默清空命盘：SaveChartRequest 把 name/birth_info/chart_data 默认成 \"\"/{}/{}, 只发 chart_id 时服务端 200 并把内容写成空、版本推进到新版",
+      "impact": "GUI 一直发全量所以主路径没暴露；任何只发变更字段的调用方（或一次失败重试）都会把命盘内容抹掉，且旧版只能从 /versions/{n} 手工取回。属数据安全类：静默破坏 + 版本推进，用户不会看到报错。",
+      "detail": "dist/r130 载荷实测：POST /api/chart 得 chart_id 3db6298a23db（name 北京），随后 POST /api/charts/save {\"chart_id\":\"3db6298a23db\"} → 200，GET /data 显示 name=\"\"、birth_info={}、chart_data={}，current_version=2；重启后读回仍是空内容，v1 内容仍可从 /versions/1 取回。",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e522-raw/m1-and-save-findings.txt",
+      "evidence_ids": [
+        "e522"
+      ],
+      "clear_when": "三选一并在源码里落地：①未提供的字段保留既有值（PATCH 语义）；②缺关键字段时返回 422 且不推进版本；③明确只允许整份替换并在请求模型上要求必填。落地后补断言覆盖「只发 chart_id 不改变既有内容且不推进版本」。",
+      "next_action": "已实施（e543）；安装版 r130 仍是旧契约，等新构建后在实机回执里复验。",
+      "progress": [
+        "(2026-11-25 Round 228, e522) 在 M1 一致性探针里意外复现：探针本想保存命盘，只发了 chart_id，结果把内容写成空并推进到 v2；重启读回仍是空。既有 v1 可从 /versions/1 取回。",
+        "round 248（e543）：按 2026-11-26 Codex 裁定改为部分更新语义——SaveChartRequest 三字段改 Optional；只传 chart_id 或传空对象时保留既有内容与版本；新建缺 birth_info/chart_data 返回 422 incomplete_chart；源码实测 8,803 B→8,803 B 不变、改名不升版本、局部 chart_data 更新升到 v2 且 name 保留；14 条新测试覆盖。"
+      ],
+      "resolved_by": [
+        "e543"
+      ]
+    },
+    {
+      "id": "R-57",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P12",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 228,
+      "opened_at": "2026-11-25T11:45:00+08:00",
+      "title": "终评就绪文档正文手写「证据索引 68 条」，与台账实况 517 条相差 449，且不在任何门禁校验范围",
+      "detail": "final-acceptance-readiness.md 第 77 行声明 evidence-index.json 68 条，实况 517 条；该数字位于机器状态块之外，check_doc_state_claims.py 只校验状态块，故长期漂移未被发现。同段 M1 判定行引用 e63（早期会话编号，未入索引）。",
+      "clear_when": "readiness 正文手写现状数字与机器状态一致，且检查器对此类声明失败即 FAIL",
+      "resolved_by": [
+        "e523"
+      ],
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e523-raw/before-drift.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e523-raw/after-fix.txt"
+      ],
+      "evidence_ids": [
+        "e523"
+      ],
+      "progress": [
+        {
+          "round": 228,
+          "evidence": "e523",
+          "note": "check_doc_state_claims.py 增 _DOC_CLAIM_PATTERNS + check_doc_claims()，正文写证据索引条数必须等于机器状态；readiness 第 77 行改为 517 条并改引已登记的 e323/e506/e513/e519，M1 行改引 e22/e23 并补 e522 复测；64 passed"
+        }
+      ]
+    },
+    {
+      "id": "R-58",
+      "title": "tests/case_db.json 与当前引擎系统性漂移（起运年龄 93%、子时/节气边界 70+31+8 行）",
+      "status": "resolved",
+      "kind": "data-drift",
+      "severity": "medium",
+      "phase": "P12",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 233,
+      "opened_at": "2026-11-25T15:40:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e528-raw/case-db-drift.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e528-raw/case-notes.md"
+      ],
+      "evidence_ids": [
+        "e528"
+      ],
+      "clear_when": "已结案：按 2026-11-26 裁定选「快照标注」——tests/case_db.snapshot.json 把 sha256 / 生成来源 / 漂移字段 / 适用范围钉在数据集旁，且 check_protected_data.py 在标注缺失或与字节不符时失败。",
+      "next_action": "无；数据集本身不改（AGENTS §4 禁改受保护产物），需要当前口径时现场调用 compute_chart。",
+      "progress": [
+        {
+          "round": 233,
+          "evidence": "e528",
+          "note": "只读复算 4128 条，按建库同路径比对；未修改数据文件"
+        },
+        {
+          "round": 234,
+          "evidence": "e529",
+          "note": "补一因：生成它的 tests/build_case_db.py:18-36 用的是 calculate_four_pillars（不做真太阳时校正、location 参数未被使用），与交付入口 compute_chart 不同路径；对交付入口的柱差见 evidence/e529-raw/case-db-vs-delivery-entry.txt"
+        },
+        "Round 253（e548）：新增 tests/case_db.snapshot.json（sha256 绑定 + 生成来源 + 漂移 year 8 / month 31 / day 17 / hour 181（北京口径）+ 适用范围），check_protected_data.py 增加 snapshot_problems()（缺标注/缺字段/sha256 或 bytes 不符/snapshot_of 指错都 FAIL），测试 23 passed。"
+      ],
+      "resolved_by": [
+        "e548"
+      ],
+      "updated_round": 253
+    },
+    {
+      "id": "R-59",
+      "title": "中文地名的英文拼写静默降级：同一城市不同写法得到不同柱",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 234,
+      "opened_at": "2026-11-25T16:52:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e529-raw/location-spelling-divergence.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e530-raw/blast-radius.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e530-raw/blast-sweep-raw.txt"
+      ],
+      "evidence_ids": [
+        "e529",
+        "e530"
+      ],
+      "detail": "bazi_calculator.py:1814 _find_location_info 只用中文名子串匹配 PROVINCE_LONGITUDES；\"Beijing\"/\"beiJing\" 未收录 → (None, country_fallback, 8) → 走 120E 子午线分支只加均时差（四月 +2 分，中文名 -12 分，差 14 分）；compute_chart 的 true_solar_info.location_matched 仍报 True。同一出生 1951-04-05 23:00 男：北京 → 辛卯壬辰乙亥丁亥；Beijing → 辛卯壬辰丙子戊子（日柱与时柱都变）。\"Shanghai\" 甚至解析不到 → no_correction（0 分）。",
+      "clear_when": "英文/拼音写法能解析到与中文名相同的经度（或明确拒绝并报错），且 location_matched 只在地点名真正命中时为 True；用 1951-04-05 23:00 男等三个边界样本证明两种写法出同一张盘",
+      "next_action": "无源码动作；r130 载荷仍是旧契约（不认别名、无回执字段），新构建后用 scripts/probe_frozen_chart_parity.py 与 location 回执复验安装版",
+      "progress": [
+        {
+          "round": 234,
+          "evidence": "e529",
+          "note": "第 166 批实测登记"
+        },
+        {
+          "round": 235,
+          "at": "2026-11-25T17:30:00+08:00",
+          "evidence": "e530",
+          "note": "影响面量化：4128 行里 北京 vs Beijing 有 18 行日柱（连带日主）与 93 行时柱不同；REST api_server.py:417 与 MCP mcp_server.py:97/157/178 的默认值都是 \"Beijing\"，即省略地名的调用方走的正是降级分支；location_matched 对 Beijing 4128/4128 全为 True"
+        },
+        {
+          "round": 236,
+          "evidence": "e531",
+          "note": "在冻结载荷 r130 上复现：省略 location 与传 Beijing 四次全等，与传 北京 在 2/4 张盘上不同；回执 method 都写 longitude_correction、location_matched 都 true，响应不含经度字段。"
+        },
+        "round 246：e541 的非法输入矩阵里，location=\"\" 也返回 200 并出盘（空串被当作未提供，走 120°E 兜底），与 R-59 同一成因。",
+        "round 249：别名归一 + 回执字段 + location_matched 语义按 2026-11-26 裁定实施（evidence e544）"
+      ],
+      "resolved_by": [
+        "e544"
+      ],
+      "resolved_at": "2026-11-26T13:10:00+08:00"
+    },
+    {
+      "id": "R-60",
+      "title": "卸载后残留 unins000.exe（4.4 MB），再次运行卸载返回 rc=1",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P11",
+      "status": "resolved",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 237,
+      "opened_at": "2026-11-25T18:10:00+08:00",
+      "clear_when": "卸载返回 0 且安装目录没有任何残留文件（或残留被明确说明为设计并为用户文档接受），并且重复卸载不会以 rc=1 伪装成失败",
+      "next_action": "待裁：是否按 E 类最小源码修改处理（Inno Setup 侧改用 [UninstallRun] 延迟删除或把 unins000.exe 记为可接受残留并在用户文档写明）",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e532-raw/reinstall-diff.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e532-raw/reinstall-steps.txt"
+      ],
+      "evidence_ids": [
+        "e532"
+      ],
+      "progress": [
+        "round 237：受控实测（e532），安装 rc=0、卸载 rc=0，目录只剩 unins000.exe 4,465,142 B；再卸载 rc=1；卸载后可重装 rc=0",
+        "round 323：用户文档侧已如实记录 e532 实测（两份文档），R-60 的处置（改 Inno 卸载脚本 / 明确接受残留）仍待用户裁定",
+        {
+          "round": 349,
+          "evidence": "e645",
+          "text": "卸载 rc=0 且安装目录零残留（无 unins000.exe 遗留），开始菜单与 HKCU 项均清除；重复执行卸载器返回“路径不存在”而非 rc=1。clear_when 三项均满足。"
+        }
+      ],
+      "closed_round": 349,
+      "resolved_by": [
+        "e645"
+      ]
+    },
+    {
+      "id": "R-61",
+      "title": "PDF 任务被中断后无痕迹：任务只回 404，TEMP 留 0 字节孤儿",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P06",
+      "status": "resolved",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 240,
+      "opened_at": "2026-11-26T08:58:00+08:00",
+      "subject": "api_server.py 的 _pdf_jobs 只在内存里，生成中途进程死亡后任务状态消失；tempfile 打开的临时文件留下 0 字节孤儿",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e535-raw/pdf-crash.txt"
+      ],
+      "evidence_ids": [
+        "e535"
+      ],
+      "progress": [
+        "round 240（e535）：r130 载荷写 0.6 s 后 taskkill，重启后 /api/jobs/{id} 与 /download 都是 404，/export 的 reports 为空（没有指向消失文件的脏行），重跑 PDF done/223,302 B；TEMP 留 1 个 0 字节文件",
+        "round 247：三个并发 PDF 任务全部成功，但结束时 TEMP 里仍剩一个空目录 —— 说明「生成成功也不清扫」，与中断场景同一成因，修法可一并覆盖。",
+        "Round 252（e547）：PDF 任务身份落库（pdf_jobs 表）；进程重启把残留 processing 标 interrupted（recovered_after_restart），确认退出标 interrupted_by_shutdown；/api/jobs/{id} 内存没有时读库，不再只剩 404；退出时只删本进程记录的临时文件。现场：硬杀重启后 200 interrupted，第二次任务 done 且 223,302 B。"
+      ],
+      "clear_when": "启动时清扫遗留临时文件，且被中断的任务能被显式报告为 interrupted（不是 404）；或由裁定方明确接受「404 + 孤儿文件」并写入用户文档",
+      "next_action": "无源码动作；新构建后在同一场景复验安装产物。",
+      "resolved_by": [
+        "e547"
+      ],
+      "updated_round": 252
+    },
+    {
+      "id": "R-62",
+      "title": "用户数据目录不可写时程序以原始 traceback 静默退出",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 243,
+      "opened_at": "2026-11-26T09:45:00+08:00",
+      "area": "packaging/startup",
+      "detail": "desktop_app.py:34 在冻结分支里于模块级调用 user_data.bundle_resource_dir()，后者在 <LOCALAPPDATA>\\XuanJiZi\\resources 下 os.makedirs；用户数据目录不可写时抛 PermissionError(WinError 5)，进程退出码 1，窗口不出现、无对话框、无日志文件。",
+      "impact": "锁定的企业机 / 磁盘满 / 用户目录只读时，双击图标无任何反应，用户与支持人员都拿不到原因。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e538-raw/readonly-profile.txt"
+      ],
+      "evidence_ids": [
+        "e538"
+      ],
+      "clear_when": "启动阶段捕获该类失败并给出可操作提示（对话框或在可写位置落错误日志，指明哪个目录不可写），且 e538 探针对同一场景复跑得到该提示；或裁定接受现状但必须写入用户文档并在支持指引里给出排查步骤",
+      "next_action": "无源码动作；新构建后在同一 ACL 场景复验窗口版产物。",
+      "progress": [
+        "Round 251（e546）：冻结分支失败改为 report_startup_failure——日志（多处兜底）、stderr 与 Windows 对话框都写明阶段/原因/不可写路径/建议；真实 ACL 拒绝下 exit_code=1，对话框文案已捕获（evidence/e546-raw/dialog.txt）。"
+      ],
+      "resolved_by": [
+        "e546"
+      ],
+      "updated_round": 251
+    },
+    {
+      "id": "R-63",
+      "title": "模型调用失败时 done.degraded 为空，机器可读回执与正文不一致",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 245,
+      "opened_at": "2026-11-26T10:20:00+08:00",
+      "claim": "AI 服务不可达时，聊天流正文给出「连接错误 / AI 服务暂不可用 / 本地分析兜底」，但 done 事件的 degraded 字段为空字符串；同一字段在知识库失败路径会写「知识检索失败」",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e540-raw/chat-transcript.txt"
+      ],
+      "evidence_ids": [
+        "e540"
+      ],
+      "clear_when": "模型调用失败路径把原因写进 done.degraded（与知识库失败路径同一语义），并有断言覆盖『不可达时 degraded 非空』",
+      "next_action": "无源码动作；新构建后在同一场景复验安装版回执。",
+      "progress": [
+        {
+          "round": 245,
+          "at": "2026-11-26T10:20:00+08:00",
+          "note": "r130 载荷实测：provider 不可达时正文有 ⚠️ 文案与本地兜底，done.degraded 为空",
+          "evidence": "e540"
+        },
+        "Round 250（e545）：三条会发 done 的流（聊天/档案追问/档案修订）都补齐降级原因，模型不可达时 done.degraded = 「模型调用失败」，与检索失败用「；」并存；源码实测 5.26 s / 958 B，正常流仍为空。"
+      ],
+      "resolved_by": [
+        "e545"
+      ],
+      "updated_round": 250
+    },
+    {
+      "id": "R-64",
+      "title": "缺少 gender 字段时静默按 male 出盘（大运方向相反）",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 246,
+      "opened_at": "2026-11-26T10:40:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e541-raw/gender-default.txt"
+      ],
+      "evidence_ids": [
+        "e541"
+      ],
+      "clear_when": "缺 gender 时返回 422（或显式文档化默认并在回执里标注「未提供 gender，按 male 计算」），且有一条断言覆盖「缺 gender 与显式 male 不应默默同盘」",
+      "next_action": "已实施（e543）；安装版 r130 仍是旧契约，等新构建后在实机回执里复验。",
+      "progress": [
+        "round 246：r130 载荷实测，缺 gender 与显式 male 得到同一 chart_id 2213ef7ee2e9（顺排），female 为 f8663fa73af2（逆排）。",
+        "round 248（e543）：新增 ChartBirthInfo（gender 必填、pattern ^(male|female)$），/api/chart 与 /api/chart/candidates 采用；源码实测缺/空/Male/x 全 422，male 3db6298a23db 与 female cc297ca0d60f 不同盘；/api/solar-time 仍可省略；14 条新测试覆盖。"
+      ],
+      "resolved_by": [
+        "e543"
+      ]
+    },
+    {
+      "id": "R-65",
+      "title": "gold snapshot 仍是 R-59 之前的 true_solar_info 形状，5 条 e2e 快照失败",
+      "status": "resolved",
+      "kind": "decision",
+      "severity": "medium",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "裁定方",
+      "opened_round": 254,
+      "opened_at": "2026-11-26T16:40:00+08:00",
+      "detail": "R-59 按裁定把 true_solar_info 扩为 original_time/method/longitude/timezone/location_source/location_matched/location_precision 等字段后，tests/fixtures/e2e_snapshots/*.json 仍按旧形状（缺 original_time/method，含 correction/skipped_already_true_solar）逐字段比对，导致 tests/test_bazi_calculator_e2e.py::test_e2e_snapshot 5 条全部失败（e549 全量：male_1993 / female_1988 / solar_my / zi_hour / female_2000）。这些是受保护金标准快照（AGENTS §4），执行方不得自行重生成。",
+      "clear_when": "裁定方二选一：(a) 允许按新 schema 重新生成这 5 份快照（须具名说明「改的是形状不是期望值」，并在 protected-data-declarations.md 登记一条指向本残留的声明）；(b) 要求源码保留旧字段（新增字段只增不改、correction/method 双写），执行方再改一次。",
+      "next_action": "无。新构建后由 scripts/probe_frozen_chart_parity.py 复验安装版回执。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e549-raw/full-suite.txt"
+      ],
+      "evidence_ids": [
+        "e549"
+      ],
+      "progress": [
+        "Round 254（e549）：全量套件 9 failed / 4452 passed / 11 errors；其中 5 条快照失败与本残留一致，4 条 test_phase8_marriage_capability 为既有 R-04/R-05，11 条 e2e error 为 playwright 环境（浏览器启动/临时目录）。",
+        "Round 257（e552）：先修 solar_my 的源码缺陷（true_solar 分支沿用模块级 _solar_time_last_info，导致回执把马来西亚写成「北京 116.4°」），再用失败测试锁住；随后按裁定定向迁移 5 份快照的 data.solar_time / data.true_solar_info 两段（其余字段逐字比对通过，未改四柱与大运），e2e 快照 9 passed。"
+      ],
+      "resolved_by": [
+        "e552"
+      ],
+      "updated_round": 257
+    },
+    {
+      "id": "R-66",
+      "title": "phase8 冻结清单把输入源库 knowledge-base/bazi_kb.db 按 raw_bytes 钉死，源库冻结后扩充 3 表导致 4 条 phase8 测试常红",
+      "status": "open",
+      "kind": "decision",
+      "severity": "medium",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "裁定方",
+      "opened_round": 257,
+      "opened_at": "2026-11-27T09:40:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e553-raw/kb-db-freeze-drift.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e553-raw/phase8-run.txt"
+      ],
+      "evidence_ids": [
+        "e553"
+      ],
+      "clear_when": "裁定方选定其一并落地：(a) 该条改内容哈希；(b) 源库移出冻结清单只钉 kb_snapshot.db；(c) 重新冻结并登记「源库 2026-10 扩充 3 表」的说明与日期。落地后 tests/test_phase8_marriage_capability.py 应 84 passed。",
+      "next_action": "别名归一已完成（e602）；剩下「采用 kb-20261127-r67 候选 + 重新冻结」需 C 类授权，落地后 phase8 应 84 passed；安装版需下一次构建复验。",
+      "progress": [
+        "round 257（e553）：定位到唯一失败文件，manifest/provenance 记 115bace4…、磁盘 3bed354c…（757,760 B、mtime 2026-10-21），冻结提交 0f74de27 为 2026-08-13；磁盘源库 15 表/4719 行 vs 冻结快照 12 表/4624 行，多 wuyun_liuqi(22)/yangzhai(10)/ziwei_patterns(60)。",
+        {
+          "evidence": "e555",
+          "round": 259,
+          "note": "选项 (a) 预演：内容哈希同样不等（9e107181… vs 0141c307…），单独使用不能恢复绿灯；能不动期望值就变绿的只有 (b)。"
+        },
+        {
+          "round": 262,
+          "date": "2026-11-27",
+          "evidence": "e558",
+          "note": "选项 (c) 候选已准备但未采用：独立目录 docs/phase8/marriage-capability/candidates/kb-20261127-r67/（12 表、737,280 B、sha256 7b45ab86…）+ candidate-manifest.json；同一候选暴露真实内容漂移——gejue 976 行中 37 行的 category/tags/keywords 与冻结快照不同，故「再冻结」不是换哈希而是接受这 37 行改写，须 C 类授权。phase8 测试仍 4 failed / 80 passed，证明候选未被采用。"
+        },
+        {
+          "round": 263,
+          "date": "2026-11-27",
+          "evidence": "e559",
+          "note": "37 行差异清册已产出（evidence/e559-raw/gejue-37-row-diff.txt，11,932 B）：分类迁移 3 组共 29 行（大运流年诀→流年 11、婚姻断诀→婚姻 10、寿元疾厄诀→疾病 8），另有 5 行分类不变但 tags/keywords 改写、3 行同分类微调；即漂移主体是分类体系更名，不是新增断语内容。采用与否仍待 C 类授权。"
+        },
+        {
+          "round": 264,
+          "date": "2026-11-27",
+          "evidence": "e560",
+          "note": "采用候选的检索后果已量化（evidence/e560-raw/retrieval-impact.txt，1764 B）：自由文本 8 个查询在冻结/源库/候选三库上结果完全一致；按分类过滤时旧分类名（大运流年诀/婚姻断诀/寿元疾厄诀）在源库与候选返回 0 条（冻结快照 10/10/8），新分类名（流年/婚姻/疾病）三库均 10 条。即采用候选会使按旧分类名过滤的调用方突然拿不到结果，需在 C 类授权中明确。"
+        },
+        {
+          "round": 295,
+          "evidence": "e591",
+          "note": "具名处置已成立：category 别名归一（婚姻断诀→婚姻/大运流年诀→流年/寿元疾厄诀→疾病），只替换 category。清理后旧名当前 0 行、归一目标 36/43/42；采用后 6 条等价性差异须逐条登记，phase8 源库哈希失败不消失；回滚=删字典常量。"
+        },
+        {
+          "round": 306,
+          "evidence": "e602",
+          "note": "查询入口别名归一已实施并通过控制实验（未引入新 phase8 失败）；采用候选与再冻结仍待 C 类授权"
+        },
+        {
+          "round": 327,
+          "evidence": "e623",
+          "note": "e623（round 327）：候选 r131 载荷不含别名归一（bazi_kb.py 0 处常量、exe 0 处），说明即使裁定采用别名方案，也必须先重建载荷才能让安装版生效。"
+        },
+        "Round 336（e632）：重冻结代价已量化（只读副本）——需改 4 处：采用候选 kb_snapshot.db（737,280 B / 7b45ab86…）、更新 source bazi_kb.db raw_bytes（115bace4… → 3bed354c…）、重生成 kb_equivalence.json（6/59 命中数变、摘要仍 59/59）、重生成 computability_probe.json（19/58 项 days_to_junction 变，源于 R-70 引擎口径）。故 C 项与 F 项绑定。"
+      ]
+    },
+    {
+      "id": "R-67",
+      "title": "三张知识库表有数据、被 stats 计数，但没有任何检索/读取入口",
+      "status": "open",
+      "kind": "defect",
+      "severity": "low",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 260,
+      "opened_at": "2026-11-27T10:30:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e556-raw/search-mismatch.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e556-raw/table-sample.txt"
+      ],
+      "evidence_ids": [
+        "e556"
+      ],
+      "clear_when": "为 ziwei_patterns / yangzhai / wuyun_liuqi 提供至少一个可检索或可读取的入口（或在 /api/kb/stats 与用户文档中明确声明这三表仅作占位、不可检索），并有断言覆盖「表存在且有数据 → 至少一个入口能读到」。",
+      "next_action": "无源码动作；新构建后用 /api/kb/search 对三主题复验（安装版回执），并把结果补进本残留 progress。",
+      "progress": [
+        {
+          "evidence": "e556",
+          "round": 260,
+          "note": "r130 载荷实测：释放的 KB 与源库 15 表行数一致，但 /api/kb/search 对五运六气/阳宅/紫微斗数 均 0 条；fulltext_search 只查 gejue+bingyao，另有 search_* 方法无调用方。"
+        },
+        {
+          "round": 261,
+          "evidence": "e557",
+          "note": "选项 (a) 源码实施：三表接入 fulltext_search（主题词命中预留 2 位）+ api_server._kb_query_for 把消息主题词并入检索；三主题各 5 条、表内具体词命中、无关查询 0 条、正官仍全走歌诀；12 条新测试 + kb 相关 102 passed。安装版复验等新构建。"
+        },
+        {
+          "round": 303,
+          "note": "r131 载荷 /api/kb/search?q=五运六气 返回 10 条（源码侧同口径已验）；聊天引用仍需模型凭据",
+          "evidence": "e599"
+        }
+      ]
+    },
+    {
+      "id": "R-68",
+      "status": "resolved",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P08",
+      "title": "BaziKnowledgeBase 以读写连接打开被跟踪的知识库，查询可能改写产物",
+      "blocks_delivery": false,
+      "owner": "执行方",
+      "opened_round": 265,
+      "opened_at": "2026-11-27T15:00:00+08:00",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e561-raw/readonly-risk-audit.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e560-raw/retrieval-impact.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e565-raw/ro-impl.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e565-raw/tests.txt"
+      ],
+      "evidence_ids": [
+        "e560",
+        "e561",
+        "e565"
+      ],
+      "clear_when": "`_connect()` 在仅查询/文件已存在时使用 `file:...?mode=ro&uri=True`（或 `search_*` 走只读连接），且有断言证明「只查询不改变被跟踪库 sha256」",
+      "next_action": "无源码动作；新构建后对安装产物复跑 `/api/kb/search` 并确认 KB 连接为只读形态。",
+      "progress": [
+        {
+          "round": 265,
+          "date": "2026-11-27",
+          "evidence": "e561",
+          "note": "静态审计 49 处 sqlite3.connect：7 处以默认库实例化 BaziKnowledgeBase()，其中产品路径 3 处（api_server.py:543、mcp_server.py:144、knowledge-base/search.py:206）；phase8 测试已正确用 mode=ro。风险已由 e560 的实证支持——仅查询即改变被跟踪 kb_snapshot.db 的 sha256（字节数不变）。"
+        },
+        {
+          "round": 269,
+          "date": "2026-11-27",
+          "evidence": "e565",
+          "note": "按 2026-11-27 裁定实施选项 (a)：`_connect()` 缺库抛 KnowledgeBaseUnavailableError、存在则 `mode=ro` + `PRAGMA query_only=1`；`build()` 走 `_write_connect()` 专用写连接并在 finally 释放；`/api/kb/search`、`/api/kb/stats` 对缺库返回 503。副本实测写入被拒、缺库可区分、build 后查询仍只读，受保护原件 sha256 前后均为 3bed354c…；定向回归 134 passed。安装版 r130 仍为旧行为，需新构建复验。"
+        }
+      ],
+      "resolved_by": [
+        "e565"
+      ],
+      "resolved_at": "2026-11-27T18:00:00+08:00"
+    },
+    {
+      "id": "R-69",
+      "title": "再冻结会固化 19 项起运天数与 6 条查询等价性变化，性质待裁",
+      "status": "resolved",
+      "kind": "decision",
+      "severity": "medium",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "opened_round": 273,
+      "evidence_ids": [
+        "e569"
+      ],
+      "progress": [
+        "round 273（e569）：只读重生成两份产物两次逐字节一致；与冻结比 19/58 项起运天数不同（0.01–2.12 天）、6/59 条 kb_equivalence 查询不再等价（全为婚姻/婚姻断诀分类更名）。",
+        "round 274（e570）：19 项差异经三段测量归因于探针调用路径被未提交改动重构；交付路径 compute_chart 仍为 2.5，与 r126/r130 载荷一致，故不得把这 19 项读成交付行为变化（另见 R-70）。",
+        "round 276（e572）：19 项 `days_to_junction` 差异的性质已查明——是工作树修复（表优先 + 跨年边界）与冻结时近似公式的差，不是随机漂移；因此再冻结必须同时定下「探针跟哪条语义」。",
+        "round 277（e573）：同一语义差在 4128 例语料上放大为 91.6% 的起运变化，说明冻结产物与回归基线都压在旧语义上。",
+        {
+          "round": 290,
+          "evidence": "e586",
+          "note": "按 2026-11-28 r289 裁定接受：19 项列为探针路径差异（历史冻结与对照保留），不用该探针单独归因生产行为。"
+        }
+      ],
+      "clear_when": "裁定确认这些差异属引擎修正还是回归并给依据，且结论写入 re-freeze 候选说明；在此之前不重生成任何冻结产物。",
+      "next_action": "已关闭；再冻结候选仍按 C 类流程准备（R-66 暂缓）。",
+      "resolved_by": [
+        "e586"
+      ]
+    },
+    {
+      "id": "R-70",
+      "title": "交付载荷包含未提交的引擎改动（bazi_calculator.py +412/−98）：HEAD 不等于交付物，冻结探针口径也压在这批改动上",
+      "status": "open",
+      "kind": "decision",
+      "severity": "high",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "opened_round": 274,
+      "evidence_ids": [
+        "e570"
+      ],
+      "progress": [
+        "round 274（e570）：HEAD 版引擎复现冻结探针三例数字（10.33/3.4、12.28/4.1、28.61/9.5）；工作树版给出 8.23/2.7 等；交付路径 compute_chart 与 r126/r130 载荷均为 2.5。",
+        "round 275（e571）：载荷实测证明交付含未提交引擎——同一命盘 HEAD 给出 calc_version=None / starting_age 3.4 / 首运 3，工作树与 r126、r130 载荷均为 chart-core-2026.10 / 2.5 / 2；即 git HEAD 不等于交付物，干净 checkout 重建会得到不同数字。",
+        "round 276（e572）：逐 hunk 与三命盘实测确认这不是「随机改动」——HEAD 的近似节气公式把节时刻算偏 1.3–2.1 天，且大雪—小寒间出生在 HEAD 下无同年候选、掉进硬编码 15 天（实际 6.417 天，差 8.6 天≈起运 2.9 年）；工作树改表优先后三条样本为 7.537/28.858/6.417 天，表内钟点齐全。",
+        "round 277（e573）：影响面量化——4128 例中 3781 例（91.6%）起运年龄改变，中位 0.4 年、p99 3.2、最大 10.2、>2 年 179 例，方向对半（增 1917/减 1864）→ 不是微调，任何 HEAD 语义基线都会系统性失配。",
+        "round 279（e575）：提交面清点——工作树 M 共 69 个（本会话 25 / 本会话前 44），含 knowledge-base/solar_terms.json 的 4835 键改写（HEAD 有核验钟点 121 条 → 工作树 4872 条）与 tests/test_charts.json +115/−25；即引擎修正与节气数据修正是一件事的两半。",
+        {
+          "round": 288,
+          "evidence": "e584",
+          "note": "第二个「HEAD ≠ 交付物」面：app.spec 相对 HEAD 为 +30/−5（pathex/hiddenimports），r130 由未提交 spec 构建。"
+        },
+        {
+          "round": 303,
+          "note": "r131 载荷按授权用具名未提交工作树构建（payload sha256 c24cfdc5…）；A 项实际提交仍未授权，HEAD 仍不等于交付物",
+          "evidence": "e599"
+        },
+        {
+          "round": 328,
+          "evidence": "e624",
+          "note": "e624（round 328）：候选 r131 载荷经 API 自证跑的是工作树引擎——calc_version=chart-core-2026.10、起运 8.3（同输入 HEAD 为 None / 8.7，差 0.4 年）。即 r131 已把未提交的引擎改动打进交付件：发布 r131 = 发布未提交代码；改按 HEAD 口径必须重建。"
+        },
+        "Round 332（e628）：把「哪份引擎交付」量化——300 命盘中 266 个起运年龄不同，15 个 |Δ|≥9.5 年；HEAD 的节气近似公式对 48 个节平均错 22.1 h、最坏 51.2 h（1990 清明 +2.1 天），工作树改用表格并跨年检索。按 HEAD 交付等于退回该修复；r131 载荷含修复（e624）。"
+      ],
+      "clear_when": "裁定未提交引擎改动的处置（并入交付 / 回退 / 单独评审）以及冻结探针应跟随哪条语义；在此之前不把探针数字变化当作产品行为变化。",
+      "next_action": "A 项三选一：全部提交 / 分主题拆分提交 / 只提交引擎+节气表；选项与影响已写进请求 §2T。未授权前不 stage、不 commit、不 push。"
+    },
+    {
+      "id": "R-71",
+      "title": "SYSTEM_ARCHITECTURE.md 的 file:line 索引 19/26 已失效，含 1 处指向不存在的函数",
+      "status": "resolved",
+      "kind": "defect",
+      "owner": "lead",
+      "severity": "low",
+      "phase": "P12",
+      "blocks_delivery": false,
+      "opened_round": 278,
+      "evidence_ids": [
+        "e574"
+      ],
+      "clear_when": "架构文档不再依赖手写行号（改为只写符号/章节锚点），或行号由脚本生成并在门禁里核对；两种都要有可复算的判据",
+      "next_action": "已关闭；后续文档改动不要再写具体行号，只写符号/章节锚点（本轮教训见 runbook §231）",
+      "progress": [
+        {
+          "round": 290,
+          "evidence": "e586",
+          "note": "重扫 docs/SYSTEM_ARCHITECTURE.md 全部 file:line 引用：越界 0、文件缺失 0、符号漂移 1（claude_api.py:253 → stream_chat 实际在 495）；已按裁定修该处并核实符号。其余引用按 ±60 行窗口未见漂移，与 e574 的 19 stale 口径差异来自判定窗口不同，未据此改用别的方法论。"
+        },
+        {
+          "round": 294,
+          "evidence": "e590",
+          "note": "修完 r289 准许的第二处锚点：`compute_chart` 两处 `:2090` → `:2354`（实际 def 行）。同批审计文档内 24 条「N 行」声明，21 条不符（最大 api_server.py 350/1,655 对实测 3,494），未改，作为 clear_when 的口径选择待裁。"
+        },
+        {
+          "round": 307,
+          "evidence": "e603",
+          "note": "按裁定去行号化：代码锚点 39→0、文件行号 9→0、计数行 31→0，改符号与职责定位，顶部只留量级；表格/括号自检通过"
+        }
+      ],
+      "resolved_by": [
+        "e590",
+        "e603"
+      ]
+    },
+    {
+      "id": "R-72",
+      "title": "载荷的案例检索端点恒返回空数组：回退路径按进程 CWD 找基准盘",
+      "status": "resolved",
+      "kind": "defect",
+      "owner": "lead",
+      "severity": "high",
+      "phase": "P08",
+      "blocks_delivery": false,
+      "opened_round": 281,
+      "evidence_ids": [
+        "e577"
+      ],
+      "clear_when": "冻结载荷上 /api/tools/case/search 对有效 chart_id 返回非空结果，或该端点被明确移除并在用户文档写明；两种都要有可复算的判据",
+      "next_action": "已结案；后续新构建只需例行复跑该端点",
+      "progress": [
+        "round 281（e577）：r130 载荷三种入参（仅 chart_id / 加 query / 加 top_n）全 200 且正文 2 字节 `[]`；venv 同输入 retrieve(auto)=3、simple_match=3、屏蔽 chromadb 后仍 3 → 非「缺 chroma」",
+        {
+          "round": 282,
+          "evidence": "e578",
+          "note": "根因收窄：simple_match 用相对路径 tests/benchmark_charts/，源码在仓库根出 3 条、换目录出 0 条；载荷既无 chromadb 也无基准盘，故恒空。冻结包内实际加载位置待确认。"
+        },
+        {
+          "round": 283,
+          "evidence": "e579",
+          "note": "类边界扫描：整个交付面仅 case_retrieval.py:558 依赖 CWD，同文件 build_index() 用模块相对路径；修法一行。"
+        },
+        {
+          "round": 284,
+          "evidence": "e580",
+          "note": "代价量化：基准盘 585,000 B/零依赖 vs chroma 索引 188,416 B/三个被 excludes 的依赖；最小可用方案 (b)。"
+        },
+        {
+          "round": 286,
+          "evidence": "e582",
+          "note": "拟改方案落 proposals/r72-benchmark-path.md（未应用）；影响面：REST 一个端点，MCP 无此工具，CLI 不受影响。"
+        },
+        {
+          "round": 290,
+          "evidence": "e586",
+          "note": "按裁定实施 (b)：case_retrieval 增 benchmark_dir()/_MEIPASS 分支/require_benchmark_dir()/CaseBenchmarkResourcesMissing，simple_match 与 build_index 共用；api_server 缺资源 → 503 case_resources_missing；app.spec datas 增 tests/benchmark_charts；用户文档写明加权简单匹配。实测源码态两 cwd 有序 ID 相同（REAL0006/0013/0018）。"
+        },
+        {
+          "round": 303,
+          "note": "r131 候选载荷实测：/api/tools/case/search 200、2420 B、3 条 REAL0006/REAL0013/REAL0018（similarity 0.55/0.4/0.4），连续两次结果与顺序一致；_internal/tests/benchmark_charts 52 文件随包",
+          "evidence": "e599"
+        }
+      ],
+      "resolved_by": [
+        "e586",
+        "e599"
+      ]
+    },
+    {
+      "id": "R-73",
+      "status": "open",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P10",
+      "owner": "本目标执行方（修法待 E 类授权）",
+      "subject": "restore_from 在进程内仍有活动库连接时删 -wal 抛 PermissionError，恢复在换入前中断且 staging 残留；现场由 verify_quickstart_flow 的 with-connect 泄漏触发",
+      "impact": "备份恢复是 P10 的核心路径：任何一个仍开着的活动库连接（桌面端、聊天线程、验证脚本的辅助函数）都会让恢复在 os.replace 前失败。旧库不被损坏，但恢复失败、staging 文件残留，且同一测试在不同 GC 时机下忽绿忽红（e607 全量套件绿、单文件冷启动红），使快速启动流契约的结论不稳定。",
+      "evidence": [
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e608-raw/r32-mutation-audit.md",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e608-raw/wal-lock-repro.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e608-raw/fix-leak-check.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e608-raw/repo-singlefile-red.txt",
+        "docs/acceptance/software-delivery/r13-2026-10-22/proposals/r73-restore-wal-and-flow-conn-leak.md"
+      ],
+      "evidence_ids": [
+        "e608"
+      ],
+      "clear_when": "scripts/verify_quickstart_flow.py 的 _db_snapshot/_seed_fixture 改为显式关闭连接；data_store.restore_from 对 -wal/-shm 的瞬时占用做有界重试（超时清理 staging 后报错，不静默换入），且 tests/test_verify_quickstart_flow.py 在冷启动单文件跑稳定全绿；或由具名裁定把本条定为已知限制并在用户文档写明恢复前须关闭其他窗口。",
+      "next_action": "等 E 类具名授权后按 proposals/r73-restore-wal-and-flow-conn-leak.md 的补丁 A+B 应用并复跑；未授权前不改源码（本轮零改动）。",
+      "blocks_delivery": false,
+      "opened_round": 312,
+      "opened_at": "2026-12-01T09:05:00+08:00",
+      "progress": [
+        {
+          "at": "2026-12-01T09:05:00+08:00",
+          "evidence": "e608",
+          "summary": "e608 审计时实测：单文件冷启动 1 failed/24 passed，PermissionError WinError 32 于 data_store.py:2221；最小复现证明 with sqlite3.connect 不关闭连接、gc 才释放、显式 close 才立即释放、进程内另有连接时 unlink 必抛；只改副本两处 with 后 25 passed。"
+        },
+        {
+          "evidence": "e613",
+          "round": 317,
+          "date": "2026-12-01",
+          "note": "A 部分（验证脚本侧）已落地：scripts/verify_quickstart_flow.py 的 _db_snapshot/_seed_fixture 改为显式 close（_seed_fixture 补 commit），同一棵树上 A/B：改前冷启动 1 failed/24 passed（PermissionError at data_store.py:2221），改后 25 passed；flow 脚本自身 RESULT: PASS。B 部分（data_store.py 对 PermissionError 有界重试）属 E 类产品源码，仍待具名授权，故本条保持 open。"
+        },
+        "Round 334（e630）：B 侧补丁在隔离副本里打过并对照——真活动连接仍失败（1.01 s 后抛）但不再留 staging 残骸；引用环未回收场景从 PermissionError 变 0.1 s 恢复成功；51 条既有测试无回归。补丁未应用到仓库，等待 E 项裁定。"
+      ]
+    },
+    {
+      "id": "R-74",
+      "status": "open",
+      "kind": "process",
+      "severity": "high",
+      "phase": "P12",
+      "blocks_delivery": true,
+      "opened_round": 329,
+      "subject": "验证体系未入库：§28 的 44 个用例与电池 60 个门 100% 未跟踪",
+      "summary": "验证体系整体未入库：runbook §28 的 44 个用例与电池 60 个门（含 2 慢门）100% 未跟踪，另 tests/ 208 个、scripts/ 108 个 .py 未跟踪；从 HEAD 克隆的工作区跑不了任何门禁，全部证据只能由这份工作树复现",
+      "impact": "goal §11 第 2 项（源码/工作树身份清单）与「证据绑定同一最终版本」目前只能绑定到工作树快照；独立审核方若按 HEAD 复核，会看到一套没有门禁的仓库。",
+      "clear_when": "授权后把验证体系按主题分批入库（tests/、scripts/ 去掉随机探针与产物），并在一个干净克隆里跑通 runbook §28 与电池；或由裁定明确「本交付以工作树快照为源码身份」并写进交付包。",
+      "next_action": "等用户就「入库范围与分批」裁定；未授权前不 stage、不 commit。",
+      "evidence_ids": [
+        "e625"
+      ],
+      "progress": [
+        "Round 330（e626）：把差距量化到闭包。跑通 §28 + 电池需要 129 个文件，其中 114 个未跟踪（scripts 63 / tests 45 / 根模块 6）。更硬的一层：工作树 api_server.py 第 53–56、60 行 import 的 analysis_conditions/analysis_validator/rule_registry/archive_contract/user_data 在 HEAD 里不存在，HEAD 的 api_server.py 也没有这些 import——HEAD 是更旧的代码库，不是本版交付物。",
+        "Round 331（e627）：源码身份门（check_source_identity）此前只取 git ls-files 的 46 个文件，漏掉被 api_server/claude_api 实际 import、却仍未被跟踪的 6 个根模块；已把「被跟踪产品模块 import 的未跟踪根模块」并入身份集并重录为 52 条（identity b134465f…），负向自检证明改动其中一个字节门就红。未入库本身仍待裁定。"
+      ],
+      "owner": "P12",
+      "prep": "待裁定：入库范围与分批（哪些 tests/scripts 入库、根目录探针与产物如何排除）。",
+      "evidence": [],
+      "evidence_note": "e625"
+    },
+    {
+      "id": "R-75",
+      "status": "open",
+      "category": "defect",
+      "severity": "medium",
+      "phase": "P05",
+      "blocks_delivery": false,
+      "opened_round": 340,
+      "subject": "MCP bazi_paipan 对性别无校验：任何不等于 'male' 的取值（含中文「男」、'M'、'x'）都被按女命处理，起运方向与年龄因此改变且不报错；REST 同参数返回 422",
+      "clear_when": "MCP 侧对性别做归一（male/female/男/女）或拒绝非法值，且与 REST 口径一致（REST 保持 422 也可，但 MCP 不得静默按女处理）；改完补一条回归用例",
+      "next_action": "E 类最小源码修改待授权：在 mcp_server._calc_chart 前置性别归一/校验，或让 compute_chart 对未知性别抛错",
+      "evidence_ids": [
+        "e636"
+      ],
+      "progress": [
+        {
+          "round": 340,
+          "evidence": "e636",
+          "text": "复现：male→顺排 8.3；female→逆排 2.1；男/M/x→逆排 2.1（静默按女）。跨入口一致性测试只钉契约取值，非契约取值不做断言，避免把错误行为写进测试。"
+        },
+        {
+          "evidence": "e661",
+          "round": 365,
+          "date": "2026-12-02",
+          "note": "草案补丁已在隔离副本验证：mcp_server._calc_chart 增 _norm_gender（male/m/男/男性→male；female/f/女/女性→female；其余 ValueError），补丁 1,685 B（evidence/e661-raw/r75.patch）；补丁版 男/M 顺排 8.3、x 明确报错，新草案测试 12 例全过、未补丁版 10 failed/2 passed；既有 test_entry_consistency 两版都通过（只用合法性别）。仓库未改，待 E 类裁定。"
+        }
+      ]
+    },
+    {
+      "id": "R-76",
+      "status": "open",
+      "category": "defect",
+      "severity": "medium",
+      "phase": "P05",
+      "blocks_delivery": false,
+      "opened_round": 341,
+      "subject": "案例检索（REST /api/tools/case/search 与 MCP bazi_case_search）的 dense 分支在模型未就绪时联网拉取 HuggingFace 权重（每文件 10 s 连接超时 × 5 次重试），单次请求可阻塞数分钟到十分钟级，且无离线快速失败或降级",
+      "clear_when": "离线/权重缺失时在有界时间内退化为 TF-IDF 或明确报 resource-missing（与 R-68 同口径），并补一条覆盖该路径的用例",
+      "next_action": "C 类裁定后改产品行为：在 case_retrieval 构造 SentenceTransformerEmbeddingFunction 前检查本地权重并设 local_files_only，或给 dense 路径设超时预算后回落",
+      "evidence_ids": [
+        "e637"
+      ],
+      "progress": [
+        {
+          "round": 341,
+          "evidence": "e637",
+          "text": "实测：同一调用先 Load pretrained SentenceTransformer，随后对 huggingface.co 反复 HEAD；90 s 未返回（rc=124），整文件跑测试时挂起超过 600 s。本机 ~/.cache/huggingface/hub 已有权重，仍先做联网校验。"
+        },
+        {
+          "evidence": "e663",
+          "round": 367,
+          "date": "2026-12-02",
+          "note": "草案补丁已验证（未应用）：_dense_embedding_fn 先探本地 HF 缓存，未命中立即 RuntimeError 让检索退回简单匹配，命中则强制离线后构造；补丁 3,659 B（evidence/e663-raw/r76.patch）。冷缓存未补丁 >60 s 仍在重试、补丁 0.84 s；热缓存补丁 7.63 s；冷缓存端到端检索 0.93 s 返回 3 条。首版 local_files_only=True 不被 sentence_transformers 2.7.0 接受。"
+        }
+      ]
+    },
+    {
+      "id": "R-77",
+      "status": "open",
+      "category": "release",
+      "severity": "medium",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "opened_round": 343,
+      "subject": "PDF 报告嵌入 KaiTi/SimHei（Windows 系统字体）子集，分发许可未确认；P11 明确要求核对字体许可与实际呈现",
+      "clear_when": "确认 KaiTi/SimHei 子集嵌入在交付场景下的许可边界（或改用有明确再分发许可的字体），并把结论写进交付说明",
+      "next_action": "由用户/法务裁定：接受现状并写入交付说明，或替换为开源中文字体（如思源黑体）后重建载荷",
+      "evidence_ids": [
+        "e639"
+      ],
+      "progress": [
+        {
+          "round": 343,
+          "evidence": "e639",
+          "text": "安装后的载荷生成 7 页 PDF，字体资源为 MPDFAA+KaiTi 与 MPDFAA+SimHei 两个子集；许可结论未定。"
+        }
+      ]
+    },
+    {
+      "id": "R-78",
+      "status": "open",
+      "category": "defect",
+      "severity": "medium",
+      "phase": "P10",
+      "blocks_delivery": false,
+      "opened_round": 346,
+      "subject": "用户库文件损坏时启动直接抛 sqlite3.DatabaseError（data_store.py:2249 模块级 init_db → :72 PRAGMA journal_mode=WAL）并退出，用户只看到 traceback，没有可读提示与「从备份恢复」指引",
+      "clear_when": "损坏库时给出可读失败（明确提示库损坏 + 指向 pre-restore 快照/备份恢复路径），且不静默覆盖原文件；并补一条覆盖该路径的用例",
+      "next_action": "E 类裁定后改 data_store/启动路径：捕获 DatabaseError/OperationalError，重命名为 .corrupt-<ts> 保留证据并提示恢复",
+      "evidence_ids": [
+        "e642"
+      ],
+      "progress": [
+        {
+          "round": 346,
+          "evidence": "e642",
+          "text": "A/B 对照：库不存在时自动建库（health 200，278,528 B）；库损坏时进程退出、health 000、异常 sqlite3.DatabaseError: file is not a database。本轮为源码态（C: 卷不可写），冻结载荷走同一段代码。"
+        },
+        {
+          "round": 347,
+          "evidence": "e643",
+          "text": "相邻状态：库路径是目录 → 启动 rc=1（unable to open database file，同样无提示）；零字节文件 → 正常初始化；库被外部写锁占用 → 写请求静默阻塞 24.1 s 后才成功（读不受影响）。修法需同时覆盖启动期不可读与运行期无反馈。"
+        },
+        {
+          "evidence": "e662",
+          "round": 366,
+          "date": "2026-12-02",
+          "note": "草案补丁已验证（未应用）：_init_db_guarded 捕获 sqlite3.DatabaseError，原文件保留为 <db>.corrupt-<时间戳>（句柄占用时退回拷字节+清空），打印恢复提示后重建空库；补丁 2,177 B（evidence/e662-raw/r78.patch）。未补丁版损坏库启动崩、health 不通；补丁版 health 200 且原文件保留；tests/test_data_store.py 33 passed。"
+        }
+      ]
+    },
+    {
+      "id": "R-79",
+      "status": "open",
+      "category": "process",
+      "severity": "medium",
+      "phase": "P12",
+      "blocks_delivery": false,
+      "opened_round": 353,
+      "subject": "未跟踪工作树含 7.11 GB 运行产物（evidence/ 6.12 GB，其中 candidate-runtime/candidate-scratch 5.9 GB、10 份 305 MB 的 torch_cpu.dll），.gitignore 只忽略 .tmp/，误用 git add -A 会把数 GB 二进制推进提交历史",
+      "clear_when": "为运行产物补忽略规则或清理/迁出到非仓库目录，并验证 `git status --porcelain` 不再列出它们（或裁定保留但写明提交时排除）",
+      "next_action": "与 R-74 入库范围一并裁定：建议 candidate-scratch/ 与 *.log 类运行产物不入库（可加 .gitignore 或清理），仅保留 summary/manifest 级证据",
+      "evidence_ids": [
+        "e649"
+      ],
+      "progress": [
+        {
+          "round": 353,
+          "evidence": "e649",
+          "text": "量化：66,689 个未跟踪文件 / 7.11 GB；>1MB 401 个；torch_cpu.dll 10 份各 305 MB；evidence/candidate-runtime 5.9 GB。"
+        }
+      ]
+    },
+    {
+      "id": "R-80",
+      "status": "open",
+      "category": "release",
+      "severity": "medium",
+      "phase": "P10",
+      "blocks_delivery": false,
+      "opened_round": 355,
+      "subject": "Docker 部署路径未验证且静态不一致：.dockerignore 未排除 .venv/evidence/.tmp/docs（构建上下文约 23 GB）；compose 数据卷 /app/data/charts 与应用在容器内的库路径 /app/bazi_data.db 不一致，重建容器即丢库",
+      "clear_when": "补齐 .dockerignore 与 compose 卷路径（或设 BAZI_DB_PATH 指向卷）并在一次可构建环境里验证 docker build + compose up + 健康检查 + 数据持久化，留证",
+      "next_action": "需一台装了 docker 的环境；修法不涉及产品源码（只改 .dockerignore/docker-compose.yml），但需在该环境实测后登记",
+      "evidence_ids": [
+        "e651"
+      ],
+      "progress": [
+        {
+          "round": 355,
+          "evidence": "e651",
+          "text": "静态核查：上下文约 23 GB；卷路径 /app/data/charts 与库路径 /app/bazi_data.db 不一致；镜像 3.11 与锁文件 3.14 未验证。"
+        }
+      ]
+    },
+    {
+      "id": "R-81",
+      "status": "open",
+      "kind": "defect",
+      "owner": "agent",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "subject": "载荷新鲜度门只看 12 个硬编码顶层文件，漏掉运行时可达的 knowledge-base/*.py，导致 freshness_ok=true 假绿（r131 缺 R-66 别名归一仍被判新鲜）；且该布尔值写进 manifest 后会随源码变化而过期",
+      "impact": "r131 若被当作交付件会被误判为「与源码一致」；R-16 的原始意图（载荷不早于源码）未被真正执行",
+      "prep": null,
+      "eliminate": "新鲜度检查的文件集合改为从 source-identity.json 或 import 闭包派生（至少覆盖 knowledge-base/*.py），并在交付校验脚本里对当前树现场重算；重算结果与 manifest 一致后才可记 freshness_ok",
+      "evidence": [
+        "e656"
+      ],
+      "evidence_note": "e656 记录 RUNTIME_SOURCES 列表、晚于载荷的 4 个文件、以及对当前树的现场重算结果",
+      "resolution": null,
+      "resolved_by": [],
+      "resolved_at": null,
+      "progress": [
+        {
+          "round": 360,
+          "evidence": "e656",
+          "text": "定位：RUNTIME_SOURCES 12 项不含 knowledge-base/*.py；r131 构建时 bazi_kb.py 已更新 1h47m 仍报 fresh；当前树按同门已判 stale。"
+        },
+        {
+          "round": 361,
+          "evidence": "e657",
+          "text": "已写只读检查 scripts/check_payload_freshness.py（派生集合 82 文件，含 knowledge-base 14 模块）；r131 实测有 2 个运行时源码晚于载荷（analysis_conditions.py、knowledge-base/bazi_kb.py），故 FAIL。classic_rule_supply/classic_supply_identity 未被产品代码 import，是否动态加载待确认。"
+        },
+        {
+          "round": 361,
+          "evidence": "e657",
+          "text": "已接入电池慢门：scripts/check_payload_freshness.py 声明为 known-fail:R-81，并在 KNOWN_FAIL_SYMPTOMS 声明症状「runtime source file(s) newer than payload」，避免「换了个原因失败」被当成按设计失败；慢电池 58 pass / 4 known-fail / 62 门 PASS。载荷重建后应改回 pass。"
+        }
+      ]
+    },
+    {
+      "id": "R-82",
+      "status": "open",
+      "class": "process",
+      "severity": "medium",
+      "phase": "P09",
+      "blocks_delivery": false,
+      "opened_round": 369,
+      "subject": "tests/test_classic_supply_wiring.py 的子进程契约对编码敏感：父进程按 utf-8 解 stdout、子进程未显式 utf-8，仓库惯例（不设 PYTHONIOENCODING）下 2 条断言必红",
+      "evidence": [
+        "e665"
+      ],
+      "impact": "按项目惯例跑全量会多出 2 条与产品无关的红，容易误判为「并发改动引入回归」，也会让冻结基线的失败集从 4 漂到 6",
+      "eliminate": "测试内给子进程 env['PYTHONIOENCODING']='utf-8'（或 PYTHONUTF8=1），不依赖调用方环境；复跑该文件与全量确认回到 4 条冻结链",
+      "clear_when": "常规调用（不设 PYTHONIOENCODING）下该文件全绿，且全量失败集回到 4 条冻结链",
+      "next_action": "等并发编辑结束后修测试（属验证代码，不属产品源码）",
+      "progress": [
+        {
+          "evidence": "e665",
+          "round": 369,
+          "date": "2026-12-02",
+          "note": "e665 实测：常规调用该文件 2 failed/21 passed；设 PYTHONIOENCODING=utf-8 后 23 passed；机制为 errors=\"replace\" 把 cp936 字节按 utf-8 解成替换字符。"
+        }
+      ]
+    },
+    {
+      "id": "R-83",
+      "status": "open",
+      "category": "release",
+      "severity": "medium",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "opened_round": 374,
+      "subject": "候选载荷目录被测试产物与 WAL 残留污染：`_internal/knowledge-base/` 内有 `_test_bazi_kb.db-shm/-wal`、`.cli-*`、`bazi_kb.db-shm`（后者 mtime 11-28 16:25 晚于构建 15:06），另有 `cpython-310` 与 `cpython-314` 两种字节码混存",
+      "clear_when": "重建载荷时打包规则剔除 `__pycache__`、`*.db-wal`、`*.db-shm`、`_test_*`，并在重建后用 `verify_release_manifest.py` 与目录白名单同时核对通过",
+      "next_action": "随 F 项重建一并处理：在 `app.spec`/打包阶段加排除，或在构建脚本里清理 staging 目录后再统计文件数与摘要",
+      "evidence_ids": [
+        "e670"
+      ],
+      "progress": [
+        {
+          "round": 374,
+          "evidence": "e670",
+          "text": "只读观测：4 个测试库 shm/wal + 正式库 shm（mtime 16:25 晚于构建 15:06）；verify_release_manifest 的 13 failure 中 5 条「清单外文件」与 2 条「清单声明但缺失的 cpython-310 pyc」与此相关。"
+        }
+      ]
+    },
+    {
+      "id": "R-84",
+      "phase": "P11",
+      "status": "open",
+      "kind": "defect",
+      "severity": "low",
+      "blocks_delivery": false,
+      "opened_round": 386,
+      "evidence": [
+        "e682"
+      ],
+      "title": "PDF 作业产物写入进程 CWD，无清理策略",
+      "subject": "`_run_pdf_job` 把 `report_<job_id>.pdf` 写到进程当前目录；从源码/开发机运行时即仓库根，长期使用会无限累积。",
+      "impact": "e682 实测：仓库根已有 **288 份 report_*.pdf / 63 MiB**（最早 2026-10-22）。安装版 CWD 是安装目录（默认 %LOCALAPPDATA%，可写），卸载会随目录清掉，但运行期增长没有上限。",
+      "repro": "在仓库根启动 api_server 并多次调用 /api/analyze/pdf → 根目录累积 report_*.pdf；无 TTL/清理。",
+      "clear_when": "产物写到用户数据目录（如 LOCALAPPDATA/XuanJiZi/reports）并有保留策略（或文档明确说明位置与手动清理方式），且新增用例覆盖。",
+      "next_action": "属产品行为修改（E 类），待裁定后实施；文档侧可先补说明。",
+      "eliminate": "改为写用户数据目录 + TTL 清理；或至少写入前按目录大小裁剪。"
+    },
+    {
+      "id": "R-85",
+      "phase": "P10",
+      "status": "open",
+      "kind": "defect",
+      "severity": "low",
+      "blocks_delivery": false,
+      "opened_round": 387,
+      "evidence": [
+        "e683"
+      ],
+      "title": "管理端点（备份/恢复）与业务端点共用限流桶，高负载下会被 429",
+      "subject": "`/api/admin/backup`、`/api/admin/restore` 未在 `RATE_LIMIT_EXEMPT`，默认桶 120/60 s 与业务请求共用。",
+      "impact": "e683：4 线程突发写打满默认桶后，3/3 备份请求全部 429（0.0 s 即拒）。用户在高负载时点「备份」看到 429 而不是备份结果；错误信息可读（含重试秒数），但不符合「备份随时可做」的直觉。",
+      "repro": "启动 api_server，60 s 内发 130+ 请求（默认桶 120/60 s），再 POST /api/admin/backup → 429。",
+      "clear_when": "给管理端点单独预算或豁免（且不被滥用），或在用户文档写明「高负载时备份可能 429，稍后重试」。",
+      "next_action": "产品行为/配置修改（E 类）待裁定；文档侧可先行说明。",
+      "eliminate": "为 /api/admin 增设较高上限（如 30/60）或独立桶，并在文档写明。"
+    },
+    {
+      "id": "R-86",
+      "phase": "P11",
+      "status": "open",
+      "severity": "high",
+      "type": "release",
+      "blocks_delivery": true,
+      "opened_round": 389,
+      "title": "工作区交付产物与依赖环境丢失：dist/ 与 .venv 不存在，三项产物门由 PASS 变 FAIL",
+      "subject": "2026-12-03 发现 `G:\\project\\agent` 下 `dist/`（r126 已发布安装器与载荷、r128 保全载荷、r131 候选载荷、installer manifest 集）与 `.venv` 均不存在；`check_installer_identity`（4 mismatch）、`check_preserved_payloads`（无 inventory）、`check_payload_freshness`（载荷缺失）三项门当场 FAIL。证据目录、台账、清单本身完好。",
+      "impact": "交付包第 1 项（安装产物及 SHA-256）当前无法在磁盘上复核；已保全载荷的「保全」语义失效（文件与其逐文件哈希清单同时消失，无法区分丢失与从未存在）；pytest 类门在依赖环境重建前无法运行。",
+      "repro": "`ls -d dist build .venv` → 全部不存在；`python -X utf8 scripts/check_installer_identity.py` → RESULT: FAIL (4 artifact identity mismatch(es))。",
+      "clear_when": "从备份/外部保管处恢复 dist（并按 release-manifest.json 与 preservation-inventory.json 复核哈希），或经裁定把交付产物改为外部保管并写进交付包位置说明；依赖环境按 requirements-lock.txt 重建且 `check_dependency_lock.py` PASS。",
+      "next_action": "先确认是否有 dist 备份（本机/外部/云）；重建安装器属 F 项发布行为，需授权。",
+      "owner": "本目标执行方（需备份来源与 F 项授权）",
+      "evidence_ids": [
+        "e685"
+      ],
+      "progress": [
+        {
+          "at": "2026-12-03T11:40:00+08:00",
+          "evidence": "e685",
+          "summary": "只读观测记录：dist/build/.venv 均不存在；git HEAD 仍 3226bc8b、porcelain 1709 行、evidence-index 46,843,259 B 与 858 个证据条目完好；三项产物门实测 FAIL；已把最后一次已知产物身份写进证据，供重建后复核。未尝试重建安装器。"
+        },
+        {
+          "at": "2026-12-03T14:20:00+08:00",
+          "evidence": "e686",
+          "summary": "三件产物按原路径恢复并逐字节校验（r126 载荷 491734fa…、r131 noreg 安装器 e8ef106c…、r131 onedir 主程序 c24cfdc5…），bundle.exe 身份检查回到 ok；另把被删的 8 个受保护数据集从 HEAD 还原，check_protected_data 由 FAIL(7) 变 PASS。仍缺 r126/r92 安装器、9 份 manifest、2 份 inventory、r128 保全载荷、r130 安装器——这些无副本，只能靠 F 项重建。"
+        },
+        {
+          "at": "2026-12-04T15:30:00+08:00",
+          "evidence": "e692",
+          "summary": "e692：10 件不可恢复产物（r66 两安装器、r128 两安装器+两清单、r127 失败现场清单、20261026 nocomp 安装器、两个 .tmp 脚本）从 artifacts/sha256 移入 absent_artifacts 逐件具名登记（原 sha256、消失原因、挂 R-86/R-87、证据 e692-raw/absent-artifacts.md）；check_ledger_consistency 由 27 条降到 3 条（余 3 条为并发会话 analysis_validator.py）。缺件本身仍未恢复，R-86 保持 open。"
+        }
+      ]
+    },
+    {
+      "id": "R-87",
+      "phase": "P12",
+      "status": "open",
+      "kind": "process",
+      "severity": "low",
+      "blocks_delivery": false,
+      "opened_round": 389,
+      "evidence": [
+        "e687"
+      ],
+      "title": "历史台账把证据登记在 .tmp/ 下，清理后 sha256 映射悬空",
+      "subject": "e88、e90 的 artifact 分别指向 `.tmp/build_golden_provenance.py`、`.tmp/archive/test_revision_rail_dbg.py`；`.tmp/` 是 gitignored 且随时被清理的暂存目录。",
+      "impact": "e687 归因：`check_ledger_consistency` 16 项里有 2 项由它贡献；`check_doc_state_claims` 与 `check_adjudication_request_facts` 因同源检查失败而整批拒读。教训类是「证据落错位置」——不是产物丢失。",
+      "repro": "`python scripts/check_ledger_consistency.py` → `[FAIL] e88: sha256 映射路径不存在 .tmp\\build_golden_provenance.py`。",
+      "clear_when": "对这两条历史条目补 errata 说明（证据为临时脚本、已随 .tmp 清理），或把可用副本迁入 evidence/ 后重登记哈希；此后新证据一律落在 docs/acceptance/**/evidence/。",
+      "next_action": "执行方可在本类范围内补 errata 说明；是否接受「历史条目说明化」而非补齐文件，属台账口径裁定。",
+      "eliminate": "把证据统一放 evidence/ 目录并在门禁里禁止 .tmp 路径登记（可加静态检查）。",
+      "progress": [
+        {
+          "at": "2026-12-04T15:30:00+08:00",
+          "evidence": "e692",
+          "summary": "e692：两条 .tmp 映射已具名登记为缺件（absent_artifacts），门禁不再把它们当悬空引用；同源检查不再整批拒读。"
+        }
+      ]
+    },
+    {
+      "id": "R-88",
+      "phase": "P12",
+      "status": "open",
+      "kind": "process",
+      "severity": "low",
+      "blocks_delivery": false,
+      "opened_round": 390,
+      "evidence": [
+        "e688"
+      ],
+      "title": "运行台账有 11 组重复批次号，批次号不能作唯一键",
+      "subject": "status.md 的 300 个批次标题里 72/82/96/164/184/193/196/214/299/300/319 各出现两次；164、196、214 是同一 e-id 的标题连写两次，其余是忘了递增、两条不同证据共用一号。",
+      "impact": "按批次号查轮次会静默指错（只搜到先出现的那条，另一条永远搜不到）；不影响交付物，也不影响其它门——此前没有门校验编号唯一性。",
+      "repro": "python scripts/check_batch_number_uniqueness.py → headings=300 distinct=289 legacy_dup=11 problems=0（历史组按 R-88 钉死）；清空 LEGACY_DUPLICATES 则 RESULT: FAIL (11 issue(s))。",
+      "clear_when": "重排 11 组编号并同步改写引用它们的叙述，或裁定「编号不必唯一、以 e-id 为准」后关闭本条；本门届时删除对应的 LEGACY_DUPLICATES 声明。",
+      "next_action": "执行方不擅自重排已发布编号；是否重排属台账口径裁定。",
+      "eliminate": "批次号由脚本分配（下一号 = 现有最大值 + 1）、标题由模板生成，编号不再手写。"
+    },
+    {
+      "id": "R-89",
+      "phase": "P12",
+      "status": "resolved",
+      "kind": "env",
+      "severity": "medium",
+      "blocks_delivery": false,
+      "opened_round": 390,
+      "evidence": [
+        "e688",
+        "e689"
+      ],
+      "title": "16:41:25 有外部进程批量改写 19 个受登记文件，403 条台账哈希登记失效",
+      "subject": "19 个路径同一秒被改写：产品源码/入口 9、phase8 冻结产物 2（`kb_snapshot.db`、`phase8_freeze_manifest.json`）、测试与夹具 6、文档 2。改写后内容与台账登记字节不同，来源与授权未经确认。",
+      "impact": "`check_ledger_consistency` 由 16 项变为 419 项（403 条哈希不符，仅涉 28 个路径）。phase8 冻结快照与 manifest 被替换，冻结证据的字节身份无法复核；台账哈希对照暂时失去判定力。",
+      "repro": "`python scripts/check_ledger_consistency.py` → `RESULT: FAIL (419 issue(s))`；对 `evidence-index.json` 按路径聚合可见同一路径只有 1 个 distinct 登记值；`stat` 显示这 19 个文件 mtime 为 2026-12-03 16:41:25。",
+      "clear_when": "定性该改写的来源与授权：受权恢复 → 按恢复后内容给每个登记条目追加具名修订并记录授权；非受权 → 按恢复前的登记字节还原。",
+      "next_action": "等用户/外部确认这次改写是谁做的、内容是否为准；在此之前不刷新这 19 个路径的登记哈希。",
+      "eliminate": "交付期冻结工作树写入（或每轮开始时对关键文件做 sha256 快照留痕），使外部写入可被来源判定而不是事后猜。",
+      "resolved_at": "2026-12-03T18:52:00+08:00",
+      "resolved_by": [
+        "e689"
+      ],
+      "resolution": "【2026-12-03 18:16 用户裁定「重登」→ 按选项 A 侧处置，e689】19 个路径 / 64 处登记追加具名修订（revise_artifact_hashes.py --apply --registered-by e689 --round 391），旧值保留在每条目的 revisions 链；不回滚文件字节。连带重录源码身份 52 文件（identity_sha256 2081cc00…→c8bfcdaa…，8 个文件变化，source-identity.json 6 条登记随 8 处修订）并重跑 SSE 离线核验（24/24 PASS，candidate_sha256=09db4a1b…）。补的字节对照把「改了什么」从 mtime 推进到内容：17 个文本文件「旧字节−新字节」精确等于当前 LF 行数、CRLF 计 0（纯 CRLF→LF，内容逐字节等价）；phase8 两件同秒替换且新 manifest 内嵌 db 哈希 = 新 db 哈希（互洽，形态为重新冻结）。check_ledger_consistency 419→14（余 11 条 dist/.tmp 缺件属 R-86/R-87、3 条 docs/user/data-and-privacy.md 另列）；check_source_identity 与 check_sse_evidence_binding 转 PASS。来源仍未查明——本闭项只把结果登记为现状，不构成对改写来源的背书。证据 evidence/e689-raw/hash-reregistration.md。",
+      "resolved_by_note": "16:41:25 的实际事件范围是 76 个 git 跟踪文件（台账只认得出其中 19 个）；docs/user/data-and-privacy.md 不在该事件内（mtime 12-02 16:49）且未被 git 跟踪，未重登。"
+    },
+    {
+      "id": "R-90",
+      "phase": "P11",
+      "status": "open",
+      "kind": "release",
+      "severity": "high",
+      "blocks_delivery": true,
+      "opened_round": 392,
+      "evidence": [
+        "e690",
+        "e691"
+      ],
+      "title": "r134 候选载荷与双安装器已按字节钉住重建，但未做实机安装/起窗/冒烟/试用",
+      "subject": "e691 按 71 文件字节 pin（1,503,638 B，构建前后各校验一次 bad=0）重建了 r134：载荷 733 文件 / 128,468,666 B（exe 32d39f2c…，17,155,971 B）、default 安装器 cf58d0e3…（45,089,259 B）、noreg 安装器 ce0fc2f8…（45,089,267 B），静态门（预检/发布清单/身份清单/安装器身份/重建就绪/交付清单）均 PASS；但本机**没有**用 r134 做过安装→起窗→健康检查→浏览器冒烟，也没有迁移读回与卸载回滚实测，更没有试用。r132（6bba3c0f…）与 r133（7aa3dd70…）分别因 R-16 与并发 stash 窗口作废，均不能充当该身份。",
+      "impact": "r134 与已发布 r126 不是同一口径：它包含 HEAD 之后未提交的节气修复（HEAD 节气公式平均错 22.1 h），因此 r126 时期的所有实机证据（e331 冒烟 8/8、e335 覆盖升级 16/16、e645/e646 安装与卸载、e631 鉴权 Chromium 全覆盖）**不能**外推到 r134。在 r134 自身跑通安装与运行时验证之前，任何「新构建即交付」的说法不成立。",
+      "repro": "`dist/XuanJiZi/XuanJiZi.exe`（32d39f2c…）与两个 r134 安装器在盘；`scripts/verify_release_manifest.py`、`check_identity_manifest.py`、`check_installer_identity.py`、`check_rebuild_readiness.py`、`check_delivery_checklist.py` 均 PASS；但无 r134 的安装/运行/冒烟证据文件。",
+      "clear_when": "用 r134 的 noreg 安装器在显式目录真实安装 → 起窗并返回 `/api/health` 200 → 浏览器级冒烟（health/index/app.js/弹窗/零控制台错误）→ 卸载回滚干净；default 变体至少完成静默安装 + HKCU 卸载键 + 按 UninstallString 卸载；并留证据文件。",
+      "next_action": "在本机（或用户指定的干净 Windows）跑 r134 实机链，证据写进 `evidence/e69x-raw/`；在此之前不宣称 r134 可交付。",
+      "eliminate": "把「构建后自动跑一次 noreg 安装 + 冒烟 + 卸载」接进发布流程，使候选产物不等同于未验证产物。",
+      "opened_at": "2026-12-03T21:50:00+08:00",
+      "round": "393",
+      "evidence_ids": [
+        "e690",
+        "e691"
+      ],
+      "updated_at": "2026-12-04T14:40:00+08:00",
+      "updated_round": 393,
+      "detail_correction": "【e691 口径】本项原按 r132 记（载荷 6bba3c0f… 17,155,970 B、安装器 d5beae7f… / c7689504… 各 45,088,494 B）。r132 于 2026-12-04 因 R-16「载荷早于运行时源码」作废并整套保全到 dist/preserved/r132-20261203/，r133 因并发 stash 窗口作废（R-91），现行候选为 r134。核心诉求（实机安装/起窗/冒烟/卸载未做）不变，原 subject 保留于此。",
+      "round_notes": [
+        {
+          "round": "Round 393",
+          "recorded_at": "2026-12-04T14:40:00+08:00",
+          "note": "身份由 r132 改为 r134（e691）：r132 因 R-16 作废、r133 因并发 stash 窗口作废；r134 由 71 文件字节 pin 保证构建窗口一致，静态门全 PASS，实机链仍未做 → 维持 open。"
+        }
+      ],
+      "notes_archive": [
+        {
+          "at": "2026-12-03T21:50:00+08:00",
+          "subject": "e690 按工作树引擎重建了 r132：载荷 17,155,970 B / 6bba3c0f…、default 安装器 d5beae7f…、noreg 安装器 c7689504…，静态门（清单/预检/身份/文档/安装器身份/重建就绪）均 PASS；但本机**没有**用 r132 做过安装→起窗→健康检查→浏览器冒烟，也没有迁移读回与卸载回滚实测，更没有试用。已发布身份仍是 r126。"
+        }
+      ]
+    },
+    {
+      "id": "R-91",
+      "phase": "P11",
+      "status": "open",
+      "kind": "release",
+      "severity": "medium",
+      "blocks_delivery": false,
+      "opened_round": 393,
+      "opened_at": "2026-12-04T14:40:00+08:00",
+      "round": "393",
+      "updated_round": 393,
+      "updated_at": "2026-12-04T14:40:00+08:00",
+      "evidence": [
+        "e691"
+      ],
+      "evidence_ids": [
+        "e691"
+      ],
+      "title": "构建窗口内并发会话可改写工作树，产物身份不可复现（实测作废一次构建）",
+      "subject": "2026-12-04 13:35–14:15 期间，另一会话在同一工作树上执行了 git stash/commit 与文档提交：r133 构建窗口横跨该动作，app.spec 与部分源码在窗口中被换回 HEAD 版本，产物 421 文件成了混合树，只能整套作废保全（dist/preserved/r133-20261204/，标注 INVALID CANDIDATE）；r134 构建期间 HEAD 又由 757d595b 前进到 a1314d00（仅新增两份 docs/handoffs 文档）。",
+      "impact": "PyInstaller 打包与 iscc 编译都是秒级到分钟级窗口；若窗口内工作树被改写，产物既不对应构建前也不对应构建后，R-16 与发布清单校验都只能事后发现。本轮靠人工钉住 71 个文件哈希（构建前后各校验一次 bad=0）规避，但这只是流程动作，不是机读门——下一个人构建时未必照做。",
+      "repro": "构建期间在另一个 shell 执行 `git stash` / `git commit`，然后比对 `app.spec` 与 `bazi_calculator.py` 的 mtime 与哈希；r133 的 RELEASE_MANIFEST.txt 内已标注 INVALID_CANDIDATE 并写明原因。",
+      "clear_when": "构建入口自带「窗口内树指纹不变」校验：构建前对受构建影响的路径生成指纹，构建结束后重算并比对，不一致即判定产物无效并拒绝生成安装器；该检查接进 `check_build_preflight.py` 或 `verify_release_manifest.py`，并有负向注入用例。",
+      "next_action": "把本轮 .tmp/verify_pin.py 的做法固化成 scripts/ 下的正式脚本（含 pin 生成、前后校验、失败即作废），并在 runbook 写明。",
+      "eliminate": "让发布流程在构建前后自动比对树指纹，且并发写入只有两种结果：构建被作废，或写入被拒绝。"
+    },
+    {
+      "id": "R-92",
+      "phase": "P11",
+      "status": "open",
+      "kind": "process",
+      "severity": "medium",
+      "blocks_delivery": false,
+      "opened_round": 394,
+      "opened_at": "2026-12-04T15:30:00+08:00",
+      "round": "394",
+      "updated_round": 394,
+      "updated_at": "2026-12-04T15:30:00+08:00",
+      "evidence": [
+        "e692"
+      ],
+      "evidence_ids": [
+        "e692"
+      ],
+      "title": "台账对账期间并发开发会话仍在改写已登记源码（15:15:53 新提交 5a171d9e；api_server.py 提交后仍被继续编辑）",
+      "subject": "本轮 15:15–15:34 对账时，另一会话在同一工作树提交 5a171d9e（analysis_conditions.py 新增、analysis_validator.py +792 行、api_server.py 改动）；e165/e199/e256 登记的 analysis_validator.py（f4c89c3c…）变成 e9e08ce5…（已 clean，按 HEAD 字节重登）；api_server.py 提交后仍 dirty（worktree blob 34d37061 ≠ HEAD 0812a589，mtime 15:19:40），其登记值 8da7f834… 恰好仍与现盘一致，属侥幸通过。同一门连续运行的失败条目数在 27/71/3 之间跳变。",
+      "impact": "台账一致性门要求「登记哈希 == 现盘字节」，有并发写者时该条件只能靠时机侥幸成立；若对 in-flight 文件按现盘重登，会把对方未完成的中间状态固化成「已登记事实」，下一次保存又失效。本轮只对已提交且 clean 的文件重登（analysis_validator.py），仍在编辑中的 api_server.py 不追写。",
+      "repro": "`git log -1 --format=%h%x20%cI -- analysis_validator.py` → 5a171d9e 2026-12-04T15:15:53+08:00；`python scripts/check_ledger_consistency.py` 连续运行失败数随写者动作变化。",
+      "clear_when": "树静默（连续 10 分钟无 tracked 文件 mtime 变化、git status 稳定、git log 无新提交）后重跑 check_ledger_consistency 并确认 api_server.py 登记值与最终字节一致；或写者声明工作树将继续变动，由裁定把台账口径改为「按构建/发布时点冻结」。",
+      "next_action": "等树静默（连续 10 分钟 tracked 文件 mtime 无变化且 git status 稳定）后重登；在此之前不追写并发文件。",
+      "eliminate": "把台账对账改成「按发布身份冻结快照」，并加并发写者检测（对账前后各取一次树指纹，不一致即中止并报告）。",
+      "progress": [
+        {
+          "at": "2026-12-04T15:34:00+08:00",
+          "evidence": "e692",
+          "summary": "analysis_validator.py 已按 HEAD 字节 e9e08ce5…（33,993 B）在 e165/e199/e256 重登；api_server.py 仍 dirty，未追写。"
+        }
+      ]
+    }
+  ],
+  "policy": "登记不等于修复；每项需消除条件达成并复验",
+  "run_id": "r13-2026-10-22",
+  "updated_at": "2026-12-04T15:34:00+08:00"
+}

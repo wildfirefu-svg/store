@@ -1,0 +1,183 @@
+{
+  "proposal_id": "r18-chapter-mapping-patch",
+  "created_at": "2026-11-03T09:40:00+08:00",
+  "status": "PROPOSED — NOT APPLIED（需 T6 具名授权后才可写入被跟踪数据）",
+  "basis": "e241 只读核证（13 条真错标 + 4 条总论映射 + e201 未覆盖的 14 条戊土）；本轮 e265 复跑 check_citation_integrity 得到同口径基线",
+  "target_file_of_application": "knowledge_base/classic_texts/qiongtongbaojian/all_rules.json",
+  "parts": {
+    "A_rule_level_corrections": {
+      "count": 13,
+      "what": "把这 13 条规则的 source_chapter 改为原文实际所在章（含数字前缀，与文件侧同一归一规则）",
+      "items": [
+        {
+          "rule_id": "qtbj_015_008",
+          "current_source_chapter": "正月丙火",
+          "proposed_source_chapter": "114_五月丙火",
+          "target_file": "raw_114_五月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_000",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_001",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_002",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_003",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_004",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_005",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_006",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_007",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_008",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_009",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_010",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        },
+        {
+          "rule_id": "qtbj_020_011",
+          "current_source_chapter": "五月丙火",
+          "proposed_source_chapter": "113_四月丙火",
+          "target_file": "raw_113_四月丙火.txt",
+          "literal_verified_in_target": true,
+          "text_found_in_current_chapter": false
+        }
+      ]
+    },
+    "B_chapter_aliases": {
+      "count": 5,
+      "what": "章名归一：声明章名 → 实际总论章文件；不逐条改规则，由检查器/加载器按此别名解析章级归属",
+      "items": [
+        {
+          "declared_chapter": "三春甲木",
+          "mapped_chapter": "095_三春甲木总论",
+          "target_file": "raw_095_三春甲木总论.txt",
+          "target_exists": true,
+          "rules_affected": 27,
+          "literals_found_under_target": 27
+        },
+        {
+          "declared_chapter": "三秋甲木",
+          "mapped_chapter": "098_三秋甲木总论",
+          "target_file": "raw_098_三秋甲木总论.txt",
+          "target_exists": true,
+          "rules_affected": 32,
+          "literals_found_under_target": 32
+        },
+        {
+          "declared_chapter": "三春乙木",
+          "mapped_chapter": "101_三春乙木总论",
+          "target_file": "raw_101_三春乙木总论.txt",
+          "target_exists": true,
+          "rules_affected": 32,
+          "literals_found_under_target": 32
+        },
+        {
+          "declared_chapter": "三夏乙木",
+          "mapped_chapter": "103_三夏乙木总论",
+          "target_file": "raw_103_三夏乙木总论.txt",
+          "target_exists": true,
+          "rules_affected": 25,
+          "literals_found_under_target": 25
+        },
+        {
+          "declared_chapter": "正二月戊土",
+          "mapped_chapter": "138_三春戊土",
+          "target_file": "raw_138_三春戊土.txt",
+          "target_exists": true,
+          "rules_affected": 14,
+          "literals_found_under_target": 14
+        }
+      ],
+      "rules_affected_total": 130
+    }
+  },
+  "projection": {
+    "basis_effective_ratio": 0.9866,
+    "projected_effective_ratio": 0.9983,
+    "projected_chapter_ok": 2308,
+    "projected_mismatch": 0,
+    "projected_multi": 4,
+    "projected_unresolved": 0,
+    "note": "投影为 e241 内存计算，本轮未重算；应用后必须重跑 check_citation_integrity.py 复核，不一致则本提案作废"
+  },
+  "application_steps": [
+    "1. 备份 all_rules.json 原 sha256（记录到 evidence）",
+    "2. 按 A 改 13 条 source_chapter；按 B 在检查器/加载器加入 5 条别名（不改规则正文）",
+    "3. 重跑 scripts/check_citation_integrity.py：期望 chapter_mismatch 13→0、chapter_resolution 上升、literal_missing 仍为 0",
+    "4. 重跑受影响知识库测试与 RAG 相关测试；若 rules 数量/正文变化必须在 evidence 里逐项说明",
+    "5. 记录 before/after sha256 与投影/实测差异；差异>0 即回滚并重核"
+  ],
+  "not_applied_here": true
+}

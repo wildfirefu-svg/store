@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-05T13:58:14.838862+08:00",
+  "gates": {
+    "check_ledger_consistency": {
+      "exit": 0,
+      "sha256": "25f1252ef6a5a0fbf5f7d3a4ec5ed126637a31ef9ae38d698f359338c3360bdc"
+    },
+    "check_doc_state_claims": {
+      "exit": 0,
+      "sha256": "641dfdabe1050eb63f6dce794873023827049b33a5317e5a5f0e383f5132b9fb"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "not_run": [
+    "pytest",
+    "fullsuite",
+    "build",
+    "git_write",
+    "paid_call"
+  ],
+  "sources_unchanged": true,
+  "baseline_unchanged": true,
+  "ruling_sha256": "5713cda3c2b6115054ee2d9a261e4f0df28ca31b1e8f1409937e6be6e3dcc2da",
+  "final_acceptance": false
+}

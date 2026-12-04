@@ -1,0 +1,65 @@
+{
+  "artifacts": [
+    {
+      "bytes": 18899,
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e323-raw/fullsuite-run-w.log",
+      "sha256": "a0063d745d4c92289767513f05b25683f349fc31e5c34acf3fb667143b00049b"
+    }
+  ],
+  "at": "2026-11-04T18:05:00+08:00",
+  "boundaries": [
+    "未改产品运行时代码",
+    "零模型调用",
+    "未提交 Git、未删 .git/index.lock"
+  ],
+  "code_changes": [
+    {
+      "change": "`latest_fullsuite_numbers` 由条件键改为无条件键（无计数时为空串），消除「键集合随摘要 markdown 形态变化」的机制缺陷",
+      "file": "scripts/check_doc_state_claims.py"
+    },
+    {
+      "change": "期望键集合补 `latest_fullsuite_numbers`；新增断言：该值含 `passed /` 或为空串，且 latest_fullsuite_evidence 以 e 开头",
+      "file": "tests/test_doc_state_claims.py"
+    }
+  ],
+  "command": "PATH=\"/c/Program Files/Git/cmd:$PATH\" TMPDIR=<repo>/.tmp/tmprun python -m pytest tests/ -m \"not e2e\" -p no:cacheprovider --timeout=180 --timeout-method=thread -q -rs",
+  "delta_vs_previous": {
+    "delta": 0,
+    "run_v2_passed": 3216,
+    "unexpected_failures": []
+  },
+  "failures": [
+    "tests/test_phase8_marriage_capability.py:580 TestKbEquivalence::test_regeneration_deterministic",
+    "tests/test_phase8_marriage_capability.py:649 TestComputabilityProbe::test_double_run_byte_identical",
+    "tests/test_phase8_marriage_capability.py:1193 TestReconcileSubtype::test_reconcile_subtype_passes",
+    "tests/test_phase8_marriage_capability.py:1206 TestReconcileSubtype::test_reconcile_full_sections"
+  ],
+  "id": "e323",
+  "not_proved": [
+    "未定位 run_v 偶发挂起的诱因（本条仍带 --timeout 防拖死）",
+    "4 个 P8 失败仍未修复（T7 裁决范围）",
+    "未跑 e2e 与真实模型路径"
+  ],
+  "phase": "Q7 权威全量（state 键集合修复之后）",
+  "result": {
+    "deselected": 7,
+    "duration_seconds": 1083.76,
+    "errors": 0,
+    "exit_code": 1,
+    "failed": 4,
+    "passed": 3216,
+    "skipped": 8,
+    "xfailed": 1
+  },
+  "round": 193,
+  "summary": "run_w 权威全量：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 error / 1083.76s；4 failed 仍是同一组 P8 冻结链用例（test_phase8_marriage_capability.py:580/649/1193/1206，T7），无新失败；与 run_v2（e322）计数完全相同，说明「latest_fullsuite_numbers 键无条件化 + 测试期望集合同步」的改动未改变任何用例结果。",
+  "verification_before_run": [
+    "python scripts/check_doc_state_claims.py --write → 块内 9 键齐全且 latest_fullsuite_numbers=3216 passed / 4 failed / 0 error",
+    "python scripts/check_doc_state_claims.py → RESULT: PASS",
+    "pytest tests/test_doc_state_claims.py → 5 passed",
+    "pytest 相关 5 文件 → 53 passed in 11.40s",
+    "ruff（script + test）→ All checks passed",
+    "check_ledger_consistency.py → PASS（entries=317, residues 51/open 17, links 249）"
+  ],
+  "why": "e322 之后发现 `latest_fullsuite_numbers` 是条件键（摘要含纯文本计数才出现），导致 test_state_keys_are_exactly_the_supported_set 在 e322 条目下失败——键集合取决于摘要的 markdown 形态，属机制缺陷。修脚本（键无条件）、修测试（期望集合 + 空串/含计数二选一断言）后需重跑权威基线。"
+}

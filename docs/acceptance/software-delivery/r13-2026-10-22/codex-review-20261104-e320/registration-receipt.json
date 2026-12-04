@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-05",
+  "status": "REGISTERED",
+  "ruling_sha256": "f76e4dbd9fc52ce991a3d61bbca92e6ddbc2f923f29cddc984820fd7c45da6b7",
+  "entries": 319,
+  "state_snapshot_only": {
+    "entries": "319",
+    "residues_total": "51",
+    "residues_open": "17",
+    "links_checked": "251",
+    "delivery_build": "20261103r125",
+    "delivery_payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+    "latest_fullsuite_evidence": "e323",
+    "latest_fullsuite_numbers": "3216 passed / 4 failed / 0 error"
+  },
+  "revisions": [
+    {
+      "id": "e148",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e172",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e243",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e248",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e253",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e258",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e264",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md"
+    },
+    {
+      "id": "e272",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e293",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    },
+    {
+      "id": "e307",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/final-acceptance-readiness.md"
+    }
+  ],
+  "preimages": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261104-e320\\registration-ef0530b880",
+  "baseline_changed": false,
+  "new_evidence_id": false,
+  "final_acceptance": false
+}

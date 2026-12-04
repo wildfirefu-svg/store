@@ -1,0 +1,6 @@
+{
+  "reason": "Describe the unregistered identifier diagnostically without creating an additional machine evidence citation; technical decisions unchanged",
+  "before_sha256": "3f0700e3cd2f5f67c80ad9f4dd63a6157a2426052fc7d4a679db0e3a97a3b95d",
+  "after_sha256": "347807aafd1d124a1a021f3c5d4dc8f3f8d54421861865249b46cd9a3efa87c1",
+  "preserved_before": "adjudication.before-diagnostic-token.snapshot"
+}

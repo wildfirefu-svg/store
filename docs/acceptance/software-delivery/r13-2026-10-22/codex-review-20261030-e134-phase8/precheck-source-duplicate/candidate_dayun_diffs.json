@@ -1,0 +1,28 @@
+{
+ "schema_version": "1.0",
+ "items": [
+  {
+   "item_id": "c2-it1",
+   "field": "inputs_used.birth_day",
+   "old": 15,
+   "new": 16
+  },
+  {
+   "item_id": "c2-it1",
+   "field": "output_summary.days_to_junction",
+   "old": 22.71,
+   "new": 21.71
+  },
+  {
+   "item_id": "c2-it1",
+   "field": "output_summary.starting_age",
+   "old": 7.6,
+   "new": 7.2
+  }
+ ],
+ "total": 3,
+ "baseline": "candidate_probe_run1.json",
+ "baseline_sha256": "819b44cfd297ebaf4e8d85fe7351e077b39ea1f87b8852680211d84ba65358b7",
+ "candidate": "candidate_probe_variant.json",
+ "candidate_sha256": "008bf5a05a4091bc259d7a3765864feb71ac474f3d6b2c5604702e99c3c548dc"
+}

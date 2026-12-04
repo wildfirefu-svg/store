@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-05",
+  "scope": "focused local engineering, not fullsuite/product/human acceptance",
+  "source_before": {
+    "scripts/check_doc_state_claims.py": "9f0703e16f44e0073e14561c5ca26e7d9cb0c6abb381f2b1c32f029d0ea755df",
+    "tests/test_doc_state_claims.py": "b8023fd9c54e5e6677db22167fecdd70a79402e5ebbf98001a72fec7dee517be",
+    "scripts/verify_quickstart_flow.py": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+    "tests/test_verify_quickstart_flow.py": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+    "tests/test_export_completeness.py": "23b581b599cea802d12bff873e83945508503d6d3c3ccda1f7fd4bb79f1347ca",
+    "data_store.py": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+    "docs/user/data-and-privacy.md": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+    "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+    "docs/acceptance/software-delivery/r13-2026-10-22/fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758"
+  },
+  "checks": [
+    {
+      "name": "final-focused-tests",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/test_doc_state_claims.py",
+        "tests/test_verify_quickstart_flow.py",
+        "tests/test_export_completeness.py",
+        "tests/test_user_docs_contract.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-focused-tmp"
+      ],
+      "exit_code": 0,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-focused-tests.log",
+      "log_sha256": "04797dea303239bf98ff8a3bcd0eacaff9451ed191acb61b8651d13359d25350"
+    },
+    {
+      "name": "final-real-http-flow",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/verify_quickstart_flow.py"
+      ],
+      "exit_code": 1,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-real-http-flow.log",
+      "log_sha256": "9e79d1a4ea9ced903f49daaadccf4069b0bf3ecf370401e8b42b83c582d91a03"
+    },
+    {
+      "name": "final-ruff",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "data_store.py",
+        "scripts/check_doc_state_claims.py",
+        "scripts/verify_quickstart_flow.py",
+        "tests/test_doc_state_claims.py",
+        "tests/test_verify_quickstart_flow.py",
+        "tests/test_export_completeness.py"
+      ],
+      "exit_code": 0,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "final-ledger-check",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_ledger_consistency.py"
+      ],
+      "exit_code": 1,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-ledger-check.log",
+      "log_sha256": "c4ae393b1d44ddc082161d93137331be16644357115136e38bed21dbf6c8ec86"
+    },
+    {
+      "name": "final-state-check",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_doc_state_claims.py"
+      ],
+      "exit_code": 2,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-state-check.log",
+      "log_sha256": "8522a6f471c5994a6fe0bd5d6187d60588b78a8b1225984cc06e9b6578783867"
+    },
+    {
+      "name": "final-user-docs-check",
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/check_user_docs_contract.py"
+      ],
+      "exit_code": 0,
+      "log": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\final-user-docs-check.log",
+      "log_sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  ],
+  "final_acceptance": false,
+  "readonly_dependencies_before": {
+    "scripts/check_user_docs_contract.py": "cd2ae4b0d94d40eb18176e5e8387f083f9aba6604d54c503373bb8c0e71cd645",
+    "tests/test_user_docs_contract.py": "cdf4adb4185b331e5129c64e011433b63eb12331c49036e2ea6bd63114635810",
+    "scripts/check_ledger_consistency.py": "a99070e55397c0cb09b172c8399106d21f277da34f76f42ce1bfea479c7c3480"
+  },
+  "http_result": {
+    "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-flow\\final-http-runs\\quickstart_flow_nn278zri\\flow-result.json",
+    "sha256": "76c03a245afdf56e03fd061bc31ef9c870bda78dfd1990608ee1c846097a3161"
+  },
+  "source_after": {
+    "scripts/check_doc_state_claims.py": "9f0703e16f44e0073e14561c5ca26e7d9cb0c6abb381f2b1c32f029d0ea755df",
+    "tests/test_doc_state_claims.py": "b8023fd9c54e5e6677db22167fecdd70a79402e5ebbf98001a72fec7dee517be",
+    "scripts/verify_quickstart_flow.py": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+    "tests/test_verify_quickstart_flow.py": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+    "tests/test_export_completeness.py": "23b581b599cea802d12bff873e83945508503d6d3c3ccda1f7fd4bb79f1347ca",
+    "data_store.py": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+    "docs/user/data-and-privacy.md": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+    "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md": "8fe4383ab72f966cfa3f8a860db07707f6cbd5940da4c1ecbc80e915b6d44a45",
+    "docs/acceptance/software-delivery/r13-2026-10-22/fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758"
+  },
+  "readonly_dependencies_after": {
+    "scripts/check_user_docs_contract.py": "cd2ae4b0d94d40eb18176e5e8387f083f9aba6604d54c503373bb8c0e71cd645",
+    "tests/test_user_docs_contract.py": "cdf4adb4185b331e5129c64e011433b63eb12331c49036e2ea6bd63114635810",
+    "scripts/check_ledger_consistency.py": "a99070e55397c0cb09b172c8399106d21f277da34f76f42ce1bfea479c7c3480"
+  },
+  "source_unchanged": true,
+  "all_gates_pass": false,
+  "http_pass": false
+}

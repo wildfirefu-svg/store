@@ -1,0 +1,171 @@
+{
+  "index": {
+    "sha256": "a6b5adf36dc440c73421ca32222d7a25c25c5ee1f0483fae5beb998434832641",
+    "bytes": 221379
+  },
+  "entries": 120,
+  "checks": [
+    {
+      "id": "e119",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e119-a-track-main-entry-r85s4.log",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e119-a-track-main-entry-r85s4.log",
+        "bytes": 940,
+        "sha256": "2aa07bb1bc1f8fd8b79b97ff729616d77d36ba81ccca5d1aa23deae363761210"
+      },
+      "actual": {
+        "sha256": "2aa07bb1bc1f8fd8b79b97ff729616d77d36ba81ccca5d1aa23deae363761210",
+        "bytes": 940
+      },
+      "match": true
+    },
+    {
+      "id": "e119",
+      "path": "installer/a_track_verification.py",
+      "expected": {
+        "path": "installer/a_track_verification.py",
+        "bytes": 16079,
+        "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163"
+      },
+      "actual": {
+        "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+        "bytes": 16079
+      },
+      "match": true
+    },
+    {
+      "id": "e119",
+      "path": "tests/test_a_track_safety.py",
+      "expected": {
+        "path": "tests/test_a_track_safety.py",
+        "bytes": 11769,
+        "sha256": "5215ac187de3cc6b868e24bf0f5a8565a9f4072994412e66d6afe91d615f11bc"
+      },
+      "actual": {
+        "sha256": "5215ac187de3cc6b868e24bf0f5a8565a9f4072994412e66d6afe91d615f11bc",
+        "bytes": 11769
+      },
+      "match": true
+    },
+    {
+      "id": "e119",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md",
+        "bytes": 17281,
+        "sha256": "fedae39edca8fcd5b0f5f58f74c643b5086afc1c688686d1c392a330966e3601",
+        "revisions": [
+          {
+            "sha256_previous": "9d6c256706acfcacae8f5a455db7d8bd4ae6f7ac2625f4913ecea1ca16d2537f",
+            "sha256_current": "fedae39edca8fcd5b0f5f58f74c643b5086afc1c688686d1c392a330966e3601",
+            "bytes_current": 17281,
+            "registered_by": "e123/round40",
+            "round": 40,
+            "at": "2026-10-28T08:59:44Z",
+            "reason": "Round 40 (r96 §3) 操作包修订 v4 落盘，prev 保留"
+          }
+        ]
+      },
+      "actual": {
+        "sha256": "fedae39edca8fcd5b0f5f58f74c643b5086afc1c688686d1c392a330966e3601",
+        "bytes": 17281
+      },
+      "match": true
+    },
+    {
+      "id": "e121",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/r85-s2-refreeze-candidate-plan-20261028.md",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/r85-s2-refreeze-candidate-plan-20261028.md",
+        "bytes": 9555,
+        "sha256": "dc700a0103391b9f42aeb372beb2080064aa6ca08b1cdca4775715ad20d5f37c",
+        "revisions": [
+          {
+            "sha256_previous": "d3d4f8f18d5c0ddf59bfd88e6b3f1b30224cf93b95b69bc77aecbc1e540361e9",
+            "sha256_current": "dc700a0103391b9f42aeb372beb2080064aa6ca08b1cdca4775715ad20d5f37c",
+            "bytes_current": 9555,
+            "registered_by": "e123/round41",
+            "round": 41,
+            "at": "2026-10-28T09:04:15Z",
+            "reason": "Round 41 (r96 §4) 方案修订 v2：输入路径纠正/冻结范围明确（八 blob 不另冻）/执行器职责/基线标识=manifest sha 不生成 commit"
+          }
+        ]
+      },
+      "actual": {
+        "sha256": "dc700a0103391b9f42aeb372beb2080064aa6ca08b1cdca4775715ad20d5f37c",
+        "bytes": 9555
+      },
+      "match": true
+    },
+    {
+      "id": "e123",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e123-r96-s2-send-path-battery.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e123-r96-s2-send-path-battery.json",
+        "bytes": 1144,
+        "sha256": "dbbfaf6176af609944a99a8f2b4138995d20e605ea196d8b0d92e85c9dcb35df"
+      },
+      "actual": {
+        "sha256": "dbbfaf6176af609944a99a8f2b4138995d20e605ea196d8b0d92e85c9dcb35df",
+        "bytes": 1144
+      },
+      "match": true
+    },
+    {
+      "id": "e123",
+      "path": "scripts/p081_budget_gate.py",
+      "expected": {
+        "path": "scripts/p081_budget_gate.py",
+        "bytes": 35333,
+        "sha256": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86"
+      },
+      "actual": {
+        "sha256": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86",
+        "bytes": 35333
+      },
+      "match": true
+    },
+    {
+      "id": "e123",
+      "path": "tests/test_p081_budget_gate.py",
+      "expected": {
+        "path": "tests/test_p081_budget_gate.py",
+        "bytes": 25992,
+        "sha256": "bc422e421c3732e5f038da1ee3717a9d2096c613994fc0f8b6770457f6630bab"
+      },
+      "actual": {
+        "sha256": "bc422e421c3732e5f038da1ee3717a9d2096c613994fc0f8b6770457f6630bab",
+        "bytes": 25992
+      },
+      "match": true
+    },
+    {
+      "id": "e123",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e123-raw/r96_gate_scenarios.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e123-raw/r96_gate_scenarios.py",
+        "bytes": 11689,
+        "sha256": "56f6942d83b7f61c2d9562caddc43eb2e2d808bee2853c7b2a572970833f9fe6"
+      },
+      "actual": {
+        "sha256": "56f6942d83b7f61c2d9562caddc43eb2e2d808bee2853c7b2a572970833f9fe6",
+        "bytes": 11689
+      },
+      "match": true
+    },
+    {
+      "id": "e124",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e124-post-r96-worktree-battery.log",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e124-post-r96-worktree-battery.log",
+        "sha256": "080ab6239f763ac5cecf142b2c61ca9fba1f83b1f12b1b0c397226afd294a79d"
+      },
+      "actual": {
+        "sha256": "080ab6239f763ac5cecf142b2c61ca9fba1f83b1f12b1b0c397226afd294a79d",
+        "bytes": 625
+      },
+      "match": true
+    }
+  ],
+  "all_match": true
+}

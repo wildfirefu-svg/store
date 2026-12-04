@@ -1,0 +1,90 @@
+{
+  "scope": "review top-level files plus three registration documents; excludes itself and pytest working directories",
+  "artifacts": [
+    {
+      "path": "before-sha256.json",
+      "bytes": 1066,
+      "sha256": "49d3a488573f408d6b98aa791953683f614c8495f6184727b443368151b6328b"
+    },
+    {
+      "path": "diagnostic-probes-receipt.json",
+      "bytes": 1655,
+      "sha256": "f8c0494886bfeadaeedd3241d7e2fe98da85710080ef6bb63095c71e4528ec96"
+    },
+    {
+      "path": "diagnostic_probes.py",
+      "bytes": 4501,
+      "sha256": "621f32c94ba714876f2b9c684890f00047f96d56b0eed0745b997e04dd64a6a8"
+    },
+    {
+      "path": "focused-meta.json",
+      "bytes": 946,
+      "sha256": "9c6de40476053825fece0300e31fe338388ccebae142529cb22bae8b45c8421d"
+    },
+    {
+      "path": "focused.log",
+      "bytes": 663,
+      "sha256": "6286df0537a601be3c3984b6143d5f2a736f85416e55400ae9c2437a58abbe34"
+    },
+    {
+      "path": "git-inventory.json",
+      "bytes": 2346953,
+      "sha256": "039bb93c9e43641c2daf7ffa33eeabf7a2f040ca0d02f3e7c10a5dc2e64f1f98"
+    },
+    {
+      "path": "handoff-validation.json",
+      "bytes": 3187,
+      "sha256": "ac4042c579f6de146bf976ec8f04d92d8dd8eeaa5fd4f5fdc58514a6e326d5f6"
+    },
+    {
+      "path": "index-and-payload-hashes-v2.json",
+      "bytes": 104938,
+      "sha256": "90624591eb927a46c52c4ec5cde64aa511da42f77b4c87dbcfbfc64fd9bfb22b"
+    },
+    {
+      "path": "index-and-payload-hashes.json",
+      "bytes": 89114,
+      "sha256": "47f7ed433fd9d1c3f377c6e056e01d5db9cf74dedc4fa0bc979627e35afb8980"
+    },
+    {
+      "path": "release-manifest-meta.json",
+      "bytes": 273,
+      "sha256": "f6099a10073ab1253e8d58f0c7775c33a9a27b207339cfa77ac4650e6d8a8258"
+    },
+    {
+      "path": "release-manifest.log",
+      "bytes": 104,
+      "sha256": "6f439dae13df3beddb32ce815a42deff1667ce534c589fe252c2dab0e05dd755"
+    },
+    {
+      "path": "reproduce_review.py",
+      "bytes": 7177,
+      "sha256": "7d997cbd1e85214ab6540cdf4fe9f5c594c232151ece8134bc20bb3ec4026031"
+    },
+    {
+      "path": "validator-replay-v2.json",
+      "bytes": 64083,
+      "sha256": "bff041556bb047c6e92d3463cbc96045bbd108700b0a305a4c36368d7fe40469"
+    },
+    {
+      "path": "validator-replay.json",
+      "bytes": 64083,
+      "sha256": "bff041556bb047c6e92d3463cbc96045bbd108700b0a305a4c36368d7fe40469"
+    },
+    {
+      "path": "../2026-10-31-codex-r120-adjudication.md",
+      "bytes": 15643,
+      "sha256": "4086740c1eff059a9e3535c448ca5a9f29a581ae8440060ad302accebb719250"
+    },
+    {
+      "path": "../adjudication-index.md",
+      "bytes": 38632,
+      "sha256": "f1628ab523ec01fe20cd84b3f79bf30007bdacd0612bd7490adab7674ba21389"
+    },
+    {
+      "path": "../decisions.md",
+      "bytes": 112744,
+      "sha256": "f5729b00b0ff773e00e53b11014bbe4190ed67a1f2b9b487112960c8fd9bc3fc"
+    }
+  ]
+}

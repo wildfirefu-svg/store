@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "items": [],
+  "total": 0,
+  "baseline": "baseline_original.json",
+  "baseline_sha256": "b11071467f849cdefba2124145152698049d208d7a488ec09d4c29dc6d765f0f",
+  "candidate": "variant_bound.json",
+  "candidate_sha256": "cd18d878a4dbb0144b988097a1d4e5430c0abb25ddb2b23a9fe71148fd1bf325"
+}

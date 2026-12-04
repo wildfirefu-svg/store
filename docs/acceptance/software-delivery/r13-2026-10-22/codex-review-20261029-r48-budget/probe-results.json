@@ -1,0 +1,179 @@
+{
+  "default_urlopen_redirect": {
+    "request_count": 2,
+    "calls": [
+      {
+        "url": "https://offline.invalid/start",
+        "method": "POST",
+        "headers": {
+          "Content-length": "47",
+          "Host": "offline.invalid",
+          "User-agent": "Python-urllib/3.14",
+          "Content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "model": "m",
+          "max_tokens": 1,
+          "messages": []
+        }
+      },
+      {
+        "url": "https://offline.invalid/redirected",
+        "method": "GET",
+        "headers": {
+          "Host": "offline.invalid",
+          "User-agent": "Python-urllib/3.14"
+        },
+        "body": null
+      }
+    ],
+    "response": {
+      "usage": {
+        "prompt_tokens": 1,
+        "completion_tokens": 1
+      }
+    }
+  },
+  "tool_property_key": {
+    "computed_bound": 27,
+    "serialized_bytes": 100219,
+    "send": {
+      "sent": true,
+      "call_id": "P1-g-1-a1-479b9fe5",
+      "entry_id": "3ac38a10ddab",
+      "estimated": true,
+      "state": "ok"
+    },
+    "transport_calls": 1
+  },
+  "cache_mapping": {
+    "mapped": {
+      "has_usage": true,
+      "in_tokens": 1,
+      "out_tokens": 1,
+      "provider_usage": {
+        "input_tokens": 1,
+        "output_tokens": 1,
+        "cache_creation_input_tokens": 10000,
+        "cache_read_input_tokens": 0
+      }
+    },
+    "send": {
+      "sent": true,
+      "call_id": "P1-g-1-a1-7313eca1",
+      "entry_id": "5e0a2af67e45",
+      "estimated": false,
+      "state": "ok"
+    },
+    "settlement": {
+      "entry_id": "5e0a2af67e45",
+      "ts_utc": "2026-10-29T00:20:11Z",
+      "kind": "settle",
+      "call_id": "P1-g-1-a1-7313eca1",
+      "provider": "anthropic",
+      "model": "m",
+      "phase": "P1",
+      "group_id": "g",
+      "run_idx": 1,
+      "in_tokens": 1,
+      "out_tokens": 1,
+      "reserved_cost_usd": null,
+      "cost_usd": 1.7999999999999997e-05,
+      "estimated": false,
+      "note": null,
+      "attempt_no": 1,
+      "endpoint": "https://offline.invalid/start"
+    }
+  },
+  "restart_stop": {
+    "first_error": "transport retry contract violation: 3 attempts observed (implicit retry forbidden; each attempt must be its own gated send)",
+    "first_stopped": "transport multi-attempt violation: 3",
+    "new_sender_stopped": null,
+    "next_send": {
+      "sent": true,
+      "call_id": "P1-g-2-a1-0e240a41",
+      "entry_id": "8493f3fd7221",
+      "estimated": true,
+      "state": "ok"
+    },
+    "entries": [
+      {
+        "entry_id": "64707a1d464e",
+        "ts_utc": "2026-10-29T00:20:11Z",
+        "kind": "reserve",
+        "call_id": "P1-g-1-a1-f696304f",
+        "provider": "deepseek",
+        "model": "m",
+        "phase": "P1",
+        "group_id": "g",
+        "run_idx": 1,
+        "in_tokens": 100,
+        "out_tokens": 1,
+        "reserved_cost_usd": 0.000101,
+        "cost_usd": null,
+        "estimated": null,
+        "note": null,
+        "attempt_no": 1,
+        "endpoint": "https://offline.invalid/start"
+      },
+      {
+        "entry_id": "79b3cc5347b0",
+        "ts_utc": "2026-10-29T00:20:11Z",
+        "kind": "settle",
+        "call_id": "P1-g-1-a1-f696304f",
+        "provider": null,
+        "model": null,
+        "phase": null,
+        "group_id": null,
+        "run_idx": null,
+        "in_tokens": null,
+        "out_tokens": null,
+        "reserved_cost_usd": null,
+        "cost_usd": 0.000101,
+        "estimated": true,
+        "note": "cancel after send: unknown cost counted at reserved worst-case (transport multi-attempt violation: 3)",
+        "attempt_no": null,
+        "endpoint": null
+      },
+      {
+        "entry_id": "69ee396ec526",
+        "ts_utc": "2026-10-29T00:20:11Z",
+        "kind": "reserve",
+        "call_id": "P1-g-2-a1-0e240a41",
+        "provider": "deepseek",
+        "model": "m",
+        "phase": "P1",
+        "group_id": "g",
+        "run_idx": 2,
+        "in_tokens": 100,
+        "out_tokens": 1,
+        "reserved_cost_usd": 0.000101,
+        "cost_usd": null,
+        "estimated": null,
+        "note": null,
+        "attempt_no": 1,
+        "endpoint": "https://offline.invalid/start"
+      },
+      {
+        "entry_id": "8493f3fd7221",
+        "ts_utc": "2026-10-29T00:20:11Z",
+        "kind": "settle",
+        "call_id": "P1-g-2-a1-0e240a41",
+        "provider": "deepseek",
+        "model": "m",
+        "phase": "P1",
+        "group_id": "g",
+        "run_idx": 2,
+        "in_tokens": null,
+        "out_tokens": null,
+        "reserved_cost_usd": null,
+        "cost_usd": 0.000101,
+        "estimated": true,
+        "note": null,
+        "attempt_no": 1,
+        "endpoint": "https://offline.invalid/start"
+      }
+    ]
+  },
+  "source_sha256": "491b899c8827e4b0f2147e81fd1a2ca68e71fe3b955ba25ce92f026f9fefde1c"
+}

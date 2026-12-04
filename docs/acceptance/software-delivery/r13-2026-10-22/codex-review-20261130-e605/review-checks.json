@@ -1,0 +1,18 @@
+{
+  "entries": 600,
+  "b_unique": 2747,
+  "b_missing": 0,
+  "omitted_internal_artifact_paths": 49,
+  "source_snapshot": {
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e605-raw\\paths-g4B.txt": "c9219f9cb5fa2710a7b36d7e7b27893eb807dc372e244ccc967ba11dc4754ce6"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "b020ad3ced410cc7e787b8500462ca54b30dbe9dcf9c3f908b43ba3f1752e388",
+    "adjudication-index.md": "1845a2e1a4b30c8c6cb3f3c2dc42379b617657bd2c57ed08550332a0beec2892",
+    "decisions.md": "9db0b372e2422c6aa015d639c9e5e29dd8e48ced825b200d902822422b4ec6bb",
+    "final-acceptance-readiness.md": "e6a685c5d0ba34e6517a4c052d55903313bbab2f8a38b111d403fc455ea17579",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "5c8387fe11304e7ed532868c08faf01cdec4c44431f6722fc13f1a9401647556"
+  }
+}

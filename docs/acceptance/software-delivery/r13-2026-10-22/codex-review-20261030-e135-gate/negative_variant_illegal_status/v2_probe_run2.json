@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "engine": {},
+  "items": [
+    {
+      "item_id": "i0",
+      "computability_status": "computable",
+      "result": {
+        "value": 0
+      }
+    },
+    {
+      "item_id": "i1",
+      "computability_status": "missing_input",
+      "result": {
+        "value": 1
+      }
+    },
+    {
+      "item_id": "i2",
+      "computability_status": "no_interface",
+      "result": {
+        "value": 2
+      }
+    },
+    {
+      "item_id": "i3",
+      "computability_status": "semantic_gap",
+      "result": {
+        "value": 3
+      }
+    }
+  ],
+  "summary": {
+    "total": 4,
+    "computable": 1,
+    "missing_input": 1,
+    "no_interface": 1,
+    "semantic_gap": 1
+  }
+}

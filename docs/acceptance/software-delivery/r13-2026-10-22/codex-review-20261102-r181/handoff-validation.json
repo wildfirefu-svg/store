@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-02",
+  "scope": "Named source/data bytes and adjudication registration; not global filesystem/installation or full product acceptance",
+  "protected_files": [
+    {
+      "path": "analysis_validator.py",
+      "before": "b1b58fdd9d0158a6c864ab259be1193577fa1ec5dc090ae7d7d37d6c8a203d46",
+      "after": "b1b58fdd9d0158a6c864ab259be1193577fa1ec5dc090ae7d7d37d6c8a203d46",
+      "unchanged": true
+    },
+    {
+      "path": "data_store.py",
+      "before": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+      "after": "b5f8c7c5dde104f781daf381ddac4ecef46fcc40dd49e552de2f26f9f25e2dc2",
+      "unchanged": true
+    },
+    {
+      "path": "api_server.py",
+      "before": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "after": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/p081_exec_runner.py",
+      "before": "77343c34ca7b1f259d9ce16387385f8dd58438d2f3fc777210c26aee4142aa73",
+      "after": "77343c34ca7b1f259d9ce16387385f8dd58438d2f3fc777210c26aee4142aa73",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/p081_budget_gate.py",
+      "before": "6aac37069c89b213f05012ae65480967c2a05a846f199532f64295ebeacf459a",
+      "after": "6aac37069c89b213f05012ae65480967c2a05a846f199532f64295ebeacf459a",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check_citation_integrity.py",
+      "before": "fc1115eb53ca1ffa5bf8b6b117b82832857d102a564c4ad3eab95677ab6e0d2b",
+      "after": "fc1115eb53ca1ffa5bf8b6b117b82832857d102a564c4ad3eab95677ab6e0d2b",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/bazi_kb.db",
+      "before": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "after": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/solar_terms.json",
+      "before": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "after": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "unchanged": true
+    },
+    {
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence-index.json",
+      "before": "58846fdbcc0cd7f06badf962ef08c67faec438f7bd5a89342dd2b70f031c18c9",
+      "after": "58846fdbcc0cd7f06badf962ef08c67faec438f7bd5a89342dd2b70f031c18c9",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge_base\\classic_texts\\qiongtongbaojian\\all_rules.json",
+      "before": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+      "after": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+      "unchanged": true
+    }
+  ],
+  "all_named_unchanged": true,
+  "checked_links": 232,
+  "missing_links": [],
+  "decisions_registered": true,
+  "index_registered": true,
+  "model_calls": 0,
+  "deletions": 0,
+  "git_commit_push": false,
+  "goal_operations": 0,
+  "product_edits": false
+}

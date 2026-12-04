@@ -1,0 +1,161 @@
+{
+  "index_identity": {
+    "sha256": "0fcd1ad991e04eb1f7a7fd277e2d544ade1e99160ebda6820e9e04420f0b4757",
+    "bytes": 260987
+  },
+  "entries": 128,
+  "checks": [
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-refreeze-semantic-precheck-e131s4-full.json",
+        "sha256": "654d917e2988cd9c98307bfb5f001922bccced9727875c69cbce85609b8f75e5",
+        "bytes": 5003
+      },
+      "actual": {
+        "sha256": "654d917e2988cd9c98307bfb5f001922bccced9727875c69cbce85609b8f75e5",
+        "bytes": 5003
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-refreeze-dry-run-e131s4-full.json",
+        "sha256": "1d965bd5d2050197195c0c323ed7d00807501f5495b08a61741b5dd68dd140c2",
+        "bytes": 8073
+      },
+      "actual": {
+        "sha256": "1d965bd5d2050197195c0c323ed7d00807501f5495b08a61741b5dd68dd140c2",
+        "bytes": 8073
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-refreeze-semantic-precheck-e131s4.json",
+        "sha256": "48ee161a1cd8088dfabd7ca427e89cf393ec256c217c8cb2f732b161cc359f99",
+        "bytes": 2794
+      },
+      "actual": {
+        "sha256": "48ee161a1cd8088dfabd7ca427e89cf393ec256c217c8cb2f732b161cc359f99",
+        "bytes": 2794
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-refreeze-dry-run-e131s4.json",
+        "sha256": "e82799246218fabf59e4be19fb8d799cefc5bda3ef4ac406e0f8fdb27c9ba010",
+        "bytes": 4595
+      },
+      "actual": {
+        "sha256": "e82799246218fabf59e4be19fb8d799cefc5bda3ef4ac406e0f8fdb27c9ba010",
+        "bytes": 4595
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-raw/p081_budget_gate.py",
+        "sha256": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+        "bytes": 55400
+      },
+      "actual": {
+        "sha256": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+        "bytes": 55400
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-raw/test_p081_budget_gate.py",
+        "sha256": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+        "bytes": 45348
+      },
+      "actual": {
+        "sha256": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+        "bytes": 45348
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-raw/refreeze_v2_executor.py",
+        "sha256": "25ded990c50ff642ad3ef489c2e9e487ca63fb286fa9984afb3f886690a2d19b",
+        "bytes": 40837
+      },
+      "actual": {
+        "sha256": "25ded990c50ff642ad3ef489c2e9e487ca63fb286fa9984afb3f886690a2d19b",
+        "bytes": 40837
+      },
+      "match": true
+    },
+    {
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e132-raw/test_refreeze_executor.py",
+        "sha256": "2e3b3bb762dbb359b23f624d0d9b87b91f1714caff6d5721951ef6ae2e7fe170",
+        "bytes": 12197
+      },
+      "actual": {
+        "sha256": "2e3b3bb762dbb359b23f624d0d9b87b91f1714caff6d5721951ef6ae2e7fe170",
+        "bytes": 12197
+      },
+      "match": true
+    }
+  ],
+  "source_bindings": [
+    {
+      "source": "scripts/p081_budget_gate.py",
+      "archive": "evidence/e132-raw/p081_budget_gate.py",
+      "current": {
+        "sha256": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+        "bytes": 55400
+      },
+      "archived": {
+        "sha256": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+        "bytes": 55400
+      },
+      "match": true
+    },
+    {
+      "source": "tests/test_p081_budget_gate.py",
+      "archive": "evidence/e132-raw/test_p081_budget_gate.py",
+      "current": {
+        "sha256": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+        "bytes": 45348
+      },
+      "archived": {
+        "sha256": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+        "bytes": 45348
+      },
+      "match": true
+    },
+    {
+      "source": "scripts/refreeze_v2_executor.py",
+      "archive": "evidence/e132-raw/refreeze_v2_executor.py",
+      "current": {
+        "sha256": "25ded990c50ff642ad3ef489c2e9e487ca63fb286fa9984afb3f886690a2d19b",
+        "bytes": 40837
+      },
+      "archived": {
+        "sha256": "25ded990c50ff642ad3ef489c2e9e487ca63fb286fa9984afb3f886690a2d19b",
+        "bytes": 40837
+      },
+      "match": true
+    },
+    {
+      "source": "tests/test_refreeze_executor.py",
+      "archive": "evidence/e132-raw/test_refreeze_executor.py",
+      "current": {
+        "sha256": "2e3b3bb762dbb359b23f624d0d9b87b91f1714caff6d5721951ef6ae2e7fe170",
+        "bytes": 12197
+      },
+      "archived": {
+        "sha256": "2e3b3bb762dbb359b23f624d0d9b87b91f1714caff6d5721951ef6ae2e7fe170",
+        "bytes": 12197
+      },
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "scope": "Eight explicit e132 references; not the full reported 238-reference audit."
+}

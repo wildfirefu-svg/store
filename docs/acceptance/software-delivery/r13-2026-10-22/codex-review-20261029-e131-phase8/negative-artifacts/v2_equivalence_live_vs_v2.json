@@ -1,0 +1,1 @@
+{"queries": [{"query_id": "bad-1", "ok": false, "ids_equal": false, "order_equal": false, "content_equal": false, "fallback_used": true}], "summary": {"total": 1, "ok": 1}}

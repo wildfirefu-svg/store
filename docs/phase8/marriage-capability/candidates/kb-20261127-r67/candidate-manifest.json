@@ -1,0 +1,60 @@
+{
+  "candidate_of": "docs/phase8/marriage-capability/kb_snapshot.db",
+  "adoption_status": "prepared_not_adopted",
+  "adoption_requires": "C-class authorization (KB re-freeze); frozen manifest untouched by this candidate",
+  "created_at": "2026-11-27T11:55:35+08:00",
+  "generated_by": "e558 candidate preparation: copy of knowledge-base/bazi_kb.db with the three post-freeze tables dropped, VACUUM",
+  "dropped_tables": [
+    "wuyun_liuqi",
+    "yangzhai",
+    "ziwei_patterns"
+  ],
+  "source": {
+    "path": "knowledge-base/bazi_kb.db",
+    "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "bytes": 757760,
+    "tables": 15,
+    "rows": {
+      "bingyao": 34,
+      "gejue": 976,
+      "gejue_fts": 976,
+      "gejue_fts_config": 1,
+      "gejue_fts_data": 35,
+      "gejue_fts_docsize": 976,
+      "gejue_fts_idx": 33,
+      "nayin": 60,
+      "shensha": 81,
+      "shishen_combos": 1425,
+      "sqlite_sequence": 8,
+      "wuyun_liuqi": 22,
+      "xiangyi": 22,
+      "yangzhai": 10,
+      "ziwei_patterns": 60
+    }
+  },
+  "candidate": {
+    "path": "docs/phase8/marriage-capability/candidates/kb-20261127-r67/kb_snapshot_candidate.db",
+    "sha256": "7b45ab86d7ef3587b0fe45e02472ba0186cb982f922515b39413739be7ab9273",
+    "bytes": 737280,
+    "tables": 12,
+    "rows": {
+      "bingyao": 34,
+      "gejue": 976,
+      "gejue_fts": 976,
+      "gejue_fts_config": 1,
+      "gejue_fts_data": 35,
+      "gejue_fts_docsize": 976,
+      "gejue_fts_idx": 33,
+      "nayin": 60,
+      "shensha": 81,
+      "shishen_combos": 1425,
+      "sqlite_sequence": 5,
+      "xiangyi": 22
+    }
+  },
+  "checks": {
+    "integrity_check": "ok",
+    "table_set_equals_frozen": true,
+    "row_counts_equal_source_minus_dropped": false
+  }
+}

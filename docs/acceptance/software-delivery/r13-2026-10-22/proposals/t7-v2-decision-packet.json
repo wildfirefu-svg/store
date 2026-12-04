@@ -1,0 +1,906 @@
+{
+  "authorization": {
+    "allowed": [
+      "只读汇总既有证据与候选值",
+      "写出本决策包"
+    ],
+    "not_allowed": [
+      "正式再冻结",
+      "替换生产库 knowledge-base/bazi_kb.db",
+      "覆盖 docs/phase8/** 冻结件",
+      "把本包当作已达成交付身份或 F 矩阵失效依据"
+    ]
+  },
+  "canonical_inputs": {
+    "binding_files": {
+      "analysis_conditions.py": "f544997b3ff512abb23dcaf98bf7c40cc643a91e0261fb38b4aed48b8c9fd634",
+      "bazi_calculator.py": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+      "docs/phase8/marriage-capability/computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+      "docs/phase8/marriage-capability/required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+      "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "knowledge_base/classic_texts/qiongtongbaojian/all_rules.json": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007"
+    },
+    "candidate_manifest_sha256": "679e52ee63a32a3f3729393ba6abd748b8e465532eb50f5b2e2c38cb287d16c6",
+    "git": null
+  },
+  "engine_side": {
+    "days_to_junction_shift_days": {
+      "+0.01": 1,
+      "+0.03": 2,
+      "+0.64": 2,
+      "+1.08": 1,
+      "+1.11": 1,
+      "-0.27": 1,
+      "-0.64": 1,
+      "-1.09": 2,
+      "-1.16": 1,
+      "-2.09": 3,
+      "-2.1": 1,
+      "-2.12": 3
+    },
+    "differing_by_computation_type": {
+      "dayun": 19
+    },
+    "differing_fields": {
+      "days_to_junction": 19,
+      "end_age": 50,
+      "start_age": 50,
+      "starting_age": 16,
+      "starting_age_exact": 5,
+      "years": 50
+    },
+    "differing_items": [
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 8.23,
+          "frozen": 10.33
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            2,
+            11
+          ],
+          "frozen": [
+            3,
+            12
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "己巳",
+          "frozen": "己巳"
+        },
+        "first_pillar_years": {
+          "current": "1976-1985",
+          "frozen": "1977-1986"
+        },
+        "item_id": "mingli_ftb_0002#k2",
+        "starting_age": {
+          "current": 2.7,
+          "frozen": 3.4
+        },
+        "starting_age_exact": {
+          "current": "2岁",
+          "frozen": "3岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 11.12,
+          "frozen": 12.28
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "甲午",
+          "frozen": "甲午"
+        },
+        "first_pillar_years": {
+          "current": "1984-1993",
+          "frozen": "1985-1994"
+        },
+        "item_id": "mingli_ftb_0007#k2",
+        "starting_age": {
+          "current": 3.7,
+          "frozen": 4.1
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 12.86,
+          "frozen": 12.85
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            4,
+            13
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "辛亥",
+          "frozen": "辛亥"
+        },
+        "first_pillar_years": {
+          "current": "1981-1990",
+          "frozen": "1981-1990"
+        },
+        "item_id": "mingli_ftb_0017#k2",
+        "starting_age": {
+          "current": 4.3,
+          "frozen": 4.3
+        },
+        "starting_age_exact": {
+          "current": "4岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 12.15,
+          "frozen": 14.24
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            4,
+            13
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸巳",
+          "frozen": "癸巳"
+        },
+        "first_pillar_years": {
+          "current": "1990-1999",
+          "frozen": "1990-1999"
+        },
+        "item_id": "mingli_ftb_0051#k2",
+        "starting_age": {
+          "current": 4.0,
+          "frozen": 4.7
+        },
+        "starting_age_exact": {
+          "current": "4岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 29.72,
+          "frozen": 28.61
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            9,
+            18
+          ],
+          "frozen": [
+            9,
+            18
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "乙卯",
+          "frozen": "乙卯"
+        },
+        "first_pillar_years": {
+          "current": "1987-1996",
+          "frozen": "1987-1996"
+        },
+        "item_id": "mingli_ftb_0063#k2",
+        "starting_age": {
+          "current": 9.9,
+          "frozen": 9.5
+        },
+        "starting_age_exact": {
+          "current": "9岁",
+          "frozen": "9岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 27.71,
+          "frozen": 27.07
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            9,
+            18
+          ],
+          "frozen": [
+            9,
+            18
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "甲申",
+          "frozen": "甲申"
+        },
+        "first_pillar_years": {
+          "current": "1989-1998",
+          "frozen": "1989-1998"
+        },
+        "item_id": "mingli_ftb_0076#k2",
+        "starting_age": {
+          "current": 9.2,
+          "frozen": 9.0
+        },
+        "starting_age_exact": {
+          "current": "9岁",
+          "frozen": "9岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 27.71,
+          "frozen": 27.07
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            9,
+            18
+          ],
+          "frozen": [
+            9,
+            18
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "甲申",
+          "frozen": "甲申"
+        },
+        "first_pillar_years": {
+          "current": "1989-1998",
+          "frozen": "1989-1998"
+        },
+        "item_id": "mingli_ftb_0077#k2",
+        "starting_age": {
+          "current": 9.2,
+          "frozen": 9.0
+        },
+        "starting_age_exact": {
+          "current": "9岁",
+          "frozen": "9岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 16.29,
+          "frozen": 16.93
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            5,
+            14
+          ],
+          "frozen": [
+            5,
+            14
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸未",
+          "frozen": "癸未"
+        },
+        "first_pillar_years": {
+          "current": "1985-1994",
+          "frozen": "1985-1994"
+        },
+        "item_id": "mingli_ftb_0085#k2",
+        "starting_age": {
+          "current": 5.4,
+          "frozen": 5.6
+        },
+        "starting_age_exact": {
+          "current": "5岁",
+          "frozen": "5岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 22.32,
+          "frozen": 21.24
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            7,
+            16
+          ],
+          "frozen": [
+            7,
+            16
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "己亥",
+          "frozen": "己亥"
+        },
+        "first_pillar_years": {
+          "current": "1968-1977",
+          "frozen": "1968-1977"
+        },
+        "item_id": "mingli_ftb_0092#k3",
+        "starting_age": {
+          "current": 7.4,
+          "frozen": 7.1
+        },
+        "starting_age_exact": {
+          "current": "7岁",
+          "frozen": "7岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 11.33,
+          "frozen": 11.3
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            3,
+            12
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸亥",
+          "frozen": "癸亥"
+        },
+        "first_pillar_years": {
+          "current": "1986-1995",
+          "frozen": "1986-1995"
+        },
+        "item_id": "mingli_ftb_0097#k2",
+        "starting_age": {
+          "current": 3.8,
+          "frozen": 3.8
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "3岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 11.33,
+          "frozen": 11.3
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            3,
+            12
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸亥",
+          "frozen": "癸亥"
+        },
+        "first_pillar_years": {
+          "current": "1986-1995",
+          "frozen": "1986-1995"
+        },
+        "item_id": "mingli_ftb_0099#k2",
+        "starting_age": {
+          "current": 3.8,
+          "frozen": 3.8
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "3岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 24.51,
+          "frozen": 26.6
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            8,
+            17
+          ],
+          "frozen": [
+            8,
+            17
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸巳",
+          "frozen": "癸巳"
+        },
+        "first_pillar_years": {
+          "current": "1979-1988",
+          "frozen": "1979-1988"
+        },
+        "item_id": "mingli_ftb_0101#k2",
+        "starting_age": {
+          "current": 8.2,
+          "frozen": 8.9
+        },
+        "starting_age_exact": {
+          "current": "8岁",
+          "frozen": "8岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 24.51,
+          "frozen": 26.6
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            8,
+            17
+          ],
+          "frozen": [
+            8,
+            17
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "癸巳",
+          "frozen": "癸巳"
+        },
+        "first_pillar_years": {
+          "current": "1979-1988",
+          "frozen": "1979-1988"
+        },
+        "item_id": "mingli_ftb_0102#k2",
+        "starting_age": {
+          "current": 8.2,
+          "frozen": 8.9
+        },
+        "starting_age_exact": {
+          "current": "8岁",
+          "frozen": "8岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 10.7,
+          "frozen": 12.82
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "丙辰",
+          "frozen": "丙辰"
+        },
+        "first_pillar_years": {
+          "current": "1986-1995",
+          "frozen": "1987-1996"
+        },
+        "item_id": "mingli_ftb_0106#k2",
+        "starting_age": {
+          "current": 3.6,
+          "frozen": 4.3
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 10.7,
+          "frozen": 12.82
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "丙辰",
+          "frozen": "丙辰"
+        },
+        "first_pillar_years": {
+          "current": "1986-1995",
+          "frozen": "1987-1996"
+        },
+        "item_id": "mingli_ftb_0107#k2",
+        "starting_age": {
+          "current": 3.6,
+          "frozen": 4.3
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 10.7,
+          "frozen": 12.82
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            3,
+            12
+          ],
+          "frozen": [
+            4,
+            13
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "丙辰",
+          "frozen": "丙辰"
+        },
+        "first_pillar_years": {
+          "current": "1986-1995",
+          "frozen": "1987-1996"
+        },
+        "item_id": "mingli_ftb_0108#k2",
+        "starting_age": {
+          "current": 3.6,
+          "frozen": 4.3
+        },
+        "starting_age_exact": {
+          "current": "3岁",
+          "frozen": "4岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 24.25,
+          "frozen": 25.34
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            8,
+            17
+          ],
+          "frozen": [
+            8,
+            17
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "庚子",
+          "frozen": "庚子"
+        },
+        "first_pillar_years": {
+          "current": "1959-1968",
+          "frozen": "1959-1968"
+        },
+        "item_id": "mingli_ftb_0124#k2",
+        "starting_age": {
+          "current": 8.1,
+          "frozen": 8.4
+        },
+        "starting_age_exact": {
+          "current": "8岁",
+          "frozen": "8岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 24.25,
+          "frozen": 25.34
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            8,
+            17
+          ],
+          "frozen": [
+            8,
+            17
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "庚子",
+          "frozen": "庚子"
+        },
+        "first_pillar_years": {
+          "current": "1959-1968",
+          "frozen": "1959-1968"
+        },
+        "item_id": "mingli_ftb_0125#k2",
+        "starting_age": {
+          "current": 8.1,
+          "frozen": 8.4
+        },
+        "starting_age_exact": {
+          "current": "8岁",
+          "frozen": "8岁"
+        }
+      },
+      {
+        "computation_type": "dayun",
+        "days_to_junction": {
+          "current": 3.54,
+          "frozen": 3.81
+        },
+        "fields": [
+          "output_summary"
+        ],
+        "first_pillar_ages": {
+          "current": [
+            1,
+            10
+          ],
+          "frozen": [
+            1,
+            10
+          ]
+        },
+        "first_pillar_ganzhi": {
+          "current": "壬子",
+          "frozen": "壬子"
+        },
+        "first_pillar_years": {
+          "current": "1989-1998",
+          "frozen": "1989-1998"
+        },
+        "item_id": "mingli_ftb_0143#k2",
+        "starting_age": {
+          "current": 1.2,
+          "frozen": 1.3
+        },
+        "starting_age_exact": {
+          "current": "1岁",
+          "frozen": "1岁"
+        }
+      }
+    ],
+    "items_differing": 19,
+    "items_total": 58,
+    "non_dayun_identical": "liunian 19、sihua 19、other 1 —— 39/39 与冻结件完全一致",
+    "pillar_ganzhi_changes": 0,
+    "reading": "差异 19/58 全部落在 dayun；大运干支 0 处变化（己巳仍己巳），变化限于 days_to_junction（-2.12~+1.11 天）、starting_age（≤0.7 岁）与 5 条 years 字符串跨桶。流年 19 + 四化 19 + 其他 1 = 39/39 与冻结件逐字节一致。",
+    "starting_age_max_shift_years": 0.7,
+    "years_string_changes": 5
+  },
+  "evidence_chain": {
+    "candidate_manifest": "proposals/t7-v2-candidate-manifest.json（schema t7-v2-candidate-manifest@1，status proposed_not_frozen）",
+    "engine_values": "proposals/t7-v2-engine-values.json（schema t7-v2-engine-values@1，status candidate_only_not_frozen，--check binding_unchanged=True）",
+    "equivalence": "evidence/e267-t7-equivalence-verification.json"
+  },
+  "generated_at": "2026-11-04T17:20:00+08:00",
+  "generated_by": "lead / Round 193 续（依据 2026-11-03-codex-r193-adjudication.md T7「保留原冻结链、沿已有 v2 候选单独推进」；本文件只汇总决策输入）",
+  "kb_side": {
+    "differing_queries": [
+      {
+        "args": {
+          "category": "婚姻",
+          "query": "姻缘"
+        },
+        "current_source_hits": 2,
+        "frozen_source_hits": 1,
+        "query_id": "mingli_ftb_0026#k1#q2",
+        "snapshot_hits_both": 1
+      },
+      {
+        "args": {
+          "category": "婚姻",
+          "query": "结婚"
+        },
+        "current_source_hits": 2,
+        "frozen_source_hits": 0,
+        "query_id": "mingli_ftb_0002#k4#q1",
+        "snapshot_hits_both": 0
+      },
+      {
+        "args": {
+          "category": "婚姻断诀",
+          "query": "二婚"
+        },
+        "current_source_hits": 0,
+        "frozen_source_hits": 1,
+        "query_id": "mingli_ftb_0077#k4#q2",
+        "snapshot_hits_both": 1
+      },
+      {
+        "args": {
+          "category": "婚姻断诀",
+          "query": "克夫"
+        },
+        "current_source_hits": 0,
+        "frozen_source_hits": 1,
+        "query_id": "mingli_ftb_0122#k1#q2",
+        "snapshot_hits_both": 1
+      },
+      {
+        "args": {
+          "category": "婚姻断诀",
+          "query": "刑"
+        },
+        "current_source_hits": 0,
+        "frozen_source_hits": 2,
+        "query_id": "mingli_ftb_0100#k1#q2",
+        "snapshot_hits_both": 2
+      },
+      {
+        "args": {
+          "category": "婚姻断诀",
+          "query": "离婚"
+        },
+        "current_source_hits": 0,
+        "frozen_source_hits": 1,
+        "query_id": "mingli_ftb_0099#k4#q1",
+        "snapshot_hits_both": 1
+      }
+    ],
+    "gejue_table": {
+      "category_transitions": {
+        "婚姻→婚姻断诀": 10,
+        "流年→大运流年诀": 11,
+        "疾病→寿元疾厄诀": 8
+      },
+      "direction": "冻结快照用**细分后的新分类名**（婚姻断诀/大运流年诀/寿元疾厄诀），live 产品库 `knowledge-base/bazi_kb.db` 仍是**旧分类名**（婚姻/流年/疾病）",
+      "id_sets_identical": true,
+      "live_extra_tables": [
+        "wuyun_liuqi",
+        "yangzhai",
+        "ziwei_patterns"
+      ],
+      "reading": "KB 侧不是正文漂移（976/976 id 与 text 全同），而是 **29 行的分类标签代际差**；按分类过滤的查询因此在 live 库上少命中（婚姻断诀 4 条查询 → 0）或多命中（婚姻 2 条查询 → 2）。",
+      "rows_live": 976,
+      "rows_snapshot": 976,
+      "rows_with_different_category": 29,
+      "text_identical_all": true
+    },
+    "queries_differing": 6,
+    "queries_total": 59,
+    "reading": "KB 侧不是正文漂移（976/976 id 与 text 全同），是 29 行分类标签代际差：冻结快照用细分新名（婚姻断诀/大运流年诀/寿元疾厄诀），live 库仍旧名（婚姻/流年/疾病）。按分类过滤的 6/59 条查询因此不一致，快照侧命中数与冻结值逐条相同。"
+  },
+  "not_proved": [
+    "本包未重跑 F 矩阵，也未改写 P8 期望值",
+    "引擎侧数值来自当前工作树（含未提交改动），不是可复现交付身份",
+    "KB 分类代际孰对孰错未判定：29 行标签差异没有第三方真值"
+  ],
+  "options": [
+    {
+      "effect": "computability_probe 按当前引擎重生成；KB 侧继续用 live 旧分类，P8 的 4 个用例需按新基线重写并重跑 F 矩阵",
+      "id": "T7-A1",
+      "name": "仅引擎侧再冻结（KB 不动）",
+      "needs_owner": "批准一次再冻结 + 允许重写 P8 期望值/重跑 F 矩阵",
+      "risk": "低（差异全为时序精化，干支未变）；但会让「冻结件 = 当前实现」而不证明实现更正确"
+    },
+    {
+      "effect": "再把 live 库旧分类标签固化为新基线，与现快照细分名冲突",
+      "id": "T7-A2",
+      "name": "引擎侧 + KB 侧同时再冻结",
+      "needs_owner": "先决定分类代际规则（谁为准、是否重生成 live 库）",
+      "risk": "高（会把「未决定的分类代际」当成结论）"
+    },
+    {
+      "effect": "冻结链原样；P8 四个失败用例按「已知差异」标注 xfail 并写清原因",
+      "id": "T7-B",
+      "name": "不回写，只保留差异说明",
+      "needs_owner": "接受 P8 失败作为已知差异（或授权改成 xfail + 记录）",
+      "risk": "交付物仍带 4 个失败用例；需在验收材料里明确承认"
+    }
+  ],
+  "question_to_owner": "T7 是否分两步推进：①引擎侧按当前实现再冻结（差异已定性为起运时序精化）；②KB 侧先决定分类代际以谁为准，再冻结？",
+  "recommendation": "走 T7-A1 + 单独决定 KB 分类代际（等价于 e267 的拆两步建议）：先把引擎侧冻结到当前实现并重跑 F 矩阵，KB 侧等分类代际裁决后再冻结；两侧都不在本轮执行。",
+  "schema": "t7-v2-decision-packet@1",
+  "status": "decision_support_not_frozen",
+  "what_refreeze_would_change_or_invalidate": [
+    "docs/phase8/marriage-capability/computability_probe.json 的 dayun 时序字段（19 项）",
+    "P8 四个失败用例（tests/test_phase8_marriage_capability.py:580/649/1193/1206）的期望值：它们当前断言 live 与冻结件一致，再冻结后需按新基线重写",
+    "旧 F 矩阵与基于旧冻结件的 P8 证据包（需重跑，不得沿用）"
+  ],
+  "corrections": {
+    "at": "2026-11-07T16:35:30+08:00",
+    "registered_by": "e360",
+    "basis": "2026-11-07-codex-e357-adjudication.md §4",
+    "items": [
+      "不称「再冻结一概作废 F 矩阵与全部 P8 证据」：只有实际变更到的依赖才需要新版本重新绑定并验证（原文 what_refreeze_would_change_or_invalidate 第 3 条保留为历史表述，以本更正为准）",
+      "P8 四个失败不是单一根因：L580 属 KB 查询链、L649 属引擎 probe 输出链（不读 KB）、L1193/L1206 属 reconciler 字节身份链（e360 勘误）",
+      "引擎侧单独再冻结不能让四个失败全部通过；候选须分别声明受影响的查询、probe 与 reconcile 义务",
+      "历史证据（e99/e109/e110/r193 §6.1）保留原身份，不以本候选重述历史"
+    ]
+  }
+}

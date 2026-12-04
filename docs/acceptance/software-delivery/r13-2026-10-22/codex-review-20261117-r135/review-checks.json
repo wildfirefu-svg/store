@@ -1,0 +1,324 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "5f120c3c355dc7c9d66116503663e689e3b562d941506c1ccd0f18d8f6082305",
+    "adjudication-index.md": "2cc2e4f6b880c1a92ee5df593279032ea11af111cc26147423ea7f9dcb426b09",
+    "decisions.md": "27ff0a4dbe0b8fb732541e3f96453efae3dce3903f503f8f2d71493fa9bfab59",
+    "final-acceptance-readiness.md": "8a750d87870c9f87003b364b778351a4b45deb97ce12a63743b343cac9106258",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "ef93c5d2b3bc48aaa2a058ab8592ce6a3cbf79f0f8dc035bd25de95b36b4cae4"
+  },
+  "source_snapshot": {
+    "app.spec": "26a979c4eb313e8e51ed3c971dc5b91b209cacbbe7e53c22cd8b250a193949e2",
+    "installer/build_installer.py": "e3aa5b94a53971a9d63550b6436956c51e5c06649ae894f1636bd7cdea521a2a",
+    "installer/xuanjizi.iss": "1cdb201602dd6aa325be183830c01972e368e89085a4f873c5beeae6423c5da5",
+    "scripts/check_round_ledger_coverage.py": "f05ecbb0d61e93fa7252a29b56a8bfe91e303662edf80424d24620f901501710",
+    "mcp_server.py": "c769735d4fce3b2482a2683ad1a50ab753675fd22758b18592977b4ddbdd36a5",
+    "config.py": "9a84bc37102a034fc6b43780e936cd6fe665902f7c3efba9fc1813d4622a1f13",
+    "scripts/verify_release_candidate.py": "3a23fed48c6140b0e39c2f93b5d9c8ed4e20e642662362aaf0a215e9d32b9fc6",
+    "scripts/verify_release_manifest.py": "ebbcc97c38ff20b9c61a3e8c2fa7826101775f9faeb07aa96856d6ee72cf29de",
+    "scripts/verify_payload_auth_fix.py": "e6a813964498e7af831ee20116eec4318b85a3cc60a01d259945ac5776822f47"
+  },
+  "preservation": {
+    "inventory_sha256": "868e75523aaabf8b28e3ffe7069216af153c30f4991b09b0d8130ed0bd0e60dc",
+    "payload_checks": [
+      {
+        "path": "G:\\project\\agent\\dist\\XuanJiZi",
+        "required_files": 658,
+        "mismatches": [],
+        "payload_extra": [],
+        "bytes": 172019020
+      },
+      {
+        "path": "G:\\project\\agent\\dist\\preserved\\r126-20261117\\payload",
+        "required_files": 658,
+        "mismatches": [],
+        "payload_extra": [],
+        "bytes": 172019020
+      }
+    ],
+    "other_artifacts": [
+      {
+        "name": "RELEASE_MANIFEST.txt",
+        "copies": [
+          {
+            "path": "G:\\project\\agent\\RELEASE_MANIFEST.txt",
+            "exists": true,
+            "sha256": "d247cd427b40896a4fe62196cd6270ade0c841a7435e74976c73856433d359a7",
+            "matches": true
+          },
+          {
+            "path": "G:\\project\\agent\\dist\\preserved\\r126-20261117\\RELEASE_MANIFEST.txt",
+            "exists": true,
+            "sha256": "d247cd427b40896a4fe62196cd6270ade0c841a7435e74976c73856433d359a7",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "name": "installer/XuanJiZi-Setup-0.1.0-20261105r126.exe",
+        "copies": [
+          {
+            "path": "G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126.exe",
+            "exists": true,
+            "sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+            "matches": true
+          },
+          {
+            "path": "G:\\project\\agent\\dist\\preserved\\r126-20261117\\installer\\XuanJiZi-Setup-0.1.0-20261105r126.exe",
+            "exists": true,
+            "sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "name": "installer/XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+        "copies": [
+          {
+            "path": "G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+            "exists": true,
+            "sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30",
+            "matches": true
+          },
+          {
+            "path": "G:\\project\\agent\\dist\\preserved\\r126-20261117\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+            "exists": true,
+            "sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30",
+            "matches": true
+          }
+        ]
+      }
+    ]
+  },
+  "failure_artifacts": {
+    "dist/XuanJiZi.exe": {
+      "bytes": 62016857,
+      "sha256": "5c73f6bd5cf02cf1a0a45e525eda8e2807cc5edb6a8e127a7cf2e8e66c329fb8"
+    },
+    "dist/XuanJiZi/XuanJiZi.exe": {
+      "bytes": 62011457,
+      "sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe"
+    },
+    "app.spec": {
+      "bytes": 2111,
+      "sha256": "26a979c4eb313e8e51ed3c971dc5b91b209cacbbe7e53c22cd8b250a193949e2"
+    },
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\rebuild-failures\\pyinstaller-20261117r127.log": {
+      "bytes": 13761,
+      "sha256": "a744133f82c93df49a411aa35c0338bd59d5acfa06604cc4880507bce33fd70c"
+    },
+    "build/app/warn-app.txt": {
+      "bytes": 53681,
+      "sha256": "23e7e5fc38e46e8f2d8b0c1de799424beec20d7f2456c758a79ecf1c98eccefd"
+    }
+  },
+  "build_errors": [
+    "43390 ERROR: Hidden import 'zeri' not found",
+    "43391 ERROR: Hidden import 'liunian_calendar' not found",
+    "43391 ERROR: Hidden import 'name_analysis' not found",
+    "43392 ERROR: Hidden import 'name_wuxing_data' not found",
+    "43393 ERROR: Hidden import 'case_retrieval' not found",
+    "43394 ERROR: Hidden import 'bazi_kb' not found",
+    "43394 ERROR: Hidden import 'hehun' not found",
+    "ERROR: The output directory \"G:\\project\\agent\\dist\\XuanJiZi\" is not empty. Please remove all its contents or use the -y option (remove output directory without confirmation)."
+  ],
+  "hidden_module_locations": {
+    "zeri": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "liunian_calendar": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "name_analysis": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "name_wuxing_data": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "case_retrieval": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "bazi_kb": {
+      "root": false,
+      "knowledge_base": true
+    },
+    "hehun": {
+      "root": false,
+      "knowledge_base": true
+    }
+  },
+  "reviewed_entries": {
+    "e425": {
+      "title": "e423 勘误：覆盖门重写标题识别、缺口声明校验、索引结构先验与互斥计数",
+      "artifacts": [
+        {
+          "path": "scripts/check_round_ledger_coverage.py",
+          "sha_match": true
+        },
+        {
+          "path": "tests/test_round_ledger_coverage.py",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e425-raw/coverage-gate.txt",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e425-raw/coverage-gate.json",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e425-raw/chains.json",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+          "sha_match": false
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+          "sha_match": true
+        }
+      ]
+    },
+    "e426": {
+      "title": "R-28 选项 B：MCP SSE 监听地址可配、默认 127.0.0.1、空值非法值启动拒绝",
+      "artifacts": [
+        {
+          "path": "config.py",
+          "sha_match": true
+        },
+        {
+          "path": "mcp_server.py",
+          "sha_match": true
+        },
+        {
+          "path": "tests/test_mcp_host_binding.py",
+          "sha_match": true
+        },
+        {
+          "path": "README.md",
+          "sha_match": true
+        },
+        {
+          "path": ".env.example",
+          "sha_match": true
+        },
+        {
+          "path": "docs/user/known-limitations.md",
+          "sha_match": true
+        },
+        {
+          "path": "scripts/check_user_docs_contract.py",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e426-raw/mcp-host-binding.txt",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+          "sha_match": false
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+          "sha_match": true
+        }
+      ]
+    },
+    "e427": {
+      "title": "R-30 选项 A：DECLARED_GAP 声明登记（断链事实、检索范围、UNRECOVERED、前向链起点）",
+      "artifacts": [
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/r30-declared-gap.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e425-raw/chains.json",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+          "sha_match": false
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+          "sha_match": true
+        },
+        {
+          "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+          "sha_match": true
+        }
+      ]
+    }
+  },
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e272: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e286: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e293: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e337: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e342: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e361: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e382: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e384: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e385: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e386: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e387: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e388: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e389: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e390: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e391: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e396: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e397: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e398: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e399: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e400: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e401: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e405: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e406: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e407: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e408: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e409: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e410: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e411: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e413: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e414: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e415: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md\r\n[FAIL] e415: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e416: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e417: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e418: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e418: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md\r\n[FAIL] e419: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e419: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md\r\n[FAIL] e420: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e420: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md\r\n[FAIL] e421: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e421: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e422: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e422: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e422: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e423: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e423: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e423: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e424: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e424: artifact 哈希不符 scripts/run_gate_battery.py\r\n[FAIL] e424: artifact 哈希不符 scripts/check_runbook_regression_list.py\r\n[FAIL] e425: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e426: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] e427: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n[FAIL] 悬空证据引用：acceptance-verification-runbook.md: e428\r\nevidence_entries=422 residues=56 open=20 links_checked=272\r\nRESULT: FAIL (55 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e272: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e286: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e293: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e337: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e342: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e361: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e382: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e384: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e385: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e386: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e387: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e388: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e389: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e390: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e391: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e396: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e397: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e398: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e399: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e400: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e401: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e405: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e406: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e407: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e408: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e409: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e410: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e411: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e413: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e414: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e415: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md; e415: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e416: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e417: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e418: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e418: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md; e419: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e419: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md; e420: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e420: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md; e421: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e421: artifact 哈希不符 scripts/check_runbook_regression_list.py; e422: artifact 哈希不符 scripts/run_gate_battery.py; e422: artifact 哈希不符 scripts/check_runbook_regression_list.py; e422: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e423: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e423: artifact 哈希不符 scripts/run_gate_battery.py; e423: artifact 哈希不符 scripts/check_runbook_regression_list.py; e424: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e424: artifact 哈希不符 scripts/run_gate_battery.py; e424: artifact 哈希不符 scripts/check_runbook_regression_list.py; e425: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e426: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md; e427: artifact 哈希不符 docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md\r\n"
+    }
+  },
+  "metadata_unchanged": true,
+  "sources_unchanged": true,
+  "audit_correction": "Initial verification incorrectly treated preservation root as payload root; actual payload/ verified. Initial probe retained, not a preservation failure.",
+  "hidden_module_search_probe": {
+    "zeri": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\zeri.py"
+    },
+    "liunian_calendar": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\liunian_calendar.py"
+    },
+    "name_analysis": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\name_analysis.py"
+    },
+    "name_wuxing_data": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\name_wuxing_data.py"
+    },
+    "case_retrieval": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\case_retrieval.py"
+    },
+    "bazi_kb": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\bazi_kb.py"
+    },
+    "hehun": {
+      "root_origin": null,
+      "with_knowledge_base_origin": "G:\\project\\agent\\knowledge-base\\hehun.py"
+    }
+  }
+}

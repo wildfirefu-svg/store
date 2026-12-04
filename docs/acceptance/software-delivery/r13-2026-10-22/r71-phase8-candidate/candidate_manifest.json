@@ -1,0 +1,89 @@
+{
+ "schema_version": "1.0",
+ "status": "prepared/awaiting_review",
+ "generated_at": "2026-10-27T09:57:52Z",
+ "provenance": {
+  "source_db": {
+   "path": "knowledge-base/bazi_kb.db",
+   "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+   "touched": false
+  },
+  "live_head": "3226bc8bc41c0f0becff8595eb2982eccbd17c3d",
+  "frozen_commit_reference": "a06a3373a9ac",
+  "frozen_manifest_untouched": "docs/phase8/marriage-capability/phase8_freeze_manifest.json",
+  "tools": {
+   "p8_kb_snapshot": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+   "p8_probe": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d"
+  }
+ },
+ "snapshot": {
+  "tables": [
+   "bingyao",
+   "gejue",
+   "gejue_fts",
+   "gejue_fts_config",
+   "gejue_fts_data",
+   "gejue_fts_docsize",
+   "gejue_fts_idx",
+   "nayin",
+   "shensha",
+   "shishen_combos",
+   "sqlite_sequence",
+   "xiangyi"
+  ],
+  "excluded": [
+   "ziwei_patterns",
+   "yangzhai",
+   "wuyun_liuqi"
+  ]
+ },
+ "equivalence_summary": {
+  "total": 59,
+  "ok": 59,
+  "fallback_used": 0
+ },
+ "equivalence_differing_query_ids": [],
+ "frozen_vs_candidate_equivalence_summary": {
+  "total": 59,
+  "ok": 53,
+  "fallback_used": 0
+ },
+ "frozen_vs_candidate_differing_query_ids": [
+  "mingli_ftb_0026#k1#q2",
+  "mingli_ftb_0002#k4#q1",
+  "mingli_ftb_0077#k4#q2",
+  "mingli_ftb_0122#k1#q2",
+  "mingli_ftb_0100#k1#q2",
+  "mingli_ftb_0099#k4#q1"
+ ],
+ "probe_double_run_identical": true,
+ "dayun_diff_items": 19,
+ "artifacts": [
+  {
+   "path": "docs/acceptance/software-delivery/r13-2026-10-22/r71-phase8-candidate/candidate_kb_snapshot.db",
+   "bytes": 757760,
+   "sha256": "8b013245b6092261d8d9163bcbc0b9d571bdd0c6bc5d2253e6e5a3e9a9de7985"
+  },
+  {
+   "path": "docs/acceptance/software-delivery/r13-2026-10-22/r71-phase8-candidate/candidate_kb_equivalence.json",
+   "bytes": 22000,
+   "sha256": "2bca5f0cf5f0c2b5c14798001a9037a6a8272979b7232a68a34015a46da49507"
+  },
+  {
+   "path": "docs/acceptance/software-delivery/r13-2026-10-22/r71-phase8-candidate/candidate_computability_probe_run1.json",
+   "bytes": 45978,
+   "sha256": "0f7e22ac5ea81421afe8b345964ce8cfba42e49b90d744fdb6745feab1245693"
+  },
+  {
+   "path": "docs/acceptance/software-delivery/r13-2026-10-22/r71-phase8-candidate/candidate_computability_probe_run2.json",
+   "bytes": 45978,
+   "sha256": "0f7e22ac5ea81421afe8b345964ce8cfba42e49b90d744fdb6745feab1245693"
+  },
+  {
+   "path": "docs/acceptance/software-delivery/r13-2026-10-22/r71-phase8-candidate/candidate_dayun_diffs.json",
+   "bytes": 22958,
+   "sha256": "3c125df3dd5fcc6d70a9b4aca1552c0f7d026017c35503107b541c42d97e9dcb"
+  }
+ ],
+ "note": "候选链仅供审核比对；生产替换、再冻结、manifest 更新均须另行授权。"
+}

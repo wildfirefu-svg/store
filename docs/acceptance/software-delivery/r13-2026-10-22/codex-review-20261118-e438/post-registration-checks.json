@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "check_ledger_consistency": 0,
+    "check_doc_state_claims": 0
+  },
+  "registration_match": true,
+  "protected_metadata_unchanged": true,
+  "reviewed_sources_unchanged": true,
+  "ruling_wording_revision": {
+    "before": "dee3309527ed318f7dfdec692dfebd3fa4a73920b36b8b8ac177581a4112216e",
+    "after": "9bc5f3cd6c2b1cdc6b328e58a1d1a3aec9d5873ed45d02dc8e8de23d1d1511ee",
+    "reason": "Keep the synthetic identifier in the probe fixture only, avoiding a dangling evidence reference in the ruling."
+  }
+}

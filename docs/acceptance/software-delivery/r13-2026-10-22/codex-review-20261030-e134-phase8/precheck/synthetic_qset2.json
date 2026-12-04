@@ -1,0 +1,1 @@
+{"queries": [{"query_id": "pre-3", "entrypoint": "search_gejue", "args": {"query": "婚姻", "category": null}, "top_n": 5}, {"query_id": "pre-4", "entrypoint": "search_nayin", "args": {"gan": "甲", "zhi": "子"}, "top_n": null}]}

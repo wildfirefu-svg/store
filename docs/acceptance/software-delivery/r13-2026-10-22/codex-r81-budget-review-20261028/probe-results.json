@@ -1,0 +1,65 @@
+{
+  "scope": "offline, own fresh ledgers only; no provider imports/calls",
+  "checks": {
+    "timeout_release": {
+      "before": 35.0,
+      "after": 0,
+      "next_35": [
+        true,
+        "ok",
+        {
+          "spent_usd": 0,
+          "reserved_usd": 0,
+          "next_worst_usd": 35.0,
+          "committed_plus_next_usd": 35.0,
+          "hard_cap_usd": 50.0,
+          "warn_threshold_usd": 40.0
+        }
+      ]
+    },
+    "nonfinite_allowed": {
+      "allowed": true,
+      "state": "ok"
+    },
+    "empty_claimed_usage": {
+      "committed": 0.0
+    },
+    "same_process_precheck_race": {
+      "checks": [
+        {
+          "call_id": "c0",
+          "allowed": true,
+          "state": "ok"
+        },
+        {
+          "call_id": "c1",
+          "allowed": true,
+          "state": "ok"
+        }
+      ],
+      "committed": 60.0
+    },
+    "abrupt_exit_recovery": {
+      "child_exit": 0,
+      "lock_retained": true,
+      "restart_exception": "budget gate busy: lock exists G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-r81-budget-review-20261028\\crash.lock"
+    },
+    "changed_cap_restart": {
+      "committed": 35.0,
+      "new_cap": 500.0,
+      "next_100": [
+        true,
+        "ok",
+        {
+          "spent_usd": 0,
+          "reserved_usd": 35.0,
+          "next_worst_usd": 100.0,
+          "committed_plus_next_usd": 135.0,
+          "hard_cap_usd": 500.0,
+          "warn_threshold_usd": 400.0
+        }
+      ]
+    }
+  },
+  "source_sha256": "a6eb336941c435aadbf0f4e528b98e50348783cf8976192f54b81b7e7ffb99aa"
+}

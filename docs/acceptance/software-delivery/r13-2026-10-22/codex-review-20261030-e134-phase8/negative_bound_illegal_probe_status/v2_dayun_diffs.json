@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "item_id": "c1-it1",
+      "field": "computability_status",
+      "old": "not_a_valid_status",
+      "new": "missing_input"
+    }
+  ],
+  "total": 1,
+  "baseline": "baseline_original.json",
+  "baseline_sha256": "5dc7b9ac9c3633d40bbe5d8f4db7e08770ab12acf1d7dd49685ff93225749782",
+  "candidate": "v2_probe_run1.json",
+  "candidate_sha256": "819b44cfd297ebaf4e8d85fe7351e077b39ea1f87b8852680211d84ba65358b7"
+}

@@ -1,0 +1,20 @@
+{
+  "source_snapshot": {
+    "tests/bazi_snapshot_helper.py": "deb2636a03b49259f4d940cfd1e82a5e6a358ac9b6a4957726bfb3efe2f09f86",
+    "bazi_calculator.py": "eb878aff76bdfacbcfdbc3268a62f99a476a49d2eaffd7b645323d3632ba8bf4",
+    "tests\\fixtures\\bazi_calculator_snapshots\\e2e_male_1993.json": "852d8e53235f43c49ecb8db2edc8c4a5358f00b26a4312cde9ed1c47161efcb3",
+    "tests\\fixtures\\bazi_calculator_snapshots\\e2e_female_1988.json": "bab2a626eaeb7374e0b3b7311395962c6596d712f7d3598702ed7ea4cedb0578",
+    "tests\\fixtures\\bazi_calculator_snapshots\\e2e_solar_my.json": "4963bdeb9c4dd827105bdf7573fbf3fcf6c315e1bf269ab570dc228feee21458",
+    "tests\\fixtures\\bazi_calculator_snapshots\\e2e_zi_hour.json": "0a862deb70a54c5ce185a248295865dc1854da134b4f022ea53b35a632cdd203",
+    "tests\\fixtures\\bazi_calculator_snapshots\\e2e_female_2000.json": "b7e7f2cd618f4e89fb97b3817c1a997ddff6bd9e9af4e6c1cab98262718ff54d"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "e24b8462ccb564edc1830805f8b3999cea69118f55109953d42926ac90f5f687",
+    "adjudication-index.md": "3cbfa06644c211a89f70ab71d0e3243aec7dbd50d9aa479a316f16dbd6d91f1f",
+    "decisions.md": "86fd326ab5e15fc25912f711f0edf7a14f49b4b763fcbf24789e8de6d46bed06",
+    "final-acceptance-readiness.md": "8ff2f3fdad208a49f3fadcfa33536bec41afc0e1b54abddef824c90d97b31db3",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "f8e5d4ce0f5a0083cfb5e107e3c53a4d8350ecb9e83093eea980cbd16ebcf2e8"
+  }
+}

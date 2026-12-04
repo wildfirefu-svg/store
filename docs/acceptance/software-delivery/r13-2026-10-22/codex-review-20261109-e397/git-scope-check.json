@@ -1,0 +1,6 @@
+{
+  "head_commit_count": 590,
+  "local_doc": "C:\\Program Files\\Git\\mingw64\\share\\doc\\git-doc\\git-rev-list.html",
+  "local_doc_excerpt": "ill\nnot be affected by it. \n \n --all \n \n Pretend as if all the refs in  refs/ , along with  HEAD , are\nlisted on the command line as  &lt;commit&gt; . \n \n --branches[=&lt;pattern&gt;] \n<",
+  "stash_tip_included_by_all": true
+}

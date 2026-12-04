@@ -1,0 +1,5 @@
+{
+  "exit": 1,
+  "error": "review helper assumed every admission.main invocation writes --out-json, but the Unverified exit2 path only prints a failure",
+  "scope": "before regression tests; earlier fixture receipts retained; live packet unchanged"
+}

@@ -1,0 +1,45 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "c63270d2403cc46d8931faf0b666c0808782bc05a1131096c3933b9ebd9049df",
+    "adjudication-index.md": "3098c4a6186b2bf9add1cad78eb50538988e57da8c23f2ec4f30b9602ef2e8b5",
+    "decisions.md": "88f78a13c0b27e540cdae48adaf5f02f1818a6f178cb1b8ba388ab048f78dc5c",
+    "final-acceptance-readiness.md": "6a344e4a3a9d411da7ff4ea2b2849786c46d1425fc18988bf35eb1a659986e35",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "3812ce59e2fde7125f5f58d45836a41842ce3f59ce3cd9f8357fc147b32d4ab3"
+  },
+  "source_snapshot": {
+    "scripts/check_round_ledger_coverage.py": "c50c38b41a5de0f67fb2a277acb6375f4279471118bad872bd7d34137242afda",
+    "tests/test_round_ledger_coverage.py": "cccd5240ff369fcc54c63a82e7ab23a6eb2b2da02e1178ca89c02e3ea35fd214",
+    "mcp_server.py": "bfc6403353c32b9e7c5a6538dfc0c2efda3bd3b98bf252fa32a2f5eeedea2769",
+    "config.py": "61e732ef21982949452337580256bbc40b0cecd14f4daf8a3917bcf7e32dd9bf",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538",
+    "scripts/check_rebuild_readiness.py": "b8e754dada7ca0e217383a4ffcad1fdd07ca2258c9d35dc1838ca63d7ba86c5e",
+    "scripts/check_doc_identity.py": "84bbb335b8e29dd89019a856e900a30e5c140fcbd9b618d8922ea78ef847cd85",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/status.md": "ef42c2e2f4598d8daa8532b73f317fa8791641ca489525754229e74ca7c3a2e4",
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/r27-rebuild-playbook.md": "513c9bf1a3a856498cc65544d776e8ec028d1b20c932b4ba9dd027e01e19dc4c"
+  },
+  "checks": {
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=419 residues=56 open=20 links_checked=272\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 1,
+      "output": "RESULT: FAIL\r\nentries: document='418' actual='419'\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "metadata_unchanged": true,
+  "source_changes_since_review": [
+    "G:/project/agent/docs/acceptance/software-delivery/r13-2026-10-22/status.md"
+  ],
+  "source_unchanged_during_refresh": true
+}

@@ -1,0 +1,17 @@
+{
+  "preserved_at": "2026-11-06",
+  "files": {
+    "q2-core-judgment-sheet.csv": {
+      "bytes": 19206,
+      "sha256": "39bfc6efae30143c0f8c7024caf037ae17609d87ebf4b8bfad81bf9f18d3a9e2"
+    },
+    "q2-core-judgment-key.csv": {
+      "bytes": 18269,
+      "sha256": "cea83c6384ba0ba30264dcdccd8366ddf62c5469e0e01f1ccbad4adf4aa5e0fd"
+    },
+    "q2-core-judgment-worklist.json": {
+      "bytes": 90474,
+      "sha256": "af5a1e8d19ba8c9740faed3a08ebbbdd80fdc3bf87fd08f95319a2baa9baa6af"
+    }
+  }
+}

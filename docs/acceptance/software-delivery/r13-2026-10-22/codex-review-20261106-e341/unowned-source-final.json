@@ -1,0 +1,34 @@
+{
+  "status": "RECORDED_NOT_RESIGNED",
+  "unknown_revisions": [
+    {
+      "entry": "e339",
+      "path": "scripts/q2_packet_audit.py",
+      "expected_sha256": "dd512db5b41eda620f85260f9876ece8aca297b64b2919c781ae97592389d657",
+      "observed_sha256": "0530a561b81405fb5115a2b33c903244f2c9d94fcbf0348673f33ebaa60f8687",
+      "observed_bytes": 24924
+    },
+    {
+      "entry": "e339",
+      "path": "tests/test_q2_packet_audit.py",
+      "expected_sha256": "47f3c5ef1f339bb3aad5792bcd89bd2f4087a6ce744ee1b03d8418a82f7a6852",
+      "observed_sha256": "722c1e538eb26cf4d4d299a2cdcb919b73b1a42fd5e4150a0bb7bac47cc4d963",
+      "observed_bytes": 16824
+    },
+    {
+      "entry": "e340",
+      "path": "scripts/q2_packet_audit.py",
+      "expected_sha256": "dd512db5b41eda620f85260f9876ece8aca297b64b2919c781ae97592389d657",
+      "observed_sha256": "0530a561b81405fb5115a2b33c903244f2c9d94fcbf0348673f33ebaa60f8687",
+      "observed_bytes": 24924
+    },
+    {
+      "entry": "e340",
+      "path": "tests/test_q2_packet_audit.py",
+      "expected_sha256": "47f3c5ef1f339bb3aad5792bcd89bd2f4087a6ce744ee1b03d8418a82f7a6852",
+      "observed_sha256": "722c1e538eb26cf4d4d299a2cdcb919b73b1a42fd5e4150a0bb7bac47cc4d963",
+      "observed_bytes": 16824
+    }
+  ],
+  "readiness_not_refreshed": true
+}

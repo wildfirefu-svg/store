@@ -1,0 +1,19 @@
+{
+  "artifacts_verified": 15,
+  "fixture_expected_percent": 12.5,
+  "actual": "\n\n\u26a0\ufe0f AI \u670d\u52a1\u6682\u4e0d\u53ef\u7528\u3002\u8bf7\u68c0\u67e5 DEEPSEEK_API_KEY / ANTHROPIC_API_KEY \u662f\u5426\u5df2\u914d\u7f6e\u3001Key \u662f\u5426\u6709\u6548\u3001\u8d26\u6237\u4f59\u989d/\u989d\u5ea6\u662f\u5426\u53ef\u7528\uff0c\u4ee5\u53ca\u5f53\u524d\u540e\u7aef\u8fdb\u7a0b\u662f\u5426\u80fd\u8bbf\u95ee\u6a21\u578b API\u3002\n\n**\u672c\u5730\u5206\u6790**: \u65e5\u4e3b\u58ec\u6c34\uff0c\u8eab\u5f31\uff08\u65e5\u4e3b\u5360\u6bd40%\uff09\u3002\n\n\u8bf7\u4fee\u590d AI \u670d\u52a1\u8fde\u63a5\u540e\u91cd\u8bd5\uff0c\u4ee5\u83b7\u53d6\u56db\u5408\u51fa\u6df1\u5ea6\u62a5\u544a\u3002",
+  "metadata_snapshot": {
+    "evidence-index.json": "9d825daccbce692ccdc9ba423897438849aaa16d8a83f476f21dfa5ea2e86431",
+    "adjudication-index.md": "c1cf1d225865d6f7b3f8574083752889a0c12ac6ae8c4c9b135c06992de8f584",
+    "decisions.md": "648d34dd837fdcdd0a017d357e73a7b152c95a2778e1b3e160cf14937903bdc9",
+    "final-acceptance-readiness.md": "42b983dbb9d2c19e71311290f915ab5cf060c68fccb7e2d176f188db621eb389",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "918f33c510ada8e9d6a597f3782634ce3adacb64d4208209b92d838676b01dda"
+  },
+  "source_snapshot": {
+    "api_server.py": "e19264c249900c2797f66bea8de2d367bf252a2b479aae168244481dbdc70531",
+    "mcp_server.py": "c769735d4fce3b2482a2683ad1a50ab753675fd22758b18592977b4ddbdd36a5",
+    "app.spec": "e281c6d11685a5f8bd1f3300684da915defaa4f921d7b6681f71b45dbda66b89"
+  }
+}

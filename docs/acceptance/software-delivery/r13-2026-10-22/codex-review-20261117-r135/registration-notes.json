@@ -1,0 +1,4 @@
+{
+  "index_note": "## 最新构建失败裁定（2026-11-17，Round 135；全量暂停仍有效）\n\n- 裁定入口：`2026-11-17-codex-r135-build-failure-adjudication.md`（本目录）。r127已消费，COLLECT失败；选择B另给一次20261117r128，保持现有输出形态，限具名路径使用-y，不选C。开工前须补失败台账、核清七项hiddenimports、修正安装器三次重试及全目录tmp清理，完整保全顶层失败exe与旧件，来源登记恢复一致。仅候选载荷及双安装器，失败即停；无正式发布/真实用户安装/全量/付费/Git权限。审核未重构建或清理；来源门曾55项FAIL，不能代签。具体边界与命令以裁定全文为准，NOT_ACCEPTED。\n\n",
+  "decision_note": "\n\n## 2026-11-17 Codex：Round135构建失败与新额度裁定\n\n文件入口：`2026-11-17-codex-r135-build-failure-adjudication.md`（本目录），审核证据：`codex-review-20261117-r135/`。确认r127首次构建已消费并失败于COLLECT；旧onedir与保全payload均658文件/172019020B且逐文件一致，顶层dist/XuanJiZi.exe已变化。选择B，新给一次20261117r128，并限定-y作用路径和副作用；不改C输出形态。先登记失败（失败不等于不留账）、处理七项模块搜索与安装器自动重试/宽清理，再核验前提后构建。新workpath build/r128、首调用消费、失败即停保留现场；完整候选运行证据与正式发布分开。未执行构建/清理/安装/全量/Git/付费，不替并发runbook等漂移补签，不刷新readiness。整体NOT_ACCEPTED。\n"
+}

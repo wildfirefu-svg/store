@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "items": [
+    {
+      "item_id": "i0",
+      "field": "computability_status",
+      "old": "computable",
+      "new": "not_a_valid_status"
+    }
+  ],
+  "total": 1,
+  "baseline": "baseline_original.json",
+  "baseline_sha256": "b11071467f849cdefba2124145152698049d208d7a488ec09d4c29dc6d765f0f",
+  "candidate": "variant_bound.json",
+  "candidate_sha256": "4b29617296e90e07acc7b242c762192a9e5ad440805249b0904142613bf6b0a9"
+}

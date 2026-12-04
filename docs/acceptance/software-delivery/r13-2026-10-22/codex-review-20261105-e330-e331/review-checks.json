@@ -1,0 +1,239 @@
+{
+  "at": "2026-11-05T14:55:26.578086+08:00",
+  "scope": "READ_ONLY_ARTIFACT_AND_EVIDENCE_REVIEW_NO_EXECUTION",
+  "artifacts": [
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/build-payload.log",
+      "bytes": 28652,
+      "sha256": "8f4e1f30e7e8b93b11088fe53cd59d6ad16eb1dcf72869004fcbf06427d1f2b1",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/build-installer.log",
+      "bytes": 3170,
+      "sha256": "42591cceb9e19d27db7b8a461348c95ce20345c4505fb5c3b376dbe64c2c958b",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/manifest-verify.log",
+      "bytes": 186,
+      "sha256": "81a788a801a94f0ba6a5ce75377e35700cd1924199273f0f6116783c37bc6d1c",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/frozen-battery.log",
+      "bytes": 1258,
+      "sha256": "8e9ffa4b85d7459022af2d4caab1be0a7218e3f53cb313613414a9af8fb3ae63",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-explicit-dir.log",
+      "bytes": 2497,
+      "sha256": "06a0e331c24c0064b879520cf976150d6433b76363491c2516d62688dd534e77",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-noreg-default-dir.log",
+      "bytes": 2433,
+      "sha256": "6cc2a5fc906667d135c89c3493d1aee1a780a5b54e579784f4d82d505933fea3",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/uninstall-explicit-dir.log",
+      "bytes": 102736,
+      "sha256": "8026a06001004c773abaffe09ad3e5008e485602da2c478eedeed0ce0cf32de8",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-verify-explicit-dir.log",
+      "bytes": 255753,
+      "sha256": "21d65b258dfcd22834930f56e225da3da1190526d349b6bbc066c089fc77f4f0",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/uninstall-verify-explicit-dir.log",
+      "bytes": 104413,
+      "sha256": "595c85dd04857ba3c44fbb1ade47d0754dc812ced02758ebf92225cf84302e9f",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-default-variant-default-dir.log",
+      "bytes": 2422,
+      "sha256": "5f126053f0b8ec4efafd2c442326b1fbbd6c77c8f101b46a8571eabcac629bbc",
+      "matches": true
+    },
+    {
+      "entry": "e330",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/release-manifest.json",
+      "bytes": 19769,
+      "sha256": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff",
+      "matches": true
+    },
+    {
+      "entry": "e331",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e331-r126-packaged-browser-smoke.json",
+      "bytes": 839,
+      "sha256": "a7bf10641b2441cb5f9b38a77daf1a164b4d97ac2c7f2e0f70393856f23e0037",
+      "matches": true
+    },
+    {
+      "entry": "e331",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e331-raw/r331_r126_packaged_smoke.py",
+      "bytes": 4577,
+      "sha256": "7624d3ed601e2712079bb7386d12a1e93fdeed4700abe4f414b3f55ff630b961",
+      "matches": true
+    },
+    {
+      "entry": "e331",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e331-raw/r331-r126-browser-smoke.log",
+      "bytes": 263,
+      "sha256": "aca59fe8798c973078c0e9d1298114d38c5339c0afafce1423d922a52f89e1a0",
+      "matches": true
+    }
+  ],
+  "products": [
+    {
+      "path": "dist/XuanJiZi/XuanJiZi.exe",
+      "bytes": 62011457,
+      "sha256": "491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe",
+      "matches": true
+    },
+    {
+      "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe",
+      "bytes": 89642996,
+      "sha256": "47b9dd0f8067364c45e7c9c8cabf798d371dbc9730ea06d673f1f7679eb371f6",
+      "matches": true
+    },
+    {
+      "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+      "bytes": 89642987,
+      "sha256": "e8097716432ae213678a01e785c0628b68920aea6b0c43eb3d5b76449d7e5b30",
+      "matches": true
+    }
+  ],
+  "install_timeline": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-default-variant-default-dir.log",
+      "facts": [
+        "2026-11-05 14:31:27.380   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:31:27.381   Original Setup EXE: G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126.exe",
+        "2026-11-05 14:31:27.381   Setup command line: /SL5=\"$17116A,88403238,890880,G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=G:\\project\\agent\\.tmp\\install_default_variant.log ",
+        "2026-11-05 14:31:27.494   Fatal exception during installation process (Exception):",
+        "2026-11-05 14:31:27.496   Uninstallation process succeeded.",
+        "2026-11-05 14:31:27.499   Log closed."
+      ]
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-explicit-dir.log",
+      "facts": [
+        "2026-11-05 14:25:29.221   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:25:29.221   Original Setup EXE: G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+        "2026-11-05 14:25:29.221   Setup command line: /SL5=\"$9116C,88403238,890880,G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /LOG=G:\\project\\agent\\.tmp\\setup_dir_test.log /DIR=C:\\Users\\Administrator\\AppData\\Local\\Programs\\XuanJiZiX",
+        "2026-11-05 14:25:29.337   Fatal exception during installation process (Exception):",
+        "2026-11-05 14:25:29.339   Uninstallation process succeeded.",
+        "2026-11-05 14:25:29.342   Log closed."
+      ]
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-noreg-default-dir.log",
+      "facts": [
+        "2026-11-05 14:24:00.576   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:24:00.576   Original Setup EXE: G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+        "2026-11-05 14:24:00.576   Setup command line: /SL5=\"$811D2,88403238,890880,G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /LOG=G:\\project\\agent\\.tmp\\noreg_install2.log",
+        "2026-11-05 14:24:00.684   Fatal exception during installation process (Exception):",
+        "2026-11-05 14:24:00.687   Uninstallation process succeeded.",
+        "2026-11-05 14:24:00.689   Log closed."
+      ]
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/install-verify-explicit-dir.log",
+      "facts": [
+        "2026-11-05 14:30:45.122   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:30:45.122   Original Setup EXE: G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe",
+        "2026-11-05 14:30:45.122   Setup command line: /SL5=\"$1D11B8,88403238,890880,G:\\project\\agent\\dist\\installer\\XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=G:\\project\\agent\\.tmp\\install_verify /LOG=G:\\project\\agent\\.tmp\\install_verify.log ",
+        "2026-11-05 14:30:49.704   Installation process succeeded.",
+        "2026-11-05 14:30:49.711   Log closed."
+      ]
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/uninstall-explicit-dir.log",
+      "facts": [
+        "2026-11-05 14:29:32.574   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:29:33.310   Uninstallation process succeeded.",
+        "2026-11-05 14:29:33.311   Log closed."
+      ]
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e330-raw/uninstall-verify-explicit-dir.log",
+      "facts": [
+        "2026-11-05 14:30:50.815   Log opened. (Time zone: UTC+08:00)",
+        "2026-11-05 14:30:51.520   Uninstallation process succeeded.",
+        "2026-11-05 14:30:51.521   Log closed."
+      ]
+    }
+  ],
+  "gates": {
+    "verify_release_manifest": {
+      "exit": 0,
+      "sha256": "6f439dae13df3beddb32ce815a42deff1667ce534c589fe252c2dab0e05dd755"
+    },
+    "check_ledger_consistency": {
+      "exit": 0,
+      "sha256": "e2fb69358ebf6c60a375197aa4b90c2442b6854230697ae0b716676fee8d07ef"
+    },
+    "check_doc_state_claims": {
+      "exit": 0,
+      "sha256": "fd76ef5f7443c9952c13a0aa02c2e0460a7f84c130f7f492f6a0277d6ed8b652"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "preserved_old_payload": {
+    "path": "dist/preserved/XuanJiZi-r125.exe",
+    "bytes": 62013149,
+    "sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+    "matches": true
+  },
+  "preserved_manifests": [
+    {
+      "path": "dist/preserved/manifest-r125.json",
+      "sha256": "253c24d75d225be83e1c9d9f737895020606a41da2b9713ab2cbf07ac7daf0df",
+      "build_id": "20261103r125",
+      "payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+      "setup": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125.exe"
+    },
+    {
+      "path": "dist/preserved/manifest-noreg-r125.json",
+      "sha256": "c8fb87218d709ab56107b5e679906344e65a570132b0c9186ac34d6a2081e851",
+      "build_id": "20261103r125",
+      "payload_sha256": "1dd9cdd2d03c71af547484262ada8f01dd3ed3d01f0b8d6a44f86a4383ab371c",
+      "setup": "dist/installer/XuanJiZi-Setup-0.1.0-20261103r125-noreg.exe"
+    }
+  ],
+  "metadata_snapshot": {
+    "evidence-index.json": "2a48970bc84bbd702ac5b2336278bf07c39cf2650b7f6ae1fafd47b7119fe856",
+    "decisions.md": "65df50e1aa0c03de74fdc3a8efc2583ee656d813febbf5299139ae426fce97b7",
+    "adjudication-index.md": "7de7b7a2586b329f7f635f85e2ce740ffee765e6c9d58be056f40813b6b6ac50",
+    "final-acceptance-readiness.md": "e89397a9541714b38eb7e966d79fe6764e2966766afa3c011d137e9b94ac7f30",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff"
+  },
+  "source_snapshot": {
+    "data_store.py": "6fd638c523ee34cee2140cd479e6d44b99bd92607c7d2df3ad3751ee60932129",
+    "installer/install_driver.py": "361d37103311231354ca8d00b85a56e3c35457560b2c319e0b16d28935b92526",
+    "scripts/check_doc_state_claims.py": "b79eea83795b404c5053ebc40465a62a590ab63f47e4bd25429785382149bd93",
+    "scripts/verify_quickstart_flow.py": "6476949fe4cd536a2a8b2ddb10b3373530a7036b9f59a3fe870f422dc3c4c61c"
+  }
+}

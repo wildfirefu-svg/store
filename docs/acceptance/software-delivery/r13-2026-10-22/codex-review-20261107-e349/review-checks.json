@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-07 Asia/Shanghai",
+  "artifacts": [
+    {
+      "path": "scripts/q2_admission_list.py",
+      "sha256": "abee00fb6fb9fa48c16ba99342a1e4d735bfbc40315c4f2a89a2c324e44960e3",
+      "matches": true
+    },
+    {
+      "path": "tests/test_q2_admission_list.py",
+      "sha256": "8f36110ebc0bcdf506010eafdf793e964e5c505102677cad4c37d470cce4e0ae",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-admission-list.json",
+      "sha256": "66ed2ed93cf17d6650f77f4e1840cfef61d7afdd342509ea246a7f324af6181d",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-admission-list.csv",
+      "sha256": "ab8f36c856b40e00e28c0aba6d906eb8772721433684a0e62171243019e9de3a",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e349-raw/pytest-admission-list.log",
+      "sha256": "90c082be5af516548654a47af2426d1710d733f96ab4aeb1fef3f42bf8d44c8a",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e349-raw/ruff.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e349-raw/real-run.log",
+      "sha256": "03ffb1b7a03df694d558259ccd4cde619286960ba9343279a8e3057d6185e3a8",
+      "matches": true
+    }
+  ],
+  "gates": {
+    "focused": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "tests/test_q2_admission_list.py",
+        "tests/test_q2_packet_audit.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261107-e349\\isolated-v2\\pytest"
+      ],
+      "exit": 0,
+      "sha256": "71168260a80ad35a2dfb42bd9c877e28c61fc60499ab7582ab8927d8134beaeb"
+    },
+    "ledger": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_ledger_consistency.py"
+      ],
+      "exit": 0,
+      "sha256": "14d5c61941459abd29ae0de6da2facaefaca03813d984a0597951e91193825bc"
+    },
+    "state": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_doc_state_claims.py"
+      ],
+      "exit": 0,
+      "sha256": "c202706823b329f0d64e609e68b66df06051c25a3300c8c56b8c3e9a1c52cbc1"
+    },
+    "user_docs": {
+      "command": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "scripts/check_user_docs_contract.py"
+      ],
+      "exit": 0,
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "probes_not_quality_samples": {
+    "positive": {
+      "exit": 0,
+      "audit_status": "clean",
+      "audit_problems": [],
+      "verdict": "PREPARED_NOT_LABELED",
+      "counts": {
+        "rows": 1,
+        "charts_unique": 1,
+        "rows_blocked": 0,
+        "labels_filled": 0,
+        "dev_dataset_cases": 1,
+        "dev_dataset_minutes": 1
+      },
+      "row_problems": []
+    },
+    "underfilled": {
+      "exit": 0,
+      "audit_status": "problems",
+      "audit_problems": [
+        "manifest: underfilled=true\uff08shortfall=199\uff09"
+      ],
+      "verdict": "PREPARED_NOT_LABELED",
+      "counts": {
+        "rows": 1,
+        "charts_unique": 1,
+        "rows_blocked": 0,
+        "labels_filled": 0,
+        "dev_dataset_cases": 1,
+        "dev_dataset_minutes": 1
+      },
+      "row_problems": []
+    },
+    "wrong_frozen_key_sha": {
+      "exit": 2,
+      "report_exists": false,
+      "failure_stdout": "{\n  \"status\": \"unverified\",\n  \"reason\": \"manifest: \u51bb\u7ed3 sheet SHA \u4e0d\u4e00\u81f4\uff08\u8bb0\u5f55 000000000000\u2026\uff0c\u5b9e\u8bfb edc7df56bfaa\u2026\uff09\"\n}\n"
+    },
+    "invalid_pillars": {
+      "exit": 0,
+      "audit_status": "clean",
+      "audit_problems": [],
+      "verdict": "PREPARED_NOT_LABELED",
+      "counts": {
+        "rows": 1,
+        "charts_unique": 1,
+        "rows_blocked": 0,
+        "labels_filled": 0,
+        "dev_dataset_cases": 1,
+        "dev_dataset_minutes": 1
+      },
+      "row_problems": []
+    }
+  },
+  "source_snapshot": {
+    "scripts/q2_admission_list.py": "abee00fb6fb9fa48c16ba99342a1e4d735bfbc40315c4f2a89a2c324e44960e3",
+    "scripts/q2_packet_audit.py": "a91b481ba26f7894fc25e86c4921d33231bc7e68f0964b7fe75bf3b6e2446d3d",
+    "scripts/q2_core_judgment_worklist.py": "647d9b6021704eba7def9eee996623bec7d82589e9a0f857c10a31a38ea99243",
+    "scripts/q2_core_judgment_score.py": "54de2c7f33f85cfc4cc18c496412ef4cc19e384bd995271575348442a90d7e31",
+    "tests/test_q2_admission_list.py": "8f36110ebc0bcdf506010eafdf793e964e5c505102677cad4c37d470cce4e0ae",
+    "tests/test_q2_packet_audit.py": "2fd6826ed6ddd4364a2b9ad1d7e9d65dd476a852a5396eecf6db2ac091a81dc2",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-key.csv": "6e0b12e4d56f4ceddfbe080c80d767a909b37ffcd93432fd277c05ad239bd9f7",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-sheet.csv": "4af04913d01a9b65d8f80bcec9f7262223c214672a715e7362c74120c57bf246",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json": "bb10503afe9cc5aeaad846bdb0aeedea6c0d05b1b2543d68187ef8da9da15615",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-dataset-obligations.json": "86e423cbd2db51965155f6e6db43d1c08117cbe2e91b6d1e276608a5d97009fc",
+    "benchmark/datasets/baziqa_contest8_2021_2024_corpus.jsonl": "81416241aa1ce93b858cb4af74a9e406e7f5a114e7da824ecd8a1a9ec08f06c2",
+    "benchmark/datasets/baziqa_contest8_2021_2024_corpus_enriched.jsonl": "16b4ea22cd0d658a64f966599c44807f19f9e0ab1ca20f01e7a9db986c6f8b13",
+    "benchmark/datasets/baziqa_contest8_2021_2025.jsonl": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+    "benchmark/datasets/baziqa_contest8_2021_holdout.jsonl": "b193b8b27f421ad093e55e85477d93f7c0c3e692e7b005b1c26d7973b47644c8",
+    "benchmark/datasets/baziqa_contest8_2022_holdout.jsonl": "dbd94294ebeb076f04797e481db15f4ab3d619a085dd18f1b1b7b3d7438b5106",
+    "benchmark/datasets/baziqa_contest8_2023_holdout.jsonl": "8933783ef7da9084adeb0a9940d12277de6a1c3def41374f836bec48c4afcd3d",
+    "benchmark/datasets/baziqa_contest8_2024_holdout.jsonl": "ad64a8259db5b109892b9cacba8de4f91090ec5e1a88840ae44b02b17314b478",
+    "benchmark/datasets/baziqa_contest8_2024_holdout_enriched.jsonl": "219460fe4d001430664144328d054ca960b48486a1641f711be2b3f40f195c32",
+    "benchmark/datasets/baziqa_contest8_2025_holdout.jsonl": "fe7f33f03613fcf5da3b56b0bad31b931aaaa88fd50fdffd0049c5868dac938d",
+    "benchmark/datasets/baziqa_contest8_2025_holdout_enriched.jsonl": "96275b90f1304053e004cd7acab8fbd8f77a75c5caa5893b9d51d3da885ab1ad",
+    "benchmark/datasets/baziqa_contest8_except_2021_corpus.jsonl": "472ae43945e9e1e8fe93676134ee4da2fa30afbf54f3a7eaaacd8b929559a4d1",
+    "benchmark/datasets/baziqa_contest8_except_2022_corpus.jsonl": "d50c710d4cbc58ef8b955e4cd693ca84aff3948af2794d888d1baab381679cb3",
+    "benchmark/datasets/baziqa_contest8_except_2023_corpus.jsonl": "072e97d37341dfeae200aada5168f2d9c8cf694276b04883fd735a3c058e8ca7",
+    "benchmark/datasets/baziqa_contest8_except_2024_corpus.jsonl": "a394d42a1beb935e8bf8fa5bb77db4ce76c401a25cfad266e7c0b25e14b7c4f4",
+    "benchmark/datasets/baziqa_contest8_except_2024_corpus_enriched.jsonl": "a5cdd02caebe030c566bb20cdaf6484c6dfa5e51ca13b2014fffd39a650ac724",
+    "benchmark/datasets/baziqa_contest8_except_2025_corpus.jsonl": "5a9a4d24000558387556af5851b810610eaef12e86323f193b1286057b3b1473",
+    "benchmark/datasets/baziqa_mini_v1.jsonl": "7dd7b26c197f93f994131f072e18e87b682c7dbecd095ba5d0563be9b54a2a70"
+  },
+  "live": {
+    "counts": {
+      "rows": 200,
+      "charts_unique": 200,
+      "rows_blocked": 0,
+      "labels_filled": 0,
+      "dev_dataset_cases": 5196,
+      "dev_dataset_minutes": 111
+    },
+    "verdict": "PREPARED_NOT_LABELED",
+    "audit_status": "clean",
+    "rows_equal_archived": true,
+    "counts_equal_archived": true,
+    "row137": {
+      "identity_id": "1985-02-01T18:00|male|\u5317\u4eac",
+      "chart_key": "1985-02-01T18:00|\u5317\u4eac",
+      "place": "\u5317\u4eac",
+      "longitude": 116.4,
+      "timezone": 8,
+      "four_pillars": "\u7532\u5b50/\u4e01\u4e11/\u8f9b\u672a/\u4e01\u9149",
+      "day_master": "\u8f9b\u91d1",
+      "source": "tests/case_db.json",
+      "problems": []
+    }
+  },
+  "pure_summary_empty": "PREPARED_NOT_LABELED",
+  "pure_invalid_pillars_accepted": true,
+  "source_inputs_unchanged": true,
+  "metadata_snapshot": {
+    "evidence-index.json": "6f8189543c4609503857b3a75f4c1d7a261bfe0c67886b07cf9a9e82b7854b6e",
+    "adjudication-index.md": "ae5fb790b03325f38c70046d4f0c7b48908d0dd32c534ec12b9c2153c1aecb29",
+    "decisions.md": "0badd101109058d75dd7d7680f208ada33fb6762e9c89a597572b09bd6e7aaf4",
+    "final-acceptance-readiness.md": "9330eea9c0c702147807d953b0bf8fd543f0eb655084796586c953b53ed6a7eb",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "9f4624ddaca8d268d3c998bcb67df0cc02ef3ecd0c82dcb3dbf3c7f1f100baff",
+    "evidence-index-watermark.json": "8cae750aa4f715c77deee09cb47173998b6dabd67f0a511fccc718f8990b4291"
+  },
+  "final_acceptance": false
+}

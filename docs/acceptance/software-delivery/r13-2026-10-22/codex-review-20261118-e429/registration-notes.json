@@ -1,0 +1,4 @@
+{
+  "index_note": "## 最新打包准备复核（2026-11-18，e429；全量暂停仍有效）\n\n- 裁定入口：`2026-11-18-codex-e429-adjudication.md`（本目录）。独立28 passed；认可加knowledge-base路径、移除重试/宽清理及变体隔离。剩两组：静态门eval会执行写入且忽略spec真实root；第二变体manifest已存在仍先调用第一变体mock编译器。允许最小离线修正，不新增构建许可。现场build/r128已存在、两exe均263230562B/387544ca…，与未提交汇报不同；先查执行记录与额度，未知则EXECUTION_STATE_UNVERIFIED，不重试不删除workpath。来源门13项FAIL，不补签新产物或两个脚本；NOT_ACCEPTED。完整边界以裁定全文为准。\n\n",
+  "decision_note": "\n\n## 2026-11-18 Codex：e429定向复核与构建状态交接\n\n裁定入口：`2026-11-18-codex-e429-adjudication.md`（本目录），证据在`codex-review-20261118-e429/`。独立三文件28 passed；认可路径补齐与单次/不清理/变体隔离，不返工。复现打包门忽略真实root与eval产生副作用、main遗漏全计划manifest预检两组问题，允许最小离线修正。现场build/r128和263230562B/387544ca…新exe已存在，不能延用“未提交”口径；须先交调用、结果、输入、消费记录，不从文件推定执行者或合格状态。没有新增或恢复构建额度，不运行真实编译/构建/安装/全量，不清理、不补签漂移、不刷新readiness。整体NOT_ACCEPTED。\n"
+}

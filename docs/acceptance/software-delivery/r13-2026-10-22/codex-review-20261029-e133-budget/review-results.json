@@ -1,0 +1,162 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+    "-B",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e133-budget\\review_checks.py",
+    "--pytest"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 0,
+  "environment": {
+    "PYTHONIOENCODING": "removed",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "checks": [
+    {
+      "name": "deepseek_source_binding",
+      "ok": true,
+      "bound": {
+        "bound_tokens": 1048576,
+        "payload_utf8_bytes": 114,
+        "shape": "messages",
+        "mode": "official_full_window_reserve",
+        "basis": {
+          "official_window_tokens": 1048576,
+          "source": "https://api-docs.deepseek.com/quick_start/agent_integrations/codex/",
+          "checked": "2026-10-29"
+        }
+      }
+    },
+    {
+      "name": "deepseek_actual_reserve",
+      "ok": true,
+      "reserve": 1.44900096,
+      "lowest_boundary": [
+        {
+          "reserved": 1.44900096,
+          "committed": 1.44900096
+        }
+      ]
+    },
+    {
+      "name": "deepseek_settle_release",
+      "ok": true,
+      "actual": 5.280000000000001e-05,
+      "committed": 5.28e-05,
+      "reserved": 0
+    },
+    {
+      "name": "deepseek_low_reserve_rejected",
+      "ok": true
+    },
+    {
+      "name": "deepseek_server_tools_before_reserve",
+      "ok": true
+    },
+    {
+      "name": "deepseek_byte_limit_not_billing",
+      "ok": true
+    },
+    {
+      "name": "deepseek_byte_load_rejected",
+      "ok": true
+    },
+    {
+      "name": "anthropic_source_binding",
+      "ok": true,
+      "bound": {
+        "bound_tokens": 1048576,
+        "payload_utf8_bytes": 116,
+        "shape": "messages",
+        "mode": "official_full_window_reserve",
+        "basis": {
+          "official_window_tokens": 1048576,
+          "source": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+          "checked": "2026-10-29"
+        }
+      }
+    },
+    {
+      "name": "anthropic_actual_reserve",
+      "ok": true,
+      "reserve": 3.391488,
+      "lowest_boundary": [
+        {
+          "reserved": 3.391488,
+          "committed": 3.391488
+        }
+      ]
+    },
+    {
+      "name": "anthropic_settle_release",
+      "ok": true,
+      "actual": 0.00018,
+      "committed": 0.00018,
+      "reserved": 0
+    },
+    {
+      "name": "anthropic_low_reserve_rejected",
+      "ok": true
+    },
+    {
+      "name": "anthropic_server_tools_before_reserve",
+      "ok": true
+    },
+    {
+      "name": "anthropic_byte_limit_not_billing",
+      "ok": true
+    },
+    {
+      "name": "anthropic_byte_load_rejected",
+      "ok": true
+    },
+    {
+      "name": "pause_before_http",
+      "ok": true,
+      "result": {
+        "sent": false,
+        "state": "pause",
+        "snapshot": {
+          "spent_usd": 39.0,
+          "reserved_usd": 0,
+          "next_worst_usd": 1.44900096,
+          "committed_plus_next_usd": 40.44900096,
+          "hard_cap_usd": 50.0,
+          "warn_threshold_usd": 40.0
+        },
+        "call_id": "P1-review-1-a1-55d51ac7"
+      }
+    },
+    {
+      "name": "abort_before_http",
+      "ok": true,
+      "result": {
+        "sent": false,
+        "state": "abort",
+        "snapshot": {
+          "spent_usd": 49.0,
+          "reserved_usd": 0,
+          "next_worst_usd": 1.44900096,
+          "committed_plus_next_usd": 50.44900096,
+          "hard_cap_usd": 50.0,
+          "warn_threshold_usd": 40.0
+        },
+        "call_id": "P1-review-1-a1-a50aa305"
+      }
+    }
+  ],
+  "network_guard": "socket DNS/connect denied before module import; no real opener used",
+  "hashes_before": {
+    "scripts\\p081_budget_gate.py": "51b6106cc09fe1b8cff13ba607c778071546ea4000f86d7d62fb793eeda7a453",
+    "tests\\test_p081_budget_gate.py": "7376b7a84d69f73b247236b51b4431d29fded0ceab39c70747b410acdbbf7f9c",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e133-r132s3-window-reserve-battery.json": "f91ac6db83575999ae89df2b91344300886fdb8f4eb3d8071289eb530bb3b490"
+  },
+  "hashes_after": {
+    "scripts\\p081_budget_gate.py": "51b6106cc09fe1b8cff13ba607c778071546ea4000f86d7d62fb793eeda7a453",
+    "tests\\test_p081_budget_gate.py": "7376b7a84d69f73b247236b51b4431d29fded0ceab39c70747b410acdbbf7f9c",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e133-r132s3-window-reserve-battery.json": "f91ac6db83575999ae89df2b91344300886fdb8f4eb3d8071289eb530bb3b490"
+  },
+  "watched_files_unchanged": true,
+  "ok": true
+}

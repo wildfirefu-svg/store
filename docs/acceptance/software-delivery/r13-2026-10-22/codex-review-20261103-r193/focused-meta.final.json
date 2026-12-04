@@ -1,0 +1,24 @@
+{
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_q2_eval_contract.py",
+    "tests/test_q1_input_domain_guards.py",
+    "tests/test_stability_s9_semantic.py",
+    "tests/test_stability_s10_export.py",
+    "tests/test_analysis_validator.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261103-r193\\pytest-focused"
+  ],
+  "exit_code": 0,
+  "scope": "Isolated DB and offline fake transport; some tests intentionally assert deficient current behavior; no real provider acceptance",
+  "passed": 44,
+  "xfailed": 1,
+  "warnings": 1,
+  "xfail_reason": "Known MCP support-domain gap; some passing S9 tests assert deficient current behavior"
+}

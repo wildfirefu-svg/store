@@ -1,0 +1,127 @@
+{
+  "command": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_refreeze_executor.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r48-phase8\\pytest"
+  ],
+  "pytest_exit": 0,
+  "synthetic_precheck": {
+    "mode": "precheck_synthetic",
+    "sandbox_out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r48-phase8\\synthetic-precheck",
+    "snapshot_tables": [
+      "bingyao",
+      "gejue",
+      "gejue_fts",
+      "gejue_fts_config",
+      "gejue_fts_content",
+      "gejue_fts_data",
+      "gejue_fts_docsize",
+      "gejue_fts_idx",
+      "nayin",
+      "shensha",
+      "shishen_combos",
+      "xiangyi"
+    ],
+    "excluded_tables_dropped": [
+      "wuyun_liuqi",
+      "yangzhai",
+      "ziwei_patterns"
+    ],
+    "excluded_tables_all_dropped": true,
+    "equivalence_summary": {
+      "total": 2,
+      "ok": 2,
+      "fallback_used": 0
+    },
+    "equivalence_all_ok": true,
+    "manifest_disk_rows": [
+      {
+        "file": "candidate_kb_snapshot.db",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "equivalence.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_qset.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_source.db",
+        "ok": true,
+        "detail": "ok"
+      }
+    ],
+    "manifest_disk_all_ok": true,
+    "out_dir_files": [
+      "candidate_kb_snapshot.db",
+      "candidate_manifest.json",
+      "equivalence.json",
+      "synthetic_qset.json",
+      "synthetic_source.db"
+    ],
+    "writes_outside_out_dir": [],
+    "history_unchanged": true,
+    "history_digest": {
+      "kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+      "kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+      "required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+      "p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+      "p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+      "p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6"
+    },
+    "reconcile_interface_gap": {
+      "callable_with_explicit_dirs": false,
+      "checks_module_level_constants": true,
+      "default_main_reads_fixed_P8_DIR": true,
+      "conclusion": "p8_reconcile 现无显式传参接口；v2 执行器以自实现等价核验（manifest 磁盘哈希逐项对照）替代，不 env 注入、不跑其 default main；接口改造须另行产品变更授权。"
+    },
+    "verdict": "PASS"
+  },
+  "negative_history_manifest": {
+    "actual_filename": "phase8_freeze_manifest.json",
+    "was_mutated_in_fake_history_only": true,
+    "before": {},
+    "after": {},
+    "guard_reports_unchanged": true
+  },
+  "negative_manifest_missing_sha_entries": {
+    "rows": [],
+    "all_ok_expression": true
+  },
+  "identity_before": {
+    "scripts\\refreeze_v2_executor.py": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+    "tests\\test_refreeze_executor.py": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6"
+  },
+  "identity_after": {
+    "scripts\\refreeze_v2_executor.py": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+    "tests\\test_refreeze_executor.py": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6"
+  },
+  "identity_unchanged": true
+}

@@ -1,0 +1,509 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "c02512e58f3f8acde195844948b7e83b1fc7082c4c0fe8f007312be74f68c7db",
+    "adjudication-index.md": "a4190d6cf0d1eca7399e943eea2d9628f65e2cf2da2a96b5b6d96c1b8c58aae3",
+    "decisions.md": "c257429837a1f6163e903f1de6bb1f368871615063d8e99632dcdc00408cd641",
+    "final-acceptance-readiness.md": "f57b15d334a340fa6e6afaffaa21b6d872838cc013538a68bc303b8051276a80",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "f6ea2a6b214ee5891eed7c9d4589e30c5bc87f30b7852544fddb226acbed8bba"
+  },
+  "source_snapshot": {
+    "scripts/check_goal11_requirements.py": "b9f66104ae36697e19788a25a626a947049efdaa531797022a2b0ad22b75d603",
+    "tests/test_check_goal11_requirements.py": "092864c22a2399aae75ef428c4dba487417b0cd13679147b450202eb98e8f5af",
+    "docs/superpowers/plans/2026-10-22-xuanjizi-software-delivery-harness-goal.md": "6fa23cc393d70b1baca061d13e8c7f221352def00b5721ee49684b25b846d3e5",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\delivery-package-checklist.md": "11c024321b8cfca238cca35e2b6f7a0cd842da1073be255e0703671e8bf2757e",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\quality-gates.md": "823d5e6f32c86233409946e5c3da34d707d218768b0e6892d7549c490f4b3d78",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\goal-11-deliverable-matrix.md": "7d1c0913b2e7315ea4b4d2f043e2da3c4e2c297090e3117fff2d64d621e3b888"
+  },
+  "checks": {
+    "focused": 0,
+    "ledger": 0,
+    "state": 0
+  },
+  "live_gate": {
+    "problems": [],
+    "facts": {
+      "goal_items": 11,
+      "checklist_rows": 11,
+      "pairs": [
+        {
+          "num": 1,
+          "status": "已有",
+          "requirement": "安装产物及 SHA-256"
+        },
+        {
+          "num": 2,
+          "status": "部分",
+          "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+        },
+        {
+          "num": 3,
+          "status": "部分",
+          "requirement": "F1–F11 与 P01–P12 完成矩阵"
+        },
+        {
+          "num": 4,
+          "status": "部分",
+          "requirement": "Q1–Q8 与 S1–S10 原始证据索引"
+        },
+        {
+          "num": 5,
+          "status": "缺失",
+          "requirement": "独立参考与专业评审材料"
+        },
+        {
+          "num": 6,
+          "status": "缺失",
+          "requirement": "真实模型调用与费用汇总"
+        },
+        {
+          "num": 7,
+          "status": "已有",
+          "requirement": "迁移/升级/备份恢复记录"
+        },
+        {
+          "num": 8,
+          "status": "已有",
+          "requirement": "使用说明"
+        },
+        {
+          "num": 9,
+          "status": "已有",
+          "requirement": "已知限制"
+        },
+        {
+          "num": 10,
+          "status": "部分",
+          "requirement": "全部问题处理结论"
+        },
+        {
+          "num": 11,
+          "status": "缺失",
+          "requirement": "独立审核和用户最终验收引用"
+        }
+      ]
+    }
+  },
+  "probes": {
+    "wrong_section": {
+      "problems": [],
+      "facts": {
+        "goal_items": 11,
+        "checklist_rows": 11,
+        "pairs": [
+          {
+            "num": 1,
+            "status": "已有",
+            "requirement": "安装产物及 SHA-256"
+          },
+          {
+            "num": 2,
+            "status": "已有",
+            "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+          },
+          {
+            "num": 3,
+            "status": "已有",
+            "requirement": "F1–F11 与 P01–P12 完成矩阵"
+          },
+          {
+            "num": 4,
+            "status": "已有",
+            "requirement": "Q1–Q8 和 S1–S10 原始证据索引"
+          },
+          {
+            "num": 5,
+            "status": "已有",
+            "requirement": "独立参考与专业评审材料"
+          },
+          {
+            "num": 6,
+            "status": "已有",
+            "requirement": "真实模型调用与费用汇总"
+          },
+          {
+            "num": 7,
+            "status": "已有",
+            "requirement": "迁移/升级/备份恢复记录"
+          },
+          {
+            "num": 8,
+            "status": "已有",
+            "requirement": "使用说明"
+          },
+          {
+            "num": 9,
+            "status": "已有",
+            "requirement": "已知限制"
+          },
+          {
+            "num": 10,
+            "status": "已有",
+            "requirement": "全部问题处理结论"
+          },
+          {
+            "num": 11,
+            "status": "已有",
+            "requirement": "独立审核和用户最终验收引用"
+          }
+        ]
+      }
+    },
+    "twelve_both_sides": {
+      "problems": [],
+      "facts": {
+        "goal_items": 12,
+        "checklist_rows": 12,
+        "pairs": [
+          {
+            "num": 1,
+            "status": "已有",
+            "requirement": "安装产物及 SHA-256"
+          },
+          {
+            "num": 2,
+            "status": "已有",
+            "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+          },
+          {
+            "num": 3,
+            "status": "已有",
+            "requirement": "F1–F11 与 P01–P12 完成矩阵"
+          },
+          {
+            "num": 4,
+            "status": "已有",
+            "requirement": "Q1–Q8 和 S1–S10 原始证据索引"
+          },
+          {
+            "num": 5,
+            "status": "已有",
+            "requirement": "独立参考与专业评审材料"
+          },
+          {
+            "num": 6,
+            "status": "已有",
+            "requirement": "真实模型调用与费用汇总"
+          },
+          {
+            "num": 7,
+            "status": "已有",
+            "requirement": "迁移/升级/备份恢复记录"
+          },
+          {
+            "num": 8,
+            "status": "已有",
+            "requirement": "使用说明"
+          },
+          {
+            "num": 9,
+            "status": "已有",
+            "requirement": "已知限制"
+          },
+          {
+            "num": 10,
+            "status": "已有",
+            "requirement": "全部问题处理结论"
+          },
+          {
+            "num": 11,
+            "status": "已有",
+            "requirement": "独立审核和用户最终验收引用"
+          },
+          {
+            "num": 12,
+            "status": "已有",
+            "requirement": "extra-item"
+          }
+        ]
+      }
+    },
+    "duplicate_marker": {
+      "problems": [],
+      "facts": {
+        "goal_items": 11,
+        "checklist_rows": 11,
+        "pairs": [
+          {
+            "num": 1,
+            "status": "已有",
+            "requirement": "安装产物及 SHA-256"
+          },
+          {
+            "num": 2,
+            "status": "已有",
+            "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+          },
+          {
+            "num": 3,
+            "status": "已有",
+            "requirement": "F1–F11 与 P01–P12 完成矩阵"
+          },
+          {
+            "num": 4,
+            "status": "已有",
+            "requirement": "Q1–Q8 和 S1–S10 原始证据索引"
+          },
+          {
+            "num": 5,
+            "status": "已有",
+            "requirement": "独立参考与专业评审材料"
+          },
+          {
+            "num": 6,
+            "status": "已有",
+            "requirement": "真实模型调用与费用汇总"
+          },
+          {
+            "num": 7,
+            "status": "已有",
+            "requirement": "迁移/升级/备份恢复记录"
+          },
+          {
+            "num": 8,
+            "status": "已有",
+            "requirement": "使用说明"
+          },
+          {
+            "num": 9,
+            "status": "已有",
+            "requirement": "已知限制"
+          },
+          {
+            "num": 10,
+            "status": "已有",
+            "requirement": "全部问题处理结论"
+          },
+          {
+            "num": 11,
+            "status": "已有",
+            "requirement": "独立审核和用户最终验收引用"
+          }
+        ]
+      }
+    },
+    "wrong_checklist_table": {
+      "problems": [],
+      "facts": {
+        "goal_items": 11,
+        "checklist_rows": 11,
+        "pairs": [
+          {
+            "num": 1,
+            "status": "已有",
+            "requirement": "安装产物及 SHA-256"
+          },
+          {
+            "num": 2,
+            "status": "已有",
+            "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+          },
+          {
+            "num": 3,
+            "status": "已有",
+            "requirement": "F1–F11 与 P01–P12 完成矩阵"
+          },
+          {
+            "num": 4,
+            "status": "已有",
+            "requirement": "Q1–Q8 和 S1–S10 原始证据索引"
+          },
+          {
+            "num": 5,
+            "status": "已有",
+            "requirement": "独立参考与专业评审材料"
+          },
+          {
+            "num": 6,
+            "status": "已有",
+            "requirement": "真实模型调用与费用汇总"
+          },
+          {
+            "num": 7,
+            "status": "已有",
+            "requirement": "迁移/升级/备份恢复记录"
+          },
+          {
+            "num": 8,
+            "status": "已有",
+            "requirement": "使用说明"
+          },
+          {
+            "num": 9,
+            "status": "已有",
+            "requirement": "已知限制"
+          },
+          {
+            "num": 10,
+            "status": "已有",
+            "requirement": "全部问题处理结论"
+          },
+          {
+            "num": 11,
+            "status": "已有",
+            "requirement": "独立审核和用户最终验收引用"
+          }
+        ]
+      }
+    },
+    "empty_item_segment": {
+      "problems": [],
+      "facts": {
+        "goal_items": 11,
+        "checklist_rows": 11,
+        "pairs": [
+          {
+            "num": 1,
+            "status": "已有",
+            "requirement": "安装产物及 SHA-256"
+          },
+          {
+            "num": 2,
+            "status": "已有",
+            "requirement": "源码/工作树/依赖/知识/模型配置身份清单"
+          },
+          {
+            "num": 3,
+            "status": "已有",
+            "requirement": "F1–F11 与 P01–P12 完成矩阵"
+          },
+          {
+            "num": 4,
+            "status": "已有",
+            "requirement": "Q1–Q8 和 S1–S10 原始证据索引"
+          },
+          {
+            "num": 5,
+            "status": "已有",
+            "requirement": "独立参考与专业评审材料"
+          },
+          {
+            "num": 6,
+            "status": "已有",
+            "requirement": "真实模型调用与费用汇总"
+          },
+          {
+            "num": 7,
+            "status": "已有",
+            "requirement": "迁移/升级/备份恢复记录"
+          },
+          {
+            "num": 8,
+            "status": "已有",
+            "requirement": "使用说明"
+          },
+          {
+            "num": 9,
+            "status": "已有",
+            "requirement": "已知限制"
+          },
+          {
+            "num": 10,
+            "status": "已有",
+            "requirement": "全部问题处理结论"
+          },
+          {
+            "num": 11,
+            "status": "已有",
+            "requirement": "独立审核和用户最终验收引用"
+          }
+        ]
+      }
+    }
+  },
+  "artifact_checks": {
+    "e103": [
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e103-solar-terms-v42-contract.json",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e103-run.log",
+        "match": true
+      }
+    ],
+    "e136": [
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.jsonl",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.usage_audit.jsonl",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.batch_stop.log",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-summary-final.json",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-quality-report.json",
+        "match": false
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p0-run.log",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p1-run.log",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p2-run.log",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/r-p08-1-execution-record-20261030.md",
+        "match": true
+      }
+    ],
+    "e443": [
+      {
+        "path": "scripts/check_goal11_requirements.py",
+        "match": true
+      },
+      {
+        "path": "tests/test_check_goal11_requirements.py",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e443-raw/goal11-requirements.json",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e443-raw/goal11-requirements.txt",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e443-raw/bounded-regression.txt",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+        "match": true
+      },
+      {
+        "path": "scripts/run_gate_battery.py",
+        "match": true
+      },
+      {
+        "path": "scripts/check_runbook_regression_list.py",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e443-raw/gate-battery.txt",
+        "match": true
+      },
+      {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e443-raw/gate-battery.json",
+        "match": true
+      }
+    ]
+  },
+  "metadata_unchanged": true,
+  "sources_unchanged": true
+}

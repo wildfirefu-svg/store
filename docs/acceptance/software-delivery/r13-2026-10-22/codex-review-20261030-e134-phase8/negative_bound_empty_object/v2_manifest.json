@@ -1,0 +1,9 @@
+{
+  "sha_entries": {
+    "v2_kb_snapshot.db": "e46919bdda30d8f5a73310929ac930c12f05fe9fa3475620768c8f7c9892cfce",
+    "v2_equivalence_live_vs_v2.json": "5e0e39e1be021bd6b0a0c2d7aba4ce04ed8d419cc2a74d3ec7ac35c1da51490a",
+    "v2_probe_run1.json": "819b44cfd297ebaf4e8d85fe7351e077b39ea1f87b8852680211d84ba65358b7",
+    "v2_probe_run2.json": "819b44cfd297ebaf4e8d85fe7351e077b39ea1f87b8852680211d84ba65358b7",
+    "v2_dayun_diffs.json": "05a8993c84bba056d56be1339c4090e0a94a2c48b39bb8699658b0f88d947f1e"
+  }
+}

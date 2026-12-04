@@ -1,0 +1,123 @@
+{
+  "index_identity": {
+    "sha256": "1d9653495f88e8b754ff882a785b7e0537632d3c38fa0bfd481477f3683a58aa",
+    "bytes": 243049
+  },
+  "entries": 125,
+  "checks": [
+    {
+      "id": "e128",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e128-r48-s2-gate-fixes-battery.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e128-r48-s2-gate-fixes-battery.json",
+        "sha256": "cd4177c4a27e7cba869db8da71c064a85a7a20990302fa7ab650a55c1a53ff63",
+        "bytes": 772
+      },
+      "actual": {
+        "sha256": "cd4177c4a27e7cba869db8da71c064a85a7a20990302fa7ab650a55c1a53ff63",
+        "bytes": 772
+      },
+      "match": true
+    },
+    {
+      "id": "e128",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e128-raw/e128_battery_r48s2.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e128-raw/e128_battery_r48s2.py",
+        "sha256": "b5aa94108e16997d30028a46e9749318f3ef56ea8dda9a797f116b74f5b7022c",
+        "bytes": 7639
+      },
+      "actual": {
+        "sha256": "b5aa94108e16997d30028a46e9749318f3ef56ea8dda9a797f116b74f5b7022c",
+        "bytes": 7639
+      },
+      "match": true
+    },
+    {
+      "id": "e129",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-refreeze-dry-run-real-inputs.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-refreeze-dry-run-real-inputs.json",
+        "sha256": "bed31fb137b4285808c679a12b8858537a5728c85cf7caf0afd71371ef9bca2d",
+        "bytes": 7147
+      },
+      "actual": {
+        "sha256": "bed31fb137b4285808c679a12b8858537a5728c85cf7caf0afd71371ef9bca2d",
+        "bytes": 7147
+      },
+      "match": true
+    },
+    {
+      "id": "e129",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-refreeze-precheck-r48s4.json",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-refreeze-precheck-r48s4.json",
+        "sha256": "2391d05f5c5c70a47e0840dacd1d6f683898a748adceb92d314c5d5c5c2cead7",
+        "bytes": 2619
+      },
+      "actual": {
+        "sha256": "2391d05f5c5c70a47e0840dacd1d6f683898a748adceb92d314c5d5c5c2cead7",
+        "bytes": 2619
+      },
+      "match": true
+    },
+    {
+      "id": "e129",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-raw/refreeze_v2_executor.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-raw/refreeze_v2_executor.py",
+        "sha256": "acf989408bbaacf4982c5ad2335a1ef831cb42eba506f8ffe34bf20412d41605",
+        "bytes": 18834
+      },
+      "actual": {
+        "sha256": "acf989408bbaacf4982c5ad2335a1ef831cb42eba506f8ffe34bf20412d41605",
+        "bytes": 18834
+      },
+      "match": true
+    },
+    {
+      "id": "e129",
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-raw/test_refreeze_executor.py",
+      "expected": {
+        "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e129-raw/test_refreeze_executor.py",
+        "sha256": "5975eb1f3c5797ebed779461bc9bcd37b844920163c8d5acc15286fd390e9a00",
+        "bytes": 4443
+      },
+      "actual": {
+        "sha256": "5975eb1f3c5797ebed779461bc9bcd37b844920163c8d5acc15286fd390e9a00",
+        "bytes": 4443
+      },
+      "match": true
+    }
+  ],
+  "source_bindings": [
+    {
+      "source": "scripts/refreeze_v2_executor.py",
+      "archive": "evidence/e129-raw/refreeze_v2_executor.py",
+      "current": {
+        "sha256": "acf989408bbaacf4982c5ad2335a1ef831cb42eba506f8ffe34bf20412d41605",
+        "bytes": 18834
+      },
+      "archived": {
+        "sha256": "acf989408bbaacf4982c5ad2335a1ef831cb42eba506f8ffe34bf20412d41605",
+        "bytes": 18834
+      },
+      "match": true
+    },
+    {
+      "source": "tests/test_refreeze_executor.py",
+      "archive": "evidence/e129-raw/test_refreeze_executor.py",
+      "current": {
+        "sha256": "5975eb1f3c5797ebed779461bc9bcd37b844920163c8d5acc15286fd390e9a00",
+        "bytes": 4443
+      },
+      "archived": {
+        "sha256": "5975eb1f3c5797ebed779461bc9bcd37b844920163c8d5acc15286fd390e9a00",
+        "bytes": 4443
+      },
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "scope": "Six explicit references, not the reported full 224-reference audit."
+}

@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-28",
+  "argv": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_solar_terms_verifier.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-r77\\pytest"
+  ],
+  "exit_code": 0,
+  "identity_before": {
+    "scripts/verify_solar_terms_independent.py": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+    "tests/test_solar_terms_verifier.py": "6f6b378a09fa0088cf1489ac030c34323fe3038132a64b4aa759b8cfa73ebc94",
+    "tests/test_solar_terms_contract.py": "d58fee10e8991511c2290a9ea8e2ad13d15a1a64a864e3e9c9ba73ede94bb33e",
+    "tests/test_phase8_marriage_capability.py": "1035b583950ac7dbb5499fda9f461a7ac1eaea89e125ddd647e8a432562bb446",
+    "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "docs/phase8/marriage-capability/classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs/phase8/marriage-capability/kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs/phase8/marriage-capability/computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910"
+  },
+  "pythonioencoding": "unset",
+  "optional_plugin_autoload": false
+}

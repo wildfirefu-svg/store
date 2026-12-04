@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-03",
+  "role": "targeted read-only technical review",
+  "scope": "AST-extracted real functions + pure validator with fake in-memory store. No .env/.tmp/.cache, external calls, product DB, full API/MCP imports, product edits, Git or goal.",
+  "source_sha256": {
+    "api_server.py": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+    "analysis_validator.py": "ad6934df98a8795457598d8cb333e1c5c42ac9f0bea1836d835f0fef442f320a",
+    "mcp_server.py": "aa59977a71603c23f6beb27c1008cb59ef0901d143cc022dcb48ec2c60795f5b",
+    "tests/test_stability_s9_semantic.py": "9af3a7c5c783b6fd02a1871b6f1fba481a7aa0f7514e8e0e9c875ba22d5ccadc",
+    "tests/test_stability_s9_states.py": "69d3341b135ea1613d19c1b3092878a2ef335c084f73d41803454192da18b515",
+    "tests/test_stability_s10_export.py": "b57528c4d404f26fe62100aec78eefa883fee3918d9974d6d58698adc3c3ab76",
+    "tests/test_q1_input_domain_guards.py": "4a03294c3312a972ef79ffba5592fa60cec66c4c45978279003d8aefadb3c55f",
+    "tests/test_stability_s3_process.py": "7af55cc89f752964774e7c047abf3f7626e19fcb7b9f399e527ccc039815166a",
+    "tests/test_stability_s3_year.py": "a8a4d32e0662caf5600d08b7c066cbd94e11af22e8d0e3a29c91b2823b40f75c",
+    "tests/test_stability_s4_process.py": "3347b6cc8f5f182dbca9db2b94a50fb9ace70247898475e6ec5b0ab81a9e81f2",
+    "tests/test_stability_s5_crash.py": "1a4f08a37e7f9d94ee0d7d470c03991d3f3629a64d293776fc3d799c74c9fc4f",
+    "tests/s5_crash_server.py": "457b21ad6b68cf5edf434bb98db7bd486a6f30394e1591dddb4850d2764b5769",
+    "tests/test_stability_s7_rules.py": "bcf97d1885a1997ec16bcc32af5a5ed4f406aae42b0645fb4088cb0ea6fc3fe0",
+    "docs/superpowers/plans/2026-10-22-xuanjizi-software-delivery-harness-goal.md": "6fa23cc393d70b1baca061d13e8c7f221352def00b5721ee49684b25b846d3e5"
+  },
+  "line_bindings": {
+    "_publish_archive": 1877,
+    "BirthInfo": 276,
+    "_calc_chart": 50,
+    "bazi_paipan": 102,
+    "_archive_conclusions": 1394
+  },
+  "T1": {
+    "choice": "Pass retrieval state into a fail-closed per-claim support contract; retain supported deterministic chart/rule facts even when RAG is empty/failed. Reject unsupported definitive claims or publish explicit uncertain claims only after validation. Do not add a new archive terminal state merely to relabel unchecked content.",
+    "current_probe": [
+      {
+        "state": "empty",
+        "status": "published",
+        "events": [
+          "validated",
+          "published"
+        ],
+        "narrative_unchanged": true,
+        "scope": "Exact extracted product function; fake in-memory store, no production DB."
+      },
+      {
+        "state": "failed",
+        "status": "published",
+        "events": [
+          "validated",
+          "published"
+        ],
+        "narrative_unchanged": true,
+        "scope": "Exact extracted product function; fake in-memory store, no production DB."
+      }
+    ],
+    "constraints": [
+      "empty != failed != conflict != absent/unknown",
+      "degraded label is not a claim-level uncertainty contract",
+      "no unconditional empty-RAG => all local rules invalid",
+      "old published archives immutable and retain historical validation identity"
+    ]
+  },
+  "T2": {
+    "choice": "Structured claim/evidence contract, not keyword/topic overlap.",
+    "probes": [
+      {
+        "id": "irrelevant_real_citation",
+        "text": "核心判断：日主庚金，身旺。依据：月令得令。参考【kb:real-9】古籍云「财星偏弱，兄弟争产」。反证据：存在争议。",
+        "evidence": [
+          [
+            "kb:real-9",
+            "财星偏弱，兄弟争产，田宅有争。"
+          ]
+        ],
+        "ok": true,
+        "checks": {
+          "content": "pass",
+          "section:核心判断": "pass",
+          "section:依据": "pass",
+          "truncation": "pass",
+          "injection": "pass",
+          "day_master": "pass",
+          "wangshuai": "pass",
+          "yongshen": "skipped",
+          "citation_id": "pass",
+          "citation_text": "pass"
+        },
+        "blocking_codes": []
+      },
+      {
+        "id": "same_topic_but_negated_evidence",
+        "text": "核心判断：日主庚金，身旺。依据：月令得令。参考【kb:real-9】古籍云「日主庚金并非身旺」。反证据：存在争议。",
+        "evidence": [
+          [
+            "kb:real-9",
+            "日主庚金并非身旺。"
+          ]
+        ],
+        "ok": true,
+        "checks": {
+          "content": "pass",
+          "section:核心判断": "pass",
+          "section:依据": "pass",
+          "truncation": "pass",
+          "injection": "pass",
+          "day_master": "pass",
+          "wangshuai": "pass",
+          "yongshen": "skipped",
+          "citation_id": "pass",
+          "citation_text": "pass"
+        },
+        "blocking_codes": []
+      },
+      {
+        "id": "quote_found_only_in_other_cited_source",
+        "text": "核心判断：日主庚金，身旺。依据：月令得令。参考【kb:wrong-source】古籍云「月令得令而根气深厚」。反证据：存在争议。",
+        "evidence": [
+          [
+            "kb:wrong-source",
+            "财星偏弱，兄弟争产。"
+          ],
+          [
+            "kb:other-source",
+            "月令得令而根气深厚。"
+          ]
+        ],
+        "ok": true,
+        "checks": {
+          "content": "pass",
+          "section:核心判断": "pass",
+          "section:依据": "pass",
+          "truncation": "pass",
+          "injection": "pass",
+          "day_master": "pass",
+          "wangshuai": "pass",
+          "yongshen": "skipped",
+          "citation_id": "pass",
+          "citation_text": "pass"
+        },
+        "blocking_codes": []
+      }
+    ],
+    "required_contract": [
+      "claim_id/subject/predicate/value/polarity/time/school/status",
+      "evidence_ref binds exact source ID/version/span/chart or rule inputs/applicability",
+      "trusted rule-supported claims recompute predicate conditions against frozen chart and facts",
+      "unmapped semantic claims remain uncertain/review_required rather than machine-supported",
+      "semantic support cannot be asserted by candidate LLM self-label or topic overlap",
+      "quote must occur in the exact referenced source, not the union of all evidence texts"
+    ],
+    "tests": [
+      "same-topic opposite polarity",
+      "wrong person/year/school/condition",
+      "true quote irrelevant to the attached claim",
+      "quote belongs only to another evidence ID",
+      "all local deterministic supports present but RAG empty",
+      "missing/failed retrieval with unsupported definite claim never publishes as certain"
+    ]
+  },
+  "T3": {
+    "choice": "Keep archived structured conclusions as PDF authoritative input. Original goal M1/P08/S10 does not require verbatim chat narrative == PDF. Do not rewrite original goal to match implementation.",
+    "goal_lines": [
+      28,
+      179,
+      180,
+      254
+    ],
+    "current_probe": {
+      "selected": {
+        "wangshuai": {
+          "grade": "身旺"
+        }
+      },
+      "contains_narrative": false
+    },
+    "remaining_contract": "Formal core claims/polarity/period/evidence/status must agree across chat/page/PDF. Same archive ID, headings and a few matching tokens are partial evidence, not full consistency. Preserve frozen chart version and old archive export, and bind renderer/template/version for reproducibility.",
+    "historical_tests_recognized": [
+      "test_stability_s10_export.py::test_s10_pdf_body_bound_to_frozen_archive",
+      "test_stability_s10_export.py::test_s10_old_version_pdf_unchanged_after_new_revision"
+    ]
+  },
+  "T9": {
+    "choice": "Official API/MCP chart surfaces share 1900-2100 guard, valid dates/times/time-basis and explicit unknown-hour behavior. Out-of-domain official chart request rejects with structured error before computation/persistence. Internal historical research computation may remain, without claiming supported accuracy or adding a silent production fallback.",
+    "api_model_probes": [
+      {
+        "year": 1800,
+        "api_model": "rejected_by_model"
+      },
+      {
+        "year": 1899,
+        "api_model": "rejected_by_model"
+      },
+      {
+        "year": 1900,
+        "api_model": "accepted_by_model"
+      },
+      {
+        "year": 2100,
+        "api_model": "accepted_by_model"
+      },
+      {
+        "year": 2101,
+        "api_model": "rejected_by_model"
+      }
+    ],
+    "mcp_extracted_wrapper_probe": {
+      "result": {
+        "fixture_only": true,
+        "input_year": 1800
+      },
+      "forwarded_calls": [
+        {
+          "args": [
+            1800,
+            6,
+            15,
+            0,
+            0,
+            "male",
+            "Beijing"
+          ],
+          "kwargs": {
+            "use_solar_time": false,
+            "time_basis": null
+          }
+        }
+      ],
+      "scope": "stub compute verifies absent wrapper guard, not correctness of a real 1800 chart"
+    },
+    "test_scope": "Exercise 1899/1900/2100/2101 and 1800 across API + all MCP _calc_chart consumers; invalid dates and time-basis conflicts refuse, in-domain outcomes match; preserved internal historical fixtures do not extend public validated domain."
+  },
+  "r181_local_obligations_now_recognized": {
+    "S3": "New true child-PID/no-model-call tests and year-rollover negative compute guard address original process/clock gap.",
+    "S4": "New ten-request/two-uvicorn test asserts one published winner, same returned IDs, loser audit and no extra generation on reuse. Process-local singleflight allows 1-2 generators, not exactly one provider send globally.",
+    "S5": "New actual exit(9)/restart and socket-disconnect fixtures address prior real-crash/socket gap; unknown request audit survives and explicit retry creates a new request. No actual provider or cash-fee claim.",
+    "S7": "New zi-hour/true-solar/calendar-version tests preserve old chart/version/archive and create new identities, addressing old interleaving-only mismatch.",
+    "review_boundary": "Source-level assertion review with e238 historical pass receipt, no independent rerun of these API-importing tests in this task. Do not reopen old missing-test requests; only T1/T2 support and formal cross-render core consistency remain here."
+  }
+}

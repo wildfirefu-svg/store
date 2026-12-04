@@ -1,0 +1,22 @@
+{
+  "schema": "q2-core-judgment-score@2",
+  "counts": {
+    "sheet_rows": 200,
+    "key_rows": 200
+  },
+  "identity_problems": [],
+  "validation": {
+    "missing_rows": {
+      "labeler_a": 200,
+      "labeler_b": 200,
+      "adjudicated": 200
+    },
+    "invalid_cells": [],
+    "complete": false
+  },
+  "input_sha256": {
+    "sheet": "6590e1cf73ca6fedd8e8b22929719272e6be339c3588d5baa5f162b224586332",
+    "key": "3aea28bd061c510b2207192c8c8db34b1c4e00e813ca61073172a0ea6f6c05af",
+    "manifest": "1ee4bc809b8bea47759a38ebc70e6e96c11c2fa27a1ed56fabae6d3efb627c7e"
+  }
+}

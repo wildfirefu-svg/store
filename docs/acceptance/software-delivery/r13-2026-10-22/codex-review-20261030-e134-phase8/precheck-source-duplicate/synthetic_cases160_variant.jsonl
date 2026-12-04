@@ -1,0 +1,2 @@
+{"case_id": "c1", "chart_input": {"official_astro": {"chinese_date": "甲子 丙寅 戊午 壬子"}}, "birth_info": {"gender": "男"}}
+{"case_id": "c2", "chart_input": {"official_astro": {"chinese_date": "甲子 丙寅 戊午 壬子"}}, "birth_info": {"gender": "男", "year": 1990, "month": 6, "day": 16}}

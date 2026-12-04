@@ -1,0 +1,13 @@
+{
+  "scope": "isolated source-extracted endpoint signature; only icacls /? read-only help executed; no production app import/network/install/ACL/kill; HTTP status not live-tested",
+  "without_chart_id": "missing a required argument: 'chart_id'",
+  "with_synthetic_chart_id": "<BoundArguments (chart_id='synthetic-review-only')>",
+  "icacls_help_exit": 0,
+  "acl_section_uses_display_redirect": true,
+  "acl_section_uses_save": false,
+  "acl_section_uses_restore": true,
+  "identities": {
+    "api_server.py": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r-p11-clean-windows-operation-pack-20261027.md": "41f0178818c491205b21872d123d930d43a889898c91ae0c8987c96a240232f5"
+  }
+}

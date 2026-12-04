@@ -1,0 +1,23 @@
+{
+  "checked": "2026-10-29 Asia/Shanghai",
+  "method": "Public official documentation through web tool; no authenticated API calls.",
+  "sources": [
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+      "observation": "497 is the Sonnet 4.6 tool-use system-prompt component for auto/none, additional to request content; it is not a universal proof of all template overhead."
+    },
+    {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "observation": "Sonnet 4.6 has a 1M context window; system, messages, tools and generated output count toward it."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "observation": "The model details table gives deepseek-v4-pro a 1M context length. This review does not authorize prices or spending."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/codex/",
+      "observation": "The official integration model metadata lists context_window and max_context_window as 1048576 for deepseek-v4-pro."
+    }
+  ],
+  "review_decision": "Use an input reservation ceiling of 1048576 per frozen provider/model in this batch, rather than a guessed local template bound. Keep output reservation separate and retain the existing USD50 stop policy. No spending authorized."
+}

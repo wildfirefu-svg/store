@@ -1,0 +1,75 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "abbd05016c1060ed5f6d7bb60a46b81c2ccf40a9bfa17a2980b9656849308de2",
+    "adjudication-index.md": "7511eef9803574211d92336b2f70860d522399d3998ff4c299c7a51860d5b5a1",
+    "decisions.md": "3e7d333c7cca8734f3ee7bf6586e469184f219b5a3ed145bd82ce371a71b8a6d",
+    "status.md": "e2440e449d9292fca8101440cca627186005830b7a80b53d2eb3a3f97ce22a14",
+    "final-acceptance-readiness.md": "eb3cf149001f5a18bba57988f42e7caa74b1c51066ce560edbf2b41154cc6b80",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "4dbb719ab45fbde31c80385c6f6e122e0ef28d231270d402c4b4390a9f270eba"
+  },
+  "source_snapshot": {
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538",
+    "tests/test_auth_session_flow.py": "955c9c9d3d64fa469da00afc20eb8fac9b172b53fdc9c1173744cbf6ee1f9eb6",
+    "scripts/check_secret_history.py": "52f41f82f35bad5d705b434711aa1e7432dfe5d8222ab87a656d1829f2c4611a",
+    "scripts/check_secret_leaks.py": "4abd05cb06ef41d926247c207c01223b12eb449d0be15af2790000c533f09042",
+    "README.md": "efe13fe06319c1e32139b07754ffbe193ebc6535ea0a32e66af45bae44fa568b"
+  },
+  "e403_identities": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "coverage": {
+    "headings": 29,
+    "batches": [
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60"
+    ],
+    "missing_ids": [],
+    "entries_through_e402": 397,
+    "utf8_decoded": true,
+    "replacement_chars": 0
+  },
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e78: sha256 ӳ���ϣ���� README.md\r\n[FAIL] e150: artifact ��ϣ���� README.md\r\n[FAIL] e375: artifact ��ϣ���� README.md\r\n[FAIL] e378: artifact ��ϣ���� README.md\r\n[FAIL] e380: artifact ��ϣ���� README.md\r\nevidence_entries=398 residues=55 open=19 links_checked=269\r\nRESULT: FAIL (5 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e78: sha256 映射哈希不符 README.md; e150: artifact 哈希不符 README.md; e375: artifact 哈希不符 README.md; e378: artifact 哈希不符 README.md; e380: artifact 哈希不符 README.md\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=38\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2�CQ5 ���֡�Q7/Q8 �� goal-11 ���пھ�����󶨵�������Դ)\r\n"
+    }
+  },
+  "scope": "documentation coverage and source-attribution checks only; no tests or scans rerun",
+  "final_acceptance": "NOT_ACCEPTED"
+}

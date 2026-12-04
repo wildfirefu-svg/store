@@ -1,0 +1,93 @@
+{
+  "command": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_verifier.py",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_p081_budget_gate.py",
+    "tests/test_a_track_safety.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261028-e124\\pytest"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 0,
+  "before": {
+    "scripts/p081_budget_gate.py": {
+      "sha256": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86",
+      "bytes": 35333
+    },
+    "tests/test_p081_budget_gate.py": {
+      "sha256": "bc422e421c3732e5f038da1ee3717a9d2096c613994fc0f8b6770457f6630bab",
+      "bytes": 25992
+    },
+    "installer/a_track_verification.py": {
+      "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+      "bytes": 16079
+    },
+    "scripts/verify_solar_terms_independent.py": {
+      "sha256": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+      "bytes": 63550
+    },
+    "knowledge-base/bazi_kb.db": {
+      "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "bytes": 757760
+    },
+    "knowledge-base/solar_terms.json": {
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "bytes": 181064
+    },
+    "docs/phase8/marriage-capability/kb_snapshot.db": {
+      "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "bytes": 757760
+    },
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": {
+      "sha256": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+      "bytes": 5693
+    }
+  },
+  "after": {
+    "scripts/p081_budget_gate.py": {
+      "sha256": "7a3ec4d22088c8d3f75d4815eda0635848b4ff6cd3f872c168d4885e35979e86",
+      "bytes": 35333
+    },
+    "tests/test_p081_budget_gate.py": {
+      "sha256": "bc422e421c3732e5f038da1ee3717a9d2096c613994fc0f8b6770457f6630bab",
+      "bytes": 25992
+    },
+    "installer/a_track_verification.py": {
+      "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+      "bytes": 16079
+    },
+    "scripts/verify_solar_terms_independent.py": {
+      "sha256": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+      "bytes": 63550
+    },
+    "knowledge-base/bazi_kb.db": {
+      "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "bytes": 757760
+    },
+    "knowledge-base/solar_terms.json": {
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "bytes": 181064
+    },
+    "docs/phase8/marriage-capability/kb_snapshot.db": {
+      "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "bytes": 757760
+    },
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": {
+      "sha256": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+      "bytes": 5693
+    }
+  },
+  "changed": [],
+  "index_unchanged": true
+}

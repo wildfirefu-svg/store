@@ -1,0 +1,7 @@
+{
+  "model": "deepseek-flash",
+  "max_tokens": 393216,
+  "thinking": {
+    "type": "enabled"
+  }
+}

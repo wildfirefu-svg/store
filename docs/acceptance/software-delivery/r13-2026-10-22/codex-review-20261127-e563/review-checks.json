@@ -1,0 +1,18 @@
+{
+  "verified": 6,
+  "proposed_missing_created": true,
+  "readonly_missing_created": false,
+  "source_snapshot": {
+    "knowledge-base\\bazi_kb.py": "28725773d6eddea8263b9f49d99fda561f14faee350f4d0a3d6c852fff984cb6",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\proposals\\r68-readonly-connect.md": "f73025934899e6a8c48f2dfe816a4b8c41ca5b80087ab097e6474d20f4b895aa"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "e50162c011d4cfe1333bb53de6ee8b2db4ebb2a9c015920587f77948aa7e86cd",
+    "adjudication-index.md": "7e12954d1c74922417e4ca1387186ca6e4cbdf2eb16f42b63c66a81f687ab2c5",
+    "decisions.md": "8de6f1103608b087f855d120222d67277aca4d02e01258b616a581c2b4153ac7",
+    "final-acceptance-readiness.md": "c0559f481323c19f4d6b39c50fc2c1bcd8286a69cff1e80e26b2232fdda01dd6",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "4e5c68ab3fa10465669f2757f037f494f5481c39ad184cb1ea6196cd6d7873fe"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "artifacts_verified": 10,
+  "source_snapshot": {
+    "api_server.py": "b74a594f2098b159e55fa88b8ad8b963b5e541a5103a60532c91a695913c4cfb",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\residue-registry.json": "c52836b8931f1eef07005b3a1bb71708f0f075ffb8f1593cad8695934c06d440"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "cae0150facf24a0041fb21fd6be0e797775bee244d55c9b7ad74a713c23cecfd",
+    "adjudication-index.md": "bf3de8e75c729c0fba553e0999e2bd3b3b10c9c5dc3df9480445efbbd2555b31",
+    "decisions.md": "971c1ba63a04c4185fc38f309e6d13226906871efee26e662499f8e776d398e6",
+    "final-acceptance-readiness.md": "74bb7f050395d7574075c59a614fda1465644e3064c6a01f1cc77907a4ac1374",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "8b2e015d94cb4cb39a4e32a52aeb41528f4b393c6ad6f96765938b425596312a"
+  }
+}

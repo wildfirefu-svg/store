@@ -1,0 +1,11 @@
+--- reviewed
++++ observed
+@@ -93,7 +93,7 @@
+ python scripts/check_user_docs_contract.py
+ ```
+ 
+-预期：`RESULT: PASS` 且 `claims_checked=27`。
++预期：`RESULT: PASS` 且 `claims_checked=30`。
+ 语义：每条 claim 要求「文档里出现锚点（纯文本包含）」且「代码里出现字面量（纯文本包含）」，任一缺失即 FAIL 并打印条目。
+ 该门禁上线当轮查出两处真实文档缺陷并已修正：默认库路径（应为 `%LOCALAPPDATA%\XuanJiZi\bazi_data.db`）与「备份/恢复/导出桌面界面未接入」（与 `static/app.js:386-445` 已接线、R-P10-1=resolved 矛盾）。
+ 配套测试：`pytest tests/test_user_docs_contract.py -q` → 预期 `8 passed`（含缺锚点/缺字面量/缺文件/单双反斜杠回归负例）。

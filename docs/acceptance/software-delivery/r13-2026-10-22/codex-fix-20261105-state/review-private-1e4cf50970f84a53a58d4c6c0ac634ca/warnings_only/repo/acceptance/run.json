@@ -1,0 +1,1 @@
+{"id": "e1", "command": "python -m pytest tests/ -m \"not e2e\" -q", "result": {"passed": 0, "failed": 0, "skipped": 0, "deselected": 0, "xfailed": 0, "errors": 0, "exit_code": 0}, "artifacts": [{"path": "acceptance/run.log", "sha256": "0ddd8dd59b291a4ab94a466ffc36d319aa8a80b96390ef0470d2146d0456f2c1"}]}

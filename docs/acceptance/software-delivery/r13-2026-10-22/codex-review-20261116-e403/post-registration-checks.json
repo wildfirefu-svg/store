@@ -1,0 +1,33 @@
+{
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 1,
+      "output": "[FAIL] e78: sha256 映射哈希不符 README.md\r\n[FAIL] e150: artifact 哈希不符 README.md\r\n[FAIL] e375: artifact 哈希不符 README.md\r\n[FAIL] e378: artifact 哈希不符 README.md\r\n[FAIL] e380: artifact 哈希不符 README.md\r\nevidence_entries=398 residues=55 open=19 links_checked=269\r\nRESULT: FAIL (5 issue(s))\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 2,
+      "output": "RESULT: FAIL: Source checks failed: e78: sha256 映射哈希不符 README.md; e150: artifact 哈希不符 README.md; e375: artifact 哈希不符 README.md; e378: artifact 哈希不符 README.md; e380: artifact 哈希不符 README.md\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=38\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "all_gates_pass": false,
+  "preexisting_failures_unchanged": true,
+  "source_changes": [],
+  "preserved": {
+    "fullsuite-baseline.json": true,
+    "release-manifest.json": true,
+    "evidence-index-watermark.json": true,
+    "final-acceptance-readiness.md": true
+  },
+  "status_coverage_preserved": true,
+  "ruling_sha256": "36cc9e266eb15987e0af68c789a532117dfa723e2546c73c8d21650056845347",
+  "final_acceptance": "NOT_ACCEPTED",
+  "bounded_registration_verified": true
+}

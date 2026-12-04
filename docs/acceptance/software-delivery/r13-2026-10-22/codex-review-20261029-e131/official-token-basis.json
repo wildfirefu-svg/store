@@ -1,0 +1,18 @@
+{
+  "reviewed_on": "2026-10-29 Asia/Shanghai",
+  "method": "Public official documentation via web tool; no authenticated API requests.",
+  "sources": [
+    {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+      "section": "Pricing / Tool use system prompt tokens",
+      "observation": "The API adds a tool-use system prompt; claude-sonnet-4-6 auto/none row is 497 input tokens, beyond tools content itself."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/token_usage/",
+      "section": "Token & Token Usage",
+      "observation": "Character conversion ratios are approximate and model-dependent; response usage is authoritative. Official offline tokenizer demo is offered."
+    }
+  ],
+  "local_probe": "codex-review-20261029-e131-budget/tool-bound-result.json",
+  "conclusion": "A 199-byte accepted client tool payload cannot bound the documented 497-token server-added prompt. This is a documentation-based counterexample, not an observed API bill."
+}

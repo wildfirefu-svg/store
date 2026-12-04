@@ -1,0 +1,148 @@
+{
+  "schema": "codex-v3-clock-readonly-probe-v1",
+  "date": "2026-10-27",
+  "scope": "Two clock projections plus small pure-function negative probes; no new astronomical roots, no 4872-event recomputation, no provider, no writes/cache creation by probe_source.",
+  "versions": {
+    "python": "3.14.6",
+    "skyfield": "1.55",
+    "jplephem": "2.24",
+    "lunar_python": "1.4.8"
+  },
+  "identities": {
+    "verifier": {
+      "path": "scripts\\verify_solar_terms_independent.py",
+      "sha256": "7bebf7044fc517bb03caf520d98e92b3ee9339ac3a5ef35120bd57157a177d8b"
+    },
+    "production_table": {
+      "path": "knowledge-base\\solar_terms.json",
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29"
+    },
+    "e70": {
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e70-solar-terms-quantized.json",
+      "sha256": "df31b993fc2a3275618e193aa423ff63fa925c4c9b3bd75e8deeffbeba77814e"
+    },
+    "e60_rows": {
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e60-devtt-rows.json",
+      "sha256": "ab4bd25ec3e4a2b2ace3e4cf4f48e5d37b9d8d9ce251d10499029a6d1f87e354"
+    },
+    "contract_tests": {
+      "path": "tests\\test_solar_terms_contract.py",
+      "sha256": "372b8a3d8d8f5e4b502a6281fa667e85ca91c41de14c42c3538d2362c98a67b1"
+    }
+  },
+  "clock_control": {
+    "key": "2100|小寒",
+    "table_minute": "2100-01-01T07:58:00",
+    "actual_skyfield_utc8": "2100-01-01T08:00:00",
+    "reported_independent_utc8": "2100-01-01T07:58:02.614490",
+    "reported_clock_minus_utc_seconds": -117.38551,
+    "actual_utc_minus_table_seconds": 120,
+    "row": {
+      "key": "2100|小寒",
+      "table": "01-01 07:58",
+      "independent": "01-01 07:58:02",
+      "independent_utc8": "2100-01-01T07:58:02.614490",
+      "deviation_seconds": 2.61449,
+      "tt_deviation_seconds": 0,
+      "conversion_identity_error_seconds": 0,
+      "dt_them_seconds": 186.5695429450024,
+      "dt_sky_seconds": 95.92709988355637,
+      "dt_nasa_seconds": 202.73999999999998,
+      "dt_source": "production_dtT(event);NASA_EM2004_extrapolated_reference",
+      "decomposition_residual_seconds": -88.02795285718157
+    },
+    "input_note": "Synthetic January 1 clock control; the 小寒 label supplies only year parsing and does not represent an actual solar-term event."
+  },
+  "e60_event_projection": {
+    "key": "2100|春分",
+    "table_minute": "2100-03-20T21:03:00",
+    "actual_skyfield_utc8": "2100-03-20T21:05:38",
+    "reported_independent_utc8": "2100-03-20T21:03:40.084141",
+    "reported_clock_minus_utc_seconds": -117.915859,
+    "actual_utc_minus_table_seconds": 158,
+    "row": {
+      "key": "2100|春分",
+      "table": "03-20 21:03",
+      "independent": "03-20 21:03:40",
+      "independent_utc8": "2100-03-20T21:03:40.084141",
+      "deviation_seconds": 40.084141,
+      "tt_deviation_seconds": 0,
+      "conversion_identity_error_seconds": 0,
+      "dt_them_seconds": 187.09988195131714,
+      "dt_sky_seconds": 96.08883708715439,
+      "dt_nasa_seconds": 202.73999999999998,
+      "dt_source": "production_dtT(event);NASA_EM2004_extrapolated_reference",
+      "decomposition_residual_seconds": -50.92690073081802
+    },
+    "input_note": "Reuses e60's stored independent UTC second, not a newly solved astronomical event; stored seconds lose subsecond precision."
+  },
+  "gate_negative_probes": {
+    "nan_tolerance_999999_second_deviation": {
+      "anchors_pass": true,
+      "astronomy_pass": true,
+      "precision_civil_pass": true,
+      "official_conflicts_pending": 0,
+      "prediction_labels_valid": true,
+      "ok": true
+    },
+    "missing_dt_source_and_anchor_expected": {
+      "anchors_pass": true,
+      "astronomy_pass": true,
+      "precision_civil_pass": true,
+      "official_conflicts_pending": 0,
+      "prediction_labels_valid": true,
+      "ok": true
+    },
+    "nan_summary": {
+      "anchors_pass": true,
+      "astronomy_pass": true,
+      "precision_civil_pass": true,
+      "official_conflicts_pending": 0,
+      "prediction_labels_valid": true,
+      "ok": true
+    }
+  },
+  "reachability_limits": {
+    "nan_tolerance": "CLI accepts --tolerance-minutes nan: abs(nan-120)>1e-9 is False. Current six conflicts still force overall FAIL; this does not show current whole CLI run PASS.",
+    "missing_dt_source_and_anchor_expected": "Pure-function permissiveness: main currently supplies labels and expected anchor count, so omitted inputs are not shown to be main-reachable.",
+    "nan_summary": "Pure-function permissiveness: build_conclusions records nonfinite row measures; direct summary replacement is not a demonstrated main-path input.",
+    "current_e70_overall": {
+      "anchors_pass": true,
+      "astronomy_pass": true,
+      "precision_civil_pass": true,
+      "official_conflicts_pending": 6,
+      "prediction_labels_valid": true,
+      "ok": false
+    }
+  },
+  "e70_existing_worst10_max_ignored_decomposition_residual_seconds": 59.50700980769983,
+  "interpretation": [
+    "compare_moment calls production_civil_from_tt, so independent_utc8 is a production-dtT clock rather than the actual Skyfield UTC+8 projection.",
+    "The reported zero conversion_identity_error is a round trip through the same production transform, not separate UTC/UT1/TT closure validation.",
+    "The quantization TT interval can validly test compatibility after decoding the production clock; it does not independently validate production delta-T or civil UTC accuracy.",
+    "e70 remains overall FAIL. These diagnostics do not adjudicate six official conflicts and do not prove all 323 legacy outliers remain at their exact prior count."
+  ],
+  "probe_source": "import datetime as dt\nimport hashlib\nimport importlib.metadata\nimport importlib.util\nimport json\nimport math\nimport platform\nfrom pathlib import Path\nfrom skyfield.api import load\n\nROOT = Path.cwd()\nVERIFIER = ROOT / \"scripts/verify_solar_terms_independent.py\"\nRUN = ROOT / \"docs/acceptance/software-delivery/r13-2026-10-22\"\nFILES = {\n    \"verifier\": VERIFIER,\n    \"production_table\": ROOT / \"knowledge-base/solar_terms.json\",\n    \"e70\": RUN / \"evidence/e70-solar-terms-quantized.json\",\n    \"e60_rows\": RUN / \"evidence/e60-devtt-rows.json\",\n    \"contract_tests\": ROOT / \"tests/test_solar_terms_contract.py\",\n}\nspec = importlib.util.spec_from_file_location(\"v3_clock_probe\", VERIFIER)\nv = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(v)\nts = load.timescale(builtin=True)\ntz8 = dt.timezone(dt.timedelta(hours=8))\n\ndef compare(instant, key, table_minute):\n    actual_utc8 = instant.utc_datetime().astimezone(tz8).replace(tzinfo=None)\n    row = v.compare_moment(key, table_minute, instant)\n    reported = dt.datetime.fromisoformat(row[\"independent_utc8\"])\n    return {\n        \"key\": key,\n        \"table_minute\": table_minute.isoformat(),\n        \"actual_skyfield_utc8\": actual_utc8.isoformat(),\n        \"reported_independent_utc8\": row[\"independent_utc8\"],\n        \"reported_clock_minus_utc_seconds\": (reported - actual_utc8).total_seconds(),\n        \"actual_utc_minus_table_seconds\": (actual_utc8 - table_minute).total_seconds(),\n        \"row\": row,\n    }\n\ncontrol_t = ts.utc(2100, 1, 1)\ncontrol_minute = v.production_civil_from_tt(float(control_t.tt)).replace(second=0, microsecond=0)\ncontrol = compare(control_t, \"2100|小寒\", control_minute)\nold_rows = json.loads(FILES[\"e60_rows\"].read_text(encoding=\"utf-8\"))\nold = next(r for r in old_rows if r[\"key\"] == \"2100|春分\")\nold_utc8 = dt.datetime.fromisoformat(\"2100-\" + old[\"independent\"].replace(\" \", \"T\")).replace(tzinfo=tz8)\ninstant = ts.from_datetime(old_utc8)\ntable = json.loads(FILES[\"production_table\"].read_text(encoding=\"utf-8\"))\nm, d, h, minute, _ = table[old[\"key\"]]\nhistorical = compare(instant, old[\"key\"], dt.datetime(2100, m, d, h, minute))\nhistorical[\"input_note\"] = \"Reuses e60's stored independent UTC second, not a newly solved astronomical event; stored seconds lose subsecond precision.\"\nbase = {\n    \"key\": \"2024|立春\", \"deviation_seconds\": 999999.0,\n    \"tt_deviation_seconds\": 0.0, \"conversion_identity_error_seconds\": 0.0,\n}\nbad_tolerance = v.build_conclusions([base], 1, [], [], [], [], float(\"nan\"), 48, 48)\nmissing = v.build_conclusions([{**base, \"deviation_seconds\": 0.0}], 1, [], [], [], [], 120.0)\nnan_summary = dict(missing, max_abs_dev_civil_seconds=float(\"nan\"))\ne70 = json.loads(FILES[\"e70\"].read_text(encoding=\"utf-8\"))\nresult = {\n    \"schema\": \"codex-v3-clock-readonly-probe-v1\",\n    \"date\": \"2026-10-27\",\n    \"scope\": \"Two clock projections plus small pure-function negative probes; no new astronomical roots, no 4872-event recomputation, no provider, no writes/cache creation by probe_source.\",\n    \"versions\": {\n        \"python\": platform.python_version(),\n        **{name: importlib.metadata.version(name) for name in (\"skyfield\", \"jplephem\", \"lunar_python\")},\n    },\n    \"identities\": {\n        name: {\"path\": str(path.relative_to(ROOT)), \"sha256\": hashlib.sha256(path.read_bytes()).hexdigest()}\n        for name, path in FILES.items()\n    },\n    \"clock_control\": control,\n    \"e60_event_projection\": historical,\n    \"gate_negative_probes\": {\n        \"nan_tolerance_999999_second_deviation\": v.evaluate_gates(bad_tolerance),\n        \"missing_dt_source_and_anchor_expected\": v.evaluate_gates(missing),\n        \"nan_summary\": v.evaluate_gates(nan_summary),\n    },\n    \"reachability_limits\": {\n        \"nan_tolerance\": \"CLI accepts --tolerance-minutes nan: abs(nan-120)>1e-9 is False. Current six conflicts still force overall FAIL; this does not show current whole CLI run PASS.\",\n        \"missing_dt_source_and_anchor_expected\": \"Pure-function permissiveness: main currently supplies labels and expected anchor count, so omitted inputs are not shown to be main-reachable.\",\n        \"nan_summary\": \"Pure-function permissiveness: build_conclusions records nonfinite row measures; direct summary replacement is not a demonstrated main-path input.\",\n        \"current_e70_overall\": e70[\"gates\"],\n    },\n    \"e70_existing_worst10_max_ignored_decomposition_residual_seconds\": max(abs(r[\"decomposition_residual_seconds\"]) for r in e70[\"worst_10\"]),\n    \"interpretation\": [\n        \"compare_moment calls production_civil_from_tt, so independent_utc8 is a production-dtT clock rather than the actual Skyfield UTC+8 projection.\",\n        \"The reported zero conversion_identity_error is a round trip through the same production transform, not separate UTC/UT1/TT closure validation.\",\n        \"The quantization TT interval can validly test compatibility after decoding the production clock; it does not independently validate production delta-T or civil UTC accuracy.\",\n        \"e70 remains overall FAIL. These diagnostics do not adjudicate six official conflicts and do not prove all 323 legacy outliers remain at their exact prior count.\",\n    ],\n}\nprint(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))\n",
+  "execution": {
+    "cwd": "G:\\project\\agent",
+    "argv": [
+      "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+      "-X",
+      "utf8",
+      "-B",
+      "-c",
+      "<probe_source>"
+    ],
+    "exit_code": 0,
+    "replay": "Run Python from G:\\project\\agent with -X utf8 -B, then exec(json.load(open(the_probe_json, encoding='utf-8'))['probe_source'])."
+  },
+  "code_line_references": {
+    "production_clock_replacing_utc": "scripts/verify_solar_terms_independent.py:350-361",
+    "same_transform_roundtrip": "scripts/verify_solar_terms_independent.py:352-355",
+    "ignored_decomposition": "scripts/verify_solar_terms_independent.py:369-371 and 383-385",
+    "optional_prediction_labels": "scripts/verify_solar_terms_independent.py:401-403",
+    "nan_gates": "scripts/verify_solar_terms_independent.py:430-459",
+    "nan_cli_tolerance": "scripts/verify_solar_terms_independent.py:477-484",
+    "changed_test_semantics": "tests/test_solar_terms_contract.py:71-87"
+  }
+}

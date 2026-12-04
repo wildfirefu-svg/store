@@ -1,0 +1,80 @@
+{
+  "schema": "t7-v2-candidate-manifest@1",
+  "status": "proposed_not_frozen",
+  "generated_at": "2026-11-03T14:45:00+08:00",
+  "generated_by": "lead / Round 193（依据 2026-11-03-codex-r193-adjudication.md T7：保留原冻结链、沿已有 v2 候选单独推进）",
+  "authorization": {
+    "allowed": [
+      "只读绑定 canonical 输入",
+      "写出本提案文件"
+    ],
+    "not_allowed": [
+      "正式再冻结",
+      "替换生产库",
+      "覆盖历史工件",
+      "改写规则正文",
+      "以 v2 冒充已验证交付身份"
+    ]
+  },
+  "inputs": {
+    "candidate_manifest": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r71-phase8-candidate\\candidate_manifest.json",
+    "candidate_manifest_sha256": "679e52ee63a32a3f3729393ba6abd748b8e465532eb50f5b2e2c38cb287d16c6",
+    "candidate_manifest_keys": [
+      "artifacts",
+      "dayun_diff_items",
+      "equivalence_differing_query_ids",
+      "equivalence_summary",
+      "frozen_vs_candidate_differing_query_ids",
+      "frozen_vs_candidate_equivalence_summary",
+      "generated_at",
+      "note",
+      "probe_double_run_identical",
+      "provenance",
+      "schema_version",
+      "snapshot",
+      "status"
+    ],
+    "candidate_revision": null,
+    "frozen_original_note": "原冻结链与八个古籍 blob 仍绑原 commit；本清单只绑定当前 canonical 输入，供另立 v2 版本使用",
+    "canonical_inputs": {
+      "git_head": "3226bc8bc41c0f0becff8595eb2982eccbd17c3d",
+      "git_dirty_files": 888,
+      "bazi_calculator.py": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+      "analysis_conditions.py": "f544997b3ff512abb23dcaf98bf7c40cc643a91e0261fb38b4aed48b8c9fd634",
+      "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "knowledge-base/gejue.json": "ffa46842c6e540963730cd2efd40453f894846f912ef471845f6a21822258e78",
+      "knowledge-base/gejue_core.json": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+      "knowledge_base/classic_texts/qiongtongbaojian/all_rules.json": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+      "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "calc_profile_line": "CALC_PROFILE = 'iztro-py-0.3.5|zi-hour-23:00|jie-qi-table-1899-2101'",
+      "iztro_py_version": "0.3.5"
+    },
+    "compatibility_boundary": {
+      "live_kb_categories": "knowledge-base/bazi_kb.db 现状分类（gejue 旧类别名）",
+      "snapshot_categories": "冻结快照使用细分名（大运流年诀/婚姻断诀/寿元疾厄诀）",
+      "rule": "旧类别如需兼容，只在入口/查询合同中显式声明，不回写历史、不为适配旧 snapshot 而升级 canoncial 源",
+      "forbidden": [
+        "正式再冻结",
+        "生产库替换",
+        "覆盖历史工件",
+        "改写规则正文"
+      ]
+    },
+    "not_done": [
+      "未冻结",
+      "未替换",
+      "未重建载荷",
+      "未 git 操作"
+    ]
+  },
+  "intended_next_step": [
+    "由裁决确认 T7 拆分：①引擎侧按当前实现再冻结（旧 F 矩阵/P8 证据作废需重跑）；②KB 分类代际先定再冻结（需单独授权改产品数据）",
+    "获批后：生成 candidate_manifest_v2.json（含本文件 11 项输入 sha256）、重跑 F 矩阵与 P8、绑定载荷、复验"
+  ],
+  "open_risks": [
+    "KB 侧 live 库分类名与冻结快照不同（29 行：流年→大运流年诀 11、婚姻→婚姻断诀 10、疾病→寿元疾厄诀 8），整包再冻结会让 6/59 等价查询不等价（e267）",
+    "引擎侧 dayun 时序差异 19/58（days_to_junction −2.12~+1.11 天、5 条跨桶），大运干支 0 变化（e267）",
+    "r71 原 candidate_manifest.json 无 candidate_revision 字段，v2 需另写文件而不改原文件"
+  ],
+  "note": "本文件是准备材料，不是冻结、不是交付身份、不是验收结论。"
+}

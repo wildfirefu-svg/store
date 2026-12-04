@@ -1,0 +1,474 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "f1c5d00a81112d193112cc4890397440b681cbfdc038478ad80eeb2e7a373329",
+    "adjudication-index.md": "89c98fd990515904de4e3b80252acb9c252e68f256bcb6595e8364cd56ecdd65",
+    "decisions.md": "cfbcd47f740cd2c0d0db283ff6a6215417e93cba5a0bc7fcd9b6d164d3bd8361",
+    "final-acceptance-readiness.md": "d2ab78d65b3de9d00f632b4d6a5742c9ee56ae1d9386b2bd5a5c6f3ea96c0555",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "7887ab355a62040c74ec137df0f4a4d80a2a3d7c46fe1e0470be9fcb7eadaa67"
+  },
+  "source_snapshot": {
+    "scripts/check_state_write_receipts.py": "e934b3ab3b50d61237dfff57394d99f0b3f418f5e134cbeded998dcf7f2aa828",
+    "scripts/check_doc_state_claims.py": "018e245ab837fb5a3f188d85ef71f9707697a19d40c8de4cf003c7a98836de2b",
+    "tests/test_state_write_receipts.py": "3ea10831d11470d86673047853290f68b9a698840711722493df0119781c53da"
+  },
+  "checks": {
+    "focused": 0,
+    "ledger": 0,
+    "state": 0
+  },
+  "live_gate": {
+    "problems": [],
+    "facts": {
+      "receipts": 156,
+      "noop": 30,
+      "legacy_without_watermark": 25,
+      "orphan_after": 0,
+      "latest_matches_disk": true
+    }
+  },
+  "live_consistency": {
+    "count": 156,
+    "before_missing": 0,
+    "before_wrong_or_missing": 0,
+    "after_not_in_ledger": 10,
+    "mismatched_sources": 0,
+    "flag_violation": 0,
+    "legacy_receipts": [
+      {
+        "id": "0a38c14e9f544452b7b4e35f06c242a7",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "754baa130561400b918abe30c066ca15",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "4d801736528544118064f01eeae2c102",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "bbf1842afbb649eeaf5af702178671be",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "a11b34727cc24b1c82c446a1efae0687",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "00635e089f3643d7a2b39753d2dc2460",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "f093d3e00c9d4654b4119d8fae896809",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "6d7eae47ff8f431e90cf0cbebbfd6fc6",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "ad54e233be1f4ee0a1ca12d2ced192c7",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "2988ab1f2fa14b5599baa78ba0d0458d",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "c7dbb1b23e584936908f8e1516c5fca5",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "088b777683f8498f8c5df7a7b31cc108",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "bec8f136e7f847e18317c62808c3237c",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "a598c36e17f742bda304ad67a957b76a",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "fc2b9d6a57394a619255a7ff29d57117",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "9dc04cc35f3a4b2ab157e2ffcbae1579",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "5015092ca5d2443fbebb8269854b69fa",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "7e1f82dc408445be94e7df7500334b6e",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "219647b880a341d48f732694a0d464da",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "66d80148a6664ec7978499fdce271c95",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "da65fbf0ff014d508ddd15a0298cae3a",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "3a491fe428da4600839cf9ab4df4a282",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      },
+      {
+        "id": "0bf3e7ca493f48ffbead40a4bbd71868",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "7ad889fbd3684931acae2ca5e344c89f",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": false
+      },
+      {
+        "id": "94074ac4aa0a42c2aabd23c878b3b3dd",
+        "before_archived": true,
+        "before_bound": true,
+        "sources_match": true,
+        "flags_false": true,
+        "missing": [
+          "evidence-index-watermark.json"
+        ],
+        "after_registered": true,
+        "noop": true
+      }
+    ]
+  },
+  "probes": {
+    "legacy_missing_extra": {
+      "problems": [],
+      "facts": {
+        "receipts": 1,
+        "noop": 0,
+        "legacy_without_watermark": 1,
+        "orphan_after": 0,
+        "latest_matches_disk": true
+      }
+    },
+    "pair_source_and_prepared_flag": {
+      "problems": [],
+      "facts": {
+        "receipts": 1,
+        "noop": 0,
+        "legacy_without_watermark": 1,
+        "orphan_after": 0,
+        "latest_matches_disk": true
+      }
+    },
+    "self_witness_noop": {
+      "problems": [],
+      "facts": {
+        "receipts": 2,
+        "noop": 1,
+        "legacy_without_watermark": 2,
+        "orphan_after": 0,
+        "latest_matches_disk": true
+      }
+    },
+    "earlier_witness": {
+      "problems": [],
+      "facts": {
+        "receipts": 3,
+        "noop": 0,
+        "legacy_without_watermark": 3,
+        "orphan_after": 0,
+        "latest_matches_disk": true
+      }
+    },
+    "original_bytes_mismatch": {
+      "problems": [],
+      "facts": {
+        "receipts": 1,
+        "noop": 0,
+        "legacy_without_watermark": 1,
+        "orphan_after": 0,
+        "latest_matches_disk": true
+      }
+    },
+    "other_root_ledger": {
+      "problems": [
+        "1 份收据写入的哈希既不在台账也不在后续收据的 before 里：2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "facts": {
+        "receipts": 2,
+        "noop": 0,
+        "legacy_without_watermark": 2,
+        "orphan_after": 1,
+        "latest_matches_disk": true
+      }
+    },
+    "malformed_shape": {
+      "exception": "AttributeError",
+      "message": "'list' object has no attribute 'get'"
+    }
+  },
+  "entries": 452,
+  "artifacts": [
+    {
+      "path": "scripts/check_state_write_receipts.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_state_write_receipts.py",
+      "match": true
+    },
+    {
+      "path": "scripts/run_gate_battery.py",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-request-20261119-r156.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/receipts-gate.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/focused-tests.txt",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/revise-artifacts.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/refresh-rolling-hashes.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/revise-watermark.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/refresh-readiness.json",
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e456-raw/gate-battery.txt",
+      "match": true
+    }
+  ],
+  "metadata_unchanged": true,
+  "sources_unchanged": true
+}

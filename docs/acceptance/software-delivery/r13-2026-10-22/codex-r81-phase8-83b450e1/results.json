@@ -1,0 +1,401 @@
+{
+  "input_sha256": {
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e109-six-query-semantic-verification.json": "c376360380da05435e64f750a1d4c0b3c2cae51136bb9a53892f2b0dde90e868",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e110-dayun-independent-basis.json": "a332048fbe37aca442804eba4fa42a33e22125aed12a73f643533b8e9ec1c5e2",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e103-solar-terms-v42-contract.json": "9adc4e6d8efa459662b59874b6eeabe4402b4b230a122ec2d41810ed346361fc",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r71-phase8-candidate\\candidate_dayun_diffs.json": "3c125df3dd5fcc6d70a9b4aca1552c0f7d026017c35503107b541c42d97e9dcb",
+    "docs\\phase7\\phase7-mingli-v4flash-nt-20260811-r2\\mingli_160.jsonl": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\r71-phase8-candidate\\candidate_kb_snapshot.db": "8b013245b6092261d8d9163bcbc0b9d571bdd0c6bc5d2253e6e5a3e9a9de7985",
+    "knowledge-base\\bazi_kb.py": "4b8fa3e196750fbf3c5248de48d089fe1e61939c642432cbf73484ffea5c908a"
+  },
+  "checked_input_bytes_unchanged": true,
+  "dayun_count": 19,
+  "max_day_rounding_delta_seconds": 445.14004099995077,
+  "all_dayun_field_and_identity_checks": true,
+  "dayun": [
+    {
+      "item_id": "mingli_ftb_0002#k2",
+      "junction_key": "1974|立夏",
+      "independent_days": 8.231844957453704,
+      "rounded_day_delta_seconds": 159.40432400003033,
+      "age": 2.7,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.4680582461523102,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0007#k2",
+      "junction_key": "1981|芒种",
+      "independent_days": 11.11989582423611,
+      "rounded_day_delta_seconds": 9.00078600001848,
+      "age": 3.7,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.7242400503389845,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0017#k2",
+      "junction_key": "1977|立冬",
+      "independent_days": 12.86515208380787,
+      "rounded_day_delta_seconds": 445.14004099995077,
+      "age": 4.3,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.21952060615534918,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0051#k2",
+      "junction_key": "1986|立夏",
+      "independent_days": 12.14624413335648,
+      "rounded_day_delta_seconds": 324.50687800009064,
+      "age": 4.0,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.2531652027535074,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0063#k2",
+      "junction_key": "1978|惊蛰",
+      "independent_days": 29.72348345118056,
+      "rounded_day_delta_seconds": 300.9701820004352,
+      "age": 9.9,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.4532863976105119,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0076#k2",
+      "junction_key": "1980|立秋",
+      "independent_days": 27.714245405046295,
+      "rounded_day_delta_seconds": 366.8029959998307,
+      "age": 9.2,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.2000325144977424,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0077#k2",
+      "junction_key": "1980|立秋",
+      "independent_days": 27.714245405046295,
+      "rounded_day_delta_seconds": 366.8029959998307,
+      "age": 9.2,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.2000325144977424,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0085#k2",
+      "junction_key": "1980|立秋",
+      "independent_days": 16.285754594953705,
+      "rounded_day_delta_seconds": 366.8029959998307,
+      "age": 5.4,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.2000325144977424,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0092#k3",
+      "junction_key": "1961|大雪",
+      "independent_days": 22.315357394976854,
+      "rounded_day_delta_seconds": 401.12107399987735,
+      "age": 7.4,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.09964239564335031,
+        "utc_offset_source": "iers_utc_drift_1961_1971_declared",
+        "ut1_offset_source": "skyfield_builtin_delta_t_extrapolation",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0097#k2",
+      "junction_key": "1983|立冬",
+      "independent_days": 11.327907981817129,
+      "rounded_day_delta_seconds": 180.75037100009013,
+      "age": 3.8,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.7740136316639976,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0099#k2",
+      "junction_key": "1983|立冬",
+      "independent_days": 11.327907981817129,
+      "rounded_day_delta_seconds": 180.75037100009013,
+      "age": 3.8,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.7740136316639976,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0101#k2",
+      "junction_key": "1971|立夏",
+      "independent_days": 24.505631125069442,
+      "rounded_day_delta_seconds": 377.47079400033954,
+      "age": 8.2,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.07807635659968781,
+        "utc_offset_source": "iers_utc_drift_1961_1971_declared",
+        "ut1_offset_source": "skyfield_builtin_delta_t_extrapolation",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0102#k2",
+      "junction_key": "1971|立夏",
+      "independent_days": 24.505631125069442,
+      "rounded_day_delta_seconds": 377.47079400033954,
+      "age": 8.2,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.07807635659968781,
+        "utc_offset_source": "iers_utc_drift_1961_1971_declared",
+        "ut1_offset_source": "skyfield_builtin_delta_t_extrapolation",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0106#k2",
+      "junction_key": "1983|清明",
+      "independent_days": 10.697472593287037,
+      "rounded_day_delta_seconds": 218.36793999996758,
+      "age": 3.6,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.13814536747381112,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0107#k2",
+      "junction_key": "1983|清明",
+      "independent_days": 10.697472593287037,
+      "rounded_day_delta_seconds": 218.36793999996758,
+      "age": 3.6,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.13814536747381112,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0108#k2",
+      "junction_key": "1983|清明",
+      "independent_days": 10.697472593287037,
+      "rounded_day_delta_seconds": 218.36793999996758,
+      "age": 3.6,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.13814536747381112,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0124#k2",
+      "junction_key": "1951|大雪",
+      "independent_days": 24.25160343851852,
+      "rounded_day_delta_seconds": 138.5370880000096,
+      "age": 8.1,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.18340932338884386,
+        "utc_offset_source": "pre1961_no_utc_regime_civil_is_ut1_gmt",
+        "ut1_offset_source": "skyfield_builtin_delta_t_extrapolation",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0125#k2",
+      "junction_key": "1951|大雪",
+      "independent_days": 24.25160343851852,
+      "rounded_day_delta_seconds": 138.5370880000096,
+      "age": 8.1,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": 0.18340932338884386,
+        "utc_offset_source": "pre1961_no_utc_regime_civil_is_ut1_gmt",
+        "ut1_offset_source": "skyfield_builtin_delta_t_extrapolation",
+        "dt_source": "production_dtT(event)"
+      }
+    },
+    {
+      "item_id": "mingli_ftb_0143#k2",
+      "junction_key": "1988|小寒",
+      "independent_days": 3.5392376347453705,
+      "rounded_day_delta_seconds": 65.86835799999591,
+      "age": 1.2,
+      "fields_match": true,
+      "supplied_identity_match": true,
+      "term_delta_fields": {
+        "time_basis_difference_seconds": -0.22752770223303997,
+        "utc_offset_source": "iers_leap_seconds",
+        "ut1_offset_source": "skyfield_builtin_delta_t_table",
+        "dt_source": "production_dtT(event)"
+      }
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "mingli_ftb_0026#k1#q2",
+      "old": [
+        "hy_014"
+      ],
+      "new": [
+        "hy_014",
+        "hydj_006"
+      ],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hy_014",
+        "hydj_006"
+      ],
+      "current_without_category": []
+    },
+    {
+      "query_id": "mingli_ftb_0002#k4#q1",
+      "old": [],
+      "new": [
+        "hydj_001",
+        "hydj_006"
+      ],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hydj_001",
+        "hydj_006"
+      ],
+      "current_without_category": []
+    },
+    {
+      "query_id": "mingli_ftb_0077#k4#q2",
+      "old": [
+        "hydj_005"
+      ],
+      "new": [],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hy_007",
+        "hy_020",
+        "hydj_005"
+      ],
+      "current_without_category": [
+        "hy_007"
+      ]
+    },
+    {
+      "query_id": "mingli_ftb_0122#k1#q2",
+      "old": [
+        "hydj_004"
+      ],
+      "new": [],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hy_004",
+        "hy_015",
+        "hydj_004"
+      ],
+      "current_without_category": [
+        "hy_004"
+      ]
+    },
+    {
+      "query_id": "mingli_ftb_0100#k1#q2",
+      "old": [
+        "hydj_003",
+        "hydj_005"
+      ],
+      "new": [],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hy_007",
+        "hy_011",
+        "hy_020",
+        "hydj_003",
+        "hydj_005"
+      ],
+      "current_without_category": []
+    },
+    {
+      "query_id": "mingli_ftb_0099#k4#q1",
+      "old": [
+        "hydj_005"
+      ],
+      "new": [],
+      "agrees_with_e109": true,
+      "current_with_normalized_category": [
+        "hy_011",
+        "hydj_005"
+      ],
+      "current_without_category": [
+        "hy_011"
+      ]
+    }
+  ],
+  "hydj_same_except_category": true,
+  "note": "Offline existing independent time rows; no new astronomical root solving. DB immutable read-only."
+}

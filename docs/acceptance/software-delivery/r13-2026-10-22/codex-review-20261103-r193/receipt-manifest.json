@@ -1,0 +1,140 @@
+{
+  "scope": "Top-level review files and four current registration files; excludes itself, pytest and runtime working directories",
+  "artifacts": [
+    {
+      "path": "adjudication-index.before.md",
+      "bytes": 59017,
+      "sha256": "a070bb1165ad17055c92bd26790c63246b785fffdbe1cc88c0d97f8b6b847d2e"
+    },
+    {
+      "path": "adjudication-index.intermediate.md",
+      "bytes": 59103,
+      "sha256": "aabc6418ffa398f7dcc33ba77dddd8412ff4a1f65147c242d799fc50c1d6b4ca"
+    },
+    {
+      "path": "audit_references.py",
+      "bytes": 2781,
+      "sha256": "1dcd93d5be6a6ea3ab044d073453d716b0cf7beabb0bca1a7d0cd525ef258ba3"
+    },
+    {
+      "path": "before-sha256.json",
+      "bytes": 1352,
+      "sha256": "2ed2cdd1fd2c81e08e2fca0346ecfe4aa56663fc8c327ed662ee6e095b670598"
+    },
+    {
+      "path": "commit-scope-preparation.before-index-final.json",
+      "bytes": 38720,
+      "sha256": "34007c17db7667969dd6c4519a4883691887d51f0440a2dda721b98d8b0d7e10"
+    },
+    {
+      "path": "commit-scope-preparation.json",
+      "bytes": 37041,
+      "sha256": "84756ebac3c7e3752858807de0de4135dad85db857396b6b0add36289d304f7f"
+    },
+    {
+      "path": "data-release-review.json",
+      "bytes": 41313,
+      "sha256": "64321b51d334e393323c2653ae006012cdaa9addb2b264f94bdab6d2579b63d6"
+    },
+    {
+      "path": "data_release_probes.py",
+      "bytes": 11984,
+      "sha256": "d9872e386fb50c6a7bb8cfd27132938ab11b158c007d4fefec1c492c76dc5064"
+    },
+    {
+      "path": "eval-review.json",
+      "bytes": 59331,
+      "sha256": "d6c87cca7eea282ed047a46f8dff37b6c46b8376096ba1054265b9e4bdeaebe8"
+    },
+    {
+      "path": "eval_reproduce.py",
+      "bytes": 8336,
+      "sha256": "b1ec876c990c2d118137c874b259e0bbafae41b695989ef237033fbf96e17d29"
+    },
+    {
+      "path": "evidence-index.before-registration.json",
+      "bytes": 610710,
+      "sha256": "bc28ae0bb5799fb7984d745a3f765133cdd29d456c2a4c2e9e8ed9b26fcf2d0b"
+    },
+    {
+      "path": "focused-meta.final.json",
+      "bytes": 773,
+      "sha256": "67968dd707621098fa4b904e6e7504c5a4d1c9843a84a9e195c7518a4977d924"
+    },
+    {
+      "path": "focused-meta.json",
+      "bytes": 635,
+      "sha256": "b03ee58a5d2e9eaf7c1bf6f1d01e6afc8b76c2ab99284330889a4ae6a2fac40a"
+    },
+    {
+      "path": "focused.log",
+      "bytes": 581,
+      "sha256": "695e8309b5dd86658c4b7a2eb4dd588d658f0fbd1f32c51311650a27eb7d6c27"
+    },
+    {
+      "path": "handoff-validation.json",
+      "bytes": 4530,
+      "sha256": "55fdb400a06888bff2b8fc8c5a8f37280e7cc416e2664fec7164bbbe5af1e379"
+    },
+    {
+      "path": "index-reference-after.json",
+      "bytes": 218212,
+      "sha256": "712ab7c3f7dd865a1efb422174680f576ac0743de635b500e63d7196f4317ddf"
+    },
+    {
+      "path": "index-reference-before.json",
+      "bytes": 218212,
+      "sha256": "4c862c64cd1fb75241057d0e7246b4ce66490da250b03e581eca41bddba0c073"
+    },
+    {
+      "path": "index-reference-final.json",
+      "bytes": 218212,
+      "sha256": "242334a01dc1f2b0bb5e803065a66a9b931088a154e863ea7a7e65cbd4624567"
+    },
+    {
+      "path": "product-review.json",
+      "bytes": 10599,
+      "sha256": "70979311d187e578ff403c66a8ef4e95b03f2e7a7d68e234cc4bd736b4addd01"
+    },
+    {
+      "path": "registration-final.json",
+      "bytes": 293,
+      "sha256": "f89ab35a20e3df499c18d303f05b9a34a6ee01ea4ee512f54c2cd8673b1c9a61"
+    },
+    {
+      "path": "registration-receipt.json",
+      "bytes": 904,
+      "sha256": "669969cb56d4fab2538ff28a4c950f9529a1cf1f109271a3418039b70254d1b4"
+    },
+    {
+      "path": "reproduce_product_review.py",
+      "bytes": 11914,
+      "sha256": "3f1327d0ababfe8b9458605f42ce9a05f955abdc356ecb6fe43e326646948f85"
+    },
+    {
+      "path": "t10-git-readonly.json",
+      "bytes": 1192,
+      "sha256": "b5b110a0d355ae7201c2fe04f2933cae2d00ef7b7592a3a4b5c6e78c1be1e1dc"
+    },
+    {
+      "path": "../2026-11-03-codex-r193-adjudication.md",
+      "bytes": 19633,
+      "sha256": "92731bd8e5950bcc3197bc22b7ef92ccc237016e87a882b4d442ac4fcac5b66f"
+    },
+    {
+      "path": "../adjudication-index.md",
+      "bytes": 59370,
+      "sha256": "967bf04dee3e2f72c83b03e5e509fe505c93efaeec38758bc84b2ec98845ecfc"
+    },
+    {
+      "path": "../decisions.md",
+      "bytes": 164862,
+      "sha256": "e5ee80e062174b841787c1b715674915b790753e98bcc6779cfa10187d7a5117"
+    },
+    {
+      "path": "../evidence-index.json",
+      "bytes": 614106,
+      "sha256": "aaf8c29b9e79a4db75d85e0fa695dbe399e33be8a018642e9586d54f9dbb8cc5"
+    }
+  ]
+}

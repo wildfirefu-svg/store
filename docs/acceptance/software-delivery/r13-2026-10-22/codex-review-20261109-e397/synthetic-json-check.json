@@ -1,0 +1,10 @@
+{
+  "synthetic_json_scan": {
+    "eligible": 1,
+    "scanned": 1,
+    "finding_count": 0,
+    "exit_code": 0
+  },
+  "real_credentials_used": false,
+  "git_objects_written": false
+}

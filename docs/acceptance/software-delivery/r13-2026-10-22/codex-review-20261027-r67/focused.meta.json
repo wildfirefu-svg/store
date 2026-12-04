@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-27",
+  "argv": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_solar_terms_verifier.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027-r67\\pytest"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 0,
+  "optional_plugin_autoload": false,
+  "pythonioencoding": "unset for this subprocess",
+  "source_identity_before": {
+    "scripts/verify_solar_terms_independent.py": "d875e130c9ad05392f10bdd741da94f98e6b903b5e84a44c7eb9b041b9b44946",
+    "tests/test_solar_terms_contract.py": "190009c61cd06590488c0ff57cf51775b7f133899dae97bf515be73f47772b54",
+    "tests/test_solar_terms_verifier.py": "45bd4b4885ccae51de3c6565a3e4ebcc3f3b3bdde9705c5439894e76c08dba0a",
+    "knowledge-base/solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "knowledge-base/bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "docs/phase8/marriage-capability/computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6"
+  }
+}

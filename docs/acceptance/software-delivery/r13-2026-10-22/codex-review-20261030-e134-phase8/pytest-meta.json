@@ -1,0 +1,19 @@
+{
+  "args": [
+    "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_refreeze_executor.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\pytest"
+  ],
+  "exit": 1
+}

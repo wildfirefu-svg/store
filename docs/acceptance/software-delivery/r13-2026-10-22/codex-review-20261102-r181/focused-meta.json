@@ -1,0 +1,22 @@
+{
+  "argv": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_analysis_validator.py",
+    "tests/test_validator_subject_gap.py",
+    "tests/test_eval_vote_logic.py",
+    "tests/test_eval_leakage_guard.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261102-r181\\pytest-focused"
+  ],
+  "exit_code": 0,
+  "scope": "offline targeted current tests; no network or paid calls; xfail is known R19 gap, not PASS",
+  "passed": 29,
+  "xfailed": 1,
+  "xfail": "R19 bare day master contradiction known gap; not a successful block"
+}

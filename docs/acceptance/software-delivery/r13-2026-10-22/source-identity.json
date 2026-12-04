@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "purpose": "交付源码身份：门每次逐字节核对，源码变动后必须重录，否则电池 FAIL",
+  "files": {
+    "analysis_conditions.py": {
+      "sha256": "5e0777356fb08cfad2f8cc89e467db6acb741f8570f69203d5e136e277840967",
+      "bytes": 6342
+    },
+    "analysis_validator.py": {
+      "sha256": "e9e08ce562b60be378c25d2d9d1be22a734ece213fff1aa0db7634aee3ee7476",
+      "bytes": 33993
+    },
+    "api_server.py": {
+      "sha256": "8da7f8349a798e35c5b2c0c54842fb334510deb0e59079258e0f1cb7739c04e5",
+      "bytes": 146584
+    },
+    "app.spec": {
+      "sha256": "e29c69f5510bbcce3eec7d1fd991b495d206c84e3d093e25c5f7a7b28f8d526c",
+      "bytes": 3048
+    },
+    "archive_contract.py": {
+      "sha256": "7185df849a731bfeb8e3ecdb0c8ee331c3a7e652907c40616c11c392e8aef901",
+      "bytes": 2856
+    },
+    "auto_analyzer.py": {
+      "sha256": "250a685df0043b50ad345f840b56e971a75fe5e170d35c922cae1b1f99b84b41",
+      "bytes": 14679
+    },
+    "bazi_calculator.py": {
+      "sha256": "192c555273e54df8fa32e146012ad654ad7c851811cc67402b1cc401718fe06e",
+      "bytes": 124849
+    },
+    "bazi_features.py": {
+      "sha256": "88d636665f3c49035ba49e709d697e88f981f1725b8e1e181e09df502b6e01cc",
+      "bytes": 4056
+    },
+    "bazi_report_validator.py": {
+      "sha256": "c0af0311f7901bb6ce96d1d11d99c79f4a9b28bb552ea70682f79fc987c652f3",
+      "bytes": 8586
+    },
+    "case_dense_index.py": {
+      "sha256": "9540a6b5823b2b4bd59f46b085fb4e4051061132e09e465bebf263f5b73ffa64",
+      "bytes": 6525
+    },
+    "case_index.py": {
+      "sha256": "8a3ab9729126aa79ce37396dc258c0692258ae8aa7c78359209ecab442d5ccf5",
+      "bytes": 45695
+    },
+    "case_reranker.py": {
+      "sha256": "ba8d0c27850866ae03a7d700b911c36875ec2a9176f437a6eb44dceab85ec148",
+      "bytes": 1856
+    },
+    "chart_domain_summary.py": {
+      "sha256": "e77731595a73fe707c9e9912e238d40a9b57edcd99b71c270438ab4e121f74ca",
+      "bytes": 6193
+    },
+    "chart_to_image.py": {
+      "sha256": "2789ed07501c5f0b5300ed17940e409a445604377d9b2bf48e3b2eeba480142e",
+      "bytes": 4412
+    },
+    "claude_api.py": {
+      "sha256": "ee878e73cb51e71714e22655add863a06fd65d507b4ae21303d8c0fb65d7150f",
+      "bytes": 22355
+    },
+    "config.py": {
+      "sha256": "daafff71974d3c0de9b7a937e46771fd8c8dcc8728c04d63d1a29a5e39d4e890",
+      "bytes": 5115
+    },
+    "data_store.py": {
+      "sha256": "82e84d2b8df04028bab09a87617e01f574b8e3975e5531caf2b8a7e7d2c22d34",
+      "bytes": 87204
+    },
+    "deepseek_profile.py": {
+      "sha256": "86fcc9f7694a22e4e14ff2e6bf4a538850a9218ece0a7f66d99caa13ffaf6351",
+      "bytes": 798
+    },
+    "desktop_app.py": {
+      "sha256": "ad50511f82a5cca7ec925f0fec8785ec3660004d17a14a7146cb950afe4eb5f6",
+      "bytes": 2893
+    },
+    "hybrid_retrieval.py": {
+      "sha256": "f69524240cfc803e68aa67388fab78fd352b8845571e951f0b280b906c85e4d1",
+      "bytes": 2139
+    },
+    "lunar_calendar.py": {
+      "sha256": "88300935fe8ba80b7217fdc3042521e68b049daea0e5e3f3dd056130df8be541",
+      "bytes": 4122
+    },
+    "mcp_server.py": {
+      "sha256": "aa4dc015335810b2ebea5796621d6b40f33a0006d0fce54c6e7f627de13abfff",
+      "bytes": 15557
+    },
+    "prompt_engine.py": {
+      "sha256": "b2b58cb468c2b3fd5a67f7e1153030188c27159edd9dc76dc38c63f9809034ab",
+      "bytes": 6678
+    },
+    "rag_prompt_builder.py": {
+      "sha256": "8fc5e5e51db79476eaf2d4d19e4a94a32295c2b9c75bffa4ab5146d8139f0ffa",
+      "bytes": 13284
+    },
+    "report_builder.py": {
+      "sha256": "cf5d519bcfda7fb504b61c85729c74640b6ac374dc375004142df71138a88be4",
+      "bytes": 37122
+    },
+    "report_to_pdf.py": {
+      "sha256": "54e74cb49e3abc766b077685e5639d7a5dd9d636a64e040778af42bd7ae1bb26",
+      "bytes": 21726
+    },
+    "requirements-dev.txt": {
+      "sha256": "07d71e76af44d7fc44fa23f02398610d170961f4921437f6db6819e074e95add",
+      "bytes": 596
+    },
+    "requirements.txt": {
+      "sha256": "de0c489796424b2c518fc6a401e571234782d749047aa4ba255bc125f3873365",
+      "bytes": 462
+    },
+    "ruff.toml": {
+      "sha256": "2aae5b166799d433eefb436d93ba77ed2f119a1ad8b1979bb464af9b5d560171",
+      "bytes": 1002
+    },
+    "rule_registry.py": {
+      "sha256": "8c0d6ed5f45f06f77f454f9a1330f926b537756ec847a27e1977c126f2bd38c4",
+      "bytes": 4454
+    },
+    "static/app.js": {
+      "sha256": "42c7db04f8ba4cd9ff96884081a1facb96d272ec5c9b7d224a29ea1a78b9a957",
+      "bytes": 45407
+    },
+    "static/clients.js": {
+      "sha256": "300cc20d4651c29d8d6e4ef0662e34573da581fe0111169074ee5a3e532eb3a7",
+      "bytes": 4559
+    },
+    "static/js/api.js": {
+      "sha256": "e10ab831c82cc3f199723163492759241104ffca9425d67fc06ef4867d044f97",
+      "bytes": 5450
+    },
+    "static/js/benchmark-dashboard.js": {
+      "sha256": "dba99808be4bf6ca17de7f75c2a00f8df853e89730c74a1943cc6e14215738af",
+      "bytes": 5141
+    },
+    "static/js/card.js": {
+      "sha256": "d5a86863ec12e5343c41eb3295953043c5d703ba88b9fb6f00318d3f025faa4c",
+      "bytes": 3926
+    },
+    "static/js/charts.js": {
+      "sha256": "a96ecf92303e2feecd1be900d86056911eaf0155570960e29359602e2ff15c8b",
+      "bytes": 2176
+    },
+    "static/js/client-api.js": {
+      "sha256": "b21ad3a2dfcc63a77045a6c78d6558814640a44d5e84d5e244cbb8d6f61e5bf6",
+      "bytes": 1927
+    },
+    "static/js/feedback.js": {
+      "sha256": "c5d13e7b19ef953275ffb2e0744541e80dfa57fe91f013c0620cbe2777a922a6",
+      "bytes": 2016
+    },
+    "static/js/markdown.js": {
+      "sha256": "75b544c663e57b03eaef462e77bcfbe48367750e716af9ef42b696404bc171c9",
+      "bytes": 1996
+    },
+    "static/js/render-bazi.js": {
+      "sha256": "f3dc8ac994b44938188b14d178b9af262e38dc523e7aefb88899a84b6bf87085",
+      "bytes": 4307
+    },
+    "static/js/render-ziwei.js": {
+      "sha256": "7b5057d13e700150e681d9eaeb7c468305518369a07688f25f29eed18a5a9f14",
+      "bytes": 7086
+    },
+    "static/js/state.js": {
+      "sha256": "e5c606a3a229ffd6d9cca75654d461e8093374693946820db3d77fba0d4399a7",
+      "bytes": 10070
+    },
+    "static/js/stream.js": {
+      "sha256": "5377296e2c29675f12ec7a9d1cfebe4f2e35dd62dd462706a840cb3be5a48de5",
+      "bytes": 8665
+    },
+    "static/js/timeline.js": {
+      "sha256": "628286d426f75c134853e51a273c1ec652cc3447c41bb685e72cdb0e237789ca",
+      "bytes": 23054
+    },
+    "static/js/ui.js": {
+      "sha256": "f820f127621e8c09e5f3a4f42b58f8c082395fe70f7e946a3524bf1512dbdae5",
+      "bytes": 13996
+    },
+    "static/tools.js": {
+      "sha256": "bdf0b1ad60f4cb2582fa65d098268700285678728373052cc0065f8937732052",
+      "bytes": 6651
+    },
+    "static/vendor/echarts.min.js": {
+      "sha256": "bf4a223524e40b77c304bec67e1222cf551f14880cf42c69dc046558e11c07b1",
+      "bytes": 1034102
+    },
+    "templates/card.html": {
+      "sha256": "0a36ace78d860aec4d387f57aa7f8689c069db14d3b25990a7620ccdf268a0dc",
+      "bytes": 5064
+    },
+    "templates/index.html": {
+      "sha256": "f6c7466a194450a4acc331caa64f96b71168be086d923f83f9b1135d56f0f362",
+      "bytes": 14026
+    },
+    "templates/test_minimal.html": {
+      "sha256": "f2bd2adeb31264de1f757655dd4a39a0af9d68dc8f022a88292c946427f9e6cf",
+      "bytes": 3923
+    },
+    "templates/tools.html": {
+      "sha256": "8a6db8468524339859c88a55c84528d1d16883a4454ac3e7b949ac522db7be5f",
+      "bytes": 3515
+    },
+    "user_data.py": {
+      "sha256": "fd5f9b5105ffb7c91827a6d3058b769292585a9c8d6e8647ae402e6acf9ca82d",
+      "bytes": 6314
+    }
+  },
+  "file_count": 52,
+  "identity_sha256": "a3579892f23a431f61eafe7816e167fd6a2721054b836ebbee5c4ee77798567f"
+}

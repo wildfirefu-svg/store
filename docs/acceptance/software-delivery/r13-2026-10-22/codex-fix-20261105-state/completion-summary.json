@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-05",
+  "engineering_status": "LOCAL_FIXES_VERIFIED_AT_RECORDED_IDENTITIES",
+  "focused_passed": 81,
+  "neighbor_passed_separate_run": 70,
+  "http_status": "PASS",
+  "http_stages": 13,
+  "actual_requests": 26,
+  "source_unchanged_during_final_run": true,
+  "metadata_gates_pass_at_recorded_time": true,
+  "runbook_changed_after_verification": [
+    "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md"
+  ],
+  "other_owned_files_still_match": true,
+  "release_freshness": "FAIL_OLD_R125_NOT_REBUILT",
+  "new_fullsuite_started": false,
+  "new_frozen_fullsuite_baseline": false,
+  "paid_calls": 0,
+  "git_writes": false,
+  "final_acceptance": false,
+  "record_sha256": "a658d7111c836a605fe5a44fe07bf8569cff33af88ef6712f592ef1b88e19df9",
+  "source_manifest_sha256": "458cef446fa7aa848d0cdf9632773c93a06df00b69124cd2ff241b0e6aeb2931"
+}

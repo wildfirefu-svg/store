@@ -1,0 +1,14 @@
+{
+  "run_id": "run-2026-10-22-a",
+  "note": "登记≠修复；每项须有复现、负责方与消除条件。round-3/4 对账后更新：r-1~r-3 已按实测修正，r-8 为文件名误判的更正规。",
+  "residues": [
+    {"id": "r-1", "desc": "Round 11 全量记录 7 failed（phase8_marriage 5 项指向 bazi_kb.db SHA/computability_probe 预期溢出，test_api 2 项共享 sqlite 顺序依赖）", "source": "chart-core-acceptance §13.4（goal §10 转述已溯源）", "status": "superseded", "clear_condition": "已被 docs/CHART_CORE_TEST_BASELINE_2026-10-23.md（2542 passed/0 failed）及 §14 Round 12 修复后 2546 passed/0 failed 取代；全量绿仍须 P03 以当前代码身份新一轮复跑"},
+    {"id": "r-2", "desc": "R1（iztro_py 后端退役、2315 案例迁移）与 R2（节气 4824 独立交叉）实施状态", "source": "mvp-decisions §6 + 本轮实测", "status": "partially-resolved", "clear_condition": "R2 已实施（scripts/verify_skyfield_adapter.py、_get_solar_term_moment.py 适配器、de440.bsp）；R1 偏离原裁定：lunar_calendar.py 保留内置后端（_ALLOW_BUILTIN_FALLBACK=False、_builtin_* 存在），偏离是否接受待用户裁定；P03 逐项复验"},
+    {"id": "r-3", "desc": "6 条官方节气日期分歧（1912 小雪/1913 秋分/1917 大雪/1927 白露/1928 夏至/1979 大寒，距午夜 ≤12 分钟）", "source": "chart-core-acceptance §13.2 + chart-acceptance-spec-evidence.md", "status": "resolved-documented", "clear_condition": "已定性为 midnight-boundary 边界情形并文档化；R2 独立交叉的复核仍属 P03"},
+    {"id": "r-4", "desc": "3 个 pytest 临时 worktree 残留（1 个 locked）", "source": "round-1 git worktree list", "status": "open", "clear_condition": "确认无活跃测试后按 Git 规程处置；当前不自动清理；处置口径待用户裁定"},
+    {"id": "r-5", "desc": "206 项未提交变更含大量 .tmp-tN-* 工作脚本与 test_*/report_* 产物，归属与保留清单未定", "source": "round-1 git status", "status": "open", "clear_condition": "P02 列有效成果集成与排除清单；处置口径待用户裁定"},
+    {"id": "r-6", "desc": "四书线 G3/G4（g34 已交付）与 B 批（审计+一致性对账已交付）待四书专门 goal 仲裁验收", "source": "四书 goal 会话", "status": "awaiting_external", "clear_condition": "四书 goal 受理记录；本目标不代签"},
+    {"id": "r-7", "desc": "D12 未知时辰三态界面设计文档已存在，但实施与验收未确认", "source": "round-3 文档核查", "status": "open", "clear_condition": "P01/P03 核对实现与验收证据"},
+    {"id": "r-8", "desc": "§3 依据文档存在性（已更正：此前用错误文件名误判三件缺失）", "source": "round-4 Test-Path 复核", "status": "resolved", "clear_condition": "§3 八项依据全部存在：2026-10-21-mvp-scope-and-acceptance.md（12197B）、2026-10-21-analysis-archive-revision-contract.md（15482B）等。§10 提及的 reproducible-baseline-2026-10-22.md 不存在（P02 产出等价物）；mvp-scope-adjudication-2026-10-22.md 为待创建交付物（非既有依赖）"}
+  ]
+}

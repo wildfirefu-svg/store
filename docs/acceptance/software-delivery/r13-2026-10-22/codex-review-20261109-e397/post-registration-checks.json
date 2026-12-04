@@ -1,0 +1,29 @@
+{
+  "gates": {
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=393 residues=55 open=19 links_checked=269\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"393\", \"residues_total\": \"55\", \"residues_open\": \"19\", \"links_checked\": \"269\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=38\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2�CQ5 ���֡�Q7/Q8 �� goal-11 ���пھ�����󶨵�������Դ)\r\n"
+    }
+  },
+  "source_changes": [],
+  "preserved": {
+    "fullsuite-baseline.json": true,
+    "release-manifest.json": true,
+    "evidence-index-watermark.json": true
+  },
+  "ruling_sha256": "39eedcb39efb41d728fb440ecc7f38df219389dc673641ec1c16541e16df64f7",
+  "final_acceptance": "NOT_ACCEPTED",
+  "registration_verified": true
+}

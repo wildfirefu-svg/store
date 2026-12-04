@@ -1,0 +1,108 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "5082977c18af73c373eee99a5f7dc68a6afbfc1b17c08dd18b83a7ca52dd6b87",
+    "adjudication-index.md": "54ce18242e3ba12847f7fa54af059c5c7573c8c25ced83c8ed4ec2d91abae27d",
+    "decisions.md": "0c3ba0c0fbf633fff08c5195804938c97af75fc315f06b31160569858c131014",
+    "final-acceptance-readiness.md": "7f3cd0e84c0319536c4e641277b42e44a3ca533e3134a62b9651862f7faa28f7",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "69c5ced03ed51d65068d544f1d8adc8b411bb6ee7e4b5e7911aead0c2bf4fe43"
+  },
+  "source_snapshot": {
+    "scripts/check_doc_identity.py": "9906c3b2f283ae0a37b653da4ec9e2305c380c550261d075fa6d544601fdc1f9",
+    "tests/test_doc_identity_check.py": "0b820560a988a69897c622b0470e41390f44925f695803424b1363e544782c99",
+    "docs/user/p11-packaging-checklist.md": "6fe5991cd7ec709d34b0974a1bc78d183f0ea7c713c84cc199027bb31321dc56",
+    "README.md": "f8ece23530d92631c3518fe51b484b4d1a57bf5aa772a46a8113c00875115664",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538"
+  },
+  "e414_identities": [
+    {
+      "path": "scripts/check_doc_identity.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_doc_identity_check.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "live_rows": {
+    "issues": [],
+    "verified": [
+      "p11-packaging-checklist.md:13 `dist/XuanJiZi/XuanJiZi.exe`",
+      "p11-packaging-checklist.md:14 `dist/installer/XuanJiZi-Setup-0.1.0-20261105r126.exe`",
+      "p11-packaging-checklist.md:15 `dist/installer/XuanJiZi-Setup-0.1.0-20261105r126-noreg.exe`",
+      "p11-packaging-checklist.md:23 `XuanJiZi-Setup-0.1.0-20261027c.exe`",
+      "p11-packaging-checklist.md:24 `XuanJiZi-Setup-0.1.0-20261027d-noreg.exe`"
+    ]
+  },
+  "synthetic_probes": {
+    "one_good_one_malformed": {
+      "exit_code": 0,
+      "issues": [],
+      "verified": [
+        "one_good_one_malformed.md:1 `dist/archive/App.exe`"
+      ]
+    },
+    "historical_good_current_abbreviated": {
+      "exit_code": 0,
+      "issues": [],
+      "verified": [
+        "historical_good_current_abbreviated.md:1 `dist/archive/App.exe`"
+      ]
+    },
+    "explicit_missing_path_accepted_elsewhere": {
+      "exit_code": 0,
+      "issues": [],
+      "verified": [
+        "explicit_missing_path_accepted_elsewhere.md:1 `dist/missing/App.exe`"
+      ]
+    }
+  },
+  "checks": {
+    "doc_identity": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (5 行产物身份与磁盘字节一致)\r\n"
+    },
+    "focused": {
+      "exit_code": 0,
+      "output": ".........                                                                [100%]\r\n9 passed in 0.52s\r\n"
+    },
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=410 residues=55 open=19 links_checked=270\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"410\", \"residues_total\": \"55\", \"residues_open\": \"19\", \"links_checked\": \"270\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "scope": "read-only artifact hashing and one focused test file; no executable launched",
+  "final_acceptance": "NOT_ACCEPTED"
+}

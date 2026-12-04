@@ -1,0 +1,217 @@
+{
+  "date": "2026-10-27",
+  "scope": "New-path candidate builds and read-only logical comparison. No production replacement, no baseline SHA rewrite, no release admission. Immutable production snapshot comparison assumes closed/checkpointed DB; live WAL is separately disclosed.",
+  "producer": {
+    "path": "knowledge-base/bazi_kb.py",
+    "sha256": "4b8fa3e196750fbf3c5248de48d089fe1e61939c642432cbf73484ffea5c908a"
+  },
+  "production_sha256_before": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+  "production_sha256_after": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+  "production_sidecars": {
+    "bazi_kb.db-wal": {
+      "exists": true,
+      "bytes": 0
+    },
+    "bazi_kb.db-shm": {
+      "exists": true,
+      "bytes": 32768
+    }
+  },
+  "input_json_sha256": {
+    "knowledge-base\\.gejue_tfidf.json": "bf27d7fca6ffb150c8195e846c41ac6eac6bf1cc2799ce006e91ffa4edd63643",
+    "knowledge-base\\.query_classifier.json": "a9e2b4e415ae4f9a4fb589765565719f2e6b764467408f2ad3863c3f02c2b086",
+    "knowledge-base\\bingyao.json": "2f9e549fd3325ce552694730f51930f6c6947f8e69857723e27909b13821b95f",
+    "knowledge-base\\gejue.json": "ffa46842c6e540963730cd2efd40453f894846f912ef471845f6a21822258e78",
+    "knowledge-base\\gejue_core.json": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+    "knowledge-base\\hehun.json": "16ee9f3fb66e653286aed847a223cf30880f8c6b140eb70857eba900e0aca1a5",
+    "knowledge-base\\nayin.json": "972aeacc115ea3c8676de715c4936692b065e455f6cc8f531a8a32c6bfb0b6df",
+    "knowledge-base\\shensha.json": "3e223a2ee270e0aa54d5ac71da1cb929b6852965f62c9a71cb0853edf3f5a49e",
+    "knowledge-base\\shishen-combos.json": "3c4748b165da6c31d16516fdf49441cae140525d1f61f177a0e7580bac7c1e3b",
+    "knowledge-base\\solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "knowledge-base\\star_brightness.json": "23b47a7358a7871d32e052e64b64565372eebc274c219408fd339f9b4f78f0ae",
+    "knowledge-base\\wuyun-liuqi.json": "01c09190b8d97159f91114a1c1371f7c4e0e9c910d2d6fea8b0932985b96925e",
+    "knowledge-base\\xiangyi.json": "dd5f871c489073e5d99b7b56ccae205f3aaf1d7badf6bb74f6c221537bedd678",
+    "knowledge-base\\yangzhai.json": "cbbaf2f8bae281dee3e296927b9b0ff977c9650d1a5050081838b5c597350729",
+    "knowledge-base\\ziwei-patterns.json": "f72015ef4d3b77d4765d2cdcde5f8c7fe63a129019a02e0386f0a8d64ecf790f"
+  },
+  "inputs_unchanged": true,
+  "builds": [
+    {
+      "argv": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "G:\\project\\agent\\knowledge-base\\bazi_kb.py",
+        "--build",
+        "--db",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027-r67\\kb-candidate\\candidate-1.db"
+      ],
+      "exit_code": 0,
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027-r67\\kb-candidate\\candidate-1.db",
+      "sha256": "1b22b62964908ed17fea429d2f28797d3daafbc51bf774b5b4ac155b01876801"
+    },
+    {
+      "argv": [
+        "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "G:\\project\\agent\\knowledge-base\\bazi_kb.py",
+        "--build",
+        "--db",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027-r67\\kb-candidate\\candidate-2.db"
+      ],
+      "exit_code": 0,
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261027-r67\\kb-candidate\\candidate-2.db",
+      "sha256": "1b22b62964908ed17fea429d2f28797d3daafbc51bf774b5b4ac155b01876801"
+    }
+  ],
+  "integrity": {
+    "production": [
+      [
+        "ok"
+      ]
+    ],
+    "candidate1": [
+      [
+        "ok"
+      ]
+    ],
+    "candidate2": [
+      [
+        "ok"
+      ]
+    ]
+  },
+  "repeat_logically_identical": true,
+  "repeat_bytes_identical": true,
+  "table_diffs": [
+    {
+      "table": "bingyao",
+      "current_count": 34,
+      "candidate_count": 34,
+      "current_logical_sha256": "014130633a7adf382587b8d9e99883cbaec7622f12632463f3c87c88bb138d31",
+      "candidate_logical_sha256": "014130633a7adf382587b8d9e99883cbaec7622f12632463f3c87c88bb138d31",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue",
+      "current_count": 976,
+      "candidate_count": 976,
+      "current_logical_sha256": "bfb27439f602780358fde5668549dae9dc295e80d0871a3fa931b4ab0fd55760",
+      "candidate_logical_sha256": "bfb27439f602780358fde5668549dae9dc295e80d0871a3fa931b4ab0fd55760",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue_fts",
+      "current_count": 976,
+      "candidate_count": 976,
+      "current_logical_sha256": "3b83f4a7f8302e8e25b142c26694b562e2a2e49781b3ceb83d9868101ac5d4aa",
+      "candidate_logical_sha256": "3b83f4a7f8302e8e25b142c26694b562e2a2e49781b3ceb83d9868101ac5d4aa",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue_fts_config",
+      "current_count": 1,
+      "candidate_count": 1,
+      "current_logical_sha256": "611ad014cd172f76813583e1936935113b81589e43f44d58eb9d6cd536a1b731",
+      "candidate_logical_sha256": "611ad014cd172f76813583e1936935113b81589e43f44d58eb9d6cd536a1b731",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue_fts_data",
+      "current_count": 35,
+      "candidate_count": 35,
+      "current_logical_sha256": "1479c5162ce0d7fd5b4062079a85197712f4976dc2a2d661e36daa17a6455751",
+      "candidate_logical_sha256": "1479c5162ce0d7fd5b4062079a85197712f4976dc2a2d661e36daa17a6455751",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue_fts_docsize",
+      "current_count": 976,
+      "candidate_count": 976,
+      "current_logical_sha256": "e8d038a91135a1e790b15627dd6a2207776e22290d3e3c81a2c129ceaebe51ae",
+      "candidate_logical_sha256": "e8d038a91135a1e790b15627dd6a2207776e22290d3e3c81a2c129ceaebe51ae",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "gejue_fts_idx",
+      "current_count": 33,
+      "candidate_count": 33,
+      "current_logical_sha256": "27cb44fab0ea08e3335c1dcb65ea3a949056799fd3c0e2c76d27e67109343468",
+      "candidate_logical_sha256": "27cb44fab0ea08e3335c1dcb65ea3a949056799fd3c0e2c76d27e67109343468",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "nayin",
+      "current_count": 60,
+      "candidate_count": 60,
+      "current_logical_sha256": "520836a2f63a0a98fcbe0ad0c51f0c549beaefbd1589299adf26dfe35565d1ec",
+      "candidate_logical_sha256": "520836a2f63a0a98fcbe0ad0c51f0c549beaefbd1589299adf26dfe35565d1ec",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "shensha",
+      "current_count": 81,
+      "candidate_count": 81,
+      "current_logical_sha256": "31584ddfe447fb0b0bbe0c947c9f3cb619ab4e588343669c4b4c565f5cf5323b",
+      "candidate_logical_sha256": "31584ddfe447fb0b0bbe0c947c9f3cb619ab4e588343669c4b4c565f5cf5323b",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "shishen_combos",
+      "current_count": 1425,
+      "candidate_count": 1425,
+      "current_logical_sha256": "ce92606b465f9918695f9f751ea4c5fe96b872b4d0c0fab5b0287d68afd28529",
+      "candidate_logical_sha256": "ce92606b465f9918695f9f751ea4c5fe96b872b4d0c0fab5b0287d68afd28529",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "wuyun_liuqi",
+      "current_count": 22,
+      "candidate_count": 22,
+      "current_logical_sha256": "f780192c37154aca4c3f1e99acd058f08b3ebcc455f26ae45342cac5975b093f",
+      "candidate_logical_sha256": "f780192c37154aca4c3f1e99acd058f08b3ebcc455f26ae45342cac5975b093f",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "xiangyi",
+      "current_count": 22,
+      "candidate_count": 22,
+      "current_logical_sha256": "6c4983d8a7dbd677998e683606046e1f60504ca1b75b2f80b32bc5edcd20f208",
+      "candidate_logical_sha256": "6c4983d8a7dbd677998e683606046e1f60504ca1b75b2f80b32bc5edcd20f208",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "yangzhai",
+      "current_count": 10,
+      "candidate_count": 10,
+      "current_logical_sha256": "1d9eb514b48689e1a1e948fc763b4454b12004958d640b957d3bfd00ee3bf7aa",
+      "candidate_logical_sha256": "1d9eb514b48689e1a1e948fc763b4454b12004958d640b957d3bfd00ee3bf7aa",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    },
+    {
+      "table": "ziwei_patterns",
+      "current_count": 60,
+      "candidate_count": 60,
+      "current_logical_sha256": "46893ae95245afd9636793b21c720fb8c82aad0ffb3ed6f44791d3374cf7f5ce",
+      "candidate_logical_sha256": "46893ae95245afd9636793b21c720fb8c82aad0ffb3ed6f44791d3374cf7f5ce",
+      "removed_row_instances": 0,
+      "added_row_instances": 0
+    }
+  ]
+}

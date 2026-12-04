@@ -1,0 +1,6 @@
+{
+  "exit": 1,
+  "stage": "before probes and subprocess verification",
+  "error": "FileNotFoundError: evidence/e310-identity-supply.json",
+  "reason": "review helper initially reused the missing DEV path from the submitted audit script; retained here; no live packet written"
+}

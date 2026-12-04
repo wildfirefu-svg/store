@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-11-05T13:53:44.926847+08:00",
+  "scope": "READ_ONLY_REVIEW_NO_PYTEST_NO_BUILD",
+  "artifacts": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/gate-ledger.log",
+      "sha256": "8658e2044bc70a848b87cd97bbcdad937a79564a80bd28ea8285beccbe556a4c",
+      "expected_sha256": "8658e2044bc70a848b87cd97bbcdad937a79564a80bd28ea8285beccbe556a4c",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/gate-state.log",
+      "sha256": "2c1e40b2a401076b5f3277e8ff453b54d56e602b6fce7c40ed3fb378d1879e1d",
+      "expected_sha256": "2c1e40b2a401076b5f3277e8ff453b54d56e602b6fce7c40ed3fb378d1879e1d",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/gate-user_docs.log",
+      "sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4",
+      "expected_sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/release-manifest.log",
+      "sha256": "6417c2efc3524482171887bf407a862a90349344509ed19e8b0315f28d77e4ab",
+      "expected_sha256": "6417c2efc3524482171887bf407a862a90349344509ed19e8b0315f28d77e4ab",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/source-drift-after-run-aa.json",
+      "sha256": "d3068bdb83f26e77725466e8a72c01b1549c35de6ff9a1d59a62ea8c75242ccb",
+      "expected_sha256": "d3068bdb83f26e77725466e8a72c01b1549c35de6ff9a1d59a62ea8c75242ccb",
+      "matches": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e328-raw/fullsuite-logs.json",
+      "sha256": "8c8c87a616a5551b0c778889489cdb5be24be84727f17277f2293cbe70b40263",
+      "expected_sha256": "8c8c87a616a5551b0c778889489cdb5be24be84727f17277f2293cbe70b40263",
+      "matches": true
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/check_doc_state_claims.py",
+      "sha256": "b79eea83795b404c5053ebc40465a62a590ab63f47e4bd25429785382149bd93",
+      "matches_e328": true
+    },
+    {
+      "path": "scripts/verify_quickstart_flow.py",
+      "sha256": "6476949fe4cd536a2a8b2ddb10b3373530a7036b9f59a3fe870f422dc3c4c61c",
+      "matches_e328": true
+    },
+    {
+      "path": "tests/test_doc_state_claims.py",
+      "sha256": "9c30c68fce52dc641d00d7dcdf162934ccb4d7f29533170bb4297251893b8538",
+      "matches_e328": true
+    },
+    {
+      "path": "tests/test_verify_quickstart_flow.py",
+      "sha256": "7e4ec61731ac5193cd763d7318e621215ea70a7aceab55d95616c62d62432798",
+      "matches_e328": true
+    }
+  ],
+  "gates": {
+    "check_ledger_consistency": {
+      "exit": 0,
+      "log_sha256": "e4cb40949437c62c6a716f4280f603c55b8aa6ed992736ae3ff8c0ab3a5a726b"
+    },
+    "check_doc_state_claims": {
+      "exit": 0,
+      "log_sha256": "05ffb3e28bfec03b6a4d42a622379444a2e9918486163d98b0c989b5fd6ca575"
+    },
+    "check_user_docs_contract": {
+      "exit": 0,
+      "log_sha256": "db37d1c282a2a6e5df94309f40cf922e026c1fed7fcdfb0474eabcca65f773a4"
+    }
+  },
+  "e328_sha256": "d6543ab041a571315ad9606ba035dc0024d26366a7162d3c06eeb86751201f6a",
+  "metadata_snapshot": {
+    "evidence-index.json": "379e9afdc43bb8380cc350d265db479a80fda3a3512424f0616502e5609073e8",
+    "adjudication-index.md": "32828866c97ada48c1d322a23d846af2998c445511e31a4dd1c75630dc1c029a",
+    "decisions.md": "b06265b84c522b8d1996325cc3244915366cd6f72f1f410ad55d580cdf264955",
+    "final-acceptance-readiness.md": "f49b553ba576e70bb3a6b014aff9e52a50a4b96451e67ef8d1d1ec9f8184620b",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758"
+  }
+}

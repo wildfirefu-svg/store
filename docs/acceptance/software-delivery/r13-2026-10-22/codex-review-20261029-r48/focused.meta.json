@@ -1,0 +1,134 @@
+{
+  "command": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_solar_terms_verifier.py",
+    "tests/test_solar_terms_contract.py",
+    "tests/test_p081_budget_gate.py",
+    "tests/test_a_track_safety.py",
+    "tests/test_refreeze_executor.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-r48\\pytest"
+  ],
+  "cwd": "G:\\project\\agent",
+  "exit_code": 0,
+  "before": {
+    "scripts/p081_budget_gate.py": {
+      "sha256": "491b899c8827e4b0f2147e81fd1a2ca68e71fe3b955ba25ce92f026f9fefde1c",
+      "bytes": 39300
+    },
+    "tests/test_p081_budget_gate.py": {
+      "sha256": "f862a827cf2f3d8356040701bfa55b692e2524797c4b3e405a11848b54d69049",
+      "bytes": 32608
+    },
+    "scripts/refreeze_v2_executor.py": {
+      "sha256": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+      "bytes": 10569
+    },
+    "tests/test_refreeze_executor.py": {
+      "sha256": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+      "bytes": 1885
+    },
+    "installer/a_track_verification.py": {
+      "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+      "bytes": 16079
+    },
+    "scripts/verify_solar_terms_independent.py": {
+      "sha256": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+      "bytes": 63550
+    },
+    "knowledge-base/bazi_kb.db": {
+      "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "bytes": 757760
+    },
+    "knowledge-base/solar_terms.json": {
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "bytes": 181064
+    },
+    "docs/phase8/marriage-capability/kb_snapshot.db": {
+      "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "bytes": 757760
+    },
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": {
+      "sha256": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+      "bytes": 5693
+    },
+    "docs/phase8/marriage-capability/kb_equivalence.json": {
+      "sha256": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+      "bytes": 21950
+    },
+    "docs/phase8/marriage-capability/computability_probe.json": {
+      "sha256": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+      "bytes": 45978
+    },
+    "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md": {
+      "sha256": "41f0178818c491205b21872d123d930d43a889898c91ae0c8987c96a240232f5",
+      "bytes": 22768
+    }
+  },
+  "after": {
+    "scripts/p081_budget_gate.py": {
+      "sha256": "491b899c8827e4b0f2147e81fd1a2ca68e71fe3b955ba25ce92f026f9fefde1c",
+      "bytes": 39300
+    },
+    "tests/test_p081_budget_gate.py": {
+      "sha256": "f862a827cf2f3d8356040701bfa55b692e2524797c4b3e405a11848b54d69049",
+      "bytes": 32608
+    },
+    "scripts/refreeze_v2_executor.py": {
+      "sha256": "26aec5934001a48ddf39f60732f7449295eb56cb3d25a27db7836c576c542c64",
+      "bytes": 10569
+    },
+    "tests/test_refreeze_executor.py": {
+      "sha256": "eac96a62ec6083f8c7c6f94146748c821cb7a42184df675ffffb7ffc42883b0b",
+      "bytes": 1885
+    },
+    "installer/a_track_verification.py": {
+      "sha256": "a68cb8120b43831bc056ed927919f8a7399c7bb85737ab767492b26826f58163",
+      "bytes": 16079
+    },
+    "scripts/verify_solar_terms_independent.py": {
+      "sha256": "c0b6324a4af48fd7a38afd9cab449742449453bca1c51bdcfe853ad5c4ef23ea",
+      "bytes": 63550
+    },
+    "knowledge-base/bazi_kb.db": {
+      "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "bytes": 757760
+    },
+    "knowledge-base/solar_terms.json": {
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "bytes": 181064
+    },
+    "docs/phase8/marriage-capability/kb_snapshot.db": {
+      "sha256": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "bytes": 757760
+    },
+    "docs/phase8/marriage-capability/phase8_freeze_manifest.json": {
+      "sha256": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+      "bytes": 5693
+    },
+    "docs/phase8/marriage-capability/kb_equivalence.json": {
+      "sha256": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+      "bytes": 21950
+    },
+    "docs/phase8/marriage-capability/computability_probe.json": {
+      "sha256": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+      "bytes": 45978
+    },
+    "docs/acceptance/software-delivery/r13-2026-10-22/r-p11-clean-windows-operation-pack-20261027.md": {
+      "sha256": "41f0178818c491205b21872d123d930d43a889898c91ae0c8987c96a240232f5",
+      "bytes": 22768
+    }
+  },
+  "changed": [],
+  "index_unchanged": true
+}

@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-03",
+  "scope": "Named runtime/source/data files, document registration and direct index refs; not whole workspace, all nested receipts, actual install/provider or final acceptance",
+  "protected_sources_and_data": [
+    {
+      "path": "analysis_validator.py",
+      "before": "ad6934df98a8795457598d8cb333e1c5c42ac9f0bea1836d835f0fef442f320a",
+      "after": "ad6934df98a8795457598d8cb333e1c5c42ac9f0bea1836d835f0fef442f320a",
+      "unchanged": true
+    },
+    {
+      "path": "api_server.py",
+      "before": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "after": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "unchanged": true
+    },
+    {
+      "path": "mcp_server.py",
+      "before": "aa59977a71603c23f6beb27c1008cb59ef0901d143cc022dcb48ec2c60795f5b",
+      "after": "aa59977a71603c23f6beb27c1008cb59ef0901d143cc022dcb48ec2c60795f5b",
+      "unchanged": true
+    },
+    {
+      "path": "report_builder.py",
+      "before": "cf5d519bcfda7fb504b61c85729c74640b6ac374dc375004142df71138a88be4",
+      "after": "cf5d519bcfda7fb504b61c85729c74640b6ac374dc375004142df71138a88be4",
+      "unchanged": true
+    },
+    {
+      "path": "case_index.py",
+      "before": "c7686756373e35238794f7d2552a92e6b77b70d13b4a88fa48cc8893ce52cb9f",
+      "after": "c7686756373e35238794f7d2552a92e6b77b70d13b4a88fa48cc8893ce52cb9f",
+      "unchanged": true
+    },
+    {
+      "path": "hybrid_retrieval.py",
+      "before": "fcffdf49aa3f98d04bc0e13b70616fea425a96deb1e16843eaf22ec156ffaeb5",
+      "after": "fcffdf49aa3f98d04bc0e13b70616fea425a96deb1e16843eaf22ec156ffaeb5",
+      "unchanged": true
+    },
+    {
+      "path": "rag_prompt_builder.py",
+      "before": "a31c0099b723eec61aa99cea34b4fa402df04c04faa067a8afe48b32a03c8518",
+      "after": "a31c0099b723eec61aa99cea34b4fa402df04c04faa067a8afe48b32a03c8518",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/evaluate_hybrid_offline.py",
+      "before": "a6f9e7ebd0f0308645063f6243c8653c8a8226072708fbb4257b059c882d9d9d",
+      "after": "a6f9e7ebd0f0308645063f6243c8653c8a8226072708fbb4257b059c882d9d9d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check_citation_integrity.py",
+      "before": "312e9bd5d29e1b9c0a4fd7924c92e44c7a2fddebe84bb99d02b83729cb05a068",
+      "after": "312e9bd5d29e1b9c0a4fd7924c92e44c7a2fddebe84bb99d02b83729cb05a068",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/bazi_kb.db",
+      "before": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "after": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/solar_terms.json",
+      "before": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "after": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge_base/classic_texts/qiongtongbaojian/all_rules.json",
+      "before": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+      "after": "894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007",
+      "unchanged": true
+    }
+  ],
+  "all_named_sources_data_unchanged": true,
+  "metadata_index_changes": [
+    {
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence-index.json",
+      "before": "f18f5a9b8b43860c444b64aba415ad161377642fde3f8f89a5804fc3017fc7b1",
+      "after": "aaf8c29b9e79a4db75d85e0fa695dbe399e33be8a018642e9586d54f9dbb8cc5",
+      "unchanged": false
+    }
+  ],
+  "metadata_note": "Index metadata advanced during review; registration input snapshot and three active-reference revisions preserved separately. No claim that entire ledger stayed unchanged.",
+  "registration": {
+    "scope": "Final index historical-request clarification with active-reference revisions",
+    "index_sha256": "967bf04dee3e2f72c83b03e5e509fe505c93efaeec38758bc84b2ec98845ecfc",
+    "evidence_index_sha256": "aaf8c29b9e79a4db75d85e0fa695dbe399e33be8a018642e9586d54f9dbb8cc5",
+    "entries": 269
+  },
+  "direct_audit": {
+    "entries": 269,
+    "references": 634,
+    "matches": 632,
+    "excluded": 2,
+    "problems": []
+  },
+  "links_checked": 241,
+  "missing_links": [],
+  "decision_registered": true,
+  "index_registered": true,
+  "paid_model_calls": 0,
+  "git_write_operations": 0,
+  "goal_operations": 0,
+  "production_data_replacement": false,
+  "product_source_edits_this_review": false,
+  "candidate_build_executed": false
+}

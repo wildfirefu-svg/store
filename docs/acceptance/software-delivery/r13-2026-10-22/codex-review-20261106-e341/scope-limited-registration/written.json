@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-06T16:40:26.905461+08:00",
+  "status": "WRITTEN_PENDING_VERIFICATION",
+  "ruling_sha256": "94f13e07dd8931ebda7f9f859f50f5dda350f073608462f28d145be1843a1ca1",
+  "files": {
+    "adjudication-index.md": {
+      "before": "922d1ca46bc49074c822d208768ca7f571e3548ce536042de7cca0fa1a465f34",
+      "after": "b02ca0db4752b1671b631ee8be45336c52e64a7ccf49784f93d7e4cf36807754"
+    },
+    "decisions.md": {
+      "before": "53c5f33494827ffcf0e797f846ed4c06b5bab456dc8481091883fff956e4386f",
+      "after": "25aa385ef84b246d0e77376cbd4a6b597eb2b6a216e8ecdaae00a07bff2a8542"
+    },
+    "evidence-index.json": {
+      "before": "c99da22e446be2639e7504b73d5675014d7b69abc15684959524c93f4e5afdbb",
+      "after": "17d885f6dab421e17c39a0498f83139919bc01b9c8ca3289f763a4e2d417a368"
+    }
+  },
+  "active_revisions": [
+    [
+      "e243",
+      "adjudication-index.md"
+    ],
+    [
+      "e253",
+      "adjudication-index.md"
+    ],
+    [
+      "e264",
+      "adjudication-index.md"
+    ]
+  ],
+  "baseline_and_release_unchanged": true,
+  "readiness_unchanged": true,
+  "known_source_failure_retained": true,
+  "final_acceptance": false
+}

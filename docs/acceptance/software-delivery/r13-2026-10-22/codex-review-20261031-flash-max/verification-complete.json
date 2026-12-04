@@ -1,0 +1,37 @@
+{
+  "focused-complete": {
+    "argv": [
+      "python",
+      "-B",
+      "-m",
+      "pytest",
+      "tests/test_deepseek_flash_profile.py",
+      "tests/test_claude_api.py",
+      "tests/test_p081_budget_gate.py",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--basetemp",
+      "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261031-flash-max\\pytest-complete"
+    ],
+    "exit_code": 0
+  },
+  "ruff-complete": {
+    "argv": [
+      "python",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "deepseek_profile.py",
+      "config.py",
+      "claude_api.py",
+      "scripts/p081_budget_gate.py",
+      "scripts/p081_exec_runner.py",
+      "tests/test_deepseek_flash_profile.py",
+      "tests/test_claude_api.py"
+    ],
+    "exit_code": 0
+  }
+}

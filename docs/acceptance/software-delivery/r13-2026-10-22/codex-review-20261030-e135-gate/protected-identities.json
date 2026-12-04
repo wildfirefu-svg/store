@@ -1,0 +1,37 @@
+{
+  "before": {
+    "scripts\\refreeze_v2_executor.py": "3bb271978b868832492d0d53f43147af59c5afd81bc79de4a0205c0ef33d9776",
+    "tests\\test_refreeze_executor.py": "7b418617bbe3d614ed4496bcec109383050d502f53e853626579979d73fedb60",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "knowledge-base\\solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs\\phase8\\marriage-capability\\kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "docs\\phase8\\marriage-capability\\required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "docs\\phase8\\marriage-capability\\p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "docs\\phase8\\marriage-capability\\p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "docs\\phase8\\marriage-capability\\p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "docs\\phase8\\marriage-capability\\p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8"
+  },
+  "after": {
+    "scripts\\refreeze_v2_executor.py": "3bb271978b868832492d0d53f43147af59c5afd81bc79de4a0205c0ef33d9776",
+    "tests\\test_refreeze_executor.py": "7b418617bbe3d614ed4496bcec109383050d502f53e853626579979d73fedb60",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "knowledge-base\\solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs\\phase8\\marriage-capability\\kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "docs\\phase8\\marriage-capability\\required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "docs\\phase8\\marriage-capability\\p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "docs\\phase8\\marriage-capability\\p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "docs\\phase8\\marriage-capability\\p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "docs\\phase8\\marriage-capability\\p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8"
+  },
+  "unchanged": true
+}

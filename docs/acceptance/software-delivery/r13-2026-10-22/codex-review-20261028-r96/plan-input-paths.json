@@ -1,0 +1,23 @@
+{
+  "knowledge-base/required_knowledge.jsonl": {
+    "exists": false
+  },
+  "knowledge-base/kb_query_set.json": {
+    "exists": false
+  },
+  "docs/phase8/marriage-capability/required_knowledge.jsonl": {
+    "exists": true,
+    "bytes": 58553,
+    "sha256": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296"
+  },
+  "docs/phase8/marriage-capability/kb_query_set.json": {
+    "exists": true,
+    "bytes": 27764,
+    "sha256": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01"
+  },
+  "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/mingli_160.jsonl": {
+    "exists": true,
+    "bytes": 877101,
+    "sha256": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf"
+  }
+}

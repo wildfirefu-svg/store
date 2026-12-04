@@ -1,0 +1,207 @@
+{
+  "date": "2026-11-02",
+  "external_calls": 0,
+  "deletions": 0,
+  "scope": "Read-only source and AST probes; no .env/.tmp/.cache, product edits, Git, goal or production DB. Historical 8/8 battery inspected, not rerun: producer is under forbidden .tmp. Memory sender uses fake gate/persistence/shape, not filesystem restart evidence.",
+  "source_sha256": {
+    "scripts\\cleanup_residue.py": "12ef89feb5c48e471aa0408b749ce12509fe292240b4de25d731d7e1207e1641",
+    "scripts\\p081_exec_runner.py": "77343c34ca7b1f259d9ce16387385f8dd58438d2f3fc777210c26aee4142aa73",
+    "scripts\\p081_budget_gate.py": "6aac37069c89b213f05012ae65480967c2a05a846f199532f64295ebeacf459a",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e166-r120s5-diagnostic-offline.json": "bed0eac2e4672640e3d2ccdd3a8f84919bd1f1fd93c550a5be8df1cbcedccbeb",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e166-r120s5-diagnostic-offline-battery.json": "99a0c81c3253ca67961ae562fa226145594f6ae449c3df8d7a9f045af91bbf29",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e222-residue-cleanup-dryrun.json": "0bbfc525f5e3b7c15c5dc7658d7b33c05d177aaa898af83ed81b59598d1eabbe",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e223-cleanup-script-guarded.json": "4fd075d53ed29a8dcfa7f63ec109e07d14bb1a253432c632e3a5890c9c804d2c"
+  },
+  "cleanup_traversal_probes": [
+    {
+      "target": "build/../docs/acceptance",
+      "allowed": true,
+      "guarded": false
+    },
+    {
+      "target": "dist/../knowledge-base/bazi_kb.db",
+      "allowed": true,
+      "guarded": false
+    },
+    {
+      "target": "build/../../outside",
+      "allowed": true,
+      "guarded": false
+    },
+    {
+      "target": "build/../.git",
+      "allowed": true,
+      "guarded": false
+    },
+    {
+      "target": "build/../.cache",
+      "allowed": true,
+      "guarded": false
+    },
+    {
+      "target": "/build",
+      "allowed": true,
+      "guarded": false
+    }
+  ],
+  "missing_parent_accepted": {
+    "error": null,
+    "parent": {
+      "path": "parent.jsonl",
+      "paid": 0.0,
+      "unsettled": 0.0,
+      "entries": 0
+    },
+    "batch_worst_usd": 7.86432,
+    "projected_total_usd": 7.86432,
+    "parent_cap_usd": 50.0,
+    "ledger": "new.jsonl",
+    "out_dir": "runs"
+  },
+  "malformed_parent_accepted": {
+    "error": null,
+    "parent": {
+      "path": "parent.jsonl",
+      "paid": 0.0,
+      "unsettled": 0,
+      "entries": 0
+    },
+    "batch_worst_usd": 7.86432,
+    "projected_total_usd": 7.86432,
+    "parent_cap_usd": 50.0,
+    "ledger": "new.jsonl",
+    "out_dir": "runs"
+  },
+  "classification_probes": [
+    {
+      "case": "missing_model",
+      "content_class": "ok",
+      "group": "TC002",
+      "run": 1,
+      "ok": true,
+      "call_id": null,
+      "estimated": false,
+      "content_axis": "nonempty",
+      "termination_axis": "stop",
+      "identity_status": "identity_unknown",
+      "chars": 6
+    },
+    {
+      "case": "missing_finish_reason",
+      "content_class": "nonempty+unknown",
+      "group": "TC002",
+      "run": 1,
+      "ok": true,
+      "call_id": null,
+      "estimated": false,
+      "content_axis": "nonempty",
+      "termination_axis": "unknown",
+      "identity_status": "identity_ok",
+      "chars": 6
+    },
+    {
+      "case": "empty_and_length",
+      "content_class": "empty+length",
+      "group": "TC002",
+      "run": 1,
+      "ok": true,
+      "call_id": null,
+      "estimated": false,
+      "content_axis": "empty",
+      "termination_axis": "length",
+      "identity_status": "identity_ok",
+      "chars": 0
+    }
+  ],
+  "missing_usage_current": {
+    "transport_calls": 1,
+    "stop_events": 1,
+    "errors": [
+      "usage incomplete: cannot settle accurately; batch stopped pending review (r120 §5.3) (settled at worst-case top, estimated=True, not accurate)",
+      "batch aborted: usage incomplete: cannot settle accurately; batch stopped pending review (r120 §5.3) (explicit start_new_batch() required to continue)"
+    ]
+  },
+  "diagnostic_closed": [
+    "Explicit USD8 command and independent paths now exist",
+    "80 percent pause retained",
+    "Missing usage settles conservatively and stops current sender",
+    "Content/termination two-axis representation",
+    "Unknown identity/termination labels",
+    "Effective Flash params and bypass differences recorded"
+  ],
+  "diagnostic_remaining": [
+    {
+      "file": "scripts/p081_exec_runner.py",
+      "lines": [
+        146,
+        153,
+        159,
+        161,
+        179,
+        208
+      ],
+      "finding": "Parent missing becomes zero; malformed lines skipped; parent identity lacks hash and exclusive batch-allocation binding. One-time arithmetic is not a strict concurrent parent USD50 gate."
+    },
+    {
+      "file": "scripts/p081_exec_runner.py",
+      "lines": [
+        445,
+        447,
+        478,
+        487,
+        496,
+        497
+      ],
+      "finding": "Unknown model/finish is labelled but appended ok=True, counted in calls not failures, and does not stop; identity drift is also appended ok before stopping. r120 section5.4 not fully closed."
+    },
+    {
+      "file": "scripts/p081_budget_gate.py",
+      "lines": [
+        891,
+        899
+      ],
+      "finding": "stream=true still rejected by code; SSE framing/usage/end/timeout/cancel/no-retry support and offline mocks are internal engineering preparation. Only paid/live streaming evidence needs external authorization."
+    }
+  ],
+  "cleanup_verdict": "DO_NOT_AUTHORIZE_CURRENT_APPLY_COMMAND",
+  "cleanup_findings": [
+    {
+      "severity": "critical",
+      "lines": [
+        41,
+        54,
+        86,
+        118,
+        125
+      ],
+      "finding": "String prefix checks accept dot-dot traversal to protected paths and outside root. No resolved containment check before recursive deletion."
+    },
+    {
+      "severity": "high",
+      "lines": [
+        57,
+        70,
+        117,
+        127
+      ],
+      "finding": "No reparse-point/junction/ancestor-link/TOCTOU identity guard; no tracked-file/user-data/evidence-manifest protection; recheck repeats only original string."
+    },
+    {
+      "severity": "high",
+      "lines": [
+        18,
+        95,
+        128
+      ],
+      "finding": "Whole .tmp/build/dist are allowed; e222 explicitly preserves archive originals, whereas script would remove them; dist can contain current release payload. No exact approved manifest/hash/subset binding."
+    }
+  ],
+  "cleanup_next": "Prepare exact owned artifact inventory with protected evidence/user/tracked-file exclusions, normalized absolute containment, reparse guards and approved manifest identity. Authorize only named verified subset after fixing the executor; not blanket .tmp/build/dist. Do not run current guard tests because they create/delete .tmp.",
+  "not_claimed": [
+    "No independent 8/8 rerun",
+    "No real streaming evidence",
+    "No deletion authorization",
+    "No new paid authorization",
+    "No full suite or hash-index audit"
+  ]
+}

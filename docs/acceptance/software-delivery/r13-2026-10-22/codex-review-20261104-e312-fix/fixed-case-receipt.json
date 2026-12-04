@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-04",
+  "scope": "Local mechanical fix verification; synthetic labels, not Q2 human truth.",
+  "scorer_sha256": "fb5245310ac0a8e3504e75f76db5762b078434c812a6c50c8c80643616bd67c6",
+  "cases": [
+    {
+      "case": "control_200_perfect_synthetic",
+      "synthetic": true,
+      "exit_code": 0,
+      "status": "READY_FOR_REVIEW",
+      "report_sha256": "10d10a9e2f0160e60ab57b1e979692a596119f068cc8d739c8e8425fb05fdaf3"
+    },
+    {
+      "case": "subset_35_perfect",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": "INSUFFICIENT_SAMPLE",
+      "report_sha256": "c295ef581823f934dcb7efb449ec66b2b830818eb001b744a0c1abc4ae42acea"
+    },
+    {
+      "case": "missing_165_adjudications",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": "INCOMPLETE",
+      "report_sha256": "57451f9d1cc5fb9dd981fd62643acdee0587d70f8ec1e0c5b5579a79143ad40f"
+    },
+    {
+      "case": "undecided_165_adjudications",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": "PENDING_REVIEW",
+      "report_sha256": "40a55352f7fe91eccda66f2c9cd7047e382cbfc7963d817ac58733154c6fd68f"
+    },
+    {
+      "case": "missing_both_labelers",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": "INCOMPLETE",
+      "report_sha256": "844f1a68707515bbb71a01f4533ebbec6c2f674a6c40144e71804cb4e3a3ea7e"
+    },
+    {
+      "case": "invalid_labeler_cell",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": "INCOMPLETE",
+      "report_sha256": "35eaeb1f4381f7d707394335fd7d4862f4cd03290c12349b9aeaaa85c3ef7388"
+    },
+    {
+      "case": "one_identity_repeated_200_times",
+      "synthetic": true,
+      "exit_code": 2,
+      "status": "INPUT_ERROR",
+      "report_sha256": "fe3152187ef82c40f1c77f75b4a518c3ea718ff2f92634026db07ce8cab64c65"
+    },
+    {
+      "case": "duplicate_conflicting_key",
+      "synthetic": true,
+      "exit_code": 2,
+      "status": "INPUT_ERROR",
+      "report_sha256": "e0501926bf20ab1b6774257627e9e638bdedd724b27e466f7cff7af716f508e0"
+    },
+    {
+      "case": "modified_chart_same_identity",
+      "synthetic": true,
+      "exit_code": 2,
+      "status": "INPUT_ERROR",
+      "report_sha256": "fa9687fe5867543c4add638efd1b20010c051a4c1a2a8045188041af0c589b9e"
+    },
+    {
+      "case": "unknown_identity",
+      "synthetic": true,
+      "exit_code": 2,
+      "status": "INPUT_ERROR",
+      "report_sha256": "6fe1db6f4aa91c2b83fed43de9e89d3195c5dfe543e022d8fb70889a1c284c4b"
+    },
+    {
+      "case": "blank_sheet_check_only",
+      "synthetic": true,
+      "exit_code": 1,
+      "status": null,
+      "report_sha256": "d756eb7b80852570d87a7f71860cd9ec07f7e34ac6c22d4f79007f96765dfe1b"
+    }
+  ],
+  "all_expected_outcomes": true
+}

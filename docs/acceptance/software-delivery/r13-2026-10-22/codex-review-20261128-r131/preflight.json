@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "problems": [],
+  "build_id": "20261128r131",
+  "version": "0.1.0",
+  "output_dir": {
+    "state": "nonempty",
+    "files": 5679,
+    "bytes": 874528108,
+    "payload": {
+      "bytes": 263230562,
+      "sha256": "387544ca16e9c2210e2805ff8a7e629b5045de1979af4cd5984af7c6e4dad5a5"
+    }
+  },
+  "authorization": {
+    "ref": "docs/acceptance/software-delivery/r13-2026-10-22/authorizations/20261128r131.md",
+    "bytes": 1278,
+    "sha256": "4032fc88d821efd730fc03c1df79db70ec92ef24e6abd6ba61f31e62fec387a6"
+  },
+  "payload": {
+    "bytes": 263230562,
+    "sha256": "387544ca16e9c2210e2805ff8a7e629b5045de1979af4cd5984af7c6e4dad5a5"
+  },
+  "preserved_matching": [
+    "dist/preserved/r128-current-20261128"
+  ],
+  "preserved_unusable": [
+    "dist/preserved/r126-20261117（保全的是另一版载荷 491734fa…，不是当前 387544ca…）",
+    "dist/preserved/r127-failed-20261117（verification.ok 不为 true；保全目录里没有 payload/；副本里没有 payload/XuanJiZi.exe；副本里没有 RELEASE_MANIFEST.txt）"
+  ],
+  "output_abs": "G:\\project\\agent\\dist\\XuanJiZi",
+  "payload_abs": "G:\\project\\agent\\dist\\XuanJiZi\\XuanJiZi.exe",
+  "workpath": {
+    "path": "build/20261128r131",
+    "exists": false
+  },
+  "installer_targets": {
+    "dist/installer/XuanJiZi-Setup-0.1.0-20261128r131.exe": "absent",
+    "dist/installer/XuanJiZi-Setup-0.1.0-20261128r131-noreg.exe": "absent"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "source_snapshot": {
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\authorizations\\20261128r131.md": "4032fc88d821efd730fc03c1df79db70ec92ef24e6abd6ba61f31e62fec387a6",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\build-input-manifest-20261128.md": "8c0c9100b42d1d50fd39d77a6a9ea4ee99244ed65d9f0409ccfedce13d913752",
+    "knowledge-base\\case_retrieval.py": "46728c8fd0ca9bbf6d64ad717742ae9c9bbeab4a1ea59ecd3948daf210c6c4d6",
+    "app.spec": "d1d08c7fe567647b74b64414450b2710f2eca76f2ff7ca2b9fcb59d18f9c3e74"
+  },
+  "metadata_snapshot": {
+    "evidence-index.json": "d47874e4fdf5b7e0861818ffc5e8f9c2242ee8b722afe225fd698e824b39b467",
+    "adjudication-index.md": "c025ca3afc9fb56c5b0b283e017a5e39b8a1c60a276c6c100bf8173c10437bfa",
+    "decisions.md": "ac8ec1be2ef864a71c504c7b08e1c9171889edafd6adcf986ce6fbcc1ac3464d",
+    "final-acceptance-readiness.md": "50f50a170d2aa2d7e9c98e211271b2528d6fac0747238cea1130f704a4c18d4c",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "9430194fc7dedaff99fae99569ffe3f45c429af92a72fa1564440bda63a5c75d"
+  }
+}

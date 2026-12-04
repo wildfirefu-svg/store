@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "check_ledger_consistency": 1,
+    "check_doc_state_claims": 2
+  },
+  "registration_match": true,
+  "protected_metadata_unchanged": true
+}

@@ -1,0 +1,44 @@
+{
+  "checked": "2026-10-31",
+  "model": "deepseek-flash",
+  "current_version": "DeepSeek-V4.1-Flash-1017",
+  "context_window_tokens": 1048576,
+  "max_output_tokens": 393216,
+  "thinking": {
+    "type": "enabled"
+  },
+  "reasoning_effort": "omitted; official default high",
+  "context_semantics": "input plus generated tokens share the total context; no max_context_tokens API field",
+  "price_basis_usd_per_million": {
+    "input_peak_cache_miss": 0.3,
+    "output_peak": 1.2
+  },
+  "conservative_reserve_per_call_usd": 0.786432,
+  "sources": [
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "supports": [
+        "canonical/current model",
+        "context/output headline",
+        "peak cache-miss and output prices"
+      ]
+    },
+    {
+      "url": "https://api-docs.deepseek.com/api/create-chat-completion/",
+      "supports": [
+        "max_tokens integer ceiling",
+        "thinking enabled",
+        "shared context",
+        "default effort high"
+      ]
+    },
+    {
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/codex/",
+      "supports": [
+        "context_window=1048576",
+        "max_context_window=1048576"
+      ]
+    }
+  ],
+  "validation_scope": "official docs + offline request capture; no live model call or full-window capacity test"
+}

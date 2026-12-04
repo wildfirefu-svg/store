@@ -1,0 +1,100 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "26abf018f1794461a9809a1a3c41389ff6852d68ac73438ed94d54fd7e65ec89",
+    "adjudication-index.md": "7db9af757be938b0b7124a80522d35f2bdf9d9a56413edda7bce41c4115cd365",
+    "decisions.md": "cb65ebabde09032bb4b9667a8c457bd391bb463c934c4e9a465a2ea93ef291da",
+    "final-acceptance-readiness.md": "aed47062a467e1e0bd150190f2ddf2db3a7bf70ed505db2314d0e0a81f1449c6",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "evidence-index-watermark.json": "8389a09f9fed9470d47ac183974648252e7a04f602f48bf2665f1348fa8f0872"
+  },
+  "source_snapshot": {
+    "scripts/check_env_docs.py": "709aab2f3d2b187d79ce4bb6c39763217d98d88c10f037c1035a960d35c9ce68",
+    "tests/test_env_docs_check.py": "6db752b2ac796338be80d26c78c9ac89f40869831e39fe7d97ce069d7a49e0c5",
+    "scripts/check_ledger_consistency.py": "1be596139cbcf2417312cf4f030fe44a9f2774edfa615ef9c90322698cb38537",
+    "scripts/check_user_docs_contract.py": "3acded7a65879adcd65c71567e62276f8dbabbe5e9f5f624506248d27bb6525f",
+    "README.md": "f8ece23530d92631c3518fe51b484b4d1a57bf5aa772a46a8113c00875115664",
+    ".env.example": "1d76ec4c7a2e4b28497cfdd26fba8d26e10e8a8d51eaec79d07f5e465427eb59",
+    "config.py": "61e732ef21982949452337580256bbc40b0cecd14f4daf8a3917bcf7e32dd9bf",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538",
+    "mcp_server.py": "bfc6403353c32b9e7c5a6538dfc0c2efda3bd3b98bf252fa32a2f5eeedea2769",
+    "desktop_app.py": "29bd589984d1053d1c55abd5b6aab5c29e9d11e73d87195af88b2e0e96f71cbc",
+    "claude_api.py": "ee878e73cb51e71714e22655add863a06fd65d507b4ae21303d8c0fb65d7150f",
+    "case_reranker.py": "ba8d0c27850866ae03a7d700b911c36875ec2a9176f437a6eb44dceab85ec148",
+    "docs/user/data-and-privacy.md": "6040cfa5985dc40fab388b72430888e95c02f0e238144d8af0ea0186523c2469",
+    "docs/user/known-limitations.md": "f50761bdda4ce9ad03d8e1bf15d8847b96f6dcbb9d8156f571fd18f0e27d7fc6",
+    "docs/user/p11-packaging-checklist.md": "6fe5991cd7ec709d34b0974a1bc78d183f0ea7c713c84cc199027bb31321dc56",
+    "docs/user/quickstart.md": "380195aeb6d34ea0001380d2b01c2f8e4b77b3225892518ab4535b88b41a0da3"
+  },
+  "e405_identities": [
+    {
+      "path": "scripts/check_env_docs.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_env_docs_check.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "README.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_user_docs_contract.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "checks": {
+    "env_docs": {
+      "exit_code": 0,
+      "output": "modules=6 env_vars=38 documented=38\r\nRESULT: PASS（模块用到的环境变量均已在 README/.env.example/docs/user 中说明）\r\n"
+    },
+    "focused": {
+      "exit_code": 0,
+      "output": "..........                                                               [100%]\r\n10 passed in 0.64s\r\n"
+    },
+    "check_ledger_consistency": {
+      "exit_code": 0,
+      "output": "evidence_entries=400 residues=55 open=19 links_checked=269\r\nRESULT: PASS\r\n"
+    },
+    "check_doc_state_claims": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (ledger/manifest fields; not independent payload or product acceptance)\r\nstate={\"entries\": \"400\", \"residues_total\": \"55\", \"residues_open\": \"19\", \"links_checked\": \"269\", \"delivery_build\": \"20261105r126\", \"delivery_payload_sha256\": \"491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe\", \"latest_fullsuite_evidence\": \"e323\", \"latest_fullsuite_numbers\": \"3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors\"}\r\n"
+    },
+    "check_user_docs_contract": {
+      "exit_code": 0,
+      "output": "RESULT: PASS\r\nclaims_checked=40\r\n"
+    },
+    "check_quality_gates_numbers": {
+      "exit_code": 0,
+      "output": "RESULT: PASS (Q2–Q5 数字、Q7/Q8 与 goal-11 现行口径块均绑定到机读来源)\r\n"
+    },
+    "empty_root": {
+      "exit_code": 0,
+      "output": "modules=6 env_vars=0 documented=0\r\nRESULT: PASS（模块用到的环境变量均已在 README/.env.example/docs/user 中说明）\r\n"
+    }
+  },
+  "inputs_unchanged": true,
+  "metadata_unchanged": true,
+  "scope": "one focused test file and read-only document gates; no migration",
+  "final_acceptance": "NOT_ACCEPTED"
+}

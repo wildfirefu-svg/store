@@ -1,0 +1,53 @@
+# 最终交付包清单（goal §11 对表）
+
+> 用途：把 goal 文件 §11 的「至少提交」11 项与 5 条完成判据逐条对到**当前真实产物**，标出「已有 / 部分 / 缺失」，避免交付时靠记忆拼包。
+> 口径：本清单里「现状」类表述（条数、最近轮次、裁定覆盖范围）随台账更新；历史批次记录（runbook 旧节、decisions 旧条目）是历史，不在此改写。
+> 本文件是**执行方自查表**，不是验收结论；任何一项的「已有」都不等于该项已通过审核。
+> 生成时间：2026-11-09（Round 229，e524）；最近对表 2026-12-04（Round 394，e692）。
+> **身份**：曾交付验收的仍是 **r126**（`491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe`，62,011,457 B，
+> 副本 `dist/preserved/r126-20261117/payload/`）；`dist/XuanJiZi` 现状是**未发布候选 r134**
+> （`32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c`，17,155,971 B；整套 733 文件 / 128,468,666 B；
+> 2026-12-04 14:21 在 71 文件字节 pin（构建前后各校验 bad=0）下重建，含 HEAD 之后未提交的节气修复），
+> 双安装器 `cf58d0e34adf05ac8d5f9aede1a05c26afa3a5b35fbff4af6d4cb55b4d5dc376` /
+> `ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137`（45,089,259 B / 45,089,267 B）。
+> r134 只过了静态门（发布清单/身份清单/预检/重建就绪/安装器身份/交付清单），**未做实机安装与冒烟（R-90）**；
+> r132（`6bba3c0f…`）因 R-16「载荷早于运行时源码」作废、r133（`7aa3dd70…`）因构建窗口横跨并发会话的 git stash 作废（R-91），
+> 两者均整套保全到 `dist/preserved/` 并在清单内标注无效，不作交付身份。
+
+## 1. 11 项提交物
+
+| # | goal §11 要求 | 状态 | 当前产物 | 缺口 / 说明 |
+| --- | --- | --- | --- | --- |
+| 1 | 安装产物及 SHA-256 | **已有** | 清单身份已是 r134：`dist/XuanJiZi/XuanJiZi.exe`（`32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c`，17,155,971 B；整套 733 文件 / 128,468,666 B）、`dist/installer/XuanJiZi-Setup-0.1.0-20261204r134.exe`（`cf58d0e3…`，45,089,259 B）、`dist/installer/XuanJiZi-Setup-0.1.0-20261204r134-noreg.exe`（`ce0fc2f8…`，45,089,267 B），随附 `dist/installer/manifest-20261204r134.json`、`dist/installer/manifest-20261204r134-noreg.json`、`dist/payload-inventory.json`（733 文件 / `4910ae97…`）；历史保全：`dist/preserved/r126-20261117/payload/XuanJiZi.exe`（`491734fa…`，62,011,457 B）、`dist/preserved/r131-20261203/payload/XuanJiZi.exe`（`c24cfdc5…`，18,501,705 B）、`dist/installer/XuanJiZi-Setup-0.1.0-20261128r131-noreg.exe`（`e8ef106c…`，46,769,068 B；其 manifest 已丢失）、`dist/preserved/r132-20261203/`（733 文件；R-16 作废）、`dist/preserved/r133-20261204/`（421 文件；R-91 作废） | 全部**未签名**；r134 未对外发布、**未实机验证**（R-90：无安装/起窗/冒烟/卸载实测）；r132（R-16）、r133（R-91）为已作废候选，只整套保全不计数；r126 两个安装器、r128/r130 全部产物、r131 标准变体已随 dist 事故丢失（R-86）；干净 Windows 未验（R-P11-1）。字节身份已进每轮电池：`scripts/check_installer_identity.py` 现场复算现行三件 + `dist/installer/manifest-*.json` + 载荷 exe，负向自检会打红 |
+| 2 | 源码/工作树/依赖/知识/模型配置身份清单 | **部分** | `evidence/e691-raw/identity-manifest-v5.json`（r134 身份：schema `xuanjizi.identity` v2、6111 个文件、`deps 155`、`prompts 7`、`installers 2`（r134 default+noreg）、`lock 2994`；`scripts/check_identity_manifest.py` 复算比对 PASS；v4 `evidence/e690-raw/identity-manifest-v4.json`（r132，已作废）、v3 `evidence/e599-raw/identity-manifest-v3.json`、v2 `evidence/e444-raw/identity-manifest-v2.json` 冻结留档）、`evidence/e439-raw/identity-manifest.json`（v1，冻结保留）、`evidence/e387-raw/worktree-identity.json`（逐文件明细）、`release-manifest.json` | 依赖已由 `requirements-lock.txt`（154 条）锁定并与 venv 实际版本互校（当前 venv 为 Python 3.13.18，本次按现状重录，台账历史里的 3.14.6 属旧环境），但**不是** `requirements.txt` 的可重建锁（无哈希校验）；模型配置只到「环境变量名 + 默认值表达式 + 提示词哈希」，无已批准真实凭据与计费记录；工作树未提交（T10 未授权） |
+| 3 | F1–F11 与 P01–P12 完成矩阵 | **部分** | `task-matrix.json`（P00–P12，`check_task_matrix.py` 机械核验）、`f1-f11-completion-matrix.md`（`check_f_completion_matrix.py` 机械核验，e438）、`goal-11-deliverable-matrix.md`（`check_goal11_matrix.py` 机械核验） | **F1–F11 已有矩阵但未全达标**：已有 3（F2、F4、F6）、部分 8（F1、F3、F5、F7、F8、F9、F10、F11）、缺失 0（e676/e677 复核：三行指向的 8 个用例文件 73 passed，已由 `scripts/check_f_matrix_evidence.py` 每轮重跑）（F5 已有追问接口的 archive_id 档案锚与 11 项离线回归 e441，但前端没有选择档案锚的交互、真实模型冲突呈现未验，故仍为部分；e438 裁定 §3/§4）；P12 仅 prepared（缺 2 标注人 + 1 仲裁 + 5 试用参与人） |
+| 4 | Q1–Q8 与 S1–S10 原始证据索引 | **部分** | `quality-gates.md`（Q1–Q8 逐行，Q2–Q5/Q7/Q8 数字绑机读来源）、`evidence-index.json`（687 条，e692）、`stability-obligation-assertion-map.md`（67 子句全 C）、`stability-evidence-map.md` | Q2 需 200 份专业标注（T4）；Q4 需人工判定（R-P07-2）；Q3 人工判定未做；Q6 真实调用与费用证据为历史批次，当前产品路径未验收（r132 无实机证据，R-90） |
+| 5 | 独立参考与专业评审材料 | **部分** | 独立参考：`evidence/e103-solar-terms-v42-contract.json`（e103，v4.2 全量节气独立对照，行契约由来源推导）；专业评审包已备：`q3-semantic-support-review-packet.md`、`q4-validator-review-packet.md`、`r-p12-trial-review-pack-20261027.md`、`r-p03-1-conflict-final-review-request.md` | 参考与包在，**回执缺**：六条官方日期仍为 `PENDING_SOURCE_REVIEW`、323 项超差未豁免、Q2 盲标表 0 行已填、无任何外部专业人员签署意见（按 2026-11-19 e443 裁定 §2.1 由「缺失」改「部分」） |
+| 6 | 真实模型调用与费用汇总 | **部分** | 历史批次：`evidence/p081-summary-final.json`（`calls.total=112`、`cost.spent_usd_ledger=6.4916082`，账本/usage 审计/费用汇总/执行记录字节身份一致）、`2026-10-31-codex-e136-adjudication.md`（费用复核）、`2026-10-31-p081-quality-errata-e136.md`（质量勘误版） | 历史证据在，**当前产品路径未验收**：112 次调用属早期配置批次（质量与 M1 未过、Anthropic 未执行、首调 usage 维度未冻结导致一次保守顶格结算，供应商最终净扣款无证据）；本裁定未授权新的调用或凭据使用，Q6 仍为部分（按 2026-11-19 e443 裁定 §2.2 由「缺失」改「部分」） |
+| 7 | 迁移/升级/备份恢复记录 | **已有** | `migration-upgrade-recovery-record-20261031.md`、e333（13 阶段真实 HTTP）、e335（r125→r126 覆盖升级 16/16）、**e442（r126→r128 覆盖升级：660→5,679 文件、主程序换 `387544ca…`、旧命盘仍可读、用户库仍一份）** | 未在干净 Windows 上重跑（R-P11-1）；`default` 变体覆盖升级与升级失败回退未测 |
+| 8 | 使用说明 | **已有** | `docs/user/quickstart.md`、`data-and-privacy.md`、`p11-packaging-checklist.md`、`README.md`；`scripts/verify_quickstart_flow.py` 照文档真跑 13 阶段 | 文档 claim 由 `check_user_docs_contract.py` 守（40 条），只做「字面量存在」，不做语义等价 |
+| 9 | 已知限制 | **已有** | `docs/user/known-limitations.md`（§4.1 鉴权＝R-27、§4.2 MCP 监听＝R-28、§8 四类质量缺陷） | R-27 修复在候选 r128 载荷上静态 6/6（e430）与运行 11/11（e432）通过；候选 r131 载荷同样含该修复（e631：`static/js/auth.js` 存在、**真实 Chromium 登录覆盖层/错键提示/正确键进入/刷新免登录全通过**），但 **r126 已发布载荷不含**；R-28 无 MCP 鉴权，仅默认收窄到 `127.0.0.1`（e426） |
+| 10 | 全部问题处理结论 | **部分** | `residue-registry.json`（118 条 / open 46，`check_residues.py` 机械核验）、`decisions.md`、`adjudication-index.md`、`r30-declared-gap.md` | R-27（r131 已修、r126 未含）、R-30、R-86/87/88、R-90（r134 未实机验证）、R-91（并发会话可在构建窗口改树）、R-92（对账期间并发写树）与 R-P11-1/4 仍 open；R-36 已由 e690 结案（重建 r132 后 `verify_release_manifest.py` PASS）；R-28、R-P11-6、R-89 已结案；R-30 断链选 DECLARED_GAP，迁移未授权 |
+| 11 | 独立审核和用户最终验收引用 | **缺失** | `adjudication-index.md` 记录截至 Round 269/e565 的全部裁定（段数以该文件为准，不在此手写） | 最新一条仍 **NOT_ACCEPTED**；无「专业/普通试用完成」记录；无用户明确接受 |
+
+## 2. 5 条完成判据
+
+| # | 判据 | 现状 |
+| --- | --- | --- |
+| 1 | P01–P12 全部完成，M1/M2/M3 有实际运行与验收 | **未满足**：P12 prepared；M3 试用未开始（`m3-trial-plan.md` 仅有计划） |
+| 2 | Q1–Q8、S1–S10 达标，无发布阻断，未用删除分母/放宽容差/扩大跳过/改参考答案掩盖 | **部分**：S 映射 67/67 C 且引用可核验；分母完整性已审（e383）；Q2/Q3/Q4/Q6 仍需人工或真实调用 |
+| 3 | 四书供给满足专门目标与人工门，且不循环互认 | **未满足**：四书供给与人工门未开展（T6 数据补丁待裁；Q3 人工判定未做） |
+| 4 | 证据绑定同一最终交付版本 | **部分**：清单身份已统一到 r134（e691：载荷 `32d39f2c…`、双安装器、`dist/payload-inventory.json` 733 文件 / `4910ae97…`、`verify_release_manifest.py` 在 e691 构建窗口内 PASS 0 failure 0 warning（e692 复跑**转红**：15:19:40 另一会话改 `api_server.py`，R-16 载荷早于运行时源码，见 R-92）、`check_identity_manifest.py` v5 PASS），但 r134 自身**没有任何实机运行证据**（R-90）；r132（R-16）与 r133（R-91）是已作废候选；r131 只保载荷与免注册安装器、r128/r130 产物已丢失（R-86）；F1–F11 矩阵已交付（`f1-f11-completion-matrix.md`，部分功能判据仍未完整验收） |
+| 5 | 独立审核方接受 + 专业/普通试用完成 + 用户明确接受；执行方不自签 | **未满足**：最新裁定 NOT_ACCEPTED；无试用记录；无用户接受 |
+
+## 3. 结论（执行方口径）
+
+- 工程候选：**r134 载荷 + 两个安装器已在字节 pin 下重建**（载荷 `32d39f2c…` 17,155,971 B / 733 文件 / 128,468,666 B；安装器 `cf58d0e3…` 45,089,259 B / `ce0fc2f8…` 45,089,267 B），清单、身份清单（v5）与载荷清单已切到 r134，静态门全 PASS；**但 r134 未做实机安装/起窗/冒烟/卸载**（R-90），所以它是「已构建、未验证」的候选，不是可交付版本。r132、r133 已被替代且各自整套保全（`dist/preserved/`），不得再作身份引用。
+- 用户已接受：**否**。
+- 是否已获准公开发布：**否**（未签名、无干净 Windows 安装验收、无最终验收）。
+- r130（`ff4d73b1…`）与 r128 的产物已随 dist 事故丢失（R-86），其历史证据仅留在台账里，盘上不再有对应文件。
+
+## 4. 维护约定
+
+任何一项状态变化时，改本表并登记新证据；本表不替代 `task-matrix.json`（阶段状态）与 `quality-gates.md`（质量门），三者口径冲突时以机读文件 + 门禁输出为准。
+本表的 11 行 + 5 行结构、状态词、路径与证据 id 由 `scripts/check_delivery_checklist.py` 机械核验；身份行必须同时出现已发布与候选两个完整 SHA-256。

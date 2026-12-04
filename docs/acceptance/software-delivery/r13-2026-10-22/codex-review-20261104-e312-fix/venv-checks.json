@@ -1,0 +1,18 @@
+{
+  "command": [
+    ".venv/Scripts/python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_q2_core_judgment_score.py",
+    "tests/test_q2_core_judgment_worklist.py",
+    "tests/test_q2_labeling_worklist.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261104-e312-fix\\venv-test-tmp"
+  ],
+  "exit_code": 0,
+  "output": "....................................                                     [100%]\r\n36 passed in 2.89s\r\n"
+}

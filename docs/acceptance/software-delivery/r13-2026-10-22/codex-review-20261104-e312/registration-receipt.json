@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-04",
+  "ruling": "2026-11-04-codex-e312-adjudication.md",
+  "ruling_sha256": "0f53c11434441a7059ab012b9e1cb545c0c69e37cb22ac44bbcfcabcbf5a2d1a",
+  "evidence_entries": 309,
+  "new_evidence_id_created": false,
+  "index_reference_revisions": [
+    "e243",
+    "e253",
+    "e264"
+  ],
+  "source_files_verified_unchanged": {
+    "scripts/q2_core_judgment_score.py": "9b5846f395a85ea4e16c0a4f13b6520a90f25f27d91fddafeeddda5add6edd3a",
+    "tests/test_q2_core_judgment_score.py": "5b674dbff507a1ff1049ea995cc1c77927dba3175c66639069e1e4addc5c42c4",
+    "docs/acceptance/software-delivery/r13-2026-10-22/q2-labeler-guide.md": "ee457158f86c4a1e24fa13b0fe0d9772efdec1c21c8d0d80f368c8858dafd8e4",
+    "docs/acceptance/software-delivery/r13-2026-10-22/q2-holdout-protocol.md": "bbb99393e81eb0f76dadd8b4285312ed0f99e966375174926ff54e1f658f7bd2",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-sheet.csv": "6590e1cf73ca6fedd8e8b22929719272e6be339c3588d5baa5f162b224586332",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-key.csv": "3aea28bd061c510b2207192c8c8db34b1c4e00e813ca61073172a0ea6f6c05af",
+    "docs/acceptance/software-delivery/r13-2026-10-22/proposals/q2-core-judgment-worklist.json": "1ee4bc809b8bea47759a38ebc70e6e96c11c2fa27a1ed56fabae6d3efb627c7e"
+  },
+  "git_files_verified_unchanged": {
+    "HEAD": {
+      "sha256": "28d25bf82af4c0e2b72f50959b2beb859e3e60b9630a5e8c603dad4ddb2b6e80",
+      "mtime_ns": 1786177061887360600
+    },
+    "index": {
+      "sha256": "b19db48f5839dabc8261f2183f2703f3480e89e83574290640ed0e8b58dd77fd",
+      "mtime_ns": 1792641081990787500
+    },
+    "index.lock": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mtime_ns": 1792641647913486800
+    }
+  },
+  "decisions_prefix_preserved": true,
+  "preimages_saved": true,
+  "boundary": "Local review and registration; no full-suite, provider, human, cross-model or final acceptance claim."
+}

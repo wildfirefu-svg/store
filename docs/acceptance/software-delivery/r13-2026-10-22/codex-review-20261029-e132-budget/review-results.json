@@ -1,0 +1,67 @@
+{
+  "pytest_exit": 0,
+  "probes": {
+    "arbitrary_reserve": {
+      "bounds": [
+        {
+          "bound_tokens": 1,
+          "payload_utf8_bytes": 97,
+          "shape": "messages",
+          "mode": "worst_case_input_reserve",
+          "basis": {
+            "wrapper_source": "https://api-docs.deepseek.com/quick_start/token_usage/",
+            "wrapper_checked": "2026-10-29"
+          }
+        },
+        {
+          "bound_tokens": 1,
+          "payload_utf8_bytes": 9896,
+          "shape": "messages",
+          "mode": "worst_case_input_reserve",
+          "basis": {
+            "wrapper_source": "https://api-docs.deepseek.com/quick_start/token_usage/",
+            "wrapper_checked": "2026-10-29"
+          }
+        }
+      ],
+      "fake_transport_calls": 2,
+      "reserved_input_tokens": [
+        10000,
+        10000
+      ],
+      "note": "Fake I/O; demonstrates configured reserve is not derived or validated. Actual fee reservation is still max_in_tokens=10000, not reserve=1."
+    },
+    "unrestricted_tools_subtype": {
+      "bound_tokens": 678,
+      "payload_utf8_bytes": 181,
+      "shape": "messages+tools",
+      "mode": "utf8_bytes_conditional_plus_documented_wrapper",
+      "basis": {
+        "wrapper_overhead_tokens": 497,
+        "wrapper_source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+        "wrapper_checked": "2026-10-29"
+      },
+      "tool": [
+        {
+          "type": "web_search_20250305",
+          "name": "web_search",
+          "max_uses": 5
+        }
+      ],
+      "note": "Only local acceptance/bound observed; no assertion about actual billing or API success."
+    },
+    "uncovered_system_rejected": "billing input basis uncovered for shape 'messages' (model 'claude-sonnet-4-6' covered shapes: ['messages', 'messages+tools']; uncovered fields: ['system']); reject before send"
+  },
+  "network_attempts": [],
+  "source_before": {
+    "scripts\\p081_budget_gate.py": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+    "tests\\test_p081_budget_gate.py": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6"
+  },
+  "source_after": {
+    "scripts\\p081_budget_gate.py": "1c66a3c0a6ab9b9afc540bb4d9cc053155764e55ae1144c3629fb8d123c80c48",
+    "tests\\test_p081_budget_gate.py": "1235bea4d950c7f51221971bc702e1891bb2e58ed926ae9b9c9fcdcf6b598811",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6"
+  },
+  "listed_files_unchanged": true
+}

@@ -1,0 +1,75 @@
+{
+  "scope": "ten named source/data files, new adjudication/index links and registration only; not full filesystem proof",
+  "protected_named_files": [
+    {
+      "path": "api_server.py",
+      "expected": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "actual": "09b1ccaa66e33ca02cdf986ea45e69cfbb754417887deebfe02da3aed3e7f16b",
+      "unchanged": true
+    },
+    {
+      "path": "analysis_validator.py",
+      "expected": "bd5e3e6afc2ed9e0b08a8eca7a6c0e7255b7d574ca1e5a05ceccdd4997e128df",
+      "actual": "bd5e3e6afc2ed9e0b08a8eca7a6c0e7255b7d574ca1e5a05ceccdd4997e128df",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/p081_exec_runner.py",
+      "expected": "9df0de6439bc0cad96c685726cb889b75c2114efe8a251100a90a3e7bf1ec23c",
+      "actual": "9df0de6439bc0cad96c685726cb889b75c2114efe8a251100a90a3e7bf1ec23c",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/p081_budget_gate.py",
+      "expected": "3b06b67b35c3f500b67802ac6c86c83c5bdfff1144561fe563a29aa36731c417",
+      "actual": "3b06b67b35c3f500b67802ac6c86c83c5bdfff1144561fe563a29aa36731c417",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/verify_release_manifest.py",
+      "expected": "baec430359ca454bbd078017520840055313029b6db5dd5c07c02d6175aa294a",
+      "actual": "baec430359ca454bbd078017520840055313029b6db5dd5c07c02d6175aa294a",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/check_ledger_consistency.py",
+      "expected": "00a2fe7e1b5180eff649ecfe1c2e7fc4f50a748b707dedd3b0ac342d9d814d16",
+      "actual": "00a2fe7e1b5180eff649ecfe1c2e7fc4f50a748b707dedd3b0ac342d9d814d16",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/bazi_kb.py",
+      "expected": "4b8fa3e196750fbf3c5248de48d089fe1e61939c642432cbf73484ffea5c908a",
+      "actual": "4b8fa3e196750fbf3c5248de48d089fe1e61939c642432cbf73484ffea5c908a",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/bazi_kb.db",
+      "expected": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "actual": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "unchanged": true
+    },
+    {
+      "path": "knowledge-base/solar_terms.json",
+      "expected": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "actual": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "unchanged": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.jsonl",
+      "expected": "f6f90fdb113a9133215db7dbf8f9dc5394e7d40e9fc5501715686cbf1437670a",
+      "actual": "f6f90fdb113a9133215db7dbf8f9dc5394e7d40e9fc5501715686cbf1437670a",
+      "unchanged": true
+    }
+  ],
+  "all_ten_unchanged": true,
+  "checked_links": 171,
+  "missing_links": [],
+  "decisions_registered": true,
+  "index_registered": true,
+  "paid_calls_this_review": 0,
+  "goal_operations": 0,
+  "product_fixes_this_review": false,
+  "git_commit_push": false,
+  "note": "No code fix approval is a claim of its implementation; initial hash audit false-positive receipt retained; v2 is effective."
+}

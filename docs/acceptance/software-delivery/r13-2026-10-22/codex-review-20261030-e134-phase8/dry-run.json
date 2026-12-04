@@ -1,0 +1,274 @@
+{
+  "mode": "dry_run_real_inputs",
+  "planned_out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created",
+  "out_dir_pre_created": false,
+  "input_identities": [
+    {
+      "name": "gejue_core",
+      "path": "knowledge-base/gejue_core.json",
+      "exists": true,
+      "sha256": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+      "bytes": 70256,
+      "mtime": "2026-05-28T08:41:03Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "required_knowledge",
+      "path": "docs/phase8/marriage-capability/required_knowledge.jsonl",
+      "exists": true,
+      "sha256": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+      "bytes": 58553,
+      "mtime": "2026-08-11T09:23:05Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "kb_query_set",
+      "path": "docs/phase8/marriage-capability/kb_query_set.json",
+      "exists": true,
+      "sha256": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+      "bytes": 27764,
+      "mtime": "2026-08-13T01:33:02Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "mingli_160",
+      "path": "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/mingli_160.jsonl",
+      "exists": true,
+      "sha256": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+      "bytes": 877101,
+      "mtime": "2026-08-11T01:27:50Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "prod_db",
+      "path": "knowledge-base/bazi_kb.db",
+      "exists": true,
+      "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+      "bytes": 757760,
+      "mtime": "2026-10-21T10:13:40Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": false
+      }
+    },
+    {
+      "name": "solar_terms",
+      "path": "knowledge-base/solar_terms.json",
+      "exists": true,
+      "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+      "bytes": 181064,
+      "mtime": "2026-10-22T03:37:07Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "M knowledge-base/solar_terms.json",
+        "state": "modified",
+        "tracked": true
+      }
+    },
+    {
+      "name": "generator",
+      "path": "docs/phase8/marriage-capability/p8_kb_snapshot.py",
+      "exists": true,
+      "sha256": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+      "bytes": 12210,
+      "mtime": "2026-08-13T01:31:59Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "prober",
+      "path": "docs/phase8/marriage-capability/p8_probe.py",
+      "exists": true,
+      "sha256": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+      "bytes": 9691,
+      "mtime": "2026-08-12T00:20:32Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    },
+    {
+      "name": "freezer",
+      "path": "docs/phase8/marriage-capability/p8_freeze.py",
+      "exists": true,
+      "sha256": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8",
+      "bytes": 3815,
+      "mtime": "2026-08-11T09:11:07Z",
+      "git": {
+        "head": "3226bc8bc41c",
+        "porcelain": "",
+        "state": "clean_or_ignored",
+        "tracked": true
+      }
+    }
+  ],
+  "dependency_identities": {
+    "interpreter": {
+      "python_version": "3.14.6",
+      "executable": "C:\\Users\\Administrator\\scoop\\apps\\python\\current\\python.exe"
+    },
+    "lunar_python": {
+      "version": null
+    },
+    "skyfield": {
+      "version": null
+    },
+    "jplephem": {
+      "version": null
+    },
+    "numpy": {
+      "version": null
+    },
+    "bazi_calculator": {
+      "path": "bazi_calculator.py",
+      "sha256": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+      "bytes": 118909
+    }
+  },
+  "inputs_missing": [],
+  "insufficient": [
+    {
+      "kind": "dependency_unknown",
+      "name": "jplephem"
+    },
+    {
+      "kind": "dependency_unknown",
+      "name": "lunar_python"
+    },
+    {
+      "kind": "dependency_unknown",
+      "name": "numpy"
+    },
+    {
+      "kind": "dependency_unknown",
+      "name": "skyfield"
+    }
+  ],
+  "history_protected": [
+    "classic_texts_freeze.json",
+    "computability_probe.json",
+    "kb_equivalence.json",
+    "kb_query_set.json",
+    "kb_snapshot.db",
+    "p8_freeze.py",
+    "p8_kb_snapshot.py",
+    "p8_probe.py",
+    "p8_reconcile.py",
+    "phase8_freeze_manifest.json",
+    "required_knowledge.jsonl"
+  ],
+  "plan": {
+    "out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created",
+    "steps": [
+      {
+        "step": 1,
+        "action": "precheck（本文件 --precheck，合成沙箱）",
+        "status": "PLAN"
+      },
+      {
+        "step": 2,
+        "action": "snapshot_db(prod_db → v2_kb_snapshot.db, SNAPSHOT_TABLES, EXCLUDED_TABLES)",
+        "status": "PLAN"
+      },
+      {
+        "step": 3,
+        "action": "run_equivalence(kb_query_set, PROBE_QUERIES, prod_db, v2_kb_snapshot.db, v2_equivalence_live_vs_v2.json)",
+        "status": "PLAN",
+        "assert": "ok == total == 59"
+      },
+      {
+        "step": 4,
+        "action": "p8_probe.run_probe(required_knowledge.jsonl, mingli_160.jsonl, v2_probe_run{1,2}.json) ×2",
+        "status": "NOT_RUN",
+        "assert": "双跑字节一致"
+      },
+      {
+        "step": 5,
+        "action": "dayun 差异报告 v2_dayun_diffs.json（19 项逐字段）",
+        "status": "NOT_RUN",
+        "assert": "与独立轨一致或逐项登记"
+      },
+      {
+        "step": 6,
+        "action": "v2_manifest.json（status=prepared/awaiting_review，sha_entries=全部输入+产物〔不含 manifest 自身〕，provenance 含 git 状态与依赖身份）",
+        "status": "PLAN"
+      },
+      {
+        "step": 7,
+        "action": "_full_v2_checks(v2_manifest.json, out_dir) 聚合入口（e132 §4：身份对账 ∧ 语义对账合取——含源义务集/缺链拒绝）",
+        "status": "PLAN",
+        "assert": "聚合 ok=True（两部分全部行 ok）"
+      }
+    ],
+    "planned_outputs": [
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_kb_snapshot.db",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_equivalence_live_vs_v2.json",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_probe_run1.json",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_probe_run2.json",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_dayun_diffs.json",
+      "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261030-e134-phase8\\planned-not-created\\v2_manifest.json"
+    ]
+  },
+  "test_integration_checklist": [
+    {
+      "test": "tests/test_phase8_marriage_capability.py::TestClassicTextsFreeze::test_blob_sha_matches_frozen_commit",
+      "future_binding": "original",
+      "detail": "r54 §4③：八古籍不另冻（方案 §9）——blob 绑定按原冻结 commit a06a3373校验，三文件漂移由 frozen-commit 绑定语义吸收，本测试不改读 v2"
+    },
+    {
+      "test": "tests/test_phase8_marriage_capability.py::TestKbEquivalence::test_regeneration_deterministic",
+      "future_binding": "v2",
+      "detail": "本批 KB/等价性断言节：读 v2 equivalence 基线（59/59 live vs v2）"
+    },
+    {
+      "test": "tests/test_phase8_marriage_capability.py::TestComputabilityProbe::test_double_run_byte_identical",
+      "future_binding": "v2",
+      "detail": "本批 probe 断言节：读 v2 probe 双跑产物（字节一致门不变）"
+    },
+    {
+      "test": "tests/test_phase8_marriage_capability.py::TestReconcileSubtype::test_reconcile_subtype_passes",
+      "future_binding": "v2",
+      "detail": "本批 manifest 对账节：读 v2 manifest（_reconcile_v2 显式传参）"
+    },
+    {
+      "test": "tests/test_phase8_marriage_capability.py::TestReconcileSubtype::test_reconcile_full_sections",
+      "future_binding": "v2",
+      "detail": "同上"
+    },
+    {
+      "test": "tests/test_refreeze_executor.py",
+      "future_binding": "original+v2",
+      "detail": "历史保护清单两链共用；断言语义不变"
+    }
+  ],
+  "binding_rule": "历史 unknown 永不补写；五失败测试仅改基线常量（冻结 commit→v2 manifest sha），断言语义不变；哪些测试读原链/哪些读 v2 见 checklist",
+  "verdict": "NOT_READY"
+}

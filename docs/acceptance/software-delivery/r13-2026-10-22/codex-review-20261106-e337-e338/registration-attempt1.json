@@ -1,0 +1,6 @@
+{
+  "exit": 1,
+  "error": "ZoneInfoNotFoundError: Asia/Shanghai; tzdata not installed",
+  "stage": "before stage creation or metadata mutation",
+  "resolution": "explicit UTC+08:00 for the client date; no dependency installation"
+}

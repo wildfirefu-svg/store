@@ -1,0 +1,25 @@
+{
+  "status": "APPLIED_KNOWN_DELTAS_PENDING_CHECKS",
+  "stage": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-fix-20261105-state\\followup-stage-eef3245973",
+  "files": {
+    "scripts/check_doc_state_claims.py": {
+      "before": "9f0703e16f44e0073e14561c5ca26e7d9cb0c6abb381f2b1c32f029d0ea755df",
+      "after": "b79eea83795b404c5053ebc40465a62a590ab63f47e4bd25429785382149bd93"
+    },
+    "tests/test_doc_state_claims.py": {
+      "before": "b8023fd9c54e5e6677db22167fecdd70a79402e5ebbf98001a72fec7dee517be",
+      "after": "9c30c68fce52dc641d00d7dcdf162934ccb4d7f29533170bb4297251893b8538"
+    },
+    "scripts/verify_quickstart_flow.py": {
+      "before": "1ffe149f546448f4f89c5a9995c7f7a29e4041d7f800fb4dd347817185f23a1c",
+      "after": "6476949fe4cd536a2a8b2ddb10b3373530a7036b9f59a3fe870f422dc3c4c61c"
+    },
+    "tests/test_verify_quickstart_flow.py": {
+      "before": "74f275e9d71a84880d963edeea4f6558559341007a781b8c0277abdfdf1079b5",
+      "after": "7e4ec61731ac5193cd763d7318e621215ea70a7aceab55d95616c62d62432798"
+    }
+  },
+  "readiness_refreshed": false,
+  "unowned_hashes_resigned": false,
+  "final_acceptance": false
+}

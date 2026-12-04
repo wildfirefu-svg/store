@@ -1,0 +1,187 @@
+{
+  "metadata_snapshot": {
+    "evidence-index.json": "097eab4085cc72a11b42df9d24df7d44520273695f381c2a964dd268e93d7621",
+    "adjudication-index.md": "76197c2243ad38a038df745fdd3be36606784d690aceec61391cf672b6895242",
+    "decisions.md": "0190d3801f215c41e1662fab6c2c679983c820039fdb836f2e17f31a97d5c277",
+    "final-acceptance-readiness.md": "f4767a499d9ab0ab82152393db57de0fe8b6ed3df7edcbe214c69a062d032ef9",
+    "release-manifest.json": "363db08c75e94cd10c16014fca17cfb61f5890ca408f270abc0c6cb5a1212f46",
+    "fullsuite-baseline.json": "0cb86e804d134069419e4192716e8d3d82c0a7330cbacb2ccced56e9a0ce1758",
+    "evidence-index-watermark.json": "46f6cf6a40c5e20c7d429fb50adf67a890ca6e61c0e9b68ca72ac4895b14e9cd"
+  },
+  "source_snapshot": {
+    "scripts/check_f_completion_matrix.py": "63da07e7c487ede34acf2f09b18ea00bce7a00d0b146c551d05520dac5a68d29",
+    "tests/test_f_completion_matrix.py": "e9cfeb80862c2eb3038ff8bd2dff4c2befc50a25fae952024a35b8718f21450c",
+    "tests/test_stability_s2.py": "0fee9ff4d3b24d357490cf86510c370f223c160c43d75c807bc19b71df18fb65",
+    "tests/test_stability_s10_export.py": "b57528c4d404f26fe62100aec78eefa883fee3918d9974d6d58698adc3c3ab76",
+    "tests/test_f1_f11_f7.py": "41da370101b59dd4511400876ac4e8b24956c22b5d9f1025c6a1f1e79dfceb8e",
+    "tests/test_stability_s5.py": "d6c3c56c83932c3083cac41888ba16a7aaf1bf1f6c17f612980acb1b530ea6e3",
+    "api_server.py": "890c7c6d9d074247ae99a4c9ec7d1dfe0d79c656f4cc1bbd6cb49e8c6e0b4538"
+  },
+  "checks": {
+    "focused": {
+      "exit_code": 0
+    },
+    "ledger": {
+      "exit_code": 0
+    },
+    "state": {
+      "exit_code": 0
+    }
+  },
+  "live_gate": {
+    "problems": [],
+    "facts": {
+      "rows": 11,
+      "status_counts": {
+        "已有": 4,
+        "部分": 6,
+        "缺失": 1
+      },
+      "tests_checked": 21,
+      "tests_missing": [],
+      "ids_checked": 1,
+      "ids_unknown": []
+    }
+  },
+  "probes": {
+    "directory": {
+      "problems": [],
+      "facts": {
+        "rows": 11,
+        "status_counts": {
+          "已有": 4,
+          "部分": 6,
+          "缺失": 1
+        },
+        "tests_checked": 20,
+        "tests_missing": [],
+        "ids_checked": 1,
+        "ids_unknown": []
+      }
+    },
+    "outside_tests": {
+      "problems": [],
+      "facts": {
+        "rows": 11,
+        "status_counts": {
+          "已有": 4,
+          "部分": 6,
+          "缺失": 1
+        },
+        "tests_checked": 20,
+        "tests_missing": [],
+        "ids_checked": 1,
+        "ids_unknown": []
+      }
+    },
+    "bare_unknown_id": {
+      "problems": [],
+      "facts": {
+        "rows": 11,
+        "status_counts": {
+          "已有": 4,
+          "部分": 6,
+          "缺失": 1
+        },
+        "tests_checked": 21,
+        "tests_missing": [],
+        "ids_checked": 0,
+        "ids_unknown": []
+      }
+    },
+    "status_prefix": {
+      "problems": [],
+      "facts": {
+        "rows": 11,
+        "status_counts": {
+          "已有": 4,
+          "部分": 6,
+          "缺失": 1
+        },
+        "tests_checked": 21,
+        "tests_missing": [],
+        "ids_checked": 1,
+        "ids_unknown": []
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/f1-f11-completion-matrix.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/delivery-package-checklist.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/goal-11-deliverable-matrix.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_f_completion_matrix.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "tests/test_f_completion_matrix.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/run_gate_battery.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "scripts/check_runbook_regression_list.py",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e438-raw/f-completion-matrix.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e438-raw/f-completion-matrix.txt",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/decisions.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/adjudication-index.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/status.md",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e438-raw/gate-battery.json",
+      "sha_match": true,
+      "bytes_match": true
+    },
+    {
+      "path": "evidence/e438-raw/gate-battery.txt",
+      "sha_match": true,
+      "bytes_match": true
+    }
+  ],
+  "metadata_unchanged": true,
+  "sources_unchanged": true
+}

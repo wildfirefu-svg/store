@@ -1,0 +1,892 @@
+{
+  "review_date": "2026-10-31",
+  "ledger_rows": 224,
+  "reserve_count": 112,
+  "settle_count": 112,
+  "usage_count": 112,
+  "unique_one_to_one": true,
+  "ledger_cost_decimal": "6.491608199999999981",
+  "max_committed_decimal": "7.862954879999999985",
+  "pending_final": {},
+  "under_50": true,
+  "estimated": [
+    {
+      "call_id": "P0-TC001-1-a1-7c0c2eb2",
+      "ledger": 1.3999603200000001,
+      "usage_at_frozen_rates": "0.03025968",
+      "difference": "1.3697006400000001"
+    }
+  ],
+  "standard_settlement_mismatches": [],
+  "usage_arithmetic_errors": [],
+  "stop_events": [
+    {
+      "event": "stop",
+      "reason": "unsupported usage dimensions pending review: ['completion_tokens_details', 'prompt_cache_hit_tokens', 'prompt_cache_miss_tokens', 'prompt_tokens_details']",
+      "call_id": "P0-TC001-1-a1-7c0c2eb2",
+      "ts": "2026-10-30T08:33:37Z"
+    },
+    {
+      "event": "resume",
+      "note": "用户决定A(usage派生字段纳入冻结集+一致性断言)/决定B(max_out=8000防截断); P0b 校准标准结算; phase=P0; groups=TC001; runs=1; max_out_tokens=8000",
+      "ts": "2026-10-30T08:47:34Z"
+    }
+  ],
+  "phases": {
+    "p0b": {
+      "calls": 1,
+      "groups": 1,
+      "empty_exact": 0,
+      "empty_after_strip": 0,
+      "chars_mean": 2325.0,
+      "chars_min": 2325,
+      "chars_max": 2325,
+      "max_out_tokens": 8000,
+      "completion_ge_7999": 1,
+      "completion_eq_8000": 0,
+      "empty_completion_reasoning_pairs": {},
+      "finish_reason_present": 0,
+      "response_full_present": 0,
+      "cache_hit_token_rate": 0.9952,
+      "kb_gejue_counts": {
+        "0": 1
+      },
+      "prompt_identities_per_group": {
+        "TC001": 1
+      },
+      "config_sha256": "f98778c7dfff031b88d6b4794a7d37bf79607f661fb11969176b6a976d359fbb",
+      "runner_sha_matches_current": true
+    },
+    "p1": {
+      "calls": 100,
+      "groups": 20,
+      "empty_exact": 32,
+      "empty_after_strip": 32,
+      "chars_mean": 1792.08,
+      "chars_min": 0,
+      "chars_max": 7332,
+      "max_out_tokens": 8000,
+      "completion_ge_7999": 60,
+      "completion_eq_8000": 31,
+      "empty_completion_reasoning_pairs": {
+        "(7992, 7992)": 2,
+        "(7997, 7997)": 1,
+        "(7998, 7998)": 9,
+        "(7999, 7999)": 8,
+        "(8000, 8000)": 10,
+        "(8001, 8001)": 1,
+        "(7996, 7996)": 1
+      },
+      "finish_reason_present": 0,
+      "response_full_present": 0,
+      "cache_hit_token_rate": 0.8206,
+      "kb_gejue_counts": {
+        "0": 100
+      },
+      "prompt_identities_per_group": {
+        "TC001": 1,
+        "TC002": 1,
+        "TC004": 1,
+        "TC005": 1,
+        "TC006": 1,
+        "TC007": 1,
+        "TC008": 1,
+        "TC009": 1,
+        "TC013": 1,
+        "TC014": 1,
+        "TC015": 1,
+        "TC016": 1,
+        "TC020": 1,
+        "TC021": 1,
+        "TC024": 1,
+        "TC025": 1,
+        "TC049": 1,
+        "TC050": 1,
+        "TC086": 1,
+        "TC087": 1
+      },
+      "config_sha256": "857c39be7e2d155546740ca6110ebf9f0ef531847635d4f796f6be50a2fa9790",
+      "runner_sha_matches_current": true
+    },
+    "p2": {
+      "calls": 10,
+      "groups": 2,
+      "empty_exact": 2,
+      "empty_after_strip": 2,
+      "chars_mean": 3331.4,
+      "chars_min": 0,
+      "chars_max": 5606,
+      "max_out_tokens": 8000,
+      "completion_ge_7999": 3,
+      "completion_eq_8000": 1,
+      "empty_completion_reasoning_pairs": {
+        "(7994, 7994)": 1,
+        "(8000, 8000)": 1
+      },
+      "finish_reason_present": 0,
+      "response_full_present": 0,
+      "cache_hit_token_rate": 0.9922,
+      "kb_gejue_counts": {
+        "0": 10
+      },
+      "prompt_identities_per_group": {
+        "TC001": 1,
+        "TC002": 1
+      },
+      "config_sha256": "5a87eab28afaf4f9ad2b3360eaa1bffb58d22a55f6f6dbc580328e2b451f52e8",
+      "runner_sha_matches_current": true
+    }
+  },
+  "run_checks": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p0b/TC001/run1.json",
+      "sha256": "c13b110e26a58c769528efb33457bc3a7717e36adaead45a441cac3b5e88bd8e",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run1.json",
+      "sha256": "71587dd462627fd0fc831deb0f5de7e6495196fb628b64c63b6e384891d2bb23",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run2.json",
+      "sha256": "c48cdd0034ffa8476e99b19c9c07e839711fa117444765f2af696b1815650c30",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run3.json",
+      "sha256": "5bad1671dcfbe48f8ed698a2c55101eb385af8a34828ec4c98609c5173f010cc",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run4.json",
+      "sha256": "a6e5de6a818279b0c7cb6a6adc84be87f92a1792b1853a4c8b720e503e610025",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC001/run5.json",
+      "sha256": "b82b367158f2d2347cef361fd2e022da61f18ec98de34b1664de90347ad809a6",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run1.json",
+      "sha256": "f09f13df7afefad20324105418ccad2f366aa436eb546ff8b8ebc106624225c0",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run2.json",
+      "sha256": "151cd1eecb9caed2db653ac370b05917f732f8c31e532fc1d970cae7e64ed202",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run3.json",
+      "sha256": "58c60d89c0e76b8f9d56b33eab0a5883cf61bdbe13cb0d4bc970697d395d9762",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run4.json",
+      "sha256": "095f8bb853c8a9080b6825f3a9f755caaf0b688116dfb444e21ff595962b92ef",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC002/run5.json",
+      "sha256": "91558401ac4d61aec590a4ac0fd418c9bed0d4342dba721678e00d0af347fd35",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run1.json",
+      "sha256": "6d8e4ca234f2fb53fb4a8aaf243ad1d6fb33e8952e7d8df1b353d5eb14a71d05",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run2.json",
+      "sha256": "68bbe53e6716780da20509d89d75aad69b741e7072c41086480f647c5826fe37",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run3.json",
+      "sha256": "a88a1ca802963102a47410659f9a06f89597e6ec21f23b10ab5860b63b3d0718",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run4.json",
+      "sha256": "a2dd29823d0fba633cdf097ea973982cc4c711b1b5dea4b86f8d510f2ff0d93f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC004/run5.json",
+      "sha256": "a0cf235d3c110a8a2f797a87cf879b4947b425118e13022c344ed2312cd6ee52",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run1.json",
+      "sha256": "67b038ec2d45874ad22ccdfffe923fa48de1666a89084657e696851dd22811b4",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run2.json",
+      "sha256": "6da4615d73491dbd5baf64b8aebbf59be594cca6ac23d3755677d7521abf61bf",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run3.json",
+      "sha256": "e06f85d98ba6beff21301cebc310fcfadb63cad087e60ff985d16f09b06d6567",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run4.json",
+      "sha256": "2377a084ea3226e85460104fdcb626e598733c5349598371c3db0548b6fc6772",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC005/run5.json",
+      "sha256": "e15b6b726b7f6fa49835224d47ab3604b22398990f9d5be6205d9d9b5732a9c1",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run1.json",
+      "sha256": "614871bfe487b8969bb7961fdbfaa8c8dc1718c82dea21abd6ce8d7095631b9b",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run2.json",
+      "sha256": "d606ee6652ac63b4905b266f048809f7f7bf1f8c98da50f49b71a61737bf47d6",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run3.json",
+      "sha256": "7a8586dfe206ee5938e5bbc108157ebf45edd3ceea0921ba18b6a6bf2938c1e8",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run4.json",
+      "sha256": "8715f84f14dd52ab1e8e8b0bf78d055a65d25bac209dd89a6742d25dafde8536",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC006/run5.json",
+      "sha256": "d3925ee00a8e015141485e9b595b45fd64ca2cbeacade98ca7325d09f1f05e6c",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run1.json",
+      "sha256": "a8214ba7e38ac6f8547649ee82544ebd37a805abf3eab83e1c677208f49eb071",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run2.json",
+      "sha256": "2f8ebe5f5b27edcaeb2f4999a0cc8605fc64ff4b23419bde064a4746b6e3de5f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run3.json",
+      "sha256": "80fcca2511a27741cf06c8c0baa905320683610e6a852d7029c4b44f13b3a12b",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run4.json",
+      "sha256": "02cc8f0ab7ed1d5d004e62faea87498223ff416f342341659f345946802595e0",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC007/run5.json",
+      "sha256": "e438b910fd5a947608e099c11ed09a30957caf7c442cb7b58d153efb46e27409",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run1.json",
+      "sha256": "cf37bb005e9d1d431391cdaf64e927d90f03ac7f692a29bf4ee728c614b5fc36",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run2.json",
+      "sha256": "427baa7489dab61daabf01d6469f9c9ee5c52ef5ece17437ce2dd3a7a0a240f3",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run3.json",
+      "sha256": "031e02da67ceedc700c7332881898c8839577fe77464a62b830b162d3efa7a30",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run4.json",
+      "sha256": "30399ad3e0bf047e045af8141cd2536e000d088171e04f7d07b3498030470d63",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC008/run5.json",
+      "sha256": "93a9cc040e6c5ecc5074362a94d9c4d3cd1b88eec0f1a2c994bc719dc6d3ded9",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run1.json",
+      "sha256": "edbc7590bd958baceff3161ad85ec2c3e76e8272d3159b218db518de1567d245",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run2.json",
+      "sha256": "364f5e3344f2df6bd354097194b34e6eff87e36a67547f3aaa1c563ff2ab4418",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run3.json",
+      "sha256": "17a0dd7f30d79901ee533a7a9d39668650c5cb45d53e99203644334ab6a6c132",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run4.json",
+      "sha256": "7c67b49a06e8b5300a233c4aacb7f003e654c7f34e49794d066dce5d378bbf65",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC009/run5.json",
+      "sha256": "f52fc2a750557cde36718276582f7f4c042f6e8cbf82dc6511b28b3917dbba3f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run1.json",
+      "sha256": "fa98b6c35048210a52a411c6700531977fa04e23e5813357a401bb78051fd060",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run2.json",
+      "sha256": "f9ee43079eb2c5428dfbe90165b0c1fde07768b01ea46e29bf39ac9fb7794cee",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run3.json",
+      "sha256": "6bbc33c7ea94420430354e668197dc68b187f8ba1cb6a91a692b9c36eda7342e",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run4.json",
+      "sha256": "69ddfd8b438d5dfa3eb40d42cc22f6cf3f6387fa382e50b0cf4f9e75fe1a799d",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC013/run5.json",
+      "sha256": "ccb33720fe274ee25b1c509c972316ace034568a6f7578d0ddf51ee31b209265",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run1.json",
+      "sha256": "99b747157a64f724788e9d4acf879284925c2262b754b4292c74d2b540c05b71",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run2.json",
+      "sha256": "a253d51f9c90663ac62916c48de2662a700a63d287e9ed0921bcf241c56e2611",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run3.json",
+      "sha256": "3280161e9d4e7bd3094b1e27a3e817c5bd54c1313c3344f3dfee7360f710458c",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run4.json",
+      "sha256": "844f34a3bf0df523be536bcdf15a3311ac48fff20e5729bbd4693d1f488c5193",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC014/run5.json",
+      "sha256": "5f8c3107e95798d8aba5cba62992facf6752ceae88e09fe55aa8d81f6ff6284c",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run1.json",
+      "sha256": "6b28a27120549f4f66477446ea240eda21da17f3f2dd06cabee8c0ec1df36051",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run2.json",
+      "sha256": "606500db39e9b3b7b6beeeb3e4042b8afcc78682d4e04b25a050133709966314",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run3.json",
+      "sha256": "d3515778ad3a3f20dd1dd4ae2504aa5ddcc0eab72b62513b13563c86359fd6f1",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run4.json",
+      "sha256": "c62a361722018f0e43c8f8e39411e9155ff376acca20755c2c99166780aa8e19",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC015/run5.json",
+      "sha256": "7b84ff0c7549c523ba421e2ca7abd4bbb7edb845cb1fb2fc68ada0d20058f9dd",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run1.json",
+      "sha256": "eb8062bde5079e51725ce40b90c64049d699545fc46dddf171e5069574b64131",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run2.json",
+      "sha256": "264985130ceb87314abd6cb3e9b8a986368acc8506afe8f462ced273f041a3ef",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run3.json",
+      "sha256": "8cae46e3531c6c0c97884fca4c02dfdd26e28bfb5592f9c86f485bd1c32edd99",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run4.json",
+      "sha256": "cd5d0c37863e862176a1ba9d41570343d5112d6f5656b3ee2d5801f57bbdb114",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC016/run5.json",
+      "sha256": "7ad8c75c1308526e0e855ac149da0aa4c030d9217ca044839187ada4f68e984d",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run1.json",
+      "sha256": "750cae35784249e22bde64e48e45f0cde8e47ab0a0c686470b690d0dff82c63a",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run2.json",
+      "sha256": "5593c6b733a6ed9105af286cf194af0feed86feb1fd2bcccd84c03ebed8d8a39",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run3.json",
+      "sha256": "999ff0a5a75ccce2a4ae9f564bd26e6e7cdec5f1e7e0e30e1d9e45dfb34f5787",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run4.json",
+      "sha256": "798a7e2d3f51bc4104dd3c389999b06ae5da9b39a4207f134ce63980290a9541",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC020/run5.json",
+      "sha256": "402401c23e6079b61aa499445369a6425ef870633077805d4ff37e567299ba91",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run1.json",
+      "sha256": "f6001fb5f99e5831a00cb4be9cad5091b58e96ad36f690a196a4d681d6c4b87f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run2.json",
+      "sha256": "874048f5d1f7ee225bdaee23ae110fd89b102d47a2dd81ee035081e35c7e587b",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run3.json",
+      "sha256": "b4e88d7ec9881be478e063ba500800423de5542051861256e41688d003daf805",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run4.json",
+      "sha256": "5cdf42ca471682a790c5e2c1b61c0200a301d3f9ddac83ec25001f1348ad7331",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC021/run5.json",
+      "sha256": "c1f61288919c5ab2f0758318a4aabfb99c03dada1d0dad5e1dd465a0af28e7cb",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run1.json",
+      "sha256": "439241a251f1ed2e1eec66ae903696e118e4100b9a9bbc538108fe5577a799c5",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run2.json",
+      "sha256": "e24377cfd3b5c7c2434ea9aced67554d267048524662aa57ff1a065937574201",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run3.json",
+      "sha256": "7b84dd80b7600e7046d518dde73a9c3fe1da30dd975a0c250ae02d5120f02f65",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run4.json",
+      "sha256": "dd03e50ff5a18dee38e31336fd22f257fea518de5b08dd94db0eba2602e401dd",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC024/run5.json",
+      "sha256": "0ac270e68fd479099e3256ae29510bb08ce7f6aea3e06e3432abc0dbf524d0c7",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run1.json",
+      "sha256": "2dfeb04f686f2bef22c263cce64cce2fea7ca3fbecb682fd10a1c05b0e4ba9b6",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run2.json",
+      "sha256": "0a4f44717be0edd0d6e10e52f1eb7209bf4e07b29623549b7614bcd944c90132",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run3.json",
+      "sha256": "ae7ab9e19c8a83884e8a01b7dd6db3bb354838557db8fb5e8efae331c4763c21",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run4.json",
+      "sha256": "ec7929fd0c757ae559cbd3f30f7e6f9cb1826d2d2e8ccee78201553d4511d21d",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC025/run5.json",
+      "sha256": "b2baf9c7ea5a56c395c41ec92053a9539ebe531d7b7a6c5b30e9ff86f35b45bb",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run1.json",
+      "sha256": "e14b295b50d935c4498be0927c55d308a60a01ebc0f5715366bee2730b30ac24",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run2.json",
+      "sha256": "ddb62e476431caa215734f548d9c35719517025b994670e8f2d42263defa32b7",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run3.json",
+      "sha256": "689a75922452faa47d66543663ae82c871edbf9ffb7601f1d3e0dad7479015ce",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run4.json",
+      "sha256": "cc299eddbb4b75c38468185eb624a9a853b98bbfcd7d0f6d761278017f65f378",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC049/run5.json",
+      "sha256": "da58d3f1cac50a9ccc0d38e34d9d7f4b0668c64d8ef30540c89dd95fd7d5292b",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run1.json",
+      "sha256": "e74f49816a993bd84c0f4f1bc717470f2f672668d74dd5a18b74bbffc5c4ede1",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run2.json",
+      "sha256": "0aa13d06d0c9d45f43b3ce01c8d94e5bb0b69beb1d9d1e133ff87f3ee5ede825",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run3.json",
+      "sha256": "30f74a34cfad4837684be9034646b26acbde5247d875829301707d6a3490c7f2",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run4.json",
+      "sha256": "793a58c73332f52fef30a7b5e306e89e29222702e1f82d9fbdef1752fc8df937",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC050/run5.json",
+      "sha256": "556d3b64143a05e607c1d9345155bbe4ce28e3b357006df49b843a348ff8c22d",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run1.json",
+      "sha256": "59604088803f7640e49be158e9516ced6150d9e5283280e561537603516f88fb",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run2.json",
+      "sha256": "8dfdab1f6d9f1e0d9de7b4d1ced3dd77fb2fec8973325250a16b162c92b74445",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run3.json",
+      "sha256": "d05849f656c8e8a2fdccd087d0fd213368bd2204ef44bdaf7728b86ce8ddcde1",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run4.json",
+      "sha256": "e4a7dd6313fdf747fab4add1747da95ee69acf20259e3e5cfe99fff41c22cd49",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC086/run5.json",
+      "sha256": "05d27b00b05f18ea3c38e624c5841e0dae721e265ac0f166f0e4862e19f0b851",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run1.json",
+      "sha256": "5ba8d4d14ff1c82317b980e79c36014a6bbe429068c7e84365f3bf55d80c7f8e",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run2.json",
+      "sha256": "7e83e3ce717a23c2bfdbe46f7999f6a2acb49e243d280f7e995e5dc987e552ca",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run3.json",
+      "sha256": "3ad3e677c83b6a14c2ac7bd2dff8f9170540cff1fe0f8e1787c3504ae67586c2",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run4.json",
+      "sha256": "aca4295a41e4a674fbf5942fe2f1e7c062285132d760561fb08778d4f4178a7b",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p1/TC087/run5.json",
+      "sha256": "8daaeae26604afdf8e999d069bbab21a622c610122ee15a53800ba7e2b94a96a",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run1.json",
+      "sha256": "abece34b4c6edc75b564a5346c8ba6d3f61623aae5f6a6a6575c6296b0db96f5",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run2.json",
+      "sha256": "001a835c606f0f293f61912c38a5e67d51a4a63cdcced0dc399bacb5a680fe1f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run3.json",
+      "sha256": "efed9ad32d7120f9a9bac80c2552c2e022c0d37d86e57f2d30e6e62eef14bc25",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run4.json",
+      "sha256": "29327a9c6205da055cd2b8017fa68a604822c54c577dc565aa0dc78ac873815f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC001/run5.json",
+      "sha256": "7c0e395430ece49b87d6381be614b04355c88fa9e16ce17c553686d66a5b318f",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run1.json",
+      "sha256": "bf640bdd050b40eec8c65a6b2e9052bb81a226dc8d8ee674e5ada3dccef29223",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run2.json",
+      "sha256": "1dbd9ef46732c16a90b6c369fd900721def12d37dd3b67158eb24ef26be74105",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run3.json",
+      "sha256": "27054f10351076bae1bd1ebf46f8d1d3e07c317557d22412095ef96fdc8ba64d",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run4.json",
+      "sha256": "035e7ca9919ba75e1f8f8b9c68a42868f32e4a2d1dc790237d5f4398a088c206",
+      "usage_match": true,
+      "reserve_bound": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-runs/p2/TC002/run5.json",
+      "sha256": "a24b33b0001e08372ce4c91641c8aee43cc44ffbb714126ae02ca1d6c11d4872",
+      "usage_match": true,
+      "reserve_bound": true
+    }
+  ],
+  "normal_run_ids_unique": true,
+  "normal_runs_total": 111,
+  "e136_artifact_checks": [
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.jsonl",
+      "actual": {
+        "sha256": "f6f90fdb113a9133215db7dbf8f9dc5394e7d40e9fc5501715686cbf1437670a",
+        "bytes": 95294
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.usage_audit.jsonl",
+      "actual": {
+        "sha256": "1b6b3fd1898ac1bd360bad03efbb663835ff238f84776c44423bab89af211a24",
+        "bytes": 54071
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-ledger.batch_stop.log",
+      "actual": {
+        "sha256": "a9e0a59bcd2854458fab840beb26bb44ff96bcc58c3f5847582710a959bdcf31",
+        "bytes": 488
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-summary-final.json",
+      "actual": {
+        "sha256": "6ab490aa58489ff33930bb98be4507198a441b257a74c39c54e9cfc1e0c4ed67",
+        "bytes": 1908
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-quality-report.json",
+      "actual": {
+        "sha256": "3bc5cd6811573b645bc4b38b3baf3bb1d758553673671c1012d6426622dbbd33",
+        "bytes": 12514
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p0-run.log",
+      "actual": {
+        "sha256": "face0e490e03bd9a735ee136229859d32d6e0e30767bc8b46eadb6fd122e8248",
+        "bytes": 329
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p1-run.log",
+      "actual": {
+        "sha256": "92c9372a0584d365b9682948feb4af4082808b543f08701f1fcd9f9e330389ae",
+        "bytes": 8290
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p081-p2-run.log",
+      "actual": {
+        "sha256": "0a048d89010ab9247b9e809983a2bed4038061c87fabc538155cd483f224a9ab",
+        "bytes": 920
+      },
+      "match": true
+    },
+    {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/r-p08-1-execution-record-20261030.md",
+      "actual": {
+        "sha256": "9811b41f9822fd48d943f107fff8cc2622b318c72c1efd68717c10eb123e9af6",
+        "bytes": 4459
+      },
+      "match": true
+    }
+  ],
+  "source_identities": {
+    "scripts/p081_exec_runner.py": "53775dd3594bdf5d364edbe370f2d06ffe99d81ed1c4207c58fa67b4c41b81e9",
+    "scripts/p081_budget_gate.py": "fe69dd62ddf7de2fe0bc1bd4a769f1f190aff7d14ddc9e0f8afa9c519ee9155a",
+    "tests/test_p081_budget_gate.py": "28314e6b94a205e28c30a250e2c87a66b842e4375c86acf5575c708a6431afd3",
+    "config.py": "3f68e4fd6950212ff2f4cfe6b9371e54ffbb0a86777ca85aa76233c2033a0dff",
+    "claude_api.py": "35e4b1b7fc15cd3f4fcd51872e44bdf86753865d5749af70f6d4c6e558c5e5d0"
+  },
+  "scope": "Offline arithmetic, recorded responses and nine e136 artifact references; not provider invoice or full-index audit."
+}

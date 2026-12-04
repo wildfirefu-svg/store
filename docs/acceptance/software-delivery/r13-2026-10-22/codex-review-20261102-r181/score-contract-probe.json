@@ -1,0 +1,45 @@
+{
+  "scope": "Actual rrf_fuse with synthetic rankings; subsequent _score sort demonstrates integration score-contract issue, not a production metric or proof of library API violation",
+  "rankings": [
+    [
+      {
+        "person_id": "a",
+        "_score": 9.0
+      },
+      {
+        "person_id": "b",
+        "_score": 8.0
+      }
+    ],
+    [
+      {
+        "person_id": "b",
+        "_score": 0.99
+      }
+    ]
+  ],
+  "fused": [
+    {
+      "person_id": "b",
+      "_score": 8.0
+    },
+    {
+      "person_id": "a",
+      "_score": 9.0
+    }
+  ],
+  "after_sort_on_returned_score": [
+    {
+      "person_id": "a",
+      "_score": 9.0
+    },
+    {
+      "person_id": "b",
+      "_score": 8.0
+    }
+  ],
+  "sources": {
+    "hybrid_retrieval.py": "81ef4658559667991d57009a52d48c253f480a1376289e062eae051cff572804",
+    "case_index.py": "151b5ba0032157229fe74ce1781bd2cb39d5f99d7b911a5ede58e5dc83dfffb2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "focused_exit": 0,
+  "focused_stdout": "........................................................................ [ 96%]\n...                                                                      [100%]\n75 passed in 0.58s",
+  "identity_changes": [],
+  "index_unchanged": true,
+  "hash_counts": {
+    "MATCH": 189,
+    "SKIPPED_SCOPE": 6
+  },
+  "local_links_checked": 50,
+  "broken_links": [],
+  "selected_groups": 20,
+  "unique_groups": 20,
+  "paid_authorized": false,
+  "registered_in_index": true,
+  "registered_in_decisions": true
+}

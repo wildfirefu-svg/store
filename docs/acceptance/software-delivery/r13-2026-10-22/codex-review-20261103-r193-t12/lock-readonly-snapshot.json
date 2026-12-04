@@ -1,0 +1,19 @@
+{
+  "path": "G:\\project\\agent\\.git\\index.lock",
+  "size": 0,
+  "attributes": 32,
+  "last_write_utc": "2026-10-22T04:00:47.9134868Z",
+  "exclusive_read_open": true,
+  "unchanged": true,
+  "git_processes_before": [],
+  "git_processes_after": [
+    {
+      "ProcessId": 17828,
+      "Name": "git.exe"
+    },
+    {
+      "ProcessId": 28948,
+      "Name": "git.exe"
+    }
+  ]
+}

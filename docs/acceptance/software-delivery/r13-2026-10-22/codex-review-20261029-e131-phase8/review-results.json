@@ -1,0 +1,601 @@
+{
+  "command": [
+    "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "tests/test_refreeze_executor.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--basetemp",
+    "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\pytest"
+  ],
+  "pytest_exit": 0,
+  "precheck": {
+    "mode": "precheck_synthetic",
+    "sandbox_out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\synthetic-precheck",
+    "snapshot_tables": [
+      "bingyao",
+      "gejue",
+      "gejue_fts",
+      "gejue_fts_config",
+      "gejue_fts_content",
+      "gejue_fts_data",
+      "gejue_fts_docsize",
+      "gejue_fts_idx",
+      "nayin",
+      "shensha",
+      "shishen_combos",
+      "xiangyi"
+    ],
+    "excluded_tables_dropped": [
+      "wuyun_liuqi",
+      "yangzhai",
+      "ziwei_patterns"
+    ],
+    "excluded_tables_all_dropped": true,
+    "equivalence_run1_summary": {
+      "total": 2,
+      "ok": 2,
+      "fallback_used": 0
+    },
+    "equivalence_run2_summary": {
+      "total": 2,
+      "ok": 2,
+      "fallback_used": 0
+    },
+    "equivalence_all_ok": true,
+    "probe_double_run_byte_identical": true,
+    "reconcile_rows": [
+      {
+        "file": "candidate_dayun_diffs.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "candidate_kb_snapshot.db",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "candidate_probe_run1.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "candidate_probe_run2.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "equivalence_run1.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "equivalence_run2.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_cases160.jsonl",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_qset.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_qset2.json",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_required_knowledge.jsonl",
+        "ok": true,
+        "detail": "ok"
+      },
+      {
+        "file": "synthetic_source.db",
+        "ok": true,
+        "detail": "ok"
+      }
+    ],
+    "reconcile_all_ok": true,
+    "semantic_rows": [
+      {
+        "file": "candidate_kb_snapshot.db",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "tables ok (12)"
+      },
+      {
+        "file": "equivalence_run1.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "ok==total==2"
+      },
+      {
+        "file": "equivalence_run2.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "ok==total==2"
+      },
+      {
+        "file": "candidate_probe_run1.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "double-run byte-identical"
+      },
+      {
+        "file": "candidate_probe_run2.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "double-run byte-identical"
+      },
+      {
+        "file": "candidate_dayun_diffs.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "items=0"
+      },
+      {
+        "file": "synthetic_source.db",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "source db (table assertions apply to snapshot only)"
+      },
+      {
+        "file": "candidate_manifest.json",
+        "kind": "semantic",
+        "ok": true,
+        "detail": "manifest excluded from own sha_entries"
+      }
+    ],
+    "semantic_all_ok": true,
+    "writes_outside_out_dir": [],
+    "history_unchanged": true,
+    "history_digest": {
+      "phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+      "kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+      "classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+      "kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+      "computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+      "kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+      "required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+      "p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+      "p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+      "p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+      "p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8"
+    },
+    "reconcile_interface_static": {
+      "interface": "informational only (not a target reconcile)",
+      "check_functions": [
+        "subtype_check",
+        "probe_check",
+        "required_knowledge_check",
+        "audit_check",
+        "c1_check",
+        "kb_equivalence_check",
+        "manifest_disk_check"
+      ],
+      "functions_with_directory_params": [],
+      "default_main_reads_fixed_P8_DIR": true,
+      "conclusion": "p8_reconcile 现无显式传参接口；本工具以 _reconcile_v2 显式对账替代，静态核验无副作用导入。"
+    },
+    "verdict": "PASS"
+  },
+  "producer_probe_output": {
+    "engine": {
+      "dayun": "bazi_calculator.calculate_dayun(year_pillar, month_pillar, gender, birth_year, birth_month, birth_day)",
+      "liunian": "bazi_calculator.calculate_liunian(current_year, day_master_gan, num_years=1)（历史年）",
+      "sihua": "无独立接口（紫微排盘内嵌本命四化）"
+    },
+    "items": [
+      {
+        "case_id": "c1",
+        "computability_status": "missing_input",
+        "computation_type": "dayun",
+        "item_id": "c1-it1",
+        "reason": "birth_info: 'year'",
+        "target_years": [
+          "2030"
+        ]
+      }
+    ],
+    "parse_rules": {
+      "chinese_date": "official_astro.chinese_date 为空格分隔四段（年柱 月柱 日柱 时柱），每段两字 (gan, zhi)；年柱=段0、月柱=段1、日主天干=段2首字；段数≠4 或任一段长≠2 视为解析失败 → missing_input",
+      "excluded": "全部 current_* 字段（current_year/current_age/current_pillar，bazi_calculator.py:896-912 的 date.today() wall-clock 派生）",
+      "gender": "birth_info.gender 中文映射：男→male、女→female；缺失/非男女 → missing_input",
+      "liunian_history": "历史目标年 Y：calculate_liunian(current_year=Y, day_master_gan, num_years=1)；区间 'Y1-Y2' 逐年展开",
+      "stable_fields": {
+        "dayun": [
+          "direction",
+          "starting_age",
+          "starting_age_exact",
+          "days_to_junction",
+          "pillars"
+        ],
+        "liunian": [
+          "year",
+          "gan",
+          "zhi",
+          "shi_shen"
+        ]
+      }
+    },
+    "schema_version": "1.0",
+    "summary": {
+      "missing_input": 1,
+      "total": 1
+    }
+  },
+  "dry_run": {
+    "mode": "dry_run_real_inputs",
+    "planned_out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN",
+    "out_dir_pre_created": false,
+    "input_identities": [
+      {
+        "name": "gejue_core",
+        "path": "knowledge-base/gejue_core.json",
+        "exists": true,
+        "sha256": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+        "bytes": 70256,
+        "mtime": "2026-05-28T08:41:03Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "required_knowledge",
+        "path": "docs/phase8/marriage-capability/required_knowledge.jsonl",
+        "exists": true,
+        "sha256": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+        "bytes": 58553,
+        "mtime": "2026-08-11T09:23:05Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "kb_query_set",
+        "path": "docs/phase8/marriage-capability/kb_query_set.json",
+        "exists": true,
+        "sha256": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+        "bytes": 27764,
+        "mtime": "2026-08-13T01:33:02Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "mingli_160",
+        "path": "docs/phase7/phase7-mingli-v4flash-nt-20260811-r2/mingli_160.jsonl",
+        "exists": true,
+        "sha256": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+        "bytes": 877101,
+        "mtime": "2026-08-11T01:27:50Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "prod_db",
+        "path": "knowledge-base/bazi_kb.db",
+        "exists": true,
+        "sha256": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+        "bytes": 757760,
+        "mtime": "2026-10-21T10:13:40Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "solar_terms",
+        "path": "knowledge-base/solar_terms.json",
+        "exists": true,
+        "sha256": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+        "bytes": 181064,
+        "mtime": "2026-10-22T03:37:07Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "generator",
+        "path": "docs/phase8/marriage-capability/p8_kb_snapshot.py",
+        "exists": true,
+        "sha256": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+        "bytes": 12210,
+        "mtime": "2026-08-13T01:31:59Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "prober",
+        "path": "docs/phase8/marriage-capability/p8_probe.py",
+        "exists": true,
+        "sha256": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+        "bytes": 9691,
+        "mtime": "2026-08-12T00:20:32Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      },
+      {
+        "name": "freezer",
+        "path": "docs/phase8/marriage-capability/p8_freeze.py",
+        "exists": true,
+        "sha256": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8",
+        "bytes": 3815,
+        "mtime": "2026-08-11T09:11:07Z",
+        "git": {
+          "head": "",
+          "porcelain": "",
+          "state": "clean_or_ignored",
+          "tracked": false
+        }
+      }
+    ],
+    "dependency_identities": {
+      "interpreter": {
+        "python_version": "3.14.6",
+        "executable": "G:\\project\\agent\\.venv\\Scripts\\python.exe"
+      },
+      "lunar_python": {
+        "version": "1.4.8"
+      },
+      "skyfield": {
+        "version": "1.55"
+      },
+      "jplephem": {
+        "version": "2.24"
+      },
+      "bazi_calculator": {
+        "path": "bazi_calculator.py",
+        "sha256": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+        "bytes": 118909
+      }
+    },
+    "inputs_missing": [],
+    "history_protected": [
+      "classic_texts_freeze.json",
+      "computability_probe.json",
+      "kb_equivalence.json",
+      "kb_query_set.json",
+      "kb_snapshot.db",
+      "p8_freeze.py",
+      "p8_kb_snapshot.py",
+      "p8_probe.py",
+      "p8_reconcile.py",
+      "phase8_freeze_manifest.json",
+      "required_knowledge.jsonl"
+    ],
+    "plan": {
+      "out_dir": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN",
+      "steps": [
+        {
+          "step": 1,
+          "action": "precheck（本文件 --precheck，合成沙箱）",
+          "status": "PLAN"
+        },
+        {
+          "step": 2,
+          "action": "snapshot_db(prod_db → v2_kb_snapshot.db, SNAPSHOT_TABLES, EXCLUDED_TABLES)",
+          "status": "PLAN"
+        },
+        {
+          "step": 3,
+          "action": "run_equivalence(kb_query_set, PROBE_QUERIES, prod_db, v2_kb_snapshot.db, v2_equivalence_live_vs_v2.json)",
+          "status": "PLAN",
+          "assert": "ok == total == 59"
+        },
+        {
+          "step": 4,
+          "action": "p8_probe.run_probe(required_knowledge.jsonl, mingli_160.jsonl, v2_probe_run{1,2}.json) ×2",
+          "status": "NOT_RUN",
+          "assert": "双跑字节一致"
+        },
+        {
+          "step": 5,
+          "action": "dayun 差异报告 v2_dayun_diffs.json（19 项逐字段）",
+          "status": "NOT_RUN",
+          "assert": "与独立轨一致或逐项登记"
+        },
+        {
+          "step": 6,
+          "action": "v2_manifest.json（status=prepared/awaiting_review，sha_entries=全部输入+产物〔不含 manifest 自身〕，provenance 含 git 状态与依赖身份）",
+          "status": "PLAN"
+        },
+        {
+          "step": 7,
+          "action": "_reconcile_v2(v2_manifest.json, out_dir) 显式对账（身份+语义分报）",
+          "status": "PLAN",
+          "assert": "全部 ok 且无缺项"
+        }
+      ],
+      "planned_outputs": [
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_kb_snapshot.db",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_equivalence_live_vs_v2.json",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_probe_run1.json",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_probe_run2.json",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_dayun_diffs.json",
+        "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\codex-review-20261029-e131-phase8\\NEVER_CREATED_ACTUAL_PLAN\\v2_manifest.json"
+      ]
+    },
+    "test_integration_checklist": [
+      {
+        "test": "tests/test_phase8_marriage_capability.py::test_blob_sha_matches_frozen_commit",
+        "future_binding": "original",
+        "detail": "r54 §4③：八古籍不另冻（方案 §9）——blob 绑定按原冻结 commit a06a3373校验，三文件漂移由 frozen-commit 绑定语义吸收，本测试不改读 v2"
+      },
+      {
+        "test": "tests/test_phase8_marriage_capability.py::test_regeneration_deterministic",
+        "future_binding": "v2",
+        "detail": "本批 KB/等价性断言节：读 v2 equivalence 基线（59/59 live vs v2）"
+      },
+      {
+        "test": "tests/test_phase8_marriage_capability.py::test_double_run_byte_identical",
+        "future_binding": "v2",
+        "detail": "本批 probe 断言节：读 v2 probe 双跑产物（字节一致门不变）"
+      },
+      {
+        "test": "tests/test_phase8_marriage_capability.py::test_reconcile_subtype_passes",
+        "future_binding": "v2",
+        "detail": "本批 manifest 对账节：读 v2 manifest（_reconcile_v2 显式传参）"
+      },
+      {
+        "test": "tests/test_phase8_marriage_capability.py::test_reconcile_full_sections",
+        "future_binding": "v2",
+        "detail": "同上"
+      },
+      {
+        "test": "tests/test_refreeze_executor.py",
+        "future_binding": "original+v2",
+        "detail": "历史保护清单两链共用；断言语义不变"
+      }
+    ],
+    "binding_rule": "历史 unknown 永不补写；五失败测试仅改基线常量（冻结 commit→v2 manifest sha），断言语义不变；哪些测试读原链/哪些读 v2 见 checklist",
+    "verdict": "PASS"
+  },
+  "planned_target_not_created": true,
+  "bad_equivalence_flags_accepted": [
+    {
+      "file": "v2_equivalence_live_vs_v2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "ok==total==1"
+    },
+    {
+      "file": "v2_manifest.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "manifest excluded from own sha_entries"
+    }
+  ],
+  "bad_probe_semantics_accepted": [
+    {
+      "file": "v2_probe_run1.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical"
+    },
+    {
+      "file": "v2_probe_run2.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "double-run byte-identical"
+    },
+    {
+      "file": "v2_manifest.json",
+      "kind": "semantic",
+      "ok": true,
+      "detail": "manifest excluded from own sha_entries"
+    }
+  ],
+  "default_reconcile_rejects_no_self_hash": [
+    {
+      "file": "<manifest>",
+      "ok": false,
+      "detail": "required artifacts missing from manifest: ['v2_manifest.json']"
+    },
+    {
+      "file": "v2_dayun_diffs.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_equivalence_live_vs_v2.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_kb_snapshot.db",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_probe_run1.json",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "file": "v2_probe_run2.json",
+      "ok": true,
+      "detail": "ok"
+    }
+  ],
+  "unknown_dependencies_dry_run_verdict": "PASS",
+  "identity_before": {
+    "bazi_calculator.py": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+    "docs\\phase7\\phase7-mingli-v4flash-nt-20260811-r2\\mingli_160.jsonl": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+    "docs\\phase8\\marriage-capability\\classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8",
+    "docs\\phase8\\marriage-capability\\p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "docs\\phase8\\marriage-capability\\p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "docs\\phase8\\marriage-capability\\p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "knowledge-base\\gejue_core.json": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+    "knowledge-base\\solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "scripts\\refreeze_v2_executor.py": "cfdbbcbd2e8938d2eb3d83981fd35df828f0d42b2d99b5ceb20195c1ab75cfc8",
+    "tests\\test_refreeze_executor.py": "2e03904119d89550647c8d14ec3d0b85a08b3a6821f1d79e2cfb453eac0009a2"
+  },
+  "identity_after": {
+    "bazi_calculator.py": "e55b78e32ad953b8aa7a5ab62e71b180bf73da376e8b15228e861b629403bc42",
+    "docs\\phase7\\phase7-mingli-v4flash-nt-20260811-r2\\mingli_160.jsonl": "c904bb0568b201076ddd93dc4103bb6360602a6cb7604397be25088fd25791cf",
+    "docs\\phase8\\marriage-capability\\classic_texts_freeze.json": "1f9fb4949bb94b17682de7fd4718b7ccf62e4da573cb2c44633643a4ce82da1d",
+    "docs\\phase8\\marriage-capability\\computability_probe.json": "dd73b7d6260bff7310041042e643656d7f01eefa12a9446943337c3de16b1db6",
+    "docs\\phase8\\marriage-capability\\kb_equivalence.json": "c04bda6e0e679e86d6c18062a9db0832423425d0fe40f5c5d9ba73dc002d8d9b",
+    "docs\\phase8\\marriage-capability\\kb_query_set.json": "e5644f90085f10136d28fe377261dcdfcb64dd0cb7ace464ca20ee303191ff01",
+    "docs\\phase8\\marriage-capability\\kb_snapshot.db": "071504d297610b0cd42cd2b7dc2d4ababe29da2ce3931bf2d456b708464c1266",
+    "docs\\phase8\\marriage-capability\\p8_freeze.py": "ce40f8eefe9df976e5524e057528c7ea1abe157d3e19405f7eabac672d4b51a8",
+    "docs\\phase8\\marriage-capability\\p8_kb_snapshot.py": "2c75bf447dc32ffa82d543dd59f61ebba0bc2bf700343f7d5411ebc207ba720e",
+    "docs\\phase8\\marriage-capability\\p8_probe.py": "74b39daf1ee8c2ab53373c7acc16a8f24649361e316d0c6ffc405d3a3288579d",
+    "docs\\phase8\\marriage-capability\\p8_reconcile.py": "578165c0e477878b4008078ffd43fcbc09b2ed5aabf39655d22a25125264b1a6",
+    "docs\\phase8\\marriage-capability\\phase8_freeze_manifest.json": "fc579abe267a13b65dfabd7085cb4fb9de1751373cb22c002230e5b68db91910",
+    "docs\\phase8\\marriage-capability\\required_knowledge.jsonl": "48e44ff87be1acb4da123977b804e1aa7c311bc2652024599eb57fb4f1e94296",
+    "knowledge-base\\bazi_kb.db": "3bed354c0bf9b67c9ddf7a1d8b0a1d8037a6cb2a97f10f3a4f8b3feb24d968d6",
+    "knowledge-base\\gejue_core.json": "55c5edb2cab0a526dfdfc4f7795d393191652ccd467c64ddb47bcacee0381e40",
+    "knowledge-base\\solar_terms.json": "ebcc82491d8d62f7ea5502baab39b261e6e9d064372f7b8b2c801cadb75c5a29",
+    "scripts\\refreeze_v2_executor.py": "cfdbbcbd2e8938d2eb3d83981fd35df828f0d42b2d99b5ceb20195c1ab75cfc8",
+    "tests\\test_refreeze_executor.py": "2e03904119d89550647c8d14ec3d0b85a08b3a6821f1d79e2cfb453eac0009a2"
+  },
+  "identity_count": 18,
+  "identity_unchanged": true
+}

@@ -1,0 +1,1070 @@
+{
+  "review_date": "2026-10-26",
+  "scope": "Read-only index/hash verification and AST-extracted current gate diagnostic; not a full suite or astronomy recomputation",
+  "interpreter": "G:\\project\\agent\\.venv\\Scripts\\python.exe",
+  "script_sha256": "3cf93271d6fd49109e1d0a2e4d7d143ffd093b39dbfa9a51778d40044a619685",
+  "index_sha256": "eaf547db5051fda560bc2b72ca235ffa2b8cf97acf58b7dcb710d7c6a037a4ec",
+  "entries_count": 65,
+  "evidence_count": 48,
+  "hash_checks": [
+    {
+      "section": "entries",
+      "id": "e01",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e01-test-accuracy.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e01-test-accuracy.log",
+      "expected": "6c9294c723e8b4f0071bc1ed44f3dc172e3f96f376c22867366595be33b8d48c",
+      "actual": "6c9294c723e8b4f0071bc1ed44f3dc172e3f96f376c22867366595be33b8d48c",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e02",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e02-solar-terms-check.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e02-solar-terms-check.log",
+      "expected": "d6aa35e13f1780d4b27c38d28dca8dcf471667dedb0620577155ba1ad11ac42b",
+      "actual": "d6aa35e13f1780d4b27c38d28dca8dcf471667dedb0620577155ba1ad11ac42b",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e03",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e03-release-manifest.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e03-release-manifest.log",
+      "expected": "e48162ebdca58330fafa33e0a9795a46c52dc3abfd7742bae1d215fce4e2b434",
+      "actual": "e48162ebdca58330fafa33e0a9795a46c52dc3abfd7742bae1d215fce4e2b434",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e04",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e04-smoke.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e04-smoke.log",
+      "expected": "b62556a0c6728c2a6a3674c61d9d9e3e03e63d18a534016a75579ac9d9e01420",
+      "actual": "b62556a0c6728c2a6a3674c61d9d9e3e03e63d18a534016a75579ac9d9e01420",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e00",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/p00-file-identity.json",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\p00-file-identity.json",
+      "expected": "f00d505a75bec6d964d4fefb1a84c0986ea2280b02d682969f6d75353be1a931",
+      "actual": "f00d505a75bec6d964d4fefb1a84c0986ea2280b02d682969f6d75353be1a931",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e05",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e05-spec-closure.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e05-spec-closure.log",
+      "expected": "a0ffc61c7c32355ab5cee855e804822db886096fbdd20341b66d932a84342f6e",
+      "actual": "a0ffc61c7c32355ab5cee855e804822db886096fbdd20341b66d932a84342f6e",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e05b",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e05b-spec-closure-negative.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e05b-spec-closure-negative.log",
+      "expected": "4c4ad3574caaa6129031f4d4c8ebbed16afbc4d722cbc4bdf24cffd07429c2d9",
+      "actual": "4c4ad3574caaa6129031f4d4c8ebbed16afbc4d722cbc4bdf24cffd07429c2d9",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e06",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e06-pdf-and-api.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e06-pdf-and-api.log",
+      "expected": "502b3340981e79fb89fc5a2b59c2ca9199fd04dfca5878e0b5f62e4437f0fe66",
+      "actual": "502b3340981e79fb89fc5a2b59c2ca9199fd04dfca5878e0b5f62e4437f0fe66",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e06b",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e06b-pdf-and-api-deselected.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e06b-pdf-and-api-deselected.log",
+      "expected": "60240e79de7626d712d22834eb2259ec9461718e8c31d228691c117509510b73",
+      "actual": "60240e79de7626d712d22834eb2259ec9461718e8c31d228691c117509510b73",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e07",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e07-e2e.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e07-e2e.log",
+      "expected": "e8982b66ca0373f2855e0b785a00856c3d3109badcd07da178a0146c21830927",
+      "actual": "e8982b66ca0373f2855e0b785a00856c3d3109badcd07da178a0146c21830927",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e08",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e08-archive-contract-tests.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e08-archive-contract-tests.txt",
+      "expected": "be38e5175a5cc032b186530298cdfbb9467c2fcedad42a98adf1dc5d65978197",
+      "actual": "be38e5175a5cc032b186530298cdfbb9467c2fcedad42a98adf1dc5d65978197",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e09",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e09-archive-reuse-tests.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e09-archive-reuse-tests.txt",
+      "expected": "1d2ccbc0ee77ac89903cd7dfc997a9372deb79075f3ad59b47986f03d6f9d4ed",
+      "actual": "1d2ccbc0ee77ac89903cd7dfc997a9372deb79075f3ad59b47986f03d6f9d4ed",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e10",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e10-condition-key-sample.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e10-condition-key-sample.txt",
+      "expected": "dd8e9f71278a98782a8ea2d9ae83031b0b29c4ef1b230a63592deb81b5369756",
+      "actual": "dd8e9f71278a98782a8ea2d9ae83031b0b29c4ef1b230a63592deb81b5369756",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e16",
+      "reference": "evidence/e16-p06-request-ledger.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e16-p06-request-ledger.txt",
+      "expected": "e3d8583d2d2509242a248ad932a3d7523b84e9297265f70bf0f4670d277cd24b",
+      "actual": "e3d8583d2d2509242a248ad932a3d7523b84e9297265f70bf0f4670d277cd24b",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e17",
+      "reference": "evidence/e17-p06-multiprocess.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e17-p06-multiprocess.txt",
+      "expected": "302e12763dfe6d13e7fa74edd91f51cd014168cd164fc837c218401de305c2b6",
+      "actual": "302e12763dfe6d13e7fa74edd91f51cd014168cd164fc837c218401de305c2b6",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e23",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e23-p08-m1-three-entries.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e23-p08-m1-three-entries.txt",
+      "expected": "e6bb191531d5c06cc1540158004f7d3dddaee85ed179fa4cb7bf1aa0c1b41e0a",
+      "actual": "e6bb191531d5c06cc1540158004f7d3dddaee85ed179fa4cb7bf1aa0c1b41e0a",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e24",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e24-p08-ui-versions.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e24-p08-ui-versions.log",
+      "expected": "78751bd8dd82178bae1d39c8c65ce336cf9673b297f444ee6671f0f77199e5a0",
+      "actual": "78751bd8dd82178bae1d39c8c65ce336cf9673b297f444ee6671f0f77199e5a0",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e25",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e25-p08-quality-gates.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e25-p08-quality-gates.log",
+      "expected": "9e20fd94e53e931824afa0ee321778703ba451e7b65f32ece11fbb8309e59b7a",
+      "actual": "9e20fd94e53e931824afa0ee321778703ba451e7b65f32ece11fbb8309e59b7a",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e26",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e26-p11-build.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e26-p11-build.log",
+      "expected": "edd9cf57c791f130cd1d2cdb1713bce3dd8bed8ab40c89753dd31417bf5ad840",
+      "actual": "edd9cf57c791f130cd1d2cdb1713bce3dd8bed8ab40c89753dd31417bf5ad840",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e27",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e27-p11-frozen-run.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e27-p11-frozen-run.log",
+      "expected": "0c54f3ae144699062eb9cdfbd7060e1bdd66480163100d562fea6727e7df4812",
+      "actual": "0c54f3ae144699062eb9cdfbd7060e1bdd66480163100d562fea6727e7df4812",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e27b",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e27b-p11-frozen-exe.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e27b-p11-frozen-exe.log",
+      "expected": "7f1bc717d4e46ee8cbba96b22cd02b791ad5a82fe880912e69f561ad38f8402c",
+      "actual": "7f1bc717d4e46ee8cbba96b22cd02b791ad5a82fe880912e69f561ad38f8402c",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e28",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e28-p11-regression-api.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e28-p11-regression-api.txt",
+      "expected": "90ed905553e9b3ca9074f0bc4631177a6a201d75d64b11a96a801ba6d5e92ca4",
+      "actual": "90ed905553e9b3ca9074f0bc4631177a6a201d75d64b11a96a801ba6d5e92ca4",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e29",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e29-p11-regression-focused.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e29-p11-regression-focused.txt",
+      "expected": "75c76426877e8e82a9aacb400fd9abe503e8a3e45375b343e35f3dff9bd46067",
+      "actual": "75c76426877e8e82a9aacb400fd9abe503e8a3e45375b343e35f3dff9bd46067",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e30",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e30-p11-build-userdata.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e30-p11-build-userdata.log",
+      "expected": "c5219d3ce38b7dd8874bccea0430420c8bdd6e63ef405383549d339515647463",
+      "actual": "c5219d3ce38b7dd8874bccea0430420c8bdd6e63ef405383549d339515647463",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e31",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e31-p11-userdata-frozen.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e31-p11-userdata-frozen.log",
+      "expected": "435a456b4dd3e43ef24ecc1f3609de27b1d581c73a5a7730a6d0aaceb36fa858",
+      "actual": "435a456b4dd3e43ef24ecc1f3609de27b1d581c73a5a7730a6d0aaceb36fa858",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e32",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e32-p11-userdata-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e32-p11-userdata-regression.txt",
+      "expected": "fd9fa11c2983a217946d2a5deeefddfe19953c565f4173ca46e91afa80622a05",
+      "actual": "fd9fa11c2983a217946d2a5deeefddfe19953c565f4173ca46e91afa80622a05",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e33",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e33-p11-api-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e33-p11-api-regression.txt",
+      "expected": "38ae17ed507deec863f859eb81d81f9bcece2671c664ca0436c2e1db6381ffb4",
+      "actual": "38ae17ed507deec863f859eb81d81f9bcece2671c664ca0436c2e1db6381ffb4",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e34",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e34-p11-rebuild-chartversion.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e34-p11-rebuild-chartversion.log",
+      "expected": "53de1e448bebe75efc163785cd8c81f611d809e7fe0203b9cc9f5aee29d41a72",
+      "actual": "53de1e448bebe75efc163785cd8c81f611d809e7fe0203b9cc9f5aee29d41a72",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e35",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e35-p04-chart-versions.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e35-p04-chart-versions.txt",
+      "expected": "68b8fd0fa15d6bcec557e8a48e97aed42a49e0eff89b53362627347c41fced3b",
+      "actual": "68b8fd0fa15d6bcec557e8a48e97aed42a49e0eff89b53362627347c41fced3b",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e36",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e36-p04-chartversion-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e36-p04-chartversion-regression.txt",
+      "expected": "b07c8b82c0b0df779e2eae627200cc0b9edaa84f1d0f59292597668056fe50f8",
+      "actual": "b07c8b82c0b0df779e2eae627200cc0b9edaa84f1d0f59292597668056fe50f8",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e37",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e37-p11-frozen-chartversion.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e37-p11-frozen-chartversion.log",
+      "expected": "7e7050bb6958be32e4a41ddf1869a7468194acd10ab2c8db341d0336df6c046f",
+      "actual": "7e7050bb6958be32e4a41ddf1869a7468194acd10ab2c8db341d0336df6c046f",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e38",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e38-p11-rebuild-revision.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e38-p11-rebuild-revision.log",
+      "expected": "110643ab7ad001584ef5d745804a502df5448b0f63bf9d5f38b319a7ed181a93",
+      "actual": "110643ab7ad001584ef5d745804a502df5448b0f63bf9d5f38b319a7ed181a93",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e38b",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e38b-p06-revision-publish.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e38b-p06-revision-publish.txt",
+      "expected": "42cca611532109e933cf5b95c6a0b5094efc057c2599decfb361102e5e037ef1",
+      "actual": "42cca611532109e933cf5b95c6a0b5094efc057c2599decfb361102e5e037ef1",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e39",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e39-p06-revision-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e39-p06-revision-regression.txt",
+      "expected": "e61579d80d540bcd589bc79b802e9b22c24b082dbd2823f8622b299986b032d2",
+      "actual": "e61579d80d540bcd589bc79b802e9b22c24b082dbd2823f8622b299986b032d2",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e40",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e40-p11-frozen-revision.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e40-p11-frozen-revision.log",
+      "expected": "35f50679ed0b926145cae2997469fe8e34070a58c2cf89a47bec7d6912b932d2",
+      "actual": "35f50679ed0b926145cae2997469fe8e34070a58c2cf89a47bec7d6912b932d2",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e43",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e43-f1-f11-f7-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e43-f1-f11-f7-regression.txt",
+      "expected": "ae37eb9f54952d23c560f228047da55dae355512e796a9fb4de7cac67d2dac16",
+      "actual": "ae37eb9f54952d23c560f228047da55dae355512e796a9fb4de7cac67d2dac16",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e44",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e44-p11-rebuild-f1f7.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e44-p11-rebuild-f1f7.log",
+      "expected": "d9d2a93d131df5a4aa37417e997eb29f47e4580e1563460aa07ba2b1ffdabcaf",
+      "actual": "d9d2a93d131df5a4aa37417e997eb29f47e4580e1563460aa07ba2b1ffdabcaf",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e45",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e45-p11-frozen-f1f7.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e45-p11-frozen-f1f7.log",
+      "expected": "938655d289066e6cbf44204348df5a8c1b1c5730ae9c8f65982ab4d53e00f078",
+      "actual": "938655d289066e6cbf44204348df5a8c1b1c5730ae9c8f65982ab4d53e00f078",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e41",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e41-p11-installer-run.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e41-p11-installer-run.log",
+      "expected": "13e77c87dd266d9953b6f3e4ce1c819f37485bd6f827682b00cfb20f652447ae",
+      "actual": "13e77c87dd266d9953b6f3e4ce1c819f37485bd6f827682b00cfb20f652447ae",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e42",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e42-p11-installer-artifacts.json",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e42-p11-installer-artifacts.json",
+      "expected": "890bbd698f02164fe990e38613b9be4ba4175b57e6dc93c0d2ea1071b1dc3965",
+      "actual": "890bbd698f02164fe990e38613b9be4ba4175b57e6dc93c0d2ea1071b1dc3965",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e46",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e46-f9-uncertainty-regression.txt",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e46-f9-uncertainty-regression.txt",
+      "expected": "45ec16d97d92be050501ca09fd7bad3b3d0bcb9d0b76bc29d364bd47adc00fc1",
+      "actual": "45ec16d97d92be050501ca09fd7bad3b3d0bcb9d0b76bc29d364bd47adc00fc1",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e47",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e47-p11-rebuild-f9.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e47-p11-rebuild-f9.log",
+      "expected": "458b032442806388a3b0d94fad13d028e7d4abf5c55f2b852f9df350d6d5b612",
+      "actual": "458b032442806388a3b0d94fad13d028e7d4abf5c55f2b852f9df350d6d5b612",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e48",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e48-p11-frozen-f9.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e48-p11-frozen-f9.log",
+      "expected": "28cf9d2fa978e694e5a00a457e5dd35ca7ca68c329759cca8273be9130336385",
+      "actual": "28cf9d2fa978e694e5a00a457e5dd35ca7ca68c329759cca8273be9130336385",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e49",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e49-solar-terms-independent.json",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e49-solar-terms-independent.json",
+      "expected": "0be4d7e9efd0ea99a23c2d7089ec94071cf32e8fd04be47f3c3d5b2e4f8f7da9",
+      "actual": "0be4d7e9efd0ea99a23c2d7089ec94071cf32e8fd04be47f3c3d5b2e4f8f7da9",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e50",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e50-r1-baseline-acceptance.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e50-r1-baseline-acceptance.log",
+      "expected": "621a899e1b10b036aa0fb4aea813846f903e289a5a196182df84d4bbe02e37bd",
+      "actual": "621a899e1b10b036aa0fb4aea813846f903e289a5a196182df84d4bbe02e37bd",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e51",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e51-r1-iztro-full-2315.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e51-r1-iztro-full-2315.log",
+      "expected": "d97a1b0be784c8b7d1e8e87a0b6c5c456488d3f9649b6cb928533d77ac92c807",
+      "actual": "d97a1b0be784c8b7d1e8e87a0b6c5c456488d3f9649b6cb928533d77ac92c807",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e52",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e52-p05-theme-conflicts-regression.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e52-p05-theme-conflicts-regression.log",
+      "expected": "3dc2393309973796267d9d750f6e4f600a621ba2b72a5c599befdd506aa091fc",
+      "actual": "3dc2393309973796267d9d750f6e4f600a621ba2b72a5c599befdd506aa091fc",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e53",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e53-p11-edge-cases.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e53-p11-edge-cases.log",
+      "expected": "3aa1f2fdc4cc357b6d8685125f7a81d751bc06bdbaaa72eb8291aba03874d336",
+      "actual": "3aa1f2fdc4cc357b6d8685125f7a81d751bc06bdbaaa72eb8291aba03874d336",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e54",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e54-p10-audit-regression.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e54-p10-audit-regression.log",
+      "expected": "7eabb0966fe316e6961532609b929b7916af6ffb45347088f284b086b58224bf",
+      "actual": "7eabb0966fe316e6961532609b929b7916af6ffb45347088f284b086b58224bf",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e55",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e55-p07-render-consistency-regression.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e55-p07-render-consistency-regression.log",
+      "expected": "6e3df88f9baf7cb8effe781fe0879c9beb6d5ba825a606efb381369d49a71e4a",
+      "actual": "6e3df88f9baf7cb8effe781fe0879c9beb6d5ba825a606efb381369d49a71e4a",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e56",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e56-f2-chart-versions-regression.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e56-f2-chart-versions-regression.log",
+      "expected": "04eb1eef47edff1c6c515c621d6a2785c7762e478c0115505bfa1081faecc81d",
+      "actual": "04eb1eef47edff1c6c515c621d6a2785c7762e478c0115505bfa1081faecc81d",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e57",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e57-snapshot-field-diff.json",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e57-snapshot-field-diff.json",
+      "expected": "efd930dcf1ffd873b28364f0dbd125aea734d193a90ac3b06e171db7407d8901",
+      "actual": "efd930dcf1ffd873b28364f0dbd125aea734d193a90ac3b06e171db7407d8901",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e58",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e58-r1-acceptance-battery.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e58-r1-acceptance-battery.log",
+      "expected": "43f74c6db8064db5128bc692f9056662c91990f27406101c15f04ed3a12be854",
+      "actual": "43f74c6db8064db5128bc692f9056662c91990f27406101c15f04ed3a12be854",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e59",
+      "reference": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e59-r1-affected-regression.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e59-r1-affected-regression.log",
+      "expected": "b4fe77abeb5b81c93f2fbec9ad673620b4934d62a38ed7d7d0c7bfd949b50c4b",
+      "actual": "b4fe77abeb5b81c93f2fbec9ad673620b4934d62a38ed7d7d0c7bfd949b50c4b",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e67",
+      "reference": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e67-release-manifest-closure.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e67-release-manifest-closure.log",
+      "expected": "b74b43b13de7ce36d972ce04fe87c3be24e46d4e2b3d227de0891519c5992ba2",
+      "actual": "b74b43b13de7ce36d972ce04fe87c3be24e46d4e2b3d227de0891519c5992ba2",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e68",
+      "reference": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e68-rebuild-20261026.log",
+      "path": "docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e68-rebuild-20261026.log",
+      "expected": "c95846961b3bc6e86cdc9347e010056ffaaecfe2cc0110bc6f95ab75122f3218",
+      "actual": "c95846961b3bc6e86cdc9347e010056ffaaecfe2cc0110bc6f95ab75122f3218",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e68",
+      "reference": "dist\\XuanJiZi\\XuanJiZi.exe",
+      "path": "dist\\XuanJiZi\\XuanJiZi.exe",
+      "expected": "2a101840ed843d50cf3b5715857cec22226e34916a65ed4d6f636938e99e9c91",
+      "actual": "2a101840ed843d50cf3b5715857cec22226e34916a65ed4d6f636938e99e9c91",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e68",
+      "reference": "dist\\installer\\XuanJiZi-Setup-0.1.0-20261026-noreg-nocomp.exe",
+      "path": "dist\\installer\\XuanJiZi-Setup-0.1.0-20261026-noreg-nocomp.exe",
+      "expected": "f2b76e33072bffe82c33d688bdd45f93d3d4d0cb5661a86f63730b5847591160",
+      "actual": "f2b76e33072bffe82c33d688bdd45f93d3d4d0cb5661a86f63730b5847591160",
+      "matches": true
+    },
+    {
+      "section": "entries",
+      "id": "e69",
+      "reference": "evidence/e69-frozen-full-battery.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e69-frozen-full-battery.log",
+      "expected": "1a5a6b117deffd06b6d1462eed1c66ccb24fe6d991326afb9bc35ee23ff198a6",
+      "actual": "1a5a6b117deffd06b6d1462eed1c66ccb24fe6d991326afb9bc35ee23ff198a6",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e14",
+      "reference": "evidence/e14-p06-consultation-facts.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e14-p06-consultation-facts.txt",
+      "expected": "49c8bceeab83f367f38baf6621bf94a42024d8277b85dd2c80e9e414d6910d31",
+      "actual": "49c8bceeab83f367f38baf6621bf94a42024d8277b85dd2c80e9e414d6910d31",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e15",
+      "reference": "evidence/e15-p06-fact-set-identity.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e15-p06-fact-set-identity.txt",
+      "expected": "9e6fae8b918ebee1c120bfc3702e3404ca6bc4bbca2bf8b483c2f81fea24ebf5",
+      "actual": "9e6fae8b918ebee1c120bfc3702e3404ca6bc4bbca2bf8b483c2f81fea24ebf5",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e23",
+      "reference": "evidence/e23-p08-m1-three-entries.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e23-p08-m1-three-entries.txt",
+      "expected": "e6bb191531d5c06cc1540158004f7d3dddaee85ed179fa4cb7bf1aa0c1b41e0a",
+      "actual": "e6bb191531d5c06cc1540158004f7d3dddaee85ed179fa4cb7bf1aa0c1b41e0a",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e24",
+      "reference": "evidence/e24-p08-ui-versions.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e24-p08-ui-versions.log",
+      "expected": "78751bd8dd82178bae1d39c8c65ce336cf9673b297f444ee6671f0f77199e5a0",
+      "actual": "78751bd8dd82178bae1d39c8c65ce336cf9673b297f444ee6671f0f77199e5a0",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e25",
+      "reference": "evidence/e25-p08-quality-gates.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e25-p08-quality-gates.log",
+      "expected": "9e20fd94e53e931824afa0ee321778703ba451e7b65f32ece11fbb8309e59b7a",
+      "actual": "9e20fd94e53e931824afa0ee321778703ba451e7b65f32ece11fbb8309e59b7a",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e26",
+      "reference": "evidence/e26-p11-build.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e26-p11-build.log",
+      "expected": "edd9cf57c791f130cd1d2cdb1713bce3dd8bed8ab40c89753dd31417bf5ad840",
+      "actual": "edd9cf57c791f130cd1d2cdb1713bce3dd8bed8ab40c89753dd31417bf5ad840",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e27",
+      "reference": "evidence/e27-p11-frozen-run.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e27-p11-frozen-run.log",
+      "expected": "0c54f3ae144699062eb9cdfbd7060e1bdd66480163100d562fea6727e7df4812",
+      "actual": "0c54f3ae144699062eb9cdfbd7060e1bdd66480163100d562fea6727e7df4812",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e27b",
+      "reference": "evidence/e27b-p11-frozen-exe.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e27b-p11-frozen-exe.log",
+      "expected": "7f1bc717d4e46ee8cbba96b22cd02b791ad5a82fe880912e69f561ad38f8402c",
+      "actual": "7f1bc717d4e46ee8cbba96b22cd02b791ad5a82fe880912e69f561ad38f8402c",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e28",
+      "reference": "evidence/e28-p11-regression-api.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e28-p11-regression-api.txt",
+      "expected": "90ed905553e9b3ca9074f0bc4631177a6a201d75d64b11a96a801ba6d5e92ca4",
+      "actual": "90ed905553e9b3ca9074f0bc4631177a6a201d75d64b11a96a801ba6d5e92ca4",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e29",
+      "reference": "evidence/e29-p11-regression-focused.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e29-p11-regression-focused.txt",
+      "expected": "75c76426877e8e82a9aacb400fd9abe503e8a3e45375b343e35f3dff9bd46067",
+      "actual": "75c76426877e8e82a9aacb400fd9abe503e8a3e45375b343e35f3dff9bd46067",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e30",
+      "reference": "evidence/e30-p11-build-userdata.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e30-p11-build-userdata.log",
+      "expected": "c5219d3ce38b7dd8874bccea0430420c8bdd6e63ef405383549d339515647463",
+      "actual": "c5219d3ce38b7dd8874bccea0430420c8bdd6e63ef405383549d339515647463",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e31",
+      "reference": "evidence/e31-p11-userdata-frozen.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e31-p11-userdata-frozen.log",
+      "expected": "435a456b4dd3e43ef24ecc1f3609de27b1d581c73a5a7730a6d0aaceb36fa858",
+      "actual": "435a456b4dd3e43ef24ecc1f3609de27b1d581c73a5a7730a6d0aaceb36fa858",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e32",
+      "reference": "evidence/e32-p11-userdata-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e32-p11-userdata-regression.txt",
+      "expected": "fd9fa11c2983a217946d2a5deeefddfe19953c565f4173ca46e91afa80622a05",
+      "actual": "fd9fa11c2983a217946d2a5deeefddfe19953c565f4173ca46e91afa80622a05",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e33",
+      "reference": "evidence/e33-p11-api-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e33-p11-api-regression.txt",
+      "expected": "38ae17ed507deec863f859eb81d81f9bcece2671c664ca0436c2e1db6381ffb4",
+      "actual": "38ae17ed507deec863f859eb81d81f9bcece2671c664ca0436c2e1db6381ffb4",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e34",
+      "reference": "evidence/e34-p11-rebuild-chartversion.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e34-p11-rebuild-chartversion.log",
+      "expected": "53de1e448bebe75efc163785cd8c81f611d809e7fe0203b9cc9f5aee29d41a72",
+      "actual": "53de1e448bebe75efc163785cd8c81f611d809e7fe0203b9cc9f5aee29d41a72",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e35",
+      "reference": "evidence/e35-p04-chart-versions.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e35-p04-chart-versions.txt",
+      "expected": "68b8fd0fa15d6bcec557e8a48e97aed42a49e0eff89b53362627347c41fced3b",
+      "actual": "68b8fd0fa15d6bcec557e8a48e97aed42a49e0eff89b53362627347c41fced3b",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e36",
+      "reference": "evidence/e36-p04-chartversion-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e36-p04-chartversion-regression.txt",
+      "expected": "b07c8b82c0b0df779e2eae627200cc0b9edaa84f1d0f59292597668056fe50f8",
+      "actual": "b07c8b82c0b0df779e2eae627200cc0b9edaa84f1d0f59292597668056fe50f8",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e37",
+      "reference": "evidence/e37-p11-frozen-chartversion.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e37-p11-frozen-chartversion.log",
+      "expected": "7e7050bb6958be32e4a41ddf1869a7468194acd10ab2c8db341d0336df6c046f",
+      "actual": "7e7050bb6958be32e4a41ddf1869a7468194acd10ab2c8db341d0336df6c046f",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e38",
+      "reference": "evidence/e38-p11-rebuild-revision.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e38-p11-rebuild-revision.log",
+      "expected": "110643ab7ad001584ef5d745804a502df5448b0f63bf9d5f38b319a7ed181a93",
+      "actual": "110643ab7ad001584ef5d745804a502df5448b0f63bf9d5f38b319a7ed181a93",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e38b",
+      "reference": "evidence/e38b-p06-revision-publish.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e38b-p06-revision-publish.txt",
+      "expected": "42cca611532109e933cf5b95c6a0b5094efc057c2599decfb361102e5e037ef1",
+      "actual": "42cca611532109e933cf5b95c6a0b5094efc057c2599decfb361102e5e037ef1",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e39",
+      "reference": "evidence/e39-p06-revision-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e39-p06-revision-regression.txt",
+      "expected": "e61579d80d540bcd589bc79b802e9b22c24b082dbd2823f8622b299986b032d2",
+      "actual": "e61579d80d540bcd589bc79b802e9b22c24b082dbd2823f8622b299986b032d2",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e40",
+      "reference": "evidence/e40-p11-frozen-revision.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e40-p11-frozen-revision.log",
+      "expected": "35f50679ed0b926145cae2997469fe8e34070a58c2cf89a47bec7d6912b932d2",
+      "actual": "35f50679ed0b926145cae2997469fe8e34070a58c2cf89a47bec7d6912b932d2",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e43",
+      "reference": "evidence/e43-f1-f11-f7-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e43-f1-f11-f7-regression.txt",
+      "expected": "ae37eb9f54952d23c560f228047da55dae355512e796a9fb4de7cac67d2dac16",
+      "actual": "ae37eb9f54952d23c560f228047da55dae355512e796a9fb4de7cac67d2dac16",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e44",
+      "reference": "evidence/e44-p11-rebuild-f1f7.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e44-p11-rebuild-f1f7.log",
+      "expected": "d9d2a93d131df5a4aa37417e997eb29f47e4580e1563460aa07ba2b1ffdabcaf",
+      "actual": "d9d2a93d131df5a4aa37417e997eb29f47e4580e1563460aa07ba2b1ffdabcaf",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e45",
+      "reference": "evidence/e45-p11-frozen-f1f7.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e45-p11-frozen-f1f7.log",
+      "expected": "938655d289066e6cbf44204348df5a8c1b1c5730ae9c8f65982ab4d53e00f078",
+      "actual": "938655d289066e6cbf44204348df5a8c1b1c5730ae9c8f65982ab4d53e00f078",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e41",
+      "reference": "evidence/e41-p11-installer-run.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e41-p11-installer-run.log",
+      "expected": "13e77c87dd266d9953b6f3e4ce1c819f37485bd6f827682b00cfb20f652447ae",
+      "actual": "13e77c87dd266d9953b6f3e4ce1c819f37485bd6f827682b00cfb20f652447ae",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e42",
+      "reference": "evidence/e42-p11-installer-artifacts.json",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e42-p11-installer-artifacts.json",
+      "expected": "890bbd698f02164fe990e38613b9be4ba4175b57e6dc93c0d2ea1071b1dc3965",
+      "actual": "890bbd698f02164fe990e38613b9be4ba4175b57e6dc93c0d2ea1071b1dc3965",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e46",
+      "reference": "evidence/e46-f9-uncertainty-regression.txt",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e46-f9-uncertainty-regression.txt",
+      "expected": "45ec16d97d92be050501ca09fd7bad3b3d0bcb9d0b76bc29d364bd47adc00fc1",
+      "actual": "45ec16d97d92be050501ca09fd7bad3b3d0bcb9d0b76bc29d364bd47adc00fc1",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e47",
+      "reference": "evidence/e47-p11-rebuild-f9.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e47-p11-rebuild-f9.log",
+      "expected": "458b032442806388a3b0d94fad13d028e7d4abf5c55f2b852f9df350d6d5b612",
+      "actual": "458b032442806388a3b0d94fad13d028e7d4abf5c55f2b852f9df350d6d5b612",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e48",
+      "reference": "evidence/e48-p11-frozen-f9.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e48-p11-frozen-f9.log",
+      "expected": "28cf9d2fa978e694e5a00a457e5dd35ca7ca68c329759cca8273be9130336385",
+      "actual": "28cf9d2fa978e694e5a00a457e5dd35ca7ca68c329759cca8273be9130336385",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e49",
+      "reference": "evidence/e49-solar-terms-independent.json",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e49-solar-terms-independent.json",
+      "expected": "0be4d7e9efd0ea99a23c2d7089ec94071cf32e8fd04be47f3c3d5b2e4f8f7da9",
+      "actual": "0be4d7e9efd0ea99a23c2d7089ec94071cf32e8fd04be47f3c3d5b2e4f8f7da9",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e50",
+      "reference": "evidence/e50-r1-baseline-acceptance.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e50-r1-baseline-acceptance.log",
+      "expected": "621a899e1b10b036aa0fb4aea813846f903e289a5a196182df84d4bbe02e37bd",
+      "actual": "621a899e1b10b036aa0fb4aea813846f903e289a5a196182df84d4bbe02e37bd",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e51",
+      "reference": "evidence/e51-r1-iztro-full-2315.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e51-r1-iztro-full-2315.log",
+      "expected": "d97a1b0be784c8b7d1e8e87a0b6c5c456488d3f9649b6cb928533d77ac92c807",
+      "actual": "d97a1b0be784c8b7d1e8e87a0b6c5c456488d3f9649b6cb928533d77ac92c807",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e52",
+      "reference": "evidence/e52-p05-theme-conflicts-regression.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e52-p05-theme-conflicts-regression.log",
+      "expected": "3dc2393309973796267d9d750f6e4f600a621ba2b72a5c599befdd506aa091fc",
+      "actual": "3dc2393309973796267d9d750f6e4f600a621ba2b72a5c599befdd506aa091fc",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e53",
+      "reference": "evidence/e53-p11-edge-cases.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e53-p11-edge-cases.log",
+      "expected": "3aa1f2fdc4cc357b6d8685125f7a81d751bc06bdbaaa72eb8291aba03874d336",
+      "actual": "3aa1f2fdc4cc357b6d8685125f7a81d751bc06bdbaaa72eb8291aba03874d336",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e54",
+      "reference": "evidence/e54-p10-audit-regression.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e54-p10-audit-regression.log",
+      "expected": "7eabb0966fe316e6961532609b929b7916af6ffb45347088f284b086b58224bf",
+      "actual": "7eabb0966fe316e6961532609b929b7916af6ffb45347088f284b086b58224bf",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e55",
+      "reference": "evidence/e55-p07-render-consistency-regression.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e55-p07-render-consistency-regression.log",
+      "expected": "6e3df88f9baf7cb8effe781fe0879c9beb6d5ba825a606efb381369d49a71e4a",
+      "actual": "6e3df88f9baf7cb8effe781fe0879c9beb6d5ba825a606efb381369d49a71e4a",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e56",
+      "reference": "evidence/e56-f2-chart-versions-regression.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e56-f2-chart-versions-regression.log",
+      "expected": "04eb1eef47edff1c6c515c621d6a2785c7762e478c0115505bfa1081faecc81d",
+      "actual": "04eb1eef47edff1c6c515c621d6a2785c7762e478c0115505bfa1081faecc81d",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e57",
+      "reference": "evidence/e57-r1-consumers-gate.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e57-r1-consumers-gate.log",
+      "expected": "557e11eed7309622ac236ac57e44e0805b8c805fa346e42b547c75897317d065",
+      "actual": "557e11eed7309622ac236ac57e44e0805b8c805fa346e42b547c75897317d065",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e58",
+      "reference": "evidence/e58-r1-acceptance-battery.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e58-r1-acceptance-battery.log",
+      "expected": "43f74c6db8064db5128bc692f9056662c91990f27406101c15f04ed3a12be854",
+      "actual": "43f74c6db8064db5128bc692f9056662c91990f27406101c15f04ed3a12be854",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e59",
+      "reference": "evidence/e59-r1-affected-regression.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e59-r1-affected-regression.log",
+      "expected": "b4fe77abeb5b81c93f2fbec9ad673620b4934d62a38ed7d7d0c7bfd949b50c4b",
+      "actual": "b4fe77abeb5b81c93f2fbec9ad673620b4934d62a38ed7d7d0c7bfd949b50c4b",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e60",
+      "reference": "evidence/e60-solar-terms-tt-comparison.json",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e60-solar-terms-tt-comparison.json",
+      "expected": "507b9c8d2bb074596b20c93246d5a84f2954ed89dfc1c8d954ed305a7c253269",
+      "actual": "507b9c8d2bb074596b20c93246d5a84f2954ed89dfc1c8d954ed305a7c253269",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e61",
+      "reference": "evidence/e60-devtt-distribution.json",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e60-devtt-distribution.json",
+      "expected": "89e03b8d027d05e6529bd56d6fabdf32a915ff35223dd5bc8f453e1f2f58e11a",
+      "actual": "89e03b8d027d05e6529bd56d6fabdf32a915ff35223dd5bc8f453e1f2f58e11a",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e62",
+      "reference": "e62-conflict-vsop87-crosscheck.json",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e62-conflict-vsop87-crosscheck.json",
+      "expected": "a89ecf388b29d6b8df210e18acf9f59651af7f2ebe1bc05d3af5adae08a7d494",
+      "actual": "a89ecf388b29d6b8df210e18acf9f59651af7f2ebe1bc05d3af5adae08a7d494",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e62",
+      "reference": "e62-run.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e62-run.log",
+      "expected": "8def956c4da5c3f6b0c741497bc2bbca6dae48cb21ca9ea185c804f0819370c5",
+      "actual": "8def956c4da5c3f6b0c741497bc2bbca6dae48cb21ca9ea185c804f0819370c5",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e63",
+      "reference": "e63-run.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e63-run.log",
+      "expected": "a3797c662ae03975d6da77ac7300b7a2f64c0f90035173ef46ab5aee7e4ef220",
+      "actual": "a3797c662ae03975d6da77ac7300b7a2f64c0f90035173ef46ab5aee7e4ef220",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e64",
+      "reference": "e64-gate-recheck.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e64-gate-recheck.log",
+      "expected": "a0339f3675c4422b1ac683788fe92ce95f49840c3b1996931e2d6f479469cf76",
+      "actual": "a0339f3675c4422b1ac683788fe92ce95f49840c3b1996931e2d6f479469cf76",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e64",
+      "reference": "test_solar_terms_independent.py",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\r47-stale-test-quarantine\\test_solar_terms_independent.py",
+      "expected": "7a105957cdbb6894635a9d6381169cfc3e1c64214d5c95b2ccef57a8c6d35ae1",
+      "actual": "7a105957cdbb6894635a9d6381169cfc3e1c64214d5c95b2ccef57a8c6d35ae1",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e64",
+      "reference": "README.md",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\r47-stale-test-quarantine\\README.md",
+      "expected": "334f5e27878f770f18a26685a859c04d2a60dc6c5a971157289d6ad7d7b62eda",
+      "actual": "334f5e27878f770f18a26685a859c04d2a60dc6c5a971157289d6ad7d7b62eda",
+      "matches": true,
+      "resolution": "Resolved to e64 quarantine README, not repository README."
+    },
+    {
+      "section": "evidence",
+      "id": "e65",
+      "reference": "e65-suite-after-quarantine.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e65-suite-after-quarantine.log",
+      "expected": "fd3dee77478d569c02abc6f5663824b83cf19411188b8a83963bf2d4f81961ca",
+      "actual": "fd3dee77478d569c02abc6f5663824b83cf19411188b8a83963bf2d4f81961ca",
+      "matches": true
+    },
+    {
+      "section": "evidence",
+      "id": "e66",
+      "reference": "e66-suite-full.log",
+      "path": "G:\\project\\agent\\docs\\acceptance\\software-delivery\\r13-2026-10-22\\evidence\\e66-suite-full.log",
+      "expected": "a56b533de3909bf8ecfb6c8f3b670762d7aa2bc3a667755e4930a6af43f0b671",
+      "actual": "a56b533de3909bf8ecfb6c8f3b670762d7aa2bc3a667755e4930a6af43f0b671",
+      "matches": true
+    }
+  ],
+  "gate_probes": [
+    {
+      "case": "control",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    },
+    {
+      "case": "one_anchor",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    },
+    {
+      "case": "missing_civil_summary",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    },
+    {
+      "case": "nan_civil_max",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    },
+    {
+      "case": "zero_computed_rows",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    },
+    {
+      "case": "no_prediction_labels",
+      "result": {
+        "anchors_pass": true,
+        "astronomy_pass": true,
+        "precision_civil_pass": true,
+        "official_conflicts_pending": 0,
+        "prediction_years_labeled": true,
+        "ok": true
+      }
+    }
+  ]
+}

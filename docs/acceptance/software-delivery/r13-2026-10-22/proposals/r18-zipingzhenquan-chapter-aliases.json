@@ -1,0 +1,235 @@
+{
+  "proposal_id": "r18-zipingzhenquan-chapter-aliases",
+  "created_at": "2026-11-03T10:10:00+08:00",
+  "status": "PROPOSED — NOT APPLIED（需 T6 授权后才可写入检查器别名或被跟踪数据）",
+  "why": "zipingzhenquan 156 条规则全部处于「章名未解析」：章文件名为 raw_01.txt…raw_58.txt（不含章名文本），规则却声明「四十五、论建禄月劫格」等章名，检查器无法按名解析。",
+  "findings": [
+    "chapter_list.txt 行号 ≠ 章名自身编号：第 45 行是「一、论干支」，第 46 行是「三十、论时说以讹传讹」→ 不能把 chapter_list 行序当章文件号。",
+    "章名编号存在重号：「三十九、论偏官」与「三十九、论偏官格」同时存在。",
+    "章文件 raw_01..raw_58 不含章名文本 → 只能按原文逐字命中反推归属。",
+    "按逐字命中反推：20 个章名唯一确定（155 条规则），1 个章名（「三十九、论偏官」1 条规则）在 4 个候选文件中同分命中（raw_36/raw_83/raw_84/raw_92），无法唯一确定。"
+  ],
+  "aliases": [
+    {
+      "declared_chapter": "一、论干支",
+      "rules_affected": 7,
+      "best_literals_found": 7,
+      "candidates": [
+        "raw_45.txt"
+      ],
+      "mapped_file": "raw_45.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "七、论刑冲会合解法",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_06.txt"
+      ],
+      "mapped_file": "raw_06.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十、论时说以讹传讹",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_74.txt"
+      ],
+      "mapped_file": "raw_74.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十一、论正官格",
+      "rules_affected": 10,
+      "best_literals_found": 10,
+      "candidates": [
+        "raw_75.txt"
+      ],
+      "mapped_file": "raw_75.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十七、论食神格",
+      "rules_affected": 14,
+      "best_literals_found": 14,
+      "candidates": [
+        "raw_81.txt"
+      ],
+      "mapped_file": "raw_81.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十三、论财格",
+      "rules_affected": 15,
+      "best_literals_found": 15,
+      "candidates": [
+        "raw_77.txt"
+      ],
+      "mapped_file": "raw_77.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十九、论偏官",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_36.txt",
+        "raw_83.txt",
+        "raw_84.txt",
+        "raw_92.txt"
+      ],
+      "mapped_file": null,
+      "ambiguous": true
+    },
+    {
+      "declared_chapter": "三十九、论偏官格",
+      "rules_affected": 11,
+      "best_literals_found": 11,
+      "candidates": [
+        "raw_83.txt"
+      ],
+      "mapped_file": "raw_83.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十五、论印绶格",
+      "rules_affected": 5,
+      "best_literals_found": 5,
+      "candidates": [
+        "raw_79.txt"
+      ],
+      "mapped_file": "raw_79.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十六、论印绶取运",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_80.txt"
+      ],
+      "mapped_file": "raw_80.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "三十四、论财格取运",
+      "rules_affected": 11,
+      "best_literals_found": 11,
+      "candidates": [
+        "raw_78.txt"
+      ],
+      "mapped_file": "raw_78.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "二十七、论喜忌干支有别",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_26.txt"
+      ],
+      "mapped_file": "raw_26.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "五、论十干合而不合",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_04.txt"
+      ],
+      "mapped_file": "raw_04.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "六、论十干得时不旺失时不弱",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_05.txt"
+      ],
+      "mapped_file": "raw_05.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "十九、论四凶神能成格",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_18.txt"
+      ],
+      "mapped_file": "raw_18.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十、论偏官取运",
+      "rules_affected": 14,
+      "best_literals_found": 14,
+      "candidates": [
+        "raw_84.txt"
+      ],
+      "mapped_file": "raw_84.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十一、论伤官格",
+      "rules_affected": 7,
+      "best_literals_found": 7,
+      "candidates": [
+        "raw_85.txt"
+      ],
+      "mapped_file": "raw_85.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十三、论阳刃格",
+      "rules_affected": 8,
+      "best_literals_found": 8,
+      "candidates": [
+        "raw_87.txt"
+      ],
+      "mapped_file": "raw_87.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十五、论建禄月劫格",
+      "rules_affected": 16,
+      "best_literals_found": 16,
+      "candidates": [
+        "raw_89.txt"
+      ],
+      "mapped_file": "raw_89.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十八、论杂格取用",
+      "rules_affected": 15,
+      "best_literals_found": 15,
+      "candidates": [
+        "raw_92.txt"
+      ],
+      "mapped_file": "raw_92.txt",
+      "ambiguous": false
+    },
+    {
+      "declared_chapter": "四十四、论阳刃取运",
+      "rules_affected": 1,
+      "best_literals_found": 1,
+      "candidates": [
+        "raw_92.txt"
+      ],
+      "mapped_file": "raw_92.txt",
+      "ambiguous": false
+    }
+  ],
+  "rules_covered_verified": 155,
+  "rules_ambiguous": 1,
+  "expected_effect_if_applied": {
+    "zipingzhenquan_chapter_ok": "0 → 155（余 1 条待人工确定）",
+    "q3_rules_without_chapter": "442 → 287",
+    "note": "仅解除「章名无法解析」，不改变逐字匹配事实（literal_missing 仍 0）；应用后必须重跑 check_citation_integrity.py；重号章名「三十九、论偏官」需人工指定。"
+  },
+  "not_applied_here": true
+}

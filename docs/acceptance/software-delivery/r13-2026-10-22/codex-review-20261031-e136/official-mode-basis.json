@@ -1,0 +1,22 @@
+{
+  "checked_date": "2026-10-31",
+  "method": "Public official documentation read with web tool; no provider API calls or credentials.",
+  "sources": [
+    {
+      "url": "https://api-docs.deepseek.com/api/create-chat-completion/",
+      "facts": [
+        "Omitting both thinking and reasoning_effort enables thinking; default effort is high.",
+        "finish_reason distinguishes normal completion, length, filtering and other termination reasons.",
+        "max_tokens limits generated output; increasing it alone does not certify a complete answer."
+      ]
+    },
+    {
+      "url": "https://api-docs.deepseek.com/guides/thinking_mode/",
+      "facts": [
+        "Thinking mode emits reasoning_content separately from content.",
+        "Temperature has no effect in thinking mode."
+      ]
+    }
+  ],
+  "inference": "The e136 runner omits thinking controls. Its reasoning-token observations match the documented default; this does not establish the effective production environment configuration."
+}
