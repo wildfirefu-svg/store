@@ -1,0 +1,35 @@
+{
+  "chapters": 383,
+  "duplicate_ids": 0,
+  "empty_excerpt": 0,
+  "ids": [
+    "smth_160_005",
+    "smth_241_014",
+    "smth_257_004",
+    "smth_257_005",
+    "smth_257_006",
+    "smth_257_015",
+    "smth_258_013",
+    "smth_258_017",
+    "smth_259_018",
+    "smth_283_011",
+    "smth_296_014",
+    "smth_302_006",
+    "smth_367_035",
+    "smth_381_004"
+  ],
+  "linked_mcqs_to_anomalies": 13,
+  "mapping_forms": {
+    "numeric": 6501,
+    "title": 1544
+  },
+  "match": 8031,
+  "mcqs": 6105,
+  "no_match": 14,
+  "raw_read_and_hash_pass": 383,
+  "read_errors": 0,
+  "rules": 8045,
+  "selftests_passed": 30,
+  "unmapped": 0,
+  "unresolved_mcq_rule_ids": []
+}

@@ -1,0 +1,568 @@
+{
+  "anomalies_sha256": "d320ece7dff88d9b28ec7f257992bf3521a8f22cc8615fe0ce14ae46953b0098",
+  "artifact_type": "kimi_review_v3_mechanical_export",
+  "candidate_list_sha256": "13d10d3f43e194e07808659a0d83176ab64f85294829e491550344519964b723",
+  "coordinate_rule": "decoded Unicode character indices, zero-based half-open, into raw_path text",
+  "evidence_package_sha256": "fd8ffcf15f04312aabf363dca4f0cee7403a617bf56781825de439a8e39b8139",
+  "export_version": "1.0",
+  "generator_sha256": "180db1aeff62389542e2cd0cb1c7ac25310deab86157fd815cb2c49ce9851a0b",
+  "hash_rule": "SHA256 of compact canonical JSON of the full record; values re-exported from sealed files, never hand-copied",
+  "items": [
+    {
+      "candidate_original_text": "秋吉",
+      "candidate_record_sha256": "cfe6fb7dbfe3b04ed33d7c23efd4f95e3440f760ea61fb575f789a31e142aedd",
+      "candidate_span": [
+        226,
+        228
+      ],
+      "declared_chapter_index": 242,
+      "evidence_phrases": {
+        "癸未日辛酉时，春贫，夏先难后易，秋吉，冬贵": [
+          [
+            210,
+            231
+          ]
+        ]
+      },
+      "id": "smth_241_014",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_241_mcq_0014",
+          "jsonl_line_1based": 2286,
+          "record_sha256": "40341d8d256afd596178bbe9d133d660719d3004177ee394580c7e91f67b48a1"
+        }
+      ],
+      "old_original_text": "秋吉。",
+      "old_record_sha256": "79508b088d10a69ca8f45a10dc86408a94b77d21ebf47f6afeaa815aae80e3e9",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_242.txt",
+      "raw_sha256": "9f5862bad1f79bfe0e9cda8a7a9b28935e087a91d23078f9ca91d5b83f3ee9f8",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "夏吉",
+      "candidate_record_sha256": "74d9b616e8ba5a453aaebe8d507b358986e1e11701056748e297d9c62f5f52c0",
+      "candidate_span": [
+        139,
+        141
+      ],
+      "declared_chapter_index": 258,
+      "evidence_phrases": {
+        "主带疾": [
+          [
+            135,
+            138
+          ]
+        ],
+        "乙丑日丁丑时，秋生有权；主带疾；夏吉，冬平；春旺，贵寿。": [
+          [
+            123,
+            151
+          ]
+        ]
+      },
+      "id": "smth_257_005",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_257_mcq_0005",
+          "jsonl_line_1based": 2580,
+          "record_sha256": "936b82ef8d1545532021871ff976aabe96a99607b264e4ba4899bc0751355d92"
+        }
+      ],
+      "old_original_text": "夏吉。",
+      "old_record_sha256": "58d7ca066f350994ebf80c430bafa5ccb8eb67478e650df3c5d2ea68fcbf74da",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+      "raw_sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "冬平",
+      "candidate_record_sha256": "d8f0ddc791af6b7f8e6834a8d0d57ed13dcbc5a90c0ec6734d1baba4c1b99e59",
+      "candidate_span": [
+        142,
+        144
+      ],
+      "declared_chapter_index": 258,
+      "evidence_phrases": {
+        "乙丑日丁丑时，秋生有权；主带疾；夏吉，冬平；春旺，贵寿。": [
+          [
+            123,
+            151
+          ]
+        ],
+        "乙未日丁丑时，辰戌丑未月，富。春寿长，秋名利，夏贫下，冬平常，申年月，武职三品。": [
+          [
+            212,
+            252
+          ]
+        ],
+        "冬平": [
+          [
+            142,
+            144
+          ],
+          [
+            239,
+            241
+          ]
+        ]
+      },
+      "id": "smth_257_006",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_257_mcq_0006",
+          "jsonl_line_1based": 2581,
+          "record_sha256": "55f44df40916cef6bb25aa21006b65369c6cfb9b1a557e2cf09588d84b796755"
+        }
+      ],
+      "old_original_text": "冬平。",
+      "old_record_sha256": "edc30f5753c6252894328bb9c74bcea3c8e984093591ebb46cc6acca7ea1dc75",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+      "raw_sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "冬平常",
+      "candidate_record_sha256": "be59a1d9e438506f8120222c3c469819e76f0ef5d6239ce87b5a59c5a42a41e8",
+      "candidate_span": [
+        239,
+        242
+      ],
+      "declared_chapter_index": 258,
+      "evidence_phrases": {
+        "乙未日丁丑时，辰戌丑未月，富。春寿长，秋名利，夏贫下，冬平常，申年月，武职三品。": [
+          [
+            212,
+            252
+          ]
+        ]
+      },
+      "id": "smth_257_015",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_257_mcq_0014",
+          "jsonl_line_1based": 2589,
+          "record_sha256": "2c3d1022384d8be13988e4afa21523fba09b546ac57997dc566874ff06f77e9a"
+        }
+      ],
+      "old_original_text": "冬平常。",
+      "old_record_sha256": "76f8fbd0af6a69a97129fb4b83c27ac1f1b44352782210ee7ccfcfaaf5d87266",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+      "raw_sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "夏平",
+      "candidate_record_sha256": "ae42865affaa41cf1fd157050c43cc0058b3e76d859f47c0845e291eaec819dc",
+      "candidate_span": [
+        261,
+        263
+      ],
+      "declared_chapter_index": 259,
+      "evidence_phrases": {
+        "乙未日戊寅时，春生有寿。秋贵显。夏平常，冬反复。": [
+          [
+            212,
+            236
+          ]
+        ],
+        "乙酉日戊寅时，春生富，夏平、秋贵、寿促，冬吉。": [
+          [
+            250,
+            273
+          ]
+        ]
+      },
+      "id": "smth_258_013",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_258_mcq_0012",
+          "jsonl_line_1based": 2612,
+          "record_sha256": "f1ff090cbb67669fc53d0a4443e08543f7256404749edfd74d28752393cc4193"
+        }
+      ],
+      "old_original_text": "夏平。",
+      "old_record_sha256": "850d6bab332da5e2d19f341f7f6e070831f5be389c2c4fa8bd175cf2ffaf16e0",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_259.txt",
+      "raw_sha256": "f0847073e86b5b8de40487a46f1c2fb02070e007e1c797a7b98b570512b5529d",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "夏劳力",
+      "candidate_record_sha256": "d579c56f6576cc50055ed3528b894f1da27eaeda26f53ab5b988fd384625c466",
+      "candidate_span": [
+        285,
+        288
+      ],
+      "declared_chapter_index": 259,
+      "evidence_phrases": {
+        "乙亥日戊寅时，春吉，夏劳力，秋冬贵。": [
+          [
+            275,
+            293
+          ]
+        ]
+      },
+      "id": "smth_258_017",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_258_mcq_0016",
+          "jsonl_line_1based": 2616,
+          "record_sha256": "3eabfdce539e3d8e620f7e92aa2b52a1aed4c0bb683644e436702178cacd7ff5"
+        }
+      ],
+      "old_original_text": "夏，劳力",
+      "old_record_sha256": "7dcb1ddd3727fc1f3b009f16981f4be5c1b5e95a5cc91c643261772474f9cf1c",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_259.txt",
+      "raw_sha256": "f0847073e86b5b8de40487a46f1c2fb02070e007e1c797a7b98b570512b5529d",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "夏平",
+      "candidate_record_sha256": "530a019d6e95cea44a50854ec542f7368d73c450f1c213fba3ef876c3630bc1d",
+      "candidate_span": [
+        219,
+        221
+      ],
+      "declared_chapter_index": 260,
+      "evidence_phrases": {
+        "乙卯日己卯时高，春生旺，为僧道，富足。夏平常": [
+          [
+            158,
+            180
+          ]
+        ],
+        "乙巳日己卯时，春孤贫，夏平，秋带疾，冬贵。": [
+          [
+            208,
+            229
+          ]
+        ],
+        "夏平": [
+          [
+            177,
+            179
+          ],
+          [
+            219,
+            221
+          ]
+        ]
+      },
+      "id": "smth_259_018",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_259_mcq_0016",
+          "jsonl_line_1based": 4318,
+          "record_sha256": "f66e071efb73af2f80017a165df6f6343c8ceb370f4f06d98bc9085f7a544f06"
+        }
+      ],
+      "old_original_text": "夏平。",
+      "old_record_sha256": "dee7011b66abd4116545862a58f604b691715a516725e7af99b3a07f30cbed25",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_260.txt",
+      "raw_sha256": "56a283886bede08d968f3197f55c4563811b315a89a6c50dfe8d6e49637ecfee",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "春夏身旺，化鬼为官",
+      "candidate_record_sha256": "0eb8bb564339c39c90165fc386c698354b7448e1278526cbe8a782351df74413",
+      "candidate_span": [
+        256,
+        265
+      ],
+      "declared_chapter_index": 284,
+      "evidence_phrases": {
+        "丁酉日癸卯时，日时俱坐贵，最吉。春夏身旺，化鬼为官；秋冬身衰，勤苦。": [
+          [
+            240,
+            274
+          ]
+        ],
+        "若有倚托救助及身旺月，化鬼为官，吉": [
+          [
+            65,
+            82
+          ]
+        ]
+      },
+      "id": "smth_283_011",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_283_mcq_0010",
+          "jsonl_line_1based": 3048,
+          "record_sha256": "f368548f51f4329f5d7bcdbbb01f81ebb61acd11f19c78d054b863fd4e60b4db"
+        }
+      ],
+      "old_original_text": "春夏，身旺化鬼为官",
+      "old_record_sha256": "1efc172442381ebf85418ab53f1d3b507a8d0846fe6fd0999dbef9d77611e13a",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_284.txt",
+      "raw_sha256": "2ed7f0fc02c220b6d7e83fc5dd48073c89c0527ce9b3d1bc41c11b8b823e6b7a",
+      "track": "R9"
+    },
+    {
+      "candidate_original_text": "时日并冲，忧伤妻子",
+      "candidate_record_sha256": "a2552426a9f490b91124ffcb2ad11b4d799eb4d7cf2ec6b9b79e1f12458ad0d8",
+      "candidate_span": [
+        163,
+        172
+      ],
+      "declared_chapter_index": 303,
+      "evidence_phrases": {
+        "戊辰日壬戌时，时日并冲，忧伤妻子，如土厚地方，大贵。": [
+          [
+            156,
+            182
+          ]
+        ]
+      },
+      "id": "smth_302_006",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_302_mcq_0006",
+          "jsonl_line_1based": 3345,
+          "record_sha256": "ad168ae1380209f93057847462f8587e908ad9c976eac3473fb265b71b50ce5a"
+        }
+      ],
+      "old_original_text": "时日并冲，忧伤妻子。",
+      "old_record_sha256": "e46410837582aa3992a1ee401305ab553ba6ed5b3ce23c8d95d87d10f598b9b8",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_303.txt",
+      "raw_sha256": "1dc7905dc73f933b21b9d0e9ca9644545b4a3981c88631768d2aceff3688ca78",
+      "track": "R9"
+    },
+    {
+      "base_jsonl_line_1based": 3974,
+      "candidate_record_sha256": "b27d78241383f613b9ece08277777b01f58314250fe4f9147fa90d4a97c5119e",
+      "id": "smth_160_mcq_0005",
+      "kind": "mcq",
+      "linked_rule_candidate_sha256": null,
+      "linked_rule_id": "smth_160_005",
+      "linked_rule_old_sha256": "7c73eaa67a7dcf04cc98db176838832d1a1e2997c04ed9927bef6e81af8dc67b",
+      "old_record_sha256": "73eab156b05b130a41c8dbf367e102a54bd192f53762f61ee490e30c8bb5722f",
+      "replacement": {
+        "count": 1,
+        "new": "选项A准确反映了这一规则。",
+        "old": "选项B准确反映了这一规则。"
+      },
+      "track": "Q3"
+    },
+    {
+      "base_jsonl_line_1based": 2616,
+      "candidate_record_sha256": "630fd0045c41e13f45c1183444f030329ecfc318fd612234167dbd5c1649c2dd",
+      "id": "smth_258_mcq_0016",
+      "kind": "mcq",
+      "linked_rule_candidate_sha256": "d579c56f6576cc50055ed3528b894f1da27eaeda26f53ab5b988fd384625c466",
+      "linked_rule_id": "smth_258_017",
+      "linked_rule_old_sha256": "7dcb1ddd3727fc1f3b009f16981f4be5c1b5e95a5cc91c643261772474f9cf1c",
+      "old_record_sha256": "3eabfdce539e3d8e620f7e92aa2b52a1aed4c0bb683644e436702178cacd7ff5",
+      "replacement": {
+        "count": 1,
+        "new": "故答案为B。",
+        "old": "故答案为C。"
+      },
+      "track": "Q3"
+    },
+    {
+      "base_jsonl_line_1based": 3345,
+      "candidate_record_sha256": "00b20f6eb7ccab6d59f1da724348f248877df1a4073bea5e4341065bb140077b",
+      "id": "smth_302_mcq_0006",
+      "kind": "mcq",
+      "linked_rule_candidate_sha256": "a2552426a9f490b91124ffcb2ad11b4d799eb4d7cf2ec6b9b79e1f12458ad0d8",
+      "linked_rule_id": "smth_302_006",
+      "linked_rule_old_sha256": "e46410837582aa3992a1ee401305ab553ba6ed5b3ce23c8d95d87d10f598b9b8",
+      "old_record_sha256": "ad168ae1380209f93057847462f8587e908ad9c976eac3473fb265b71b50ce5a",
+      "replacement": {
+        "count": 1,
+        "new": "故以C为正确。",
+        "old": "故以B为正确。"
+      },
+      "track": "Q3"
+    },
+    {
+      "candidate_record_sha256": null,
+      "declared_chapter_index": 161,
+      "evidence_phrases": {
+        "中间亦要详辨": [
+          [
+            414,
+            420
+          ]
+        ],
+        "亦无大咎": [
+          [
+            455,
+            459
+          ]
+        ],
+        "其祸减半论": [
+          [
+            501,
+            506
+          ]
+        ],
+        "命旺秉气深厚": [
+          [
+            432,
+            438
+          ]
+        ],
+        "天月德及赦文解救": [
+          [
+            441,
+            449
+          ]
+        ],
+        "日干无气，时逢阳刃不为凶": [
+          [
+            510,
+            522
+          ]
+        ],
+        "阳刃冲合岁君，勃然祸至": [
+          [
+            397,
+            408
+          ]
+        ]
+      },
+      "id": "smth_160_005",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_160_mcq_0005",
+          "jsonl_line_1based": 3974,
+          "record_sha256": "73eab156b05b130a41c8dbf367e102a54bd192f53762f61ee490e30c8bb5722f"
+        }
+      ],
+      "old_record_sha256": "7c73eaa67a7dcf04cc98db176838832d1a1e2997c04ed9927bef6e81af8dc67b",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_161.txt",
+      "raw_sha256": "2f60734bc7add3cae9c243fb4e0631b1af1c78d58354a2845dc7bd627151a427",
+      "track": "H5"
+    },
+    {
+      "candidate_record_sha256": null,
+      "declared_chapter_index": 258,
+      "evidence_phrases": {
+        "主带疾": [
+          [
+            135,
+            138
+          ]
+        ],
+        "乙丑日丁丑时，秋生有权；主带疾；夏吉，冬平；春旺，贵寿。": [
+          [
+            123,
+            151
+          ]
+        ]
+      },
+      "id": "smth_257_004",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_257_mcq_0004",
+          "jsonl_line_1based": 2579,
+          "record_sha256": "00001dde697fd91c6a91ba5d7159d4399a05fb7c9bc3dcfe3a9ebff5b178e6b6"
+        }
+      ],
+      "old_record_sha256": "31d4155bd3b2036aa89a0b3d495a207ee92da3ae57d8d8a1667b94dd61174f9e",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+      "raw_sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+      "track": "H5"
+    },
+    {
+      "candidate_record_sha256": null,
+      "declared_chapter_index": 297,
+      "evidence_phrases": {
+        "戊申时丙辰时": [
+          [
+            272,
+            278
+          ]
+        ],
+        "辰戌丑未月，贵": [
+          [
+            279,
+            286
+          ]
+        ]
+      },
+      "id": "smth_296_014",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_296_mcq_0014",
+          "jsonl_line_1based": 4366,
+          "record_sha256": "894b3b60f7d1aef3c8ed708f21297921a8ea199ee1bf4b376d2d1ab56b1e9718"
+        }
+      ],
+      "old_record_sha256": "4fcfb2ed3573ec50625cf7563165156ab816ccb85abf9bca0371c5fe4bf8ff26",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_297.txt",
+      "raw_sha256": "f04b8801d81b522aae47a21888589c52d9b857197d5bcfc64e16367bbf6c550b",
+      "track": "H5"
+    },
+    {
+      "candidate_record_sha256": null,
+      "declared_chapter_index": 368,
+      "evidence_phrases": {
+        "二者必须身旺，方主有福荣贵": [
+          [
+            2658,
+            2671
+          ]
+        ],
+        "财临旺地人多福，官遇长生命必荣": [
+          [
+            2566,
+            2581
+          ]
+        ]
+      },
+      "id": "smth_367_035",
+      "kind": "rule",
+      "linked_mcqs": [],
+      "old_record_sha256": "c159127bb1d635373a17e7d332fbef8a66725f16f73210b841eab619b5a5882e",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_368.txt",
+      "raw_sha256": "ed2620f38cd05c8ccdf43e3cd28ed12df486c4ce583cfeeb43864dd4bbfcedc1",
+      "track": "H5"
+    },
+    {
+      "candidate_record_sha256": null,
+      "declared_chapter_index": 382,
+      "evidence_phrases": {
+        "干与支同，损财伤妻；岁运一类，破弃祖基。": [
+          [
+            154,
+            174
+          ]
+        ]
+      },
+      "id": "smth_381_004",
+      "kind": "rule",
+      "linked_mcqs": [
+        {
+          "id": "smth_381_mcq_0003",
+          "jsonl_line_1based": 5922,
+          "record_sha256": "a4ad7ad2b94c54e06a8cc483c35227f7c83805ed88547972735aaa3f370ea56a"
+        }
+      ],
+      "old_record_sha256": "41568ad28550117177ce1ebb9bc17372bb9c75b3ad93301b6baac570cab1ec26",
+      "raw_path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_382.txt",
+      "raw_sha256": "34fcb58bf095d10cb6072462cf29250ce794529a56cd78636fc46f59974517f0",
+      "track": "H5"
+    }
+  ],
+  "note": "mechanical identities and evidence pointers only; semantic verdicts are in kimi-review-v3-report.md",
+  "pin": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+  "reviewer": {
+    "actor_id": "kimi",
+    "actor_kind": "ai_agent"
+  }
+}

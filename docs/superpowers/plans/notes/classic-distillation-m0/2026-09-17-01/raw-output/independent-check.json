@@ -1,0 +1,10 @@
+{
+  "anomalies_sha256": "d320ece7dff88d9b28ec7f257992bf3521a8f22cc8615fe0ce14ae46953b0098",
+  "anomaly_count": 14,
+  "full_scan_count": 8045,
+  "production_frozen_records_hash_verified": 8043,
+  "result": "PASS",
+  "scope": "same-agent separate implementation; no semantic or independent reviewer approval",
+  "verified_objects": 392,
+  "verifier_sha256": "f7ac8d769076f15437f897f9f510e17c62976ebec7b2a980c745a7b4a805763c"
+}

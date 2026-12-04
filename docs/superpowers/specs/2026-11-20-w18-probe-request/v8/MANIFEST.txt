@@ -1,0 +1,71 @@
+W-18 读回正文 v8 — MANIFEST
+交付日：2026-11-21
+依据：ADJ-20261121-003（G:/project/agent/docs/handoffs/2026-11-21-w18-account-v2-readback-review.md）
+性质：仅读回正文。本件不含账号创建、不含属性写入、不含组变更、不含降权、不含编译、不含部署、不含探针、不含 W。
+
+一、本目录文件（唯一交付件）
+1) w18-readback-20261121.ps1
+   长度 20,479 B
+   SHA-256 c075648e78f7b87ee97a1597d03e1d54f6a3b7b259fde1005c3834e0a95a1f61
+   行数 453（LF 换行，CR 0），非 ASCII 字节 0，无 BOM（首三字节 23 20 57）
+   PS 5.1 Parser：3,486 tokens / 0 errors（只做静态解析，未运行）
+   本 MANIFEST 不自钉。
+
+二、被引用的既有件（本次未改，pin 照抄自其交付回执）
+1) v7/2026-11-21-w18-runner-account-ticket-v2.md
+   15,582 B / DE5FF84918064F0FFA69272AAB780D261E595BABA69372394FAC725818B2FD8F
+2) v7/MANIFEST.txt
+   2,056 B / 17E807595F458E5F1C2260AB7FC66F8245B8B16B44654CDFB70DAFC3FCCC4EE4
+3) v6/2026-11-20-w18-v6-final-contract.md
+   23,779 B / 45380CE06D66547315B43E0E5FC538A10D6DDB83B5C8A1D1B436A31918A72A72
+4) v6/erratum-20261121-w18-account-status-ack-and-terminal-unproven.md
+   14,127 B / CE3AF96F94C56237BCD74F9B26F0BF676527EA7F62F1295796CFBC3B65893EF9
+
+三、ADJ-003 指定三处的落点（行号为 w18-readback-20261121.ps1 内行号）
+1) `Get-LocalGroupMember -SID` 语义改正：-SID 指定的是“组”。
+   逐组枚举在 :342 `Get-LocalGroupMember -SID $g.SID -ErrorAction Stop`，$g 来自 `Get-LocalGroup`；
+   P10 先在 :405 用 `Get-LocalGroup -SID S-1-5-32-544` 取到组对象，再把该组本身交给 -SID。
+   全文不再出现“按 -SID 过滤成员”的用法。
+2) 无 SID 成员不静默跳过：任何成员无 SID 记入 MEMBER_NO_SID 清单（:384 输出），
+   同时置 GROUPS_ENUM_COMPLETE=False，P9 判 unproven（不进 pass，也不进 mismatch）。
+   组对象自身无 SID、组枚举抛错、CIM 关联查询抛错同样进清册并使该门 unproven。
+3) 密码状态字段布局核验（不能只比主体 SID）：
+   先按 C# 声明读取 USER_INFO_4（:58-88，29 个字段，指针用 IntPtr、整型用 uint），
+   :244 `NetUserGetInfo(NULL, "w18runner", 4, out buf)`，:293 finally 中 `NetApiBufferFree`。
+   布局判定 PWD_LAYOUT_VERIFIED（:298 输出，:249-298 计算）要求六条同时成立：
+     usri4_name 槽解开后等于账号名；
+     usri4_password 指针恒为空（只比指针，不取内容）；
+     usri4_user_sid 可解析且等于 P2 的 SID；
+     usri4_profile 与 usri4_home_dir_drive 为空指针，或可读且长度/字符集合理；
+     usri4_priv == 1；usri4_units_per_week == 168。
+   六条中任一不成立 → PWD_LAYOUT_VERIFIED=False 并输出失败项，P8 一律 unproven。
+   P8 通过需同时：usri4_password_expired == 0、ADSI PasswordExpired == 0、布局已核验（:311-326）。
+   NetUserGetInfo 返回非 0 时输出原始 rc（:249），P8 不得据此判 pass 或 mismatch。
+
+四、其余判据来源与语义
+- 每门仍按票 v2 §3 要求取 ≥2 独立来源全等：P1 Get-LocalUser + Win32_UserAccount(LocalAccount=True)；
+  P4 名称双向解析（NTAccount→SID 与 SID→NTAccount）；P5 启用（Enabled / Disabled / ADSI AccountDisabled）；
+  P6 未锁（Lockout / ADSI IsAccountLocked）；P7 需口令（PasswordRequired / CIM PasswordRequired / uf_flags&0x20==0）；
+  P9 组集合（本机组枚举 SID 集合 与 Win32_GroupUser 关联 SID 集合相等，且恰为 {S-1-5-32-545}）；
+  P10 非管理员（S-1-5-32-544 成员集合不含本账号，成员无 SID 亦判 unproven）。
+- 集合一律按 SID 比较，不依赖本地化名；组名只作旁证输出（GROUPS_NAMES）。
+- 缺值、来源冲突、来源报错一律 unproven，不折算成 pass，也不折算成 mismatch。
+- 退出码：0 = P1–P10 全 pass；1 = 任一门 unproven 或 mismatch（含账号不存在）；2 = 脚本自身异常。
+  账号不存在时只输出 P1 mismatch 并要求停，其后各门显式标 not_evaluated_p1，不伪造读数。
+- MACHINE_SID_PREFIX 只从 -500 / -501 账户 SID 推导，不读 SAM、不读注册表。
+- 全程不读取 usri4_password 内容、不输出任何口令或哈希、不打开 SAM 文件。
+
+五、已知边界（须与裁定一并阅读）
+1) 未运行。本件只做静态解析（Parser 0 errors），未在本机执行，故无任何运行时回执。
+   Add-Type 走 C# 编译器，运行时可能在 %TEMP% 留下编译器临时件；不在任何 W-18 根内。
+2) SAME_SESSION 由环境变量判定：param `-CreateMarkerVariable`（默认 W18_CREATE_SESSION）。
+   变量存在且非空 → SAME_SESSION=True 并输出 SESSION_MARKER；否则 False 并输出缺失原因。
+   该变量只能由将来“创建一次、同会话立即读回”的执行票在同一窗口内设置；脚本本身不写任何位置。
+3) CREATED_BY、RAW_EXCERPT 属票级字段：RAW_EXCERPT（≤2000 字符）由签发票从本次标准输出摘取，
+   脚本只输出结构化行，不自行拼装回执。
+4) PART_OF_DOMAIN 取 Win32_ComputerSystem.PartOfDomain；取不到时输出 unknown，不猜。
+5) 本机为独立机时 P3 依赖内置 -500/-501 账户存在；两者均缺失则 P3 unproven（停），不退回其它推断。
+
+六、状态
+账号 w18runner 未创建；C:\ProgramData\XuanJiZi 与 C:\ProgramData\W18-Build-20261120 均未创建；
+未编译、未部署、未跑探针、W 未执行。本件交付后停，等裁定方审读回正文。

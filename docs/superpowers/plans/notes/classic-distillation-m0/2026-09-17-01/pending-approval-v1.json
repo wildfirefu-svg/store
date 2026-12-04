@@ -1,0 +1,879 @@
+{
+  "anomalies_sha256": "d320ece7dff88d9b28ec7f257992bf3521a8f22cc8615fe0ce14ae46953b0098",
+  "artifact_type": "approval_draft_not_revision_manifest",
+  "builder_sha256": "fe45c095bc43d4e7086839229cae21afb83b697842f92f863d55451a620e873f",
+  "canonical_key_producer": {
+    "blob_oid": "f5821e0cf49fc4c18284bcae2470114c3690a384",
+    "bytes": 82826,
+    "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+    "path": "scripts/distill_lib.py",
+    "sha256": "1f3d5432b8af7c3bb6180b82998340e02c6aad51247eb37e2b778b8e02ff45aa"
+  },
+  "draft_version": "1.0",
+  "evidence_package_sha256": "fd8ffcf15f04312aabf363dca4f0cee7403a617bf56781825de439a8e39b8139",
+  "held_rules": [
+    {
+      "data_approval": null,
+      "id": "smth_160_005",
+      "old_record_sha256": "7c73eaa67a7dcf04cc98db176838832d1a1e2997c04ed9927bef6e81af8dc67b",
+      "reason": "exceptions_and_condition_scope",
+      "status": "HOLD_NO_DATA_CHANGE"
+    },
+    {
+      "data_approval": null,
+      "id": "smth_257_004",
+      "old_record_sha256": "31d4155bd3b2036aa89a0b3d495a207ee92da3ae57d8d8a1667b94dd61174f9e",
+      "reason": "autumn_disease_clause_scope",
+      "status": "HOLD_NO_DATA_CHANGE"
+    },
+    {
+      "data_approval": null,
+      "id": "smth_296_014",
+      "old_record_sha256": "4fcfb2ed3573ec50625cf7563165156ab816ccb85abf9bca0371c5fe4bf8ff26",
+      "reason": "source_subject_day_vs_hour",
+      "status": "HOLD_NO_DATA_CHANGE"
+    },
+    {
+      "data_approval": null,
+      "id": "smth_367_035",
+      "old_record_sha256": "c159127bb1d635373a17e7d332fbef8a66725f16f73210b841eab619b5a5882e",
+      "reason": "missing_body_strength_condition",
+      "status": "HOLD_NO_DATA_CHANGE"
+    },
+    {
+      "data_approval": null,
+      "id": "smth_381_004",
+      "old_record_sha256": "41568ad28550117177ce1ebb9bc17372bb9c75b3ad93301b6baac570cab1ec26",
+      "reason": "unsupported_day_pillar_examples_and_interpretation",
+      "status": "HOLD_NO_DATA_CHANGE"
+    }
+  ],
+  "limits": [
+    "not a manifest 1.1 instance",
+    "no T/R/C/V authorization",
+    "MCQ 3 is orthogonal to the 9/5 rule partition",
+    "candidate hashes identify proposed objects, not approved or accepted objects"
+  ],
+  "mcqs": [
+    {
+      "actual_changed_fields": [
+        "explanation"
+      ],
+      "base_jsonl_line_1based": 3974,
+      "blockers": [
+        "separate_MCQ_revision_contract",
+        "flag_semantics_decision",
+        "linked_rule_semantics_review",
+        "exact_field_value_approval"
+      ],
+      "candidate_record": {
+        "_consistency_verified": true,
+        "answer": "A",
+        "category": "其他",
+        "difficulty": "中级",
+        "explanation": "古诀“阳刃冲合岁君，勃然祸至”明确指出，阳刃为凶煞，太岁为凶神，当阳刃与太岁发生冲或合时，属于“攒凶聚煞”，凶气聚集，祸患会突然爆发，难以避免。选项A准确反映了这一规则。",
+        "id": "smth_160_mcq_0005",
+        "options": {
+          "A": "阳刃为凶煞，若与太岁相冲或相合，则汇聚凶气，祸患突然降临，难以避免。",
+          "B": "阳刃逢太岁冲合，主有喜庆之事，因冲合主变动，变动则有机遇。",
+          "C": "阳刃逢太岁冲合，仅主情绪波动，无实际吉凶影响。",
+          "D": "阳刃逢太岁冲合，若命局有印星化解，则祸事全消，安然无恙。"
+        },
+        "question": "命理古诀云：“阳刃冲合岁君，勃然祸至。”关于阳刃与岁运的关系，以下哪种说法符合此诀本义？",
+        "source_rule_id": "smth_160_005"
+      },
+      "candidate_record_sha256": "b27d78241383f613b9ece08277777b01f58314250fe4f9147fa90d4a97c5119e",
+      "data_approval": null,
+      "fields": {
+        "explanation": {
+          "new": "古诀“阳刃冲合岁君，勃然祸至”明确指出，阳刃为凶煞，太岁为凶神，当阳刃与太岁发生冲或合时，属于“攒凶聚煞”，凶气聚集，祸患会突然爆发，难以避免。选项A准确反映了这一规则。",
+          "old": "古诀“阳刃冲合岁君，勃然祸至”明确指出，阳刃为凶煞，太岁为凶神，当阳刃与太岁发生冲或合时，属于“攒凶聚煞”，凶气聚集，祸患会突然爆发，难以避免。选项B准确反映了这一规则。"
+        }
+      },
+      "id": "smth_160_mcq_0005",
+      "kind": "mcq",
+      "legacy_consistency_flag_is_not_new_attestation": true,
+      "linked_rule_id": "smth_160_005",
+      "old_record": {
+        "_consistency_verified": true,
+        "answer": "A",
+        "category": "其他",
+        "difficulty": "中级",
+        "explanation": "古诀“阳刃冲合岁君，勃然祸至”明确指出，阳刃为凶煞，太岁为凶神，当阳刃与太岁发生冲或合时，属于“攒凶聚煞”，凶气聚集，祸患会突然爆发，难以避免。选项B准确反映了这一规则。",
+        "id": "smth_160_mcq_0005",
+        "options": {
+          "A": "阳刃为凶煞，若与太岁相冲或相合，则汇聚凶气，祸患突然降临，难以避免。",
+          "B": "阳刃逢太岁冲合，主有喜庆之事，因冲合主变动，变动则有机遇。",
+          "C": "阳刃逢太岁冲合，仅主情绪波动，无实际吉凶影响。",
+          "D": "阳刃逢太岁冲合，若命局有印星化解，则祸事全消，安然无恙。"
+        },
+        "question": "命理古诀云：“阳刃冲合岁君，勃然祸至。”关于阳刃与岁运的关系，以下哪种说法符合此诀本义？",
+        "source_rule_id": "smth_160_005"
+      },
+      "old_record_sha256": "73eab156b05b130a41c8dbf367e102a54bd192f53762f61ee490e30c8bb5722f",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_mcq.jsonl",
+      "replacement": {
+        "count": 1,
+        "new": "选项A准确反映了这一规则。",
+        "old": "选项B准确反映了这一规则。"
+      },
+      "status": "DRAFT_UNSUPPORTED_BY_RULE_AMENDMENT",
+      "unchanged_answer": "A"
+    },
+    {
+      "actual_changed_fields": [
+        "explanation"
+      ],
+      "base_jsonl_line_1based": 2616,
+      "blockers": [
+        "separate_MCQ_revision_contract",
+        "flag_semantics_decision",
+        "linked_rule_semantics_review",
+        "exact_field_value_approval"
+      ],
+      "candidate_record": {
+        "_consistency_verified": true,
+        "answer": "B",
+        "category": "其他",
+        "difficulty": "基础",
+        "explanation": "《三命通会》云：乙亥日戊寅时，夏生主劳力。即夏季出生者，此命局主人多操劳，体力付出较多，故答案为B。",
+        "id": "smth_258_mcq_0016",
+        "options": {
+          "A": "主富贵双全",
+          "B": "主劳力辛苦",
+          "C": "主清闲安逸",
+          "D": "主官运亨通"
+        },
+        "question": "命主为乙亥日，生于夏季，时柱为戊寅时。根据《三命通会》的记载，此命局有何特点？",
+        "source_rule_id": "smth_258_017"
+      },
+      "candidate_record_sha256": "630fd0045c41e13f45c1183444f030329ecfc318fd612234167dbd5c1649c2dd",
+      "data_approval": null,
+      "fields": {
+        "explanation": {
+          "new": "《三命通会》云：乙亥日戊寅时，夏生主劳力。即夏季出生者，此命局主人多操劳，体力付出较多，故答案为B。",
+          "old": "《三命通会》云：乙亥日戊寅时，夏生主劳力。即夏季出生者，此命局主人多操劳，体力付出较多，故答案为C。"
+        }
+      },
+      "id": "smth_258_mcq_0016",
+      "kind": "mcq",
+      "legacy_consistency_flag_is_not_new_attestation": true,
+      "linked_rule_id": "smth_258_017",
+      "old_record": {
+        "_consistency_verified": true,
+        "answer": "B",
+        "category": "其他",
+        "difficulty": "基础",
+        "explanation": "《三命通会》云：乙亥日戊寅时，夏生主劳力。即夏季出生者，此命局主人多操劳，体力付出较多，故答案为C。",
+        "id": "smth_258_mcq_0016",
+        "options": {
+          "A": "主富贵双全",
+          "B": "主劳力辛苦",
+          "C": "主清闲安逸",
+          "D": "主官运亨通"
+        },
+        "question": "命主为乙亥日，生于夏季，时柱为戊寅时。根据《三命通会》的记载，此命局有何特点？",
+        "source_rule_id": "smth_258_017"
+      },
+      "old_record_sha256": "3eabfdce539e3d8e620f7e92aa2b52a1aed4c0bb683644e436702178cacd7ff5",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_mcq.jsonl",
+      "replacement": {
+        "count": 1,
+        "new": "故答案为B。",
+        "old": "故答案为C。"
+      },
+      "status": "DRAFT_UNSUPPORTED_BY_RULE_AMENDMENT",
+      "unchanged_answer": "B"
+    },
+    {
+      "actual_changed_fields": [
+        "explanation"
+      ],
+      "base_jsonl_line_1based": 3345,
+      "blockers": [
+        "separate_MCQ_revision_contract",
+        "flag_semantics_decision",
+        "linked_rule_semantics_review",
+        "exact_field_value_approval"
+      ],
+      "candidate_record": {
+        "_consistency_verified": true,
+        "answer": "C",
+        "category": "其他",
+        "difficulty": "基础",
+        "explanation": "古诀云：戊辰日壬戌时，日支辰与时支戌相冲，为“时日并冲”，主克伤妻子，对婚姻不利。此即“忧伤妻子”之应，故以C为正确。",
+        "id": "smth_302_mcq_0006",
+        "options": {
+          "A": "事业多变动，不宜守成",
+          "B": "子女缘薄，晚年孤寂",
+          "C": "克伤妻子，婚姻不利",
+          "D": "健康受损，脾胃多病"
+        },
+        "question": "命主为戊辰日主，生于壬戌时。日支辰与时支戌相冲，根据古法“时日并冲，忧伤妻子”之论，此命局对哪方面最为不利？",
+        "source_rule_id": "smth_302_006"
+      },
+      "candidate_record_sha256": "00b20f6eb7ccab6d59f1da724348f248877df1a4073bea5e4341065bb140077b",
+      "data_approval": null,
+      "fields": {
+        "explanation": {
+          "new": "古诀云：戊辰日壬戌时，日支辰与时支戌相冲，为“时日并冲”，主克伤妻子，对婚姻不利。此即“忧伤妻子”之应，故以C为正确。",
+          "old": "古诀云：戊辰日壬戌时，日支辰与时支戌相冲，为“时日并冲”，主克伤妻子，对婚姻不利。此即“忧伤妻子”之应，故以B为正确。"
+        }
+      },
+      "id": "smth_302_mcq_0006",
+      "kind": "mcq",
+      "legacy_consistency_flag_is_not_new_attestation": true,
+      "linked_rule_id": "smth_302_006",
+      "old_record": {
+        "_consistency_verified": true,
+        "answer": "C",
+        "category": "其他",
+        "difficulty": "基础",
+        "explanation": "古诀云：戊辰日壬戌时，日支辰与时支戌相冲，为“时日并冲”，主克伤妻子，对婚姻不利。此即“忧伤妻子”之应，故以B为正确。",
+        "id": "smth_302_mcq_0006",
+        "options": {
+          "A": "事业多变动，不宜守成",
+          "B": "子女缘薄，晚年孤寂",
+          "C": "克伤妻子，婚姻不利",
+          "D": "健康受损，脾胃多病"
+        },
+        "question": "命主为戊辰日主，生于壬戌时。日支辰与时支戌相冲，根据古法“时日并冲，忧伤妻子”之论，此命局对哪方面最为不利？",
+        "source_rule_id": "smth_302_006"
+      },
+      "old_record_sha256": "ad168ae1380209f93057847462f8587e908ad9c976eac3473fb265b71b50ce5a",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_mcq.jsonl",
+      "replacement": {
+        "count": 1,
+        "new": "故以C为正确。",
+        "old": "故以B为正确。"
+      },
+      "status": "DRAFT_UNSUPPORTED_BY_RULE_AMENDMENT",
+      "unchanged_answer": "C"
+    }
+  ],
+  "pin": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+  "rules": [
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3235,
+      "basis": {
+        "blob_oid": "4b5f0fdf063383ae639505eb72b87c5f5c0ca0df",
+        "bytes": 1260,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 228,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_242.txt",
+        "sha256": "9f5862bad1f79bfe0e9cda8a7a9b28935e087a91d23078f9ca91d5b83f3ee9f8",
+        "start": 226
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "df83a0b450ed43b6c73c46272f19501b1d3ae1858c3c4812e46b5b76bd313de7",
+        "category": "格局",
+        "condition": "秋月生",
+        "dedup_origin_segment": 0,
+        "id": "smth_241_014",
+        "original_text": "秋吉",
+        "rule": "癸未日辛酉时，生于秋季，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "242",
+        "subject": "癸未日辛酉时"
+      },
+      "candidate_record_sha256": "cfe6fb7dbfe3b04ed33d7c23efd4f95e3440f760ea61fb575f789a31e142aedd",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "df83a0b450ed43b6c73c46272f19501b1d3ae1858c3c4812e46b5b76bd313de7",
+          "old": "3efb5e3481594664a94785a6110cd584029332c2374531c0ade7f2929b653954"
+        },
+        "original_text": {
+          "new": "秋吉",
+          "old": "秋吉。"
+        }
+      },
+      "id": "smth_241_014",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_241_mcq_0014"
+      ],
+      "old_record": {
+        "canonical_key": "3efb5e3481594664a94785a6110cd584029332c2374531c0ade7f2929b653954",
+        "category": "格局",
+        "condition": "秋月生",
+        "dedup_origin_segment": 0,
+        "id": "smth_241_014",
+        "original_text": "秋吉。",
+        "rule": "癸未日辛酉时，生于秋季，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "242",
+        "subject": "癸未日辛酉时"
+      },
+      "old_record_sha256": "79508b088d10a69ca8f45a10dc86408a94b77d21ebf47f6afeaa815aae80e3e9",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_241_014",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "癸未日辛酉时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3546,
+      "basis": {
+        "blob_oid": "5dd05992012ac71dd5726f91de149620cfe41ac4",
+        "bytes": 1226,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 141,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+        "sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+        "start": 139
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "0ba61b01f5249d3ac613b6928af40b0e46d2028dac2e780b96c3b970f2cd613e",
+        "category": "六亲",
+        "condition": "夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_005",
+        "original_text": "夏吉",
+        "rule": "乙丑日丁丑时，生于夏季，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙丑日丁丑时"
+      },
+      "candidate_record_sha256": "74d9b616e8ba5a453aaebe8d507b358986e1e11701056748e297d9c62f5f52c0",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "0ba61b01f5249d3ac613b6928af40b0e46d2028dac2e780b96c3b970f2cd613e",
+          "old": "b2071844a936d0078f2da0748a0565d6408fc02623f3e5320c6a849c16f03734"
+        },
+        "original_text": {
+          "new": "夏吉",
+          "old": "夏吉。"
+        }
+      },
+      "id": "smth_257_005",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_257_mcq_0005"
+      ],
+      "old_record": {
+        "canonical_key": "b2071844a936d0078f2da0748a0565d6408fc02623f3e5320c6a849c16f03734",
+        "category": "六亲",
+        "condition": "夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_005",
+        "original_text": "夏吉。",
+        "rule": "乙丑日丁丑时，生于夏季，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙丑日丁丑时"
+      },
+      "old_record_sha256": "58d7ca066f350994ebf80c430bafa5ccb8eb67478e650df3c5d2ea68fcbf74da",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_257_005",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙丑日丁丑时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3547,
+      "basis": {
+        "blob_oid": "5dd05992012ac71dd5726f91de149620cfe41ac4",
+        "bytes": 1226,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 144,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+        "sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+        "start": 142
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "57d1b7812b3e54f00dda55a6405c31e8fed0fc57a10b27a8ce832a80eea38f72",
+        "category": "大运",
+        "condition": "冬生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_006",
+        "original_text": "冬平",
+        "rule": "乙丑日丁丑时，生于冬季，主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙丑日丁丑时"
+      },
+      "candidate_record_sha256": "d8f0ddc791af6b7f8e6834a8d0d57ed13dcbc5a90c0ec6734d1baba4c1b99e59",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "57d1b7812b3e54f00dda55a6405c31e8fed0fc57a10b27a8ce832a80eea38f72",
+          "old": "ae89d567760637167b88a195c9a301509b7fbf7eef5b40241585bef6241f587c"
+        },
+        "original_text": {
+          "new": "冬平",
+          "old": "冬平。"
+        }
+      },
+      "id": "smth_257_006",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_257_mcq_0006"
+      ],
+      "old_record": {
+        "canonical_key": "ae89d567760637167b88a195c9a301509b7fbf7eef5b40241585bef6241f587c",
+        "category": "大运",
+        "condition": "冬生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_006",
+        "original_text": "冬平。",
+        "rule": "乙丑日丁丑时，生于冬季，主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙丑日丁丑时"
+      },
+      "old_record_sha256": "edc30f5753c6252894328bb9c74bcea3c8e984093591ebb46cc6acca7ea1dc75",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_257_006",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙丑日丁丑时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3556,
+      "basis": {
+        "blob_oid": "5dd05992012ac71dd5726f91de149620cfe41ac4",
+        "bytes": 1226,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 242,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_258.txt",
+        "sha256": "0f88be22a5b01dfd36766288bb27fe5653141a62f440755a5c3a09e6ea1439ed",
+        "start": 239
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "054b988ef6d5aae03eb141c04d25c497702e6762ae9a5cf56a1157c636635a9f",
+        "category": "大运",
+        "condition": "冬生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_015",
+        "original_text": "冬平常",
+        "rule": "乙未日丁丑时，生于冬季，主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙未日丁丑时"
+      },
+      "candidate_record_sha256": "be59a1d9e438506f8120222c3c469819e76f0ef5d6239ce87b5a59c5a42a41e8",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "054b988ef6d5aae03eb141c04d25c497702e6762ae9a5cf56a1157c636635a9f",
+          "old": "4158534e55201f7d3f25d2b9f00e2c8228faf9d4701fa059b8e9f062be9f4892"
+        },
+        "original_text": {
+          "new": "冬平常",
+          "old": "冬平常。"
+        }
+      },
+      "id": "smth_257_015",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_257_mcq_0014"
+      ],
+      "old_record": {
+        "canonical_key": "4158534e55201f7d3f25d2b9f00e2c8228faf9d4701fa059b8e9f062be9f4892",
+        "category": "大运",
+        "condition": "冬生",
+        "dedup_origin_segment": 0,
+        "id": "smth_257_015",
+        "original_text": "冬平常。",
+        "rule": "乙未日丁丑时，生于冬季，主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "258",
+        "subject": "乙未日丁丑时"
+      },
+      "old_record_sha256": "76f8fbd0af6a69a97129fb4b83c27ac1f1b44352782210ee7ccfcfaaf5d87266",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_257_015",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙未日丁丑时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3581,
+      "basis": {
+        "blob_oid": "8d92e62cbed6914af02d536105b93ac47f6d6eac",
+        "bytes": 1179,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 263,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_259.txt",
+        "sha256": "f0847073e86b5b8de40487a46f1c2fb02070e007e1c797a7b98b570512b5529d",
+        "start": 261
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "4c6e4480119682b0942d1b5cbdb0746dbacd2e91c8c422db61a5686cc5db656c",
+        "category": "格局",
+        "condition": "戊寅时，夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_258_013",
+        "original_text": "夏平",
+        "rule": "乙酉日戊寅时，夏生平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "259",
+        "subject": "乙酉日"
+      },
+      "candidate_record_sha256": "ae42865affaa41cf1fd157050c43cc0058b3e76d859f47c0845e291eaec819dc",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "4c6e4480119682b0942d1b5cbdb0746dbacd2e91c8c422db61a5686cc5db656c",
+          "old": "124d301ffdcbdb6355bdf02f34c555d5e25ffc5fa1f56d325b269e878522b435"
+        },
+        "original_text": {
+          "new": "夏平",
+          "old": "夏平。"
+        }
+      },
+      "id": "smth_258_013",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_258_mcq_0012"
+      ],
+      "old_record": {
+        "canonical_key": "124d301ffdcbdb6355bdf02f34c555d5e25ffc5fa1f56d325b269e878522b435",
+        "category": "格局",
+        "condition": "戊寅时，夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_258_013",
+        "original_text": "夏平。",
+        "rule": "乙酉日戊寅时，夏生平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "259",
+        "subject": "乙酉日"
+      },
+      "old_record_sha256": "850d6bab332da5e2d19f341f7f6e070831f5be389c2c4fa8bd175cf2ffaf16e0",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_258_013",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙酉日戊寅时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 3585,
+      "basis": {
+        "blob_oid": "8d92e62cbed6914af02d536105b93ac47f6d6eac",
+        "bytes": 1179,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 288,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_259.txt",
+        "sha256": "f0847073e86b5b8de40487a46f1c2fb02070e007e1c797a7b98b570512b5529d",
+        "start": 285
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "c8f658b16327bd05d57d412f16cabfbe9b4bfafa4ed13422f001bac088468f4b",
+        "category": "格局",
+        "condition": "戊寅时，夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_258_017",
+        "original_text": "夏劳力",
+        "rule": "乙亥日戊寅时，夏生主劳力。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "259",
+        "subject": "乙亥日"
+      },
+      "candidate_record_sha256": "d579c56f6576cc50055ed3528b894f1da27eaeda26f53ab5b988fd384625c466",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "c8f658b16327bd05d57d412f16cabfbe9b4bfafa4ed13422f001bac088468f4b",
+          "old": "dc6b9319bd105d371a86a4e224d78883d33989b2794340dd24ed1552a9ea4d31"
+        },
+        "original_text": {
+          "new": "夏劳力",
+          "old": "夏，劳力"
+        }
+      },
+      "id": "smth_258_017",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_258_mcq_0016"
+      ],
+      "old_record": {
+        "canonical_key": "dc6b9319bd105d371a86a4e224d78883d33989b2794340dd24ed1552a9ea4d31",
+        "category": "格局",
+        "condition": "戊寅时，夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_258_017",
+        "original_text": "夏，劳力",
+        "rule": "乙亥日戊寅时，夏生主劳力。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "259",
+        "subject": "乙亥日"
+      },
+      "old_record_sha256": "7dcb1ddd3727fc1f3b009f16981f4be5c1b5e95a5cc91c643261772474f9cf1c",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_258_017",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙亥日戊寅时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 5558,
+      "basis": {
+        "blob_oid": "526a72a2cb3fbd0e67b09834d39b4c1d4050f51d",
+        "bytes": 1323,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 221,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_260.txt",
+        "sha256": "56a283886bede08d968f3197f55c4563811b315a89a6c50dfe8d6e49637ecfee",
+        "start": 219
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "54726e4ef217e2c643dae0c0551f0acca59e0ecdaca2a565b663aa7cc725cc14",
+        "category": "格局",
+        "condition": "夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_259_018",
+        "original_text": "夏平",
+        "rule": "乙巳日己卯时，夏生主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "260",
+        "subject": "乙巳日己卯时"
+      },
+      "candidate_record_sha256": "530a019d6e95cea44a50854ec542f7368d73c450f1c213fba3ef876c3630bc1d",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "54726e4ef217e2c643dae0c0551f0acca59e0ecdaca2a565b663aa7cc725cc14",
+          "old": "55a99195f122d5badd9f5a4ebdb59c20d01d97656c2d34f1e233e15299c0b16b"
+        },
+        "original_text": {
+          "new": "夏平",
+          "old": "夏平。"
+        }
+      },
+      "id": "smth_259_018",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_259_mcq_0016"
+      ],
+      "old_record": {
+        "canonical_key": "55a99195f122d5badd9f5a4ebdb59c20d01d97656c2d34f1e233e15299c0b16b",
+        "category": "格局",
+        "condition": "夏生",
+        "dedup_origin_segment": 0,
+        "id": "smth_259_018",
+        "original_text": "夏平。",
+        "rule": "乙巳日己卯时，夏生主平常。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "260",
+        "subject": "乙巳日己卯时"
+      },
+      "old_record_sha256": "dee7011b66abd4116545862a58f604b691715a516725e7af99b3a07f30cbed25",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_259_018",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "乙巳日己卯时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 4064,
+      "basis": {
+        "blob_oid": "68248d5bc5f59ce7b68026d53404317522f51c09",
+        "bytes": 1215,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 265,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_284.txt",
+        "sha256": "2ed7f0fc02c220b6d7e83fc5dd48073c89c0527ce9b3d1bc41c11b8b823e6b7a",
+        "start": 256
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "512958c93a3407609d8b2eae2a998f302669210fc4601256c8f89917cc557e14",
+        "category": "格局",
+        "condition": "春夏生，身旺",
+        "dedup_origin_segment": 0,
+        "id": "smth_283_011",
+        "original_text": "春夏身旺，化鬼为官",
+        "rule": "丁酉日癸卯时，生于春夏，日主身旺，七杀可化为官，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "284",
+        "subject": "丁酉日癸卯时"
+      },
+      "candidate_record_sha256": "0eb8bb564339c39c90165fc386c698354b7448e1278526cbe8a782351df74413",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "512958c93a3407609d8b2eae2a998f302669210fc4601256c8f89917cc557e14",
+          "old": "e4c198ab80c5a112728a3ec194bf5b675da5eacd8daa626b74bbef021a3a02de"
+        },
+        "original_text": {
+          "new": "春夏身旺，化鬼为官",
+          "old": "春夏，身旺化鬼为官"
+        }
+      },
+      "id": "smth_283_011",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_283_mcq_0010"
+      ],
+      "old_record": {
+        "canonical_key": "e4c198ab80c5a112728a3ec194bf5b675da5eacd8daa626b74bbef021a3a02de",
+        "category": "格局",
+        "condition": "春夏生，身旺",
+        "dedup_origin_segment": 0,
+        "id": "smth_283_011",
+        "original_text": "春夏，身旺化鬼为官",
+        "rule": "丁酉日癸卯时，生于春夏，日主身旺，七杀可化为官，主吉。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "284",
+        "subject": "丁酉日癸卯时"
+      },
+      "old_record_sha256": "1efc172442381ebf85418ab53f1d3b507a8d0846fe6fd0999dbef9d77611e13a",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_283_011",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "丁酉日癸卯时"
+    },
+    {
+      "actual_changed_fields": [
+        "canonical_key",
+        "original_text"
+      ],
+      "base_array_index": 4375,
+      "basis": {
+        "blob_oid": "0eb1dacae586d66e65735e07054e63485fefee0f",
+        "bytes": 1189,
+        "commit": "8902635f5b33c37606cc0dd0ced60077af1dbbd4",
+        "end": 172,
+        "path": "knowledge_base/classic_texts/sanmingtonghui/formal/source_snapshots/b4e9be580dbecd3e233d3adbe163299f06c6ca5174309dc83e8f14433796aaa2/extracted/raw_303.txt",
+        "sha256": "1dc7905dc73f933b21b9d0e9ca9644545b4a3981c88631768d2aceff3688ca78",
+        "start": 163
+      },
+      "blockers": [
+        "semantic_review_and_exact_value_approval",
+        "M1_qualified_toolchain",
+        "consumer_coupling_and_historical_compatibility_checks"
+      ],
+      "candidate_record": {
+        "canonical_key": "31d66d3bfe7eedcc5c4fe5fa85d7b22cf0a1fc6cb5735ede8cf42b4cded48870",
+        "category": "六亲",
+        "condition": "日时支辰戌相冲",
+        "dedup_origin_segment": 0,
+        "id": "smth_302_006",
+        "original_text": "时日并冲，忧伤妻子",
+        "rule": "戊辰日壬戌时，日支辰与时支戌相冲，主克伤妻子，对婚姻不利。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "303",
+        "subject": "戊辰日壬戌时"
+      },
+      "candidate_record_sha256": "a2552426a9f490b91124ffcb2ad11b4d799eb4d7cf2ec6b9b79e1f12458ad0d8",
+      "data_approval": null,
+      "fields": {
+        "canonical_key": {
+          "new": "31d66d3bfe7eedcc5c4fe5fa85d7b22cf0a1fc6cb5735ede8cf42b4cded48870",
+          "old": "9c0e8622734b4c9142d7e88ef99d78f02b70a152829bababd112ae5d32002a30"
+        },
+        "original_text": {
+          "new": "时日并冲，忧伤妻子",
+          "old": "时日并冲，忧伤妻子。"
+        }
+      },
+      "id": "smth_302_006",
+      "kind": "rule",
+      "linked_mcq_ids": [
+        "smth_302_mcq_0006"
+      ],
+      "old_record": {
+        "canonical_key": "9c0e8622734b4c9142d7e88ef99d78f02b70a152829bababd112ae5d32002a30",
+        "category": "六亲",
+        "condition": "日时支辰戌相冲",
+        "dedup_origin_segment": 0,
+        "id": "smth_302_006",
+        "original_text": "时日并冲，忧伤妻子。",
+        "rule": "戊辰日壬戌时，日支辰与时支戌相冲，主克伤妻子，对婚姻不利。",
+        "segment_index": 0,
+        "source_book": "sanmingtonghui",
+        "source_chapter": "303",
+        "subject": "戊辰日壬戌时"
+      },
+      "old_record_sha256": "e46410837582aa3992a1ee401305ab553ba6ed5b3ce23c8d95d87d10f598b9b8",
+      "path": "knowledge_base/classic_texts/sanmingtonghui/all_rules.json",
+      "semantic_evidence": "sealed disposition.md row smth_302_006",
+      "status": "DRAFT_NOT_APPROVED",
+      "subject_anchor_hint": "戊辰日壬戌时"
+    }
+  ],
+  "status": "DRAFT_NOT_APPROVED"
+}

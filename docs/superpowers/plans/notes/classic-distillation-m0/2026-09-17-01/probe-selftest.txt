@@ -1,0 +1,182 @@
+[
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "numeric_mapping",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "title_mapping_whitespace",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "unknown_number",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "unknown_title",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "duplicate_chapter_number",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "ambiguous_normalized_title",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "duplicate_rule_id",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "utf8_raw",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "missing_raw_bytes",
+    "pass": true
+  },
+  {
+    "actual": "UnicodeDecodeError",
+    "expected": "reject",
+    "name": "bad_utf8",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "empty_raw",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "wrong_raw_hash",
+    "pass": true
+  },
+  {
+    "actual": "JSONDecodeError",
+    "expected": "reject",
+    "name": "bad_json",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "whitespace_match",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "punctuation_not_removed",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "empty_excerpt",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "missing_raw_match",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "other_chapter_not_pass",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "overlapping_locations",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "normalized_offsets",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "valid_slice",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "shifted_slice",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "empty_slice",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "out_of_bounds",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "negative_offset",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "wrong_raw_slice",
+    "pass": true
+  },
+  {
+    "actual": "accept",
+    "expected": "accept",
+    "name": "full_record_hash",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "rehash_frozen_entry_rejected",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "strip_changes_record_identity",
+    "pass": true
+  },
+  {
+    "actual": "ValueError",
+    "expected": "reject",
+    "name": "extra_field_in_identity",
+    "pass": true
+  }
+]

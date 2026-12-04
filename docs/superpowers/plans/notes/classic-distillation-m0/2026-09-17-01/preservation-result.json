@@ -1,0 +1,96 @@
+{
+  "authorization": "User: 写入方已暂停，同意上述路径和方法",
+  "backup": "G:\\project\\agent-m0-preservation\\2026-09-17-01",
+  "backup_files_verified": 9,
+  "excluded": [
+    "ignored files",
+    "unmodified repository files",
+    "Git object database",
+    "environment, ACLs and timestamps"
+  ],
+  "finished_utc": "2026-09-17T08:03:08.991811+00:00",
+  "pause_confirmation": "user confirmation; no process termination performed",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "recovery": "G:\\project\\agent-m0-recovery\\2026-09-17-01",
+  "recovery_files_verified": 9,
+  "samples_equal": true,
+  "schema_version": "1.0",
+  "scope": "three-file WIP, not full repository backup",
+  "source": "G:\\project\\agent-sanming-main",
+  "source_final_equal": true,
+  "staged_changes": [],
+  "started_utc": "2026-09-17T08:03:07.492359+00:00",
+  "state": {
+    "branch": "task/rail-amendment-1.1",
+    "files": {
+      "scripts/classic_artifacts.py": {
+        "file_attributes": 32,
+        "index_entry": "100644 49549600286bbdb228d3cc1c861448a228ac6f4f 0\tscripts/classic_artifacts.py\u0000",
+        "layers": {
+          "base": {
+            "bytes": 97230,
+            "sha256": "25560e391f4bab995302f1c2ac6bdad9a853e7a447741590875ab5b24c2a8547"
+          },
+          "index": {
+            "bytes": 97230,
+            "sha256": "25560e391f4bab995302f1c2ac6bdad9a853e7a447741590875ab5b24c2a8547"
+          },
+          "worktree": {
+            "bytes": 99824,
+            "sha256": "dd8e3137d0eed81b52592029758146fc466980316d843d5559661115839e7ace"
+          }
+        },
+        "tree_entry": "100644 blob 49549600286bbdb228d3cc1c861448a228ac6f4f\tscripts/classic_artifacts.py\u0000",
+        "worktree_mode": 33206
+      },
+      "scripts/generate_quality_report.py": {
+        "file_attributes": 32,
+        "index_entry": "100644 24a676c21d25fa4339fbd526d78e73209d7f5f3a 0\tscripts/generate_quality_report.py\u0000",
+        "layers": {
+          "base": {
+            "bytes": 97039,
+            "sha256": "7b9cacd2cff96143c081dc1e027046d4c8901ce09bbc1324b55dbd6a2eb6b135"
+          },
+          "index": {
+            "bytes": 97039,
+            "sha256": "7b9cacd2cff96143c081dc1e027046d4c8901ce09bbc1324b55dbd6a2eb6b135"
+          },
+          "worktree": {
+            "bytes": 104202,
+            "sha256": "0e990885128e6b3c0fbc4dfb11f6865805736352220d95f2862c53282111e3be"
+          }
+        },
+        "tree_entry": "100644 blob 24a676c21d25fa4339fbd526d78e73209d7f5f3a\tscripts/generate_quality_report.py\u0000",
+        "worktree_mode": 33206
+      },
+      "tests/test_revision_rail.py": {
+        "file_attributes": 32,
+        "index_entry": "100644 68f9534b09231f79b470e767515073ad1b29c796 0\ttests/test_revision_rail.py\u0000",
+        "layers": {
+          "base": {
+            "bytes": 130749,
+            "sha256": "b9c31f242d4102b74b371f15096a557c64569ed1ed27c75ca570b7520892c40b"
+          },
+          "index": {
+            "bytes": 130749,
+            "sha256": "b9c31f242d4102b74b371f15096a557c64569ed1ed27c75ca570b7520892c40b"
+          },
+          "worktree": {
+            "bytes": 148559,
+            "sha256": "070d8f7cb62a21af58eb575b0ad9c64d071da8480341dc2ba454015442cf7fbf"
+          }
+        },
+        "tree_entry": "100644 blob 68f9534b09231f79b470e767515073ad1b29c796\ttests/test_revision_rail.py\u0000",
+        "worktree_mode": 33206
+      }
+    },
+    "head": "4d61ec218ae0c83019f2458d6f71871e4b5f5d98",
+    "index_entries_sha256": "63def4559ba680200890fba345185d1b9e6bcf97a733998eb2a2aa9da1bee4e8",
+    "index_file": "G:\\project\\agent\\.git\\worktrees\\agent-sanming-main\\index",
+    "index_sha256": "9f6797aa7f8447f5491922017afda3b2971e9e6f546ac207dcb2a87ed6d05046",
+    "status_hex": "204d20736372697074732f636c61737369635f6172746966616374732e707900204d20736372697074732f67656e65726174655f7175616c6974795f7265706f72742e707900204d2074657374732f746573745f7265766973696f6e5f7261696c2e707900"
+  },
+  "tool_sha256": "3f65d11b71b1094d94402b28bbb3acdef713137a6cf06da742d2638b4b474768",
+  "untracked_nonignored": [],
+  "warnings": []
+}

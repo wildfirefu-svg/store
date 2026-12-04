@@ -1,0 +1,167 @@
+W-18 probe review package -- manifest
+measured 2026-11-20 (Asia/Shanghai), read-only, nothing executed
+revision 3: this manifest describes the ADJ-20261120-004 resubmission (one contract only)
+
+Note on the earlier token counts: MANIFEST revision 2 listed 1538 / 1120 tokens for the
+v2 scripts; the adjudicator's independent parse did not reproduce those numbers. This
+revision states the command that produced every number below, so the number has a method:
+  powershell.exe -NoProfile -NonInteractive -Command
+    "$t=$null;$e=$null;[System.Management.Automation.Language.Parser]::ParseFile(<file>,[ref]$t,[ref]$e);$t.Count;$e.Count"
+  host: Windows PowerShell 5.1.19041.7181 (AMD64)
+Parsing is static only: neither script has been executed, compiled or self-tested.
+
+=== CURRENT CONTRACT (three files)
+
+[1] load-probe-20261120-v3.ps1
+    bytes        : 8588
+    sha256       : 88c2be8aed641739186b41231c04839924051d493cdfecb453de5209aad76001
+    encoding     : pure ASCII (no byte > 0x7F), no BOM
+    line endings : CR 0, LF 182, single trailing LF (last byte 0A)
+    parser       : 1309 tokens, 0 errors (method above)
+    role         : review copy of the probe. It CONTAINS two placeholders:
+                     __W18_RUNNER_SID__     the w18runner account SID
+                     __W18_PROBE_SHA256__   SHA-256 of this file after the SID substitution
+                   The owner substitutes both before copying it into the launcher area and
+                   then computes the deployed file's size and SHA-256. The 8588 / 88C2BE8A
+                   above pin THIS review copy only; they are not the deployed pin.
+    gates        : six hard gates, none of which writes anything -- placeholder format,
+                   token SID equals the expected SID, not in Administrators, exactly one
+                   S-1-16-* line from whoami /groups and its RID == 4096, own SHA equals
+                   the pin, and marker/sentinel/launcher target types (marker must be a
+                   plain file, not a reparse point).
+    trials       : negative LAUNCHER_CREATE_NEW, LAUNCHER_MARKER_OPEN_WRITE,
+                   PARENT_CREATE_DIR; positive SENTINEL_WRITE_FILE (create, write three
+                   bytes, append one, read all back and compare) and SENTINEL_CREATE_DIR.
+                   First anomaly stops the probe; nothing is deleted, renamed or cleaned.
+                   No log file is written by the probe: output is stdout/stderr only and
+                   is captured raw by the launcher.
+    exit codes   : 0 PASS, 3 a write allowed where it must be denied, 4 an error that is
+                   not an access denial or a read-back mismatch, 5 positive control failed,
+                   6 precondition object missing or wrong type, 8 hard gate failed.
+
+[2] provision-20261120-v3.ps1
+    bytes        : 20064
+    sha256       : 090d2ac3726102be1ff30b5174b18eb97a7d2b6831139206d55b1edfb3a71e84
+    encoding     : pure ASCII, no BOM
+    line endings : CR 0, LF 386, single trailing LF
+    parser       : 2352 tokens, 0 errors (method above)
+    role         : FOR THE MACHINE OWNER TO RUN, NOT FOR THE HARNESS. Only argument is
+                   -RunnerAccount.
+    order        : elevation gate -> account gate -> path gate -> ONLY THEN Add-Type ->
+                   SeSecurityPrivilege -> create -> integrity labels -> marker -> per
+                   directory read-back -> evidence JSON. (v2 compiled before the gates.)
+    creates      : C:\ProgramData\XuanJiZi, ...\W18-Launcher, ...\W18-Sentinel,
+                   ...\W18-Evidence, ...\W18-Launcher\probe-marker.txt, and one evidence
+                   file ...\W18-Evidence\provision-20261120-r3.evidence.json
+    dacl         : O:BAG:BAD:P(A;OICI;FA;;;S-1-5-18)(A;OICI;FA;;;S-1-5-32-544)(A;OICI;<hex>;;;<runner>)
+                   launcher = 0x1200A9 (read+execute), sentinel and evidence = 0x1301BF
+                   (modify). No Users / Authenticated Users / Everyone / CREATOR OWNER;
+                   inheritance removed (P), so zero inherited ACEs.
+    labels       : Low integrity label S:(ML;OICI;NW;;;LW) on W18-Sentinel and W18-Evidence
+                   only, applied after the create call and read back. Declared plainly as
+                   NOT atomic: there is a short window with the final DACL but no label.
+                   A Low label on the launcher area or the parent is a failure (81).
+    ace check    : exact three-ACE set -- identity, type, numeric rights mask,
+                   ContainerInherit|ObjectInherit, propagation None, not inherited; SID set
+                   exactly {SYSTEM, Administrators, runner}. No allow-counting, no
+                   containment testing.
+    marker       : FileMode::CreateNew (never overwrite), 14 bytes "w18-marker-r3\n",
+                   read back from the file itself and compared byte by byte (82).
+    evidence     : one fixed path, CreateNew, read back with length and SHA-256. There is
+                   no EvidencePath parameter and the script creates no evidence directory.
+    failure      : stops immediately, leaves everything as it is. NO rollback, NO delete.
+                   PROVISION_OK is printed only after every check passed. The revision 2
+                   summary's claim of automatic rollback was wrong and is withdrawn; no
+                   rollback was added to match it.
+    exit codes   : 70 not elevated, 71 target or evidence exists / ProgramData missing,
+                   72 account unresolvable, 73 account is SYSTEM, Administrators, or the
+                   deployer, 74 CreateDirectoryW failed (Win32 code), 75 read-back mismatch,
+                   76 should-be-empty directory not empty, 77 owner mismatch, 78 evidence
+                   write failed, 79 unexpected child set in the parent, 80 SeSecurityPrivilege
+                   could not be enabled, 81 label missing or wrong, 82 marker read-back
+                   mismatch, 83 marker already exists.
+    self-test    : NONE. Not run this round (the adjudication forbids it). The %TEMP%
+                   self-test recorded for revision 1 does not apply to this file.
+
+[3] ../2026-11-20-w18-c-launch-chain.md  (design only, nothing compiled)
+    bytes        : 24182
+    sha256       : 1be960b176314620f00a173fd311a0c8ddd3a37cc6a1d3cf3df623db2a32868c
+    line endings : CR 0, LF 342, single trailing LF
+    content      : revision 3 of the C chain -- non-admin w18runner task -> zero-argument
+                   pinned w18-low-launcher.exe -> the launcher lowers its OWN primary token
+                   to Low, reads the integrity level back, then CreateProcessW with
+                   "powershell.exe -NoProfile -NonInteractive -File <fixed script>" (no
+                   execution-policy override) and inherited stdout/stderr handles ->
+                   opens the CHILD token and verifies SID and Low before waiting.
+                   Includes the launcher C# source (two compile-time placeholders), the
+                   compile command and write surface, the single-action task, launcher
+                   exit codes 80-90, capture file pins, evidence points, unverified items
+                   and four items awaiting adjudication.
+
+=== HOST (unchanged pins)
+
+[4] host executables
+    C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+         bytes  : 455680
+         sha256 : 9785001b0dcf755eddb8af294a373c0b87b2498660f724e76c4d53f9c217c7a3
+    C:\Windows\System32\cmd.exe
+         bytes  : 289792
+         sha256 : badf4752413cb0cbdc03fb95820ca167f0cdc63b597ccdb5ef43111180e088b0
+    architecture: AMD64
+
+=== SUPERSEDED -- KEPT IN PLACE AS EVIDENCE, NOT OPERATING INSTRUCTIONS
+
+[5] provision-20261120.ps1  (revision 1, rejected by ADJ-20261120-003)
+    bytes 8343  sha256 191e02ea0b19f63912083a55389219e18740777d825633370a2bfc7093a276d2
+    defect: created parent and child, then required BOTH empty, so it always exited 76
+            after leaving the directories behind.
+
+[6] provision-20261120-v2.ps1  (revision 2, rejected by ADJ-20261120-004)
+    bytes 11850  sha256 c366886cd886bc65431c26eb06c9aec69f08c5fac3a61dd048346d8885cfaf6e
+    defects: sentinel granted Modify but no Low label configured or verified, so a real Low
+             process was never shown able to write it; the summary claimed automatic
+             rollback that the script does not implement; Add-Type ran before the identity
+             gates; ACE check counted allows and used a containment mask; the marker was not
+             created exclusively and was not read back; an EvidencePath parameter could
+             create arbitrary directories and overwrite files after OK was printed.
+
+[7] load-probe-20261120.ps1  (revision 1, rejected)
+    bytes 2259  sha256 33a1c24cb513552d434bd77f1536bbfdfcc644b905f624dd482147b7425c79fb
+    defect: renamed and deleted its own script and cleaned up after an unexpected allow.
+
+[8] load-probe-20261120-v2.ps1  (revision 2, rejected by ADJ-20261120-004)
+    bytes 7305  sha256 42426b1a86a3269278f0f3b245606923d1569ae498fa47687008cb3d4dd93f1a
+    defects: printed identity without blocking on a mismatch; after an unexpected allow it
+             still wrote and then cleaned up; its positive control created and deleted.
+
+[9] ../2026-11-20-w18-c-launch-chain.md revision 2
+    bytes 11948  sha256 9af8158cb8991224ce668b2ee0763063386f2563a834e4518c63105cd272aa8c
+    defects: -ExecutionPolicy Bypass on the child; the task passed "--" while the source
+             treated args[0] as the script path; the script pin was only a directory prefix
+             plus extension; identity and integrity were printed as constants rather than
+             gated and read back.
+
+=== SELF-REFERENCE
+
+[10] README.md
+    bytes        : 11762
+    sha256       : 3c0eefc142f4ee8a6dfe6669e33ad7014cf1320b05fa374205bfe98f80d28644
+    line endings : CR 0, LF 104, single trailing LF
+    note         : prose only, not executable, not a pin target.
+
+[11] this file (MANIFEST.txt)
+    Not self-pinned: any edit above changes it. Pin it from outside if an immutable record
+    is required.
+
+=== NOT MEASURED (do not treat as known)
+
+- the zone value of any DEPLOYED copy: only non-existent prefixes were queried (launcher
+  path prefix = 0, C:\ProgramData = 0); the G: staging scripts measured 3
+- any account, group, task, ACL, integrity label or directory this package proposes
+- whether the w18runner token exists; PowerShell-to-Python token inheritance on this host
+- the launcher binary: not compiled, so source/compiler/product hashes do not exist yet
+- whether a Low process can start PowerShell 5.1 with these switches, or read the script
+  from the launcher area
+- whether a Medium process may write probe.meta.json into a Low-labelled evidence directory
+- the deployed probe's SHA, which does not exist until the owner substitutes both
+  placeholders

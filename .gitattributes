@@ -14,3 +14,9 @@
 *.woff2 binary
 *.ttf binary
 *.eot binary
+
+# Authenticode-signed PowerShell evidence: the signature block covers the exact bytes
+# (incl. CRLF), so EOL normalization silently turns UnknownError/HashMismatch into
+# NotSigned. Keep these byte-identical on checkout.
+docs/superpowers/**/*.signed.ps1 -text
+docs/superpowers/specs/signing-pilot-20261123/*.ps1 -text

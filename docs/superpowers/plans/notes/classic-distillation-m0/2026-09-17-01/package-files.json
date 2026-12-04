@@ -1,0 +1,57 @@
+[
+  {
+    "bytes": 4587,
+    "path": "README-task4-5.md",
+    "sha256": "19aa5be8fd3b96a45b7a1f28d7e1cfef4f33c09c52e0fb6606ecab05c4859ba4"
+  },
+  {
+    "bytes": 166838,
+    "path": "anomalies.json",
+    "sha256": "d320ece7dff88d9b28ec7f257992bf3521a8f22cc8615fe0ce14ae46953b0098"
+  },
+  {
+    "bytes": 9986,
+    "path": "disposition.md",
+    "sha256": "1732b9e4cbee29b46084a8d85747e8b720a46228b07d6d2625da79785f7aac1b"
+  },
+  {
+    "bytes": 238656,
+    "path": "inputs.json",
+    "sha256": "2f52cb9e96041f08d5cf43a8f6fa2fc1e6ed1b9bfd8c1dad3f816b1e6ff60eb5"
+  },
+  {
+    "bytes": 3357,
+    "path": "probe-selftest.txt",
+    "sha256": "58c65bf7426f33292944a7284dff07b2c941eaea5bd6742c93ed1eeadad227a6"
+  },
+  {
+    "bytes": 18655,
+    "path": "probe.py",
+    "sha256": "90d44c95dc842622c13b503602275f2989fe5f5f042476c203988ba4578ab0a2"
+  },
+  {
+    "bytes": 1112144,
+    "path": "raw-output/full-scan.json",
+    "sha256": "5bf61ee699a1890998412eca31404064b57fba459cc2626c4b39d5d116fd909e"
+  },
+  {
+    "bytes": 425,
+    "path": "raw-output/independent-check.json",
+    "sha256": "e24f2f5806c541caaa92600c3942326c9185ca650d906213e34df79124c02310"
+  },
+  {
+    "bytes": 657,
+    "path": "raw-output/probe-output.json",
+    "sha256": "581e1e6440d8c178400ef9151cd144b3c66db7c86504084938ad8d251005bcd3"
+  },
+  {
+    "bytes": 1994,
+    "path": "seal.py",
+    "sha256": "b3e9cb508acde575660995d38ee3f09460ca16caa122d327e82ce7722453e25c"
+  },
+  {
+    "bytes": 7597,
+    "path": "verify.py",
+    "sha256": "f7ac8d769076f15437f897f9f510e17c62976ebec7b2a980c745a7b4a805763c"
+  }
+]

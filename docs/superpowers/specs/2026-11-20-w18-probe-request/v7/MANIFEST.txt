@@ -1,0 +1,24 @@
+W-18 v7 送审清单（账号创建票 v2 申请稿）
+生成：2026-11-21（Asia/Shanghai）。回应 ADJ-20261121-002 第 2 条。
+本文件不自钉；本轮未建账号、未建目录、未替换、未编译、未部署、未运行探针或 W，未收集凭据。
+
+== 本目录（v7）==
+2026-11-21-w18-runner-account-ticket-v2.md   15582  DE5FF84918064F0FFA69272AAB780D261E595BABA69372394FAC725818B2FD8F
+  （250 行，CR 0，无 BOM，首字节 0x23 0x20 0x20）
+
+== 被替代对象的原件（未改，仅引用）==
+../v6/2026-11-20-w18-runner-account-ticket.md     6724  191FEDE52DE23F09557899C0D7C53B7138B01A756D21A4CC8A89B2B01D8D5153
+../v6/erratum-20261121-w18-account-status-ack-and-terminal-unproven.md  14127  CE3AF96F94C56237BCD74F9B26F0BF676527EA7F62F1295796CFBC3B65893EF9
+../v6/2026-11-20-w18-v6-final-contract.md        23779  45380CE06D66547315B43E0E5FC538A10D6DDB83B5C8A1D1B436A31918A72A72
+
+== 本稿主张的四处实质改动 ==
+1. P8 重写：弃 PasswordLastSet，改用 USER_INFO_4.usri4_password_expired == FALSE，并以 usri4_user_sid 绑定账号 SID（兼作结构体布局自检，错位即 fail-closed）。
+2. 组判据改用 SID 集合，双来源（逐组 Get-LocalGroupMember + CIM Win32_GroupUser），枚举不完整记未证。
+3. 新增 P3 机器 SID 前缀绑定，MACHINE_SID_PREFIX 由内置 -500/-501 账号推导，禁读 SAM。
+4. 修正 v1 读回矩阵第 10 条的 cmdlet 用法（Get-LocalGroupMember -SID 过滤成员，不能选组），自查披露。
+
+== 本轮边界 ==
+- 纯文本申请稿；读回脚本未附（§4.4 另票），因此本稿不含任何可执行代码。
+- w18runner 仍不存在；C:\ProgramData\XuanJiZi、s1a-root-20261119b、w-terminal-20261119b 均不存在。
+- ADJ-002 第 1、3 条属合同层（终态 74 的适用范围、ACK 单调计时与 EOF/超长/格式错误分类），本稿不落纸；如需落纸另授权勘误 2。
+- 下一步：批复本稿 → 另发账号执行票 → 读回脚本单独出票 → 阶段 0/1/2 编译、部署、探针、W 各自另票。

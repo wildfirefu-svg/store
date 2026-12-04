@@ -1,0 +1,27 @@
+W-18 v5 窄修稿 — 文件身份（2026-11-20，ADJ-20261120-006）
+本文件不自钉（写入后其自身的 SHA 不再等于表内值）。
+
+本目录（v5/）
+  2026-11-20-w18-v5-narrow-revision.md   9648  DBBBCFB9536F7066712D0A22A06431F70F14EE4DDB8A708A425CCFC01B66E536  LF 155  CR 0
+  README.md                              3215  46675D344D6A8829E72730274B5C712081233F64B0D5FBBB6F11DD17CEAA3EB1  LF 51   CR 0
+  w18-low-launcher.cs                   19585  A04A34F4774F5724648BEB3924D048BB9193359171564B62E66475A70AF6F5DA  LF 411  CR 0
+  w18-observer.cs                       23281  0AEB4EFCAA5A7305EDAF5DEC0087695DDC667A5BAFB0624D325223DDA5A99BFB  LF 505  CR 0
+
+沿用件（未改动，v4/）
+  load-probe-20261120-v4.ps1             8287  892A4D1DC285379C8EA7017AC52A551D6DDAE54F7714E1FF90A06E884DEE34CF
+  provision-20261120-v4.ps1             21919  5A33BF2F3C5D384C7C9AE34F72EA666D3A3CC154BCA8A6F6493A789AB0B1E40C
+
+宿主工具（只读核对，不编译）
+  csc.exe          2759232  4A6D0864E19C0368A47217C129B075DDDF61A6A262388F9D21045D82F3423ED7
+  powershell.exe    455680  9785001B0DCF755EDDB8AF294A373C0B87B2498660F724E76C4D53F9C217C7A3
+
+v4 → v5 变更范围（diff 实测）
+  w18-low-launcher.cs : 1 行代码（siex.si.cb 改用 STARTUPINFOEX 的尺寸）+ 头部注释
+  w18-observer.cs     : RegisteredTask.Run 单实参；三条流 pid/SID/IL 互比；
+                        ctl 文件 FileShare.Read + ReadCtl/CtlField；
+                        meta 增 ctl 块；退出 72/73/74 取代无条件 0
+
+编译输出目录（编译票内由机主排他创建）
+  C:\ProgramData\XuanJiZi\W18-Build
+
+本稿未做的事：未编译、未运行 csc、未替换占位符、未建目录、未注册任务、未运行探针、未执行 W。
