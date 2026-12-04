@@ -40,9 +40,26 @@ ALLOW_VALUES = {
     b"YOUR_API_KEY",
     b"sk-ant-your-key-here",
     b"_load_auth_key",
+    # e693：这些文件入库后历史里出现的 19 个唯一值全部是占位或标识符，逐 blob 复算过，
+    # 无真实凭据；文档里写死的测试用假 key 与被赋值语句抓到的变量名不可能真泄漏，故显式放行。
+    b"e2e-secret-key",
+    b"ReviewSyntheticOnly12345678",
+    b"offline-placeholder",
+    b"API_KEY",
+    b"_API_KEY",
+    b"original_key",
 }
 ALLOW_PREFIXES = (b"your-", b"YOUR_", b"sk-ant-your", b"_load_", b"api_key", b"os.environ",
                   b"OFFLINE", b"PLACEHOLDER", b"TEST-", b"EXAMPLE", b"DUMMY", b"CHANGEME")
+
+#: 两门密钥扫描自己的夹具：它们必须含 key 形状字面量才能证明扫描有效（正向断言会用到
+#: prodkey123456 等值），因此这两个文件整体不参与历史扫描——否则门被自己的测试判红，只能
+#: 靠把断言改松来通过，那是把门改坏。其余路径不受影响。
+EXEMPT_PATHS = frozenset({
+    "tests/test_secret_history.py",
+    "tests/test_secret_leaks.py",
+})
+
 MAX_BLOB = 2 * 1024 * 1024
 
 
@@ -52,7 +69,9 @@ def _git(root: Path, *args: str) -> bytes:
     ).stdout
 
 
-def _allowed(value: bytes) -> bool:
+def _allowed(value: bytes, paths: list[str]) -> bool:
+    if any(p in EXEMPT_PATHS for p in paths):
+        return True
     return value in ALLOW_VALUES or value.startswith(ALLOW_PREFIXES)
 
 
@@ -105,7 +124,7 @@ def parse_batch(batch: bytes, wanted: list[str], mapping: dict[str, set[str]]) -
         for name, pattern in PATTERNS.items():
             for m in pattern.finditer(body):
                 value = m.group(1)
-                if _allowed(value):
+                if _allowed(value, paths):
                     continue
                 problems.append(
                     f"{label} (blob {sha[:12]}) 疑似 {name} 泄漏"

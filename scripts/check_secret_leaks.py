@@ -38,10 +38,21 @@ ALLOW_VALUES = {
     "YOUR_API_KEY",
     "sk-ant-your-key-here",
     "_load_auth_key",
+    "e2e-secret-key",
+    "ReviewSyntheticOnly12345678",
+    "offline-placeholder",
+    "API_KEY",
+    "_API_KEY",
+    "original_key",
 }
-ALLOW_PREFIXES = ("your-", "YOUR_", "sk-ant-your", "_load_", "api_key", "os.environ")
+ALLOW_PREFIXES = ("your-", "YOUR_", "sk-ant-your", "_load_", "api_key", "os.environ",
+                  "OFFLINE", "PLACEHOLDER", "TEST-", "EXAMPLE", "DUMMY", "CHANGEME")
 ALLOW_PATHS = {
     ".env.example",
+    # e693：两门密钥扫描自己的夹具，必须含 key 形状字面量（正向断言用到 prodkey123456 等），
+    # 否则门会被自己的测试判红。其余路径不受影响。
+    "tests/test_secret_history.py",
+    "tests/test_secret_leaks.py",
 }
 
 EXTRA_GLOBS = (

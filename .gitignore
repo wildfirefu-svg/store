@@ -9,6 +9,8 @@ __pycache__/
 bazi_kb.db
 bazi_kb.db-wal
 bazi_kb.db-shm
+*.db-wal
+*.db-shm
 bazi_data.db
 
 # Generated reports (contain personal data)
