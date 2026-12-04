@@ -48,6 +48,8 @@ ALLOW_VALUES = {
     b"API_KEY",
     b"_API_KEY",
     b"original_key",
+    # AWS 官方示例键：e693 的归因表把它写进了 status.md，值本身不是凭据
+    b"AKIAIOSFODNN7EXAMPLE",
 }
 ALLOW_PREFIXES = (b"your-", b"YOUR_", b"sk-ant-your", b"_load_", b"api_key", b"os.environ",
                   b"OFFLINE", b"PLACEHOLDER", b"TEST-", b"EXAMPLE", b"DUMMY", b"CHANGEME")
