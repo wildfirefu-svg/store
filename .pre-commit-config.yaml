@@ -1,13 +1,20 @@
 # Local pre-commit gate (AGENTS.md §9). Blocks commit on failure.
 # Install once per clone: pip install -r requirements-dev.txt && pre-commit install
 # Bypass for a non-code emergency only: git commit --no-verify
+#
+# Both hooks are local so the gate works without fetching hook repositories from
+# GitHub (this machine cannot reach github.com; the pinned ruff-pre-commit repo
+# could never be installed and every commit failed at manifest load). `ruff` is
+# a dev dependency, so `python -m ruff` resolves to the installed version.
+# Commits must run with the project virtualenv on PATH.
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.1
-    hooks:
-      - id: ruff
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff check (E9/F821 baseline)
+        entry: python -m ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
       - id: smoke-tests
         name: focused smoke tests (scripts/verify_smoke.py)
         entry: python scripts/verify_smoke.py
