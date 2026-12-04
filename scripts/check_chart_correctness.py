@@ -22,7 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKS = (
-    ("scripts/verify_chart_acceptance.py", (), "SUMMARY: ALL PASS"),
+    # 报告默认写 docs/acceptance/chart-core-<date>.md，于是每跑一次电池就把一份被跟踪文档改成
+    # 脏的（并把当时 HEAD 写进去），工作树永远静不下来；这里改写到 .tmp/，门只读、不改仓库。
+    ("scripts/verify_chart_acceptance.py", ("--report", ".tmp/chart-acceptance-report.md"),
+     "SUMMARY: ALL PASS"),
     ("scripts/generate_solar_terms.py", ("--check",), "现有文件校验： PASS"),
 )
 
