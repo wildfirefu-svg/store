@@ -1,0 +1,4315 @@
+{
+  "schema": "q2-labeling-worklist@1",
+  "generated_at": "2026-11-03T15:47:26+08:00",
+  "status": "prepared_not_labeled",
+  "purpose": "为 Q2（≥200 独立命盘）准备人工标注工单：现有可用身份 70 位，每位最多 4 条去重题面；量表留空，等待专业标注者填写。",
+  "inputs": {
+    "datasets": [
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus.jsonl",
+        "sha256": "81416241aa1ce93b858cb4af74a9e406e7f5a114e7da824ecd8a1a9ec08f06c2",
+        "bytes": 96140
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2021_2024_corpus_enriched.jsonl",
+        "sha256": "16b4ea22cd0d658a64f966599c44807f19f9e0ab1ca20f01e7a9db986c6f8b13",
+        "bytes": 1606098
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2021_2025.jsonl",
+        "sha256": "9701093770dacbfda40683670b884d0481ef2f6178cbae883f2d5a09e63f4568",
+        "bytes": 2624022
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2021_holdout.jsonl",
+        "sha256": "b193b8b27f421ad093e55e85477d93f7c0c3e692e7b005b1c26d7973b47644c8",
+        "bytes": 24246
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2022_holdout.jsonl",
+        "sha256": "dbd94294ebeb076f04797e481db15f4ab3d619a085dd18f1b1b7b3d7438b5106",
+        "bytes": 23523
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2023_holdout.jsonl",
+        "sha256": "8933783ef7da9084adeb0a9940d12277de6a1c3def41374f836bec48c4afcd3d",
+        "bytes": 22741
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2024_holdout.jsonl",
+        "sha256": "ad64a8259db5b109892b9cacba8de4f91090ec5e1a88840ae44b02b17314b478",
+        "bytes": 25790
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2024_holdout_enriched.jsonl",
+        "sha256": "219460fe4d001430664144328d054ca960b48486a1641f711be2b3f40f195c32",
+        "bytes": 400010
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2025_holdout.jsonl",
+        "sha256": "fe7f33f03613fcf5da3b56b0bad31b931aaaa88fd50fdffd0049c5868dac938d",
+        "bytes": 30280
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_2025_holdout_enriched.jsonl",
+        "sha256": "96275b90f1304053e004cd7acab8fbd8f77a75c5caa5893b9d51d3da885ab1ad",
+        "bytes": 406515
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2021_corpus.jsonl",
+        "sha256": "472ae43945e9e1e8fe93676134ee4da2fa30afbf54f3a7eaaacd8b929559a4d1",
+        "bytes": 2600464
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2022_corpus.jsonl",
+        "sha256": "d50c710d4cbc58ef8b955e4cd693ca84aff3948af2794d888d1baab381679cb3",
+        "bytes": 2601187
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2023_corpus.jsonl",
+        "sha256": "072e97d37341dfeae200aada5168f2d9c8cf694276b04883fd735a3c058e8ca7",
+        "bytes": 2601969
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus.jsonl",
+        "sha256": "a394d42a1beb935e8bf8fa5bb77db4ce76c401a25cfad266e7c0b25e14b7c4f4",
+        "bytes": 2598920
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "sha256": "a5cdd02caebe030c566bb20cdaf6484c6dfa5e51ca13b2014fffd39a650ac724",
+        "bytes": 8640542
+      },
+      {
+        "path": "benchmark/datasets/baziqa_contest8_except_2025_corpus.jsonl",
+        "sha256": "5a9a4d24000558387556af5851b810610eaef12e86323f193b1286057b3b1473",
+        "bytes": 2594390
+      },
+      {
+        "path": "benchmark/datasets/baziqa_mini_v1.jsonl",
+        "sha256": "7dd7b26c197f93f994131f072e18e87b682c7dbecd095ba5d0563be9b54a2a70",
+        "bytes": 8958
+      }
+    ],
+    "holdout": {
+      "path": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e209-raw/holdout200.jsonl",
+      "sha256": "b5ce7f35736d284c97451e7ea12aec26fc81310ef5d0e7e75f9254ef83cddd12"
+    }
+  },
+  "summary": {
+    "total_cases": 5196,
+    "identities_total": 111,
+    "identities_dev": 41,
+    "identities_pool": 70,
+    "proposed_rows": 218,
+    "max_cases_per_identity": 4,
+    "holdout_case_ids_excluded": 200
+  },
+  "identities": [
+    {
+      "identity": "female_1898-05-03T12:0",
+      "identity_key": [
+        1898,
+        5,
+        3,
+        12,
+        0,
+        "female",
+        "KyivUkraine"
+      ],
+      "birth": {
+        "year": 1898,
+        "month": 5,
+        "day": 3,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Kyiv, Ukraine",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "golda_meir_P018-Q1",
+          "domain": "wealth",
+          "question": "根据命主八字，其在1948得到了巨额资金，这一事件最能反映其财富运势的何种特点？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "golda_meir_P018-Q10",
+          "domain": "family",
+          "question": "根据命主八字，其与子女的关系最可能符合以下哪种描述？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "golda_meir_P018-Q2",
+          "domain": "career",
+          "question": "根据命主八字，其在1956年至1966年担任外交要职期间，其事业运势最可能体现出以下哪种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "golda_meir_P018-Q4",
+          "domain": "health",
+          "question": "根据命主八字，其在1965年因健康原因辞去外交部长职务，这一事件反映了其健康运势遭遇了何种挑战？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1917-11-19T12:0",
+      "identity_key": [
+        1917,
+        11,
+        19,
+        12,
+        0,
+        "female",
+        "AllahabadIndia"
+      ],
+      "birth": {
+        "year": 1917,
+        "month": 11,
+        "day": 19,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Allahabad, India",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "indira_gandhi_P022-Q1",
+          "domain": "unknown",
+          "question": "命主在1960年遭遇的重大人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "indira_gandhi_P022-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在1971年事业运势达到顶峰，最可能取得了以下哪种成就？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "indira_gandhi_P022-Q2",
+          "domain": "annual_fortune",
+          "question": "命主首次担任国家最高行政职务是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "indira_gandhi_P022-Q6",
+          "domain": "health",
+          "question": "根据命主八字，其在1950年代健康运势不佳，最可能与何种疾病相关？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "female_1925-10-13T12:0",
+      "identity_key": [
+        1925,
+        10,
+        13,
+        12,
+        0,
+        "female",
+        "GranthamUnitedKingdom"
+      ],
+      "birth": {
+        "year": 1925,
+        "month": 10,
+        "day": 13,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Grantham, United Kingdom",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "margaret_thatcher_P031-Q1",
+          "domain": "family",
+          "question": "命主在1953年经历的重要家庭事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "margaret_thatcher_P031-Q10",
+          "domain": "wealth",
+          "question": "根据命主八字，其去世后的财富运势最可能符合以下哪种描述？",
+          "options_count": 5,
+          "dataset_answer": "D"
+        },
+        {
+          "case_id": "margaret_thatcher_P031-Q2",
+          "domain": "unknown",
+          "question": "命主在1975年2月达成的政治里程碑事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "margaret_thatcher_P031-Q3",
+          "domain": "career",
+          "question": "根据命主八字，其在1982年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1930-12-30T12:0",
+      "identity_key": [
+        1930,
+        12,
+        30,
+        12,
+        0,
+        "female",
+        "NingboChina"
+      ],
+      "birth": {
+        "year": 1930,
+        "month": 12,
+        "day": 30,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Ningbo, China",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "tu_youyou_P048-Q1",
+          "domain": "relationship",
+          "question": "命主在1960-1970年代的人生阶段中，其“感情”与“六亲”呈现出何种交织的命理特征？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "tu_youyou_P048-Q10",
+          "domain": "unknown",
+          "question": "2011年获得的拉斯克奖，可视作命主人生故事中的一个什么“征兆”？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "tu_youyou_P048-Q2",
+          "domain": "wealth",
+          "question": "从命主的财运轨迹来看，其人生中的重大“财富”主要呈现何种性质？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "tu_youyou_P048-Q3",
+          "domain": "career",
+          "question": "1970年代初是命主事业的关键攻坚期，当时她遭遇了何种严重的身心“考验”？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1938-10-29T12:0",
+      "identity_key": [
+        1938,
+        10,
+        29,
+        12,
+        0,
+        "female",
+        "MonroviaLiberia"
+      ],
+      "birth": {
+        "year": 1938,
+        "month": 10,
+        "day": 29,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Monrovia, Liberia",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "ellen_johnson_sirleaf_P014-Q1",
+          "domain": "family",
+          "question": "命主的“六亲”宫位在1985年显示出何种动荡迹象，即亲缘关系如何受到了政治风波的冲击？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "ellen_johnson_sirleaf_P014-Q10",
+          "domain": "unknown",
+          "question": "命主在2018年完成权力和平移交，此事在紫微斗数命盘中可能体现为何宫位吉化？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "ellen_johnson_sirleaf_P014-Q2",
+          "domain": "career",
+          "question": "命主在2006年1月正式就任国家元首，此事在命理上对应哪项事业突破？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "ellen_johnson_sirleaf_P014-Q3",
+          "domain": "wealth",
+          "question": "命主在2011年获得的诺贝尔和平奖，从“财帛宫”与“福德宫”的角度看，这笔财富具有何种流向与性质？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "female_1945-06-19T12:0",
+      "identity_key": [
+        1945,
+        6,
+        19,
+        12,
+        0,
+        "female",
+        "YangonMyanmar"
+      ],
+      "birth": {
+        "year": 1945,
+        "month": 6,
+        "day": 19,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Yangon, Myanmar",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "aung_san_suu_kyi_P004-Q1",
+          "domain": "relationship",
+          "question": "命主在1999年遭遇的重大感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "aung_san_suu_kyi_P004-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2013年前后健康状况持续不佳，具体表现为行动受阻，此状况最可能与哪一方面的运势受损有关？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "aung_san_suu_kyi_P004-Q3",
+          "domain": "unknown",
+          "question": "命主在1989年7月20日首次遭遇何种重大人生转折？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "aung_san_suu_kyi_P004-Q4",
+          "domain": "career",
+          "question": "根据命主八字，其在1991年因个人奋斗而获得了极高的国际声誉，这一事业上的重大突破，最可能体现在什么方面？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1953-06-21T12:0",
+      "identity_key": [
+        1953,
+        6,
+        21,
+        12,
+        0,
+        "female",
+        "KarachiPakistan"
+      ],
+      "birth": {
+        "year": 1953,
+        "month": 6,
+        "day": 21,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Karachi, Pakistan",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "benazir_bhutto_P005-Q1",
+          "domain": "family",
+          "question": "命主在1979年经历的重大六亲事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "benazir_bhutto_P005-Q10",
+          "domain": "health",
+          "question": "命主在2007年末遭遇意外，最终不幸身亡，从命理角度看，这一事件反映了其生命宫位在何种运势的影响下，面临了最凶险的结局？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "benazir_bhutto_P005-Q2",
+          "domain": "career",
+          "question": "命主的事业运势更符合下面哪一个选项？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "benazir_bhutto_P005-Q3",
+          "domain": "unknown",
+          "question": "命主在1987年12月发生的重要人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1954-01-29T4:30",
+      "identity_key": [
+        1954,
+        1,
+        29,
+        4,
+        30,
+        "female",
+        "KosciuskoUSA"
+      ],
+      "birth": {
+        "year": 1954,
+        "month": 1,
+        "day": 29,
+        "hour": 4,
+        "minute": 30
+      },
+      "gender": "female",
+      "place": "Kosciusko, USA",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "oprah_winfrey_P035-Q1",
+          "domain": "career",
+          "question": "命主在1986年事业上最重要的转折点是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "oprah_winfrey_P035-Q2",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2003年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "oprah_winfrey_P035-Q3",
+          "domain": "relationship",
+          "question": "命主在感情关系中，哪一年曾与长期伴侣订婚但最终取消婚礼？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "oprah_winfrey_P035-Q4",
+          "domain": "family",
+          "question": "根据命主八字，其在2003年的六亲运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1954-07-17T12:0",
+      "identity_key": [
+        1954,
+        7,
+        17,
+        12,
+        0,
+        "female",
+        "HamburgGermany"
+      ],
+      "birth": {
+        "year": 1954,
+        "month": 7,
+        "day": 17,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Hamburg, Germany",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "angela_merkel_P003-Q1",
+          "domain": "relationship",
+          "question": "命主在1977年感情生活中的重要事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "angela_merkel_P003-Q10",
+          "domain": "unknown",
+          "question": "命主在2003年因何种运动伤害接受手术？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "angela_merkel_P003-Q2",
+          "domain": "career",
+          "question": "命主在2000年4月事业上的关键转折点是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "angela_merkel_P003-Q3",
+          "domain": "health",
+          "question": "命主在2001年健康方面经历了什么具体医疗事件？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1959-01-09T12:0",
+      "identity_key": [
+        1959,
+        1,
+        9,
+        12,
+        0,
+        "female",
+        "LajChimelGuatemala"
+      ],
+      "birth": {
+        "year": 1959,
+        "month": 1,
+        "day": 9,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Laj Chimel, Guatemala",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "rigoberta_menchu_P040-Q1",
+          "domain": "family",
+          "question": "命主在1979年遭遇的家庭重大变故是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "rigoberta_menchu_P040-Q10",
+          "domain": "unknown",
+          "question": "命主在1980年1月同时遭遇哪两位至亲的死亡事件？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "rigoberta_menchu_P040-Q3",
+          "domain": "wealth",
+          "question": "根据命主八字，其在1992年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "rigoberta_menchu_P040-Q4",
+          "domain": "career",
+          "question": "根据命主八字，其在1983年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1977-02-02T12:0",
+      "identity_key": [
+        1977,
+        2,
+        2,
+        12,
+        0,
+        "female",
+        "BarranquillaColombia"
+      ],
+      "birth": {
+        "year": 1977,
+        "month": 2,
+        "day": 2,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Barranquilla, Colombia",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 259,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "shakira_P043-Q1",
+          "domain": "unknown",
+          "question": "命主在2013年1月经历的重要人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shakira_P043-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在2023年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shakira_P043-Q2",
+          "domain": "relationship",
+          "question": "命主在2022年6月发生的重大感情变化是？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shakira_P043-Q4",
+          "domain": "health",
+          "question": "根据命主八字，其在2023年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1977-05-12T12:0",
+      "identity_key": [
+        1977,
+        5,
+        12,
+        12,
+        0,
+        "female",
+        "TehranIran"
+      ],
+      "birth": {
+        "year": 1977,
+        "month": 5,
+        "day": 12,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Tehran, Iran",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "maryam_mirzakhani_P033-Q1",
+          "domain": "family",
+          "question": "命主在2014年获得国际最高数学荣誉时，伴随发生的家庭相关事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "maryam_mirzakhani_P033-Q10",
+          "domain": "annual_fortune",
+          "question": "命主在哪一年逝世？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "maryam_mirzakhani_P033-Q5",
+          "domain": "career",
+          "question": "根据命主八字，其在2008年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "maryam_mirzakhani_P033-Q7",
+          "domain": "unknown",
+          "question": "根据命主八字，其在大学攻读博士期间，最可能获得了何种帮助？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "female_1985-06-03T16:0",
+      "identity_key": [
+        1985,
+        6,
+        3,
+        16,
+        0,
+        "female",
+        "苏州"
+      ],
+      "birth": {
+        "year": 1985,
+        "month": 6,
+        "day": 3,
+        "hour": 16,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "苏州",
+      "case_count": 1,
+      "domains": [
+        "health"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "health_002",
+          "domain": "health",
+          "question": "从命理角度，此命主更适合哪种生活方式？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1986-08-21T15:0",
+      "identity_key": [
+        1986,
+        8,
+        21,
+        15,
+        0,
+        "female",
+        "上海"
+      ],
+      "birth": {
+        "year": 1986,
+        "month": 8,
+        "day": 21,
+        "hour": 15,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "上海",
+      "case_count": 1,
+      "domains": [
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "wealth_001",
+          "domain": "wealth",
+          "question": "此命主财务管理最需要注意什么？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1989-04-20T21:0",
+      "identity_key": [
+        1989,
+        4,
+        20,
+        21,
+        0,
+        "female",
+        "宁波"
+      ],
+      "birth": {
+        "year": 1989,
+        "month": 4,
+        "day": 20,
+        "hour": 21,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "宁波",
+      "case_count": 1,
+      "domains": [
+        "career"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "career_004",
+          "domain": "career",
+          "question": "此命主职业发展方向更适合？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1991-04-10T7:0",
+      "identity_key": [
+        1991,
+        4,
+        10,
+        7,
+        0,
+        "female",
+        "武汉"
+      ],
+      "birth": {
+        "year": 1991,
+        "month": 4,
+        "day": 10,
+        "hour": 7,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "武汉",
+      "case_count": 1,
+      "domains": [
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "wealth_003",
+          "domain": "wealth",
+          "question": "此命主理财时最应警惕的风险是？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1992-11-05T20:0",
+      "identity_key": [
+        1992,
+        11,
+        5,
+        20,
+        0,
+        "female",
+        "广州"
+      ],
+      "birth": {
+        "year": 1992,
+        "month": 11,
+        "day": 5,
+        "hour": 20,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "广州",
+      "case_count": 1,
+      "domains": [
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "relationship_001",
+          "domain": "relationship",
+          "question": "此命主感情关系中更需要关注哪类问题？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1993-09-28T14:0",
+      "identity_key": [
+        1993,
+        9,
+        28,
+        14,
+        0,
+        "female",
+        "西安"
+      ],
+      "birth": {
+        "year": 1993,
+        "month": 9,
+        "day": 28,
+        "hour": 14,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "西安",
+      "case_count": 1,
+      "domains": [
+        "career"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "career_003",
+          "domain": "career",
+          "question": "此命主事业发展中需特别注意什么周期？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1994-02-14T22:0",
+      "identity_key": [
+        1994,
+        2,
+        14,
+        22,
+        0,
+        "female",
+        "天津"
+      ],
+      "birth": {
+        "year": 1994,
+        "month": 2,
+        "day": 14,
+        "hour": 22,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "天津",
+      "case_count": 1,
+      "domains": [
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "relationship_003",
+          "domain": "relationship",
+          "question": "此命主婚姻选择中更应重视？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1995-08-17T13:0",
+      "identity_key": [
+        1995,
+        8,
+        17,
+        13,
+        0,
+        "female",
+        "长沙"
+      ],
+      "birth": {
+        "year": 1995,
+        "month": 8,
+        "day": 17,
+        "hour": 13,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "长沙",
+      "case_count": 1,
+      "domains": [
+        "annual_fortune"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "annual_fortune_003",
+          "domain": "annual_fortune",
+          "question": "分析流月运势时，应优先参考什么？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1997-07-12T12:0",
+      "identity_key": [
+        1997,
+        7,
+        12,
+        12,
+        0,
+        "female",
+        "MingoraPakistan"
+      ],
+      "birth": {
+        "year": 1997,
+        "month": 7,
+        "day": 12,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "Mingora, Pakistan",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "health",
+        "study"
+      ],
+      "dup_pairs_within_identity": 259,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "malala_yousafzai_P030-Q1",
+          "domain": "health",
+          "question": "根据命主八字，其在2012年健康运势遭受何种考验？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "malala_yousafzai_P030-Q2",
+          "domain": "career",
+          "question": "根据命主八字，其在2013年的事业运势最可能体现出以下哪种特点？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "malala_yousafzai_P030-Q4",
+          "domain": "study",
+          "question": "根据命主八字，其在2020年的学业运势最可能符合以下哪种描述？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "female_1998-10-06T19:0",
+      "identity_key": [
+        1998,
+        10,
+        6,
+        19,
+        0,
+        "female",
+        "合肥"
+      ],
+      "birth": {
+        "year": 1998,
+        "month": 10,
+        "day": 6,
+        "hour": 19,
+        "minute": 0
+      },
+      "gender": "female",
+      "place": "合肥",
+      "case_count": 1,
+      "domains": [
+        "study"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "study_001",
+          "domain": "study",
+          "question": "此命主学习方式更适合？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1881-09-25T12:0",
+      "identity_key": [
+        1881,
+        9,
+        25,
+        12,
+        0,
+        "male",
+        "ShaoxingChina"
+      ],
+      "birth": {
+        "year": 1881,
+        "month": 9,
+        "day": 25,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Shaoxing, China",
+      "case_count": 63,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "lu_xun_P029-Q1",
+          "domain": "family",
+          "question": "命主在1929年发生的与子女相关的重要事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "lu_xun_P029-Q2",
+          "domain": "health",
+          "question": "命主在1923年7月因家庭矛盾导致健康急剧恶化，该事件与哪位亲属直接相关？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "lu_xun_P029-Q3",
+          "domain": "unknown",
+          "question": "根据命主八字，其在1936年离世，从命理角度看，这一结局最可能与以下哪种运势有关？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "lu_xun_P029-Q4",
+          "domain": "relationship",
+          "question": "命主于1906年7月6日完成的婚姻属于何种性质？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1892-07-23T12:0",
+      "identity_key": [
+        1892,
+        7,
+        23,
+        12,
+        0,
+        "male",
+        "EjersaGoroEthiopia"
+      ],
+      "birth": {
+        "year": 1892,
+        "month": 7,
+        "day": 23,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Ejersa Goro, Ethiopia",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "haile_selassie_P019-Q1",
+          "domain": "unknown",
+          "question": "命主在1911年发生的重要人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "haile_selassie_P019-Q2",
+          "domain": "family",
+          "question": "命主父亲去世对其人生轨迹产生关键影响的年份是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "haile_selassie_P019-Q3",
+          "domain": "career",
+          "question": "根据命主八字，其在1930年的事业与感情运势最可能体现在以下哪种情况？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "haile_selassie_P019-Q4",
+          "domain": "health",
+          "question": "根据命主八字，其健康状况首次出现衰退迹象的时间段是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1920-05-18T17:30",
+      "identity_key": [
+        1920,
+        5,
+        18,
+        17,
+        30,
+        "male",
+        "WadowicePoland"
+      ],
+      "birth": {
+        "year": 1920,
+        "month": 5,
+        "day": 18,
+        "hour": 17,
+        "minute": 30
+      },
+      "gender": "male",
+      "place": "Wadowice, Poland",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "pope_john_paul_ii_P037-Q1",
+          "domain": "unknown",
+          "question": "命主在虚龄12岁时，哪位亲属去世对其早年心理成长产生重大影响？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "pope_john_paul_ii_P037-Q2",
+          "domain": "family",
+          "question": "命主在虚龄20岁时遭遇的家庭变故发生在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "pope_john_paul_ii_P037-Q3",
+          "domain": "health",
+          "question": "命主在1981年遭遇的重大健康危机具体是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "pope_john_paul_ii_P037-Q7",
+          "domain": "career",
+          "question": "根据命主八字，其在1978年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1922-03-01T12:0",
+      "identity_key": [
+        1922,
+        3,
+        1,
+        12,
+        0,
+        "male",
+        "JerusalemIsrael"
+      ],
+      "birth": {
+        "year": 1922,
+        "month": 3,
+        "day": 1,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Jerusalem, Israel",
+      "case_count": 56,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 168,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "yitzhak_rabin_P050-Q1",
+          "domain": "career",
+          "question": "根据命主八字，其在1977年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yitzhak_rabin_P050-Q2",
+          "domain": "annual_fortune",
+          "question": "命主在重要和平协议后，于哪一年获得哪项国际荣誉？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yitzhak_rabin_P050-Q4",
+          "domain": "health",
+          "question": "根据命主八字，其在1995年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yitzhak_rabin_P050-Q5",
+          "domain": "relationship",
+          "question": "命主与配偶于哪一年结婚？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1923-08-02T12:0",
+      "identity_key": [
+        1923,
+        8,
+        2,
+        12,
+        0,
+        "male",
+        "VishnyevaPolandnowBelarus"
+      ],
+      "birth": {
+        "year": 1923,
+        "month": 8,
+        "day": 2,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Vishnyeva, Poland (now Belarus)",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "shimon_peres_P044-Q1",
+          "domain": "unknown",
+          "question": "命主在1945年发生的重要人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "shimon_peres_P044-Q3",
+          "domain": "health",
+          "question": "根据命主八字，其在2016年9月的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shimon_peres_P044-Q4",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2007年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shimon_peres_P044-Q5",
+          "domain": "annual_fortune",
+          "question": "命主次子出生于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1926-08-13T12:0",
+      "identity_key": [
+        1926,
+        8,
+        13,
+        12,
+        0,
+        "male",
+        "BiránCuba"
+      ],
+      "birth": {
+        "year": 1926,
+        "month": 8,
+        "day": 13,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Birán, Cuba",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "fidel_castro_P016-Q1",
+          "domain": "relationship",
+          "question": "命主在1955年经历的重要感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "fidel_castro_P016-Q10",
+          "domain": "unknown",
+          "question": "命主在1953年7月领导的军事行动结果如何？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "fidel_castro_P016-Q2",
+          "domain": "health",
+          "question": "根据命主八字，其在2006年因健康问题首次移交权力，这一事件反映了其健康运势遭遇了何种程度的考验？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "fidel_castro_P016-Q3",
+          "domain": "career",
+          "question": "命主在1959年1月取得重大事业突破，该事件具体指什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1929-01-15T12:0",
+      "identity_key": [
+        1929,
+        1,
+        15,
+        12,
+        0,
+        "male",
+        "AtlantaUSA"
+      ],
+      "birth": {
+        "year": 1929,
+        "month": 1,
+        "day": 15,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Atlanta, USA",
+      "case_count": 63,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "martin_luther_king_jr_P032-Q1",
+          "domain": "relationship",
+          "question": "根据命主八字，其在1953年的感情运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "martin_luther_king_jr_P032-Q2",
+          "domain": "unknown",
+          "question": "命主在1964年获得某个奖项后，对奖金的处理方式是？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "martin_luther_king_jr_P032-Q3",
+          "domain": "family",
+          "question": "命主父亲去世的具体年份是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "martin_luther_king_jr_P032-Q4",
+          "domain": "career",
+          "question": "根据命主八字，其在1955年的事业运势最可能促成了何种结果？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1929-08-24T12:0",
+      "identity_key": [
+        1929,
+        8,
+        24,
+        12,
+        0,
+        "male",
+        "CairoEgypt"
+      ],
+      "birth": {
+        "year": 1929,
+        "month": 8,
+        "day": 24,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Cairo, Egypt",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "yasser_arafat_P049-Q1",
+          "domain": "family",
+          "question": "命主在1995年发生的重要家庭事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yasser_arafat_P049-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在1956年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yasser_arafat_P049-Q2",
+          "domain": "health",
+          "question": "根据命主八字，其在2004年10月的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "yasser_arafat_P049-Q3",
+          "domain": "relationship",
+          "question": "命主在哪一年秘密缔结婚姻？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1930-04-03T12:0",
+      "identity_key": [
+        1930,
+        4,
+        3,
+        12,
+        0,
+        "male",
+        "LudwigshafenGermany"
+      ],
+      "birth": {
+        "year": 1930,
+        "month": 4,
+        "day": 3,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Ludwigshafen, Germany",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "helmut_kohl_P020-Q1",
+          "domain": "family",
+          "question": "命主在2001年遭遇的家庭重大变故是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "helmut_kohl_P020-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2015年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "helmut_kohl_P020-Q2",
+          "domain": "relationship",
+          "question": "根据命主八字，其在2008年感情运势出现何种重大转折？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "helmut_kohl_P020-Q3",
+          "domain": "career",
+          "question": "根据命主八字，其在1999年至2000年的事业运势遭遇了何种挫折？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1931-03-02T12:0",
+      "identity_key": [
+        1931,
+        3,
+        2,
+        12,
+        0,
+        "male",
+        "PrivolnoyeRussia"
+      ],
+      "birth": {
+        "year": 1931,
+        "month": 3,
+        "day": 2,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Privolnoye, Russia",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "mikhail_gorbachev_P034-Q1",
+          "domain": "relationship",
+          "question": "命主在1999年经历的重要感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "mikhail_gorbachev_P034-Q10",
+          "domain": "unknown",
+          "question": "根据命主八字，其在2022年离世，从命理角度看，这一结局最可能与以下哪种运势有关？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "mikhail_gorbachev_P034-Q2",
+          "domain": "wealth",
+          "question": "根据命主八字，其在1997年的财富运势最可能表现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "mikhail_gorbachev_P034-Q3",
+          "domain": "career",
+          "question": "命主在1985年3月11日发生的关键事业转折是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1932-11-29T12:0",
+      "identity_key": [
+        1932,
+        11,
+        29,
+        12,
+        0,
+        "male",
+        "ParisFrance"
+      ],
+      "birth": {
+        "year": 1932,
+        "month": 11,
+        "day": 29,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Paris, France",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "jacques_chirac_P024-Q1",
+          "domain": "relationship",
+          "question": "命主在1956年感情生活中的重要事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "jacques_chirac_P024-Q10",
+          "domain": "unknown",
+          "question": "根据命主八字，其在2019年离世，从命理角度看，这一结局最可能与以下哪种运势有关？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "jacques_chirac_P024-Q2",
+          "domain": "annual_fortune",
+          "question": "命主长女出生的具体年份是哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "jacques_chirac_P024-Q3",
+          "domain": "career",
+          "question": "命主在1977年事业与财富方面的关键转折点是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1934-11-09T12:0",
+      "identity_key": [
+        1934,
+        11,
+        9,
+        12,
+        0,
+        "male",
+        "纽约布鲁克林"
+      ],
+      "birth": {
+        "year": 1934,
+        "month": 11,
+        "day": 9,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "纽约布鲁克林",
+      "case_count": 56,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 168,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "carl_sagan_P009-Q1",
+          "domain": "health",
+          "question": "命主在1994年秋季被确诊为何种血液系统疾病？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "carl_sagan_P009-Q2",
+          "domain": "career",
+          "question": "命主在哪一年因哪项事业成就使其著作登顶畅销榜并持续70周？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "carl_sagan_P009-Q3",
+          "domain": "relationship",
+          "question": "命主第一段婚姻结束于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "carl_sagan_P009-Q4",
+          "domain": "unknown",
+          "question": "命主在1996年12月20日去世的直接医学原因是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1935-11-01T12:0",
+      "identity_key": [
+        1935,
+        11,
+        1,
+        12,
+        0,
+        "male",
+        "JerusalemMandatoryPalestine"
+      ],
+      "birth": {
+        "year": 1935,
+        "month": 11,
+        "day": 1,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Jerusalem, Mandatory Palestine",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "edward_said_P013-Q1",
+          "domain": "relationship",
+          "question": "命主在1960年感情生活发生的重要事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "edward_said_P013-Q10",
+          "domain": "unknown",
+          "question": "命主在1999年出版了一部重要作品，从命理角度看，该作品的内容最可能反映出其何种人生运势？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "edward_said_P013-Q2",
+          "domain": "health",
+          "question": "命主在1991年确诊的健康问题具体为何种疾病？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "edward_said_P013-Q5",
+          "domain": "family",
+          "question": "命主在1947–1948年间因战争影响导致的重要家庭变动是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1936-09-29T12:0",
+      "identity_key": [
+        1936,
+        9,
+        29,
+        12,
+        0,
+        "male",
+        "MilanItaly"
+      ],
+      "birth": {
+        "year": 1936,
+        "month": 9,
+        "day": 29,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Milan, Italy",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "silvio_berlusconi_P046-Q1",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2013年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "silvio_berlusconi_P046-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2016年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "silvio_berlusconi_P046-Q2",
+          "domain": "relationship",
+          "question": "命主与第二任配偶正式离婚的年份是哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "silvio_berlusconi_P046-Q3",
+          "domain": "annual_fortune",
+          "question": "命主次子因罕见肌病去世的具体年份是哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1938-04-08T12:0",
+      "identity_key": [
+        1938,
+        4,
+        8,
+        12,
+        0,
+        "male",
+        "KumasiGhana"
+      ],
+      "birth": {
+        "year": 1938,
+        "month": 4,
+        "day": 8,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Kumasi, Ghana",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "kofi_annan_P027-Q1",
+          "domain": "relationship",
+          "question": "命主在1965年感情生活发生的关键事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "kofi_annan_P027-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在1962年的职业生涯最可能始于何种领域？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "kofi_annan_P027-Q4",
+          "domain": "unknown",
+          "question": "命主在1996年12月被任命为何项重要职务？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1940-01-28T12:0",
+      "identity_key": [
+        1940,
+        1,
+        28,
+        12,
+        0,
+        "male",
+        "MexicoCityMexico"
+      ],
+      "birth": {
+        "year": 1940,
+        "month": 1,
+        "day": 28,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Mexico City, Mexico",
+      "case_count": 56,
+      "domains": [
+        "annual_fortune",
+        "family",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 168,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "carlos_slim_P010-Q1",
+          "domain": "relationship",
+          "question": "命主在1999年经历的重大感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "carlos_slim_P010-Q2",
+          "domain": "wealth",
+          "question": "命主首次跻身全球财富排行前二是在何时期？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "carlos_slim_P010-Q3",
+          "domain": "family",
+          "question": "命主的父亲去世时，他正处于哪个年龄段？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "carlos_slim_P010-Q4",
+          "domain": "annual_fortune",
+          "question": "命主在哪一年被确诊感染COVID-19并居家康复？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1942-01-08T12:0",
+      "identity_key": [
+        1942,
+        1,
+        8,
+        12,
+        0,
+        "male",
+        "OxfordUnitedKingdom"
+      ],
+      "birth": {
+        "year": 1942,
+        "month": 1,
+        "day": 8,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Oxford, United Kingdom",
+      "case_count": 63,
+      "domains": [
+        "annual_fortune",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "stephen_hawking_P047-Q1",
+          "domain": "health",
+          "question": "根据命主八字，其在21岁时健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "stephen_hawking_P047-Q2",
+          "domain": "relationship",
+          "question": "命主第一段婚姻是在哪一年缔结的？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "stephen_hawking_P047-Q4",
+          "domain": "annual_fortune",
+          "question": "命主在哪一年出版的他的畅销书？",
+          "options_count": 5,
+          "dataset_answer": "E"
+        },
+        {
+          "case_id": "stephen_hawking_P047-Q5",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2013年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1943-09-29T12:0",
+      "identity_key": [
+        1943,
+        9,
+        29,
+        12,
+        0,
+        "male",
+        "PopowoPoland"
+      ],
+      "birth": {
+        "year": 1943,
+        "month": 9,
+        "day": 29,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Popowo, Poland",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "lech_wałesa_P028-Q1",
+          "domain": "wealth",
+          "question": "根据命主八字，其在1983年获得的财富最可能用于何种目的？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "lech_wałesa_P028-Q10",
+          "domain": "unknown",
+          "question": "命主在1995年总统连任竞选中结果如何？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "lech_wałesa_P028-Q2",
+          "domain": "career",
+          "question": "根据命主八字，其在1980年的事业运势最可能促成了何种结果？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "lech_wałesa_P028-Q4",
+          "domain": "family",
+          "question": "命主最小子女出生于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1946-06-14T10:54",
+      "identity_key": [
+        1946,
+        6,
+        14,
+        10,
+        54,
+        "male",
+        "NewYorkCityUSA"
+      ],
+      "birth": {
+        "year": 1946,
+        "month": 6,
+        "day": 14,
+        "hour": 10,
+        "minute": 54
+      },
+      "gender": "male",
+      "place": "New York City, USA",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "donald_trump_P012-Q1",
+          "domain": "family",
+          "question": "命主在2006年发生的重要家庭事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "donald_trump_P012-Q10",
+          "domain": "annual_fortune",
+          "question": "命主在哪一年正式加入家族企业并开始独立负责大型地产项目？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "donald_trump_P012-Q3",
+          "domain": "unknown",
+          "question": "命主在2024年5月30日被法院裁定有罪，涉及的具体法律事件是？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "donald_trump_P012-Q4",
+          "domain": "relationship",
+          "question": "命主在1999年经历的感情与家庭双重变化是？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1946-08-19T8:51",
+      "identity_key": [
+        1946,
+        8,
+        19,
+        8,
+        51,
+        "male",
+        "HopeUSA"
+      ],
+      "birth": {
+        "year": 1946,
+        "month": 8,
+        "day": 19,
+        "hour": 8,
+        "minute": 51
+      },
+      "gender": "male",
+      "place": "Hope, USA",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "bill_clinton_P007-Q1",
+          "domain": "relationship",
+          "question": "命主在1975年感情生活中的关键事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "bill_clinton_P007-Q10",
+          "domain": "family",
+          "question": "根据命主八字，其在1994年1月的六亲运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "bill_clinton_P007-Q2",
+          "domain": "wealth",
+          "question": "命主财富首次显著跃升发生在哪一年，主要来源为何？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "bill_clinton_P007-Q5",
+          "domain": "annual_fortune",
+          "question": "命主首次竞选公职失败是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1946-12-02T12:0",
+      "identity_key": [
+        1946,
+        12,
+        2,
+        12,
+        0,
+        "male",
+        "ReggiodiCalabriaItaly"
+      ],
+      "birth": {
+        "year": 1946,
+        "month": 12,
+        "day": 2,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Reggio di Calabria, Italy",
+      "case_count": 63,
+      "domains": [
+        "career",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "gianni_versace_P017-Q1",
+          "domain": "career",
+          "question": "命主在1978年创立个人品牌时，其事业发展的关键转折点体现在哪方面？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "gianni_versace_P017-Q2",
+          "domain": "wealth",
+          "question": "根据命主八字，其在1995年财富运势达到顶峰，最可能表现出以下哪种状态？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "gianni_versace_P017-Q3",
+          "domain": "relationship",
+          "question": "根据命主八字，其与伴侣的感情关系具有何种特点？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "gianni_versace_P017-Q6",
+          "domain": "unknown",
+          "question": "根据命主八字，其在1982年名声运势达到高峰，最可能因此获得了何种荣誉？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1947-01-08T12:0",
+      "identity_key": [
+        1947,
+        1,
+        8,
+        12,
+        0,
+        "male",
+        "英国伦敦布里克斯顿"
+      ],
+      "birth": {
+        "year": 1947,
+        "month": 1,
+        "day": 8,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "英国伦敦布里克斯顿",
+      "case_count": 63,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "david_bowie_P011-Q1",
+          "domain": "relationship",
+          "question": "命主在1969年感情方面发生的关键事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "david_bowie_P011-Q2",
+          "domain": "family",
+          "question": "命主在1971年5月30日发生的家庭事件涉及哪项内容？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "david_bowie_P011-Q4",
+          "domain": "health",
+          "question": "根据命主八字，其在2023年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "david_bowie_P011-Q6",
+          "domain": "career",
+          "question": "命主在2016年1月8日事业上的重要举动是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1947-06-19T12:0",
+      "identity_key": [
+        1947,
+        6,
+        19,
+        12,
+        0,
+        "male",
+        "MumbaiIndia"
+      ],
+      "birth": {
+        "year": 1947,
+        "month": 6,
+        "day": 19,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Mumbai, India",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "salman_rushdie_P041-Q1",
+          "domain": "relationship",
+          "question": "命主第一段婚姻结束是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "salman_rushdie_P041-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在2023年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "salman_rushdie_P041-Q2",
+          "domain": "annual_fortune",
+          "question": "命主因某部争议作品引发全球追杀令，该事件发生在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "salman_rushdie_P041-Q3",
+          "domain": "health",
+          "question": "根据命主八字，其在2022年遇刺后，其健康状况最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1948-11-14T21:14",
+      "identity_key": [
+        1948,
+        11,
+        14,
+        21,
+        14,
+        "male",
+        "LondonUnitedKingdom"
+      ],
+      "birth": {
+        "year": 1948,
+        "month": 11,
+        "day": 14,
+        "hour": 21,
+        "minute": 14
+      },
+      "gender": "male",
+      "place": "London, United Kingdom",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "king_charles_iii_P026-Q1",
+          "domain": "health",
+          "question": "根据命主八字，其在2022年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "king_charles_iii_P026-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在1970年的事业运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "king_charles_iii_P026-Q3",
+          "domain": "relationship",
+          "question": "命主与第一段婚姻的配偶正式分居是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "king_charles_iii_P026-Q5",
+          "domain": "annual_fortune",
+          "question": "命主在哪一年被正式册封为亲王？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1949-09-25T12:0",
+      "identity_key": [
+        1949,
+        9,
+        25,
+        12,
+        0,
+        "male",
+        "CalzadadeCalatravaSpain"
+      ],
+      "birth": {
+        "year": 1949,
+        "month": 9,
+        "day": 25,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Calzada de Calatrava, Spain",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "pedro_almodovar_P036-Q1",
+          "domain": "family",
+          "question": "命主在1999年经历的重大家庭事件对创作产生深远影响，该事件具体发生于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "pedro_almodovar_P036-Q10",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2019年的财富运势最可能表现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "pedro_almodovar_P036-Q3",
+          "domain": "health",
+          "question": "根据命主八字，其在2006年左右的健康运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "pedro_almodovar_P036-Q4",
+          "domain": "annual_fortune",
+          "question": "命主与其弟共同成立制片公司并实现财务自主权的关键年份是哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1949-10-21T12:0",
+      "identity_key": [
+        1949,
+        10,
+        21,
+        12,
+        0,
+        "male",
+        "TelAvivIsrael"
+      ],
+      "birth": {
+        "year": 1949,
+        "month": 10,
+        "day": 21,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Tel Aviv, Israel",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "benjamin_netanyahu_P006-Q1",
+          "domain": "annual_fortune",
+          "question": "命主在1976年经历的家族重大事件对其人生轨迹产生深远影响，该事件发生在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "benjamin_netanyahu_P006-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2024年年初的健康运势表现为何种状态？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "benjamin_netanyahu_P006-Q3",
+          "domain": "wealth",
+          "question": "命主的财富宫说明他的财运更符合下面哪个选项？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "benjamin_netanyahu_P006-Q4",
+          "domain": "relationship",
+          "question": "命主与现任配偶于哪一年正式缔结婚姻关系，并在同年迎来长子出生？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1952-10-05T12:0",
+      "identity_key": [
+        1952,
+        10,
+        5,
+        12,
+        0,
+        "male",
+        "LahorePakistan"
+      ],
+      "birth": {
+        "year": 1952,
+        "month": 10,
+        "day": 5,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Lahore,Pakistan",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "imran_khan_P021-Q1",
+          "domain": "relationship",
+          "question": "命主第一段婚姻正式缔结于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "imran_khan_P021-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2022年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "imran_khan_P021-Q3",
+          "domain": "family",
+          "question": "命主母亲去世对其人生方向产生关键影响，此事发生于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "imran_khan_P021-Q4",
+          "domain": "annual_fortune",
+          "question": "命主被解除国家最高行政职务的具体年份是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1954-02-26T12:0",
+      "identity_key": [
+        1954,
+        2,
+        26,
+        12,
+        0,
+        "male",
+        "IstanbulTurkey"
+      ],
+      "birth": {
+        "year": 1954,
+        "month": 2,
+        "day": 26,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Istanbul, Turkey",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "recep_tayyip_erdogan_P039-Q1",
+          "domain": "relationship",
+          "question": "命主在虚龄24岁时发生的重要感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "recep_tayyip_erdogan_P039-Q2",
+          "domain": "health",
+          "question": "根据命主八字，其在虚龄44岁时的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "recep_tayyip_erdogan_P039-Q3",
+          "domain": "unknown",
+          "question": "命主在虚龄50岁时推动的重大政治体制改革是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "recep_tayyip_erdogan_P039-Q6",
+          "domain": "annual_fortune",
+          "question": "命主在虚龄69岁时经历的重大政治事件发生在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1954-09-21T12:0",
+      "identity_key": [
+        1954,
+        9,
+        21,
+        12,
+        0,
+        "male",
+        "TokyoJapan"
+      ],
+      "birth": {
+        "year": 1954,
+        "month": 9,
+        "day": 21,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Tokyo, Japan",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "shinzo_abe_P045-Q1",
+          "domain": "health",
+          "question": "根据命主八字，其在2007年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shinzo_abe_P045-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在2020年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "shinzo_abe_P045-Q2",
+          "domain": "annual_fortune",
+          "question": "命主首次当选首相是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "shinzo_abe_P045-Q3",
+          "domain": "relationship",
+          "question": "命主与配偶结婚是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1955-10-28T12:0",
+      "identity_key": [
+        1955,
+        10,
+        28,
+        12,
+        0,
+        "male",
+        "SeattleUSA"
+      ],
+      "birth": {
+        "year": 1955,
+        "month": 10,
+        "day": 28,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Seattle, USA",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "bill_gates_P008-Q1",
+          "domain": "wealth",
+          "question": "命主在1986年因何事件实现财富跃升，身家达到约3.15亿美元？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "bill_gates_P008-Q10",
+          "domain": "career",
+          "question": "根据命主八字，其在2020年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "bill_gates_P008-Q2",
+          "domain": "unknown",
+          "question": "命主在1994年1月1日的重要人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "bill_gates_P008-Q3",
+          "domain": "annual_fortune",
+          "question": "命主长女出生于哪一年？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1958-03-14T12:0",
+      "identity_key": [
+        1958,
+        3,
+        14,
+        12,
+        0,
+        "male",
+        "MonacoMonaco"
+      ],
+      "birth": {
+        "year": 1958,
+        "month": 3,
+        "day": 14,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Monaco, Monaco",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "albert_ii_prince_of_monaco_P001-Q1",
+          "domain": "relationship",
+          "question": "命主感情宫显示早年恋情复杂, 这一描述最符合哪一项？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "albert_ii_prince_of_monaco_P001-Q10",
+          "domain": "career",
+          "question": "命主事业运显示他致力于全球环保并成立基金会，这一事业侧重于？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "albert_ii_prince_of_monaco_P001-Q2",
+          "domain": "wealth",
+          "question": "命主财富宫显示他掌管庞大资产并管理国家财富，主要源于？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "albert_ii_prince_of_monaco_P001-Q3",
+          "domain": "health",
+          "question": "命主六亲宫显示他青年时期遭遇母亲因意外早逝，这意味着？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1964-09-10T12:0",
+      "identity_key": [
+        1964,
+        9,
+        10,
+        12,
+        0,
+        "male",
+        "HangzhouChina"
+      ],
+      "birth": {
+        "year": 1964,
+        "month": 9,
+        "day": 10,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Hangzhou, China",
+      "case_count": 63,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 189,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "jack_ma_P023-Q1",
+          "domain": "career",
+          "question": "根据命主八字，其在1999年创业时，其事业运势最可能体现出以下哪种特点？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "jack_ma_P023-Q2",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2007年财富运势实现了何种关键性突破？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "jack_ma_P023-Q6",
+          "domain": "family",
+          "question": "根据命主八字，其与子女的关系最可能符合以下哪种描述？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "jack_ma_P023-Q9",
+          "domain": "health",
+          "question": "根据命主八字，其在创业初期健康运势不佳，最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1971-12-25T12:0",
+      "identity_key": [
+        1971,
+        12,
+        25,
+        12,
+        0,
+        "male",
+        "OttawaCanada"
+      ],
+      "birth": {
+        "year": 1971,
+        "month": 12,
+        "day": 25,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Ottawa, Canada",
+      "case_count": 70,
+      "domains": [
+        "annual_fortune",
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "justin_trudeau_P025-Q1",
+          "domain": "career",
+          "question": "根据命主八字，其在2008年事业运势发生了何种重大转折？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "justin_trudeau_P025-Q10",
+          "domain": "health",
+          "question": "根据命主八字，其在2020年的健康运势最可能表现出何种状态？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "justin_trudeau_P025-Q2",
+          "domain": "relationship",
+          "question": "命主与其配偶宣布分居的具体年份是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "justin_trudeau_P025-Q3",
+          "domain": "annual_fortune",
+          "question": "命主次子出生的年份是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1973-08-21T12:0",
+      "identity_key": [
+        1973,
+        8,
+        21,
+        12,
+        0,
+        "male",
+        "MoscowRussia"
+      ],
+      "birth": {
+        "year": 1973,
+        "month": 8,
+        "day": 21,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Moscow, Russia",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "sergey_brin_P042-Q1",
+          "domain": "health",
+          "question": "命主在2008年因健康相关基因检测结果，触发了哪项重要人生决策？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "sergey_brin_P042-Q10",
+          "domain": "relationship",
+          "question": "命主与第一任配偶开始分居是在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "D"
+        },
+        {
+          "case_id": "sergey_brin_P042-Q3",
+          "domain": "family",
+          "question": "命主母亲去世发生在哪一年？",
+          "options_count": 5,
+          "dataset_answer": "D"
+        },
+        {
+          "case_id": "sergey_brin_P042-Q4",
+          "domain": "career",
+          "question": "命主在2019年12月做出的重大职业变动是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1976-06-04T12:0",
+      "identity_key": [
+        1976,
+        6,
+        4,
+        12,
+        0,
+        "male",
+        "ButynRussia"
+      ],
+      "birth": {
+        "year": 1976,
+        "month": 6,
+        "day": 4,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Butyn, Russia",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "health",
+        "relationship",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "alexei_navalny_P002-Q1",
+          "domain": "relationship",
+          "question": "命主感情宫描述最贴切？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "alexei_navalny_P002-Q10",
+          "domain": "unknown",
+          "question": " 命主参与地方选举时的最终结果如何？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "alexei_navalny_P002-Q2",
+          "domain": "wealth",
+          "question": "命主财富宫说明他的经济状况是？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        },
+        {
+          "case_id": "alexei_navalny_P002-Q3",
+          "domain": "health",
+          "question": "命主健康宫在某年遭受严重打击，该事件可能是因为什么造成的？",
+          "options_count": 5,
+          "dataset_answer": "C"
+        }
+      ]
+    },
+    {
+      "identity": "male_1977-12-21T12:0",
+      "identity_key": [
+        1977,
+        12,
+        21,
+        12,
+        0,
+        "male",
+        "AmiensFrance"
+      ],
+      "birth": {
+        "year": 1977,
+        "month": 12,
+        "day": 21,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "Amiens, France",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "health",
+        "relationship",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "emmanuel_macron_P015-Q1",
+          "domain": "relationship",
+          "question": "命主在2007年发生的重大感情事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "emmanuel_macron_P015-Q2",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2008年前后，财富运势出现了何种关键性突破？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "emmanuel_macron_P015-Q3",
+          "domain": "career",
+          "question": "根据命主八字，其在2012年后正式开启了公职生涯，其事业运势最可能体现在以下哪种状态？",
+          "options_count": 5,
+          "dataset_answer": "A"
+        },
+        {
+          "case_id": "emmanuel_macron_P015-Q5",
+          "domain": "health",
+          "question": "根据命主八字，其在2020年健康运势出现波动，最可能遭遇以下哪种状况？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1978-01-30T6:0",
+      "identity_key": [
+        1978,
+        1,
+        30,
+        6,
+        0,
+        "male",
+        "成都"
+      ],
+      "birth": {
+        "year": 1978,
+        "month": 1,
+        "day": 30,
+        "hour": 6,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "成都",
+      "case_count": 1,
+      "domains": [
+        "health"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "health_001",
+          "domain": "health",
+          "question": "从命理倾向看，健康提醒应如何表达更合适？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1979-12-08T18:0",
+      "identity_key": [
+        1979,
+        12,
+        8,
+        18,
+        0,
+        "male",
+        "南京"
+      ],
+      "birth": {
+        "year": 1979,
+        "month": 12,
+        "day": 8,
+        "hour": 18,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "南京",
+      "case_count": 1,
+      "domains": [
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "wealth_002",
+          "domain": "wealth",
+          "question": "此命主财富积累更依赖？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1981-03-25T11:0",
+      "identity_key": [
+        1981,
+        3,
+        25,
+        11,
+        0,
+        "male",
+        "郑州"
+      ],
+      "birth": {
+        "year": 1981,
+        "month": 3,
+        "day": 25,
+        "hour": 11,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "郑州",
+      "case_count": 1,
+      "domains": [
+        "family"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "family_001",
+          "domain": "family",
+          "question": "此命主与家人关系中更需要注意？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1982-01-14T5:0",
+      "identity_key": [
+        1982,
+        1,
+        14,
+        5,
+        0,
+        "male",
+        "大连"
+      ],
+      "birth": {
+        "year": 1982,
+        "month": 1,
+        "day": 14,
+        "hour": 5,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "大连",
+      "case_count": 1,
+      "domains": [
+        "personality"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "personality_001",
+          "domain": "personality",
+          "question": "此命主性格中最显著的特质是？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1983-11-19T8:0",
+      "identity_key": [
+        1983,
+        11,
+        19,
+        8,
+        0,
+        "male",
+        "青岛"
+      ],
+      "birth": {
+        "year": 1983,
+        "month": 11,
+        "day": 19,
+        "hour": 8,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "青岛",
+      "case_count": 1,
+      "domains": [
+        "annual_fortune"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "annual_fortune_002",
+          "domain": "annual_fortune",
+          "question": "流年冲犯太岁时，应采取什么态度？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1984-06-18T11:30",
+      "identity_key": [
+        1984,
+        6,
+        18,
+        11,
+        30,
+        "male",
+        "杭州"
+      ],
+      "birth": {
+        "year": 1984,
+        "month": 6,
+        "day": 18,
+        "hour": 11,
+        "minute": 30
+      },
+      "gender": "male",
+      "place": "杭州",
+      "case_count": 1,
+      "domains": [
+        "annual_fortune"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "annual_fortune_001",
+          "domain": "annual_fortune",
+          "question": "分析某一年流年时，最应优先结合什么？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1984-09-15T16:20",
+      "identity_key": [
+        1984,
+        9,
+        15,
+        16,
+        20,
+        "male",
+        "LondonUnitedKingdom"
+      ],
+      "birth": {
+        "year": 1984,
+        "month": 9,
+        "day": 15,
+        "hour": 16,
+        "minute": 20
+      },
+      "gender": "male",
+      "place": "London, United Kingdom",
+      "case_count": 70,
+      "domains": [
+        "career",
+        "family",
+        "unknown",
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 210,
+      "source_files": [
+        "baziqa_contest8_2021_2025.jsonl",
+        "baziqa_contest8_except_2021_corpus.jsonl",
+        "baziqa_contest8_except_2022_corpus.jsonl",
+        "baziqa_contest8_except_2023_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus.jsonl",
+        "baziqa_contest8_except_2024_corpus_enriched.jsonl",
+        "baziqa_contest8_except_2025_corpus.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "prince_harry_duke_of_sussex_P038-Q1",
+          "domain": "unknown",
+          "question": "命主在2018年5月经历的重大人生事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "prince_harry_duke_of_sussex_P038-Q3",
+          "domain": "wealth",
+          "question": "根据命主八字，其在2023年的财富运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "prince_harry_duke_of_sussex_P038-Q6",
+          "domain": "family",
+          "question": "命主在2021年6月经历的家庭重要事件是什么？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        },
+        {
+          "case_id": "prince_harry_duke_of_sussex_P038-Q9",
+          "domain": "career",
+          "question": "根据命主八字，其在2007-2008年的事业运势最可能体现出何种特点？",
+          "options_count": 5,
+          "dataset_answer": "B"
+        }
+      ]
+    },
+    {
+      "identity": "male_1987-07-22T3:0",
+      "identity_key": [
+        1987,
+        7,
+        22,
+        3,
+        0,
+        "male",
+        "重庆"
+      ],
+      "birth": {
+        "year": 1987,
+        "month": 7,
+        "day": 22,
+        "hour": 3,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "重庆",
+      "case_count": 1,
+      "domains": [
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "relationship_002",
+          "domain": "relationship",
+          "question": "此命主感情模式更倾向于？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1988-05-15T10:30",
+      "identity_key": [
+        1988,
+        5,
+        15,
+        10,
+        30,
+        "male",
+        "深圳"
+      ],
+      "birth": {
+        "year": 1988,
+        "month": 5,
+        "day": 15,
+        "hour": 10,
+        "minute": 30
+      },
+      "gender": "male",
+      "place": "深圳",
+      "case_count": 1,
+      "domains": [
+        "career"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "career_002",
+          "domain": "career",
+          "question": "此命主在团队中的角色更适合？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1990-03-12T9:0",
+      "identity_key": [
+        1990,
+        3,
+        12,
+        9,
+        0,
+        "male",
+        "北京"
+      ],
+      "birth": {
+        "year": 1990,
+        "month": 3,
+        "day": 12,
+        "hour": 9,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "北京",
+      "case_count": 1,
+      "domains": [
+        "career"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "career_001",
+          "domain": "career",
+          "question": "此命主事业发展更偏稳定组织还是市场创业？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1996-07-09T12:0",
+      "identity_key": [
+        1996,
+        7,
+        9,
+        12,
+        0,
+        "male",
+        "沈阳"
+      ],
+      "birth": {
+        "year": 1996,
+        "month": 7,
+        "day": 9,
+        "hour": 12,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "沈阳",
+      "case_count": 1,
+      "domains": [
+        "wealth"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "wealth_004",
+          "domain": "wealth",
+          "question": "此命主适合创业还是打工？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    },
+    {
+      "identity": "male_1997-06-12T0:0",
+      "identity_key": [
+        1997,
+        6,
+        12,
+        0,
+        0,
+        "male",
+        "无锡"
+      ],
+      "birth": {
+        "year": 1997,
+        "month": 6,
+        "day": 12,
+        "hour": 0,
+        "minute": 0
+      },
+      "gender": "male",
+      "place": "无锡",
+      "case_count": 1,
+      "domains": [
+        "relationship"
+      ],
+      "dup_pairs_within_identity": 0,
+      "source_files": [
+        "baziqa_mini_v1.jsonl"
+      ],
+      "proposed_cases": [
+        {
+          "case_id": "relationship_004",
+          "domain": "relationship",
+          "question": "此命主感情中需避免什么问题？",
+          "options_count": 4,
+          "dataset_answer": "A"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    "不产生任何标签；labeler_a/labeler_b/adjudicated 列留空",
+    "不采购语料、不联系标注方、不调用模型（零外呼）",
+    "不改 benchmark/datasets、tests/case_db.json 或任何被跟踪数据",
+    "身份数仍为 70，距 ≥200 缺 130 位新命主，需 T4 授权后另行获取"
+  ]
+}
