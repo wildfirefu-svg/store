@@ -5852,7 +5852,7 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 - 并发改写：收口期间外部会话改 `tests/test_gate_battery.py`、`tests/test_secret_history.py`、`tests/test_secret_leaks.py`（AWS 官方样例键豁免后的测试值）与 `scripts/run_gate_battery.py:84`；三个测试文件跑 **41 passed**，按现盘登记，R-92 保持 open 并追加 progress。
 - 残留：**118 / open 46 → 120 / open 48**（新增 R-93、R-94）；R-16 追加第三次 resolved 记录（e694）。R-94 记录 e693 19:56 状态块写入的中间态 `fbe64735…`/38,692 B 被 e694 的 r135 切换覆盖、写入收据再也无法落地；按具名 UUID 记入 `check_state_write_receipts.py` 的 `SUPERSEDED_WRITES`（门转 PASS，根治留待写入器写完自己登记 after 哈希）。
 - 未做：不提交、不推送、不发布；r135 未实机安装（R-90）；未改 `app.spec`（R-93 留待下轮）。
-- 终态：entries **689**、水位线 689/e694。
+- 终态：entries **690**、水位线 690/e695。
 
 ## 第 326 批（e693，2026-12-04）— 五段提交落地，提交后把四条门推红又修回来
 

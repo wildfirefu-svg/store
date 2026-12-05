@@ -266,3 +266,5 @@ git commit ...        # 自动依次运行 ruff check（E9/F821 基线）+ 聚�
 - 在 Windows 跑 Playwright/E2E 前先把 `TEMP`/`TMP` 指向**仓库内、且用 Windows 路径形式**的目录（如 `TEMP='G:\project\agent\.tmp\e2e-temp'`）：本机令牌写不了 `%LOCALAPPDATA%\Temp`（`WinError 5`），`tempfile.gettempdir()` 会静默回退到 cwd，于是 `mkdtemp` 报 `EPERM`/`WinError 5`，表现为 `tests/test_e2e.py` 整批 error——那不是产品失败。写成 MSYS 形式（`/g/...`）会得到 `ENOENT '\g\project\...'`；目录要用新建的，残留的 `pytest-of-Administrator` 会让 pytest 重建失败。实测：`test_e2e.py` 7 passed（24 s）、`pytest -m e2e` 11 passed（41 s）。
 
 - 做「只读分析」时，绝不把被跟踪/受保护的数据文件路径直接交给会写连接的库函数（sqlite 读写连接、`VACUUM`、FTS 优化都会改文件）：一律先拷到 `.tmp/` 再打开副本，并在跑前跑后核对原文件 sha256 不变。教训来自 e560——直接 `BaziKnowledgeBase(db_path=真实路径)` 打开 `docs/phase8/marriage-capability/kb_snapshot.db`，把这份冻结产物写坏（字节数不变、sha256 变了），只能用 `git restore --source=HEAD --` 还原。
+
+- 台账登记了工作树字节的文本文档（`status.md`、`final-acceptance-readiness.md` 等，登记面见 `scripts/check_doc_state_claims.py` 的 `DOC`/`STATUS`）改一个字节就要重登其全部登记哈希（`status.md` 被登记 97 次）；这类文件回滚绝不用 `git checkout`/`git restore`——`.gitattributes` 的 `eol=lf` 会把 CRLF 工作树重写成 LF、哈希反而更不符；用 Python 以原始字节重建，再 `git add <path>` 刷新 index stat（否则 `git status` 仍显脏）。上一条「用 `git restore` 还原」只适用于二进制或不受 eol 转换的文件。
