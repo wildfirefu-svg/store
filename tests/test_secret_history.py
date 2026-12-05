@@ -148,7 +148,9 @@ def test_unreachable_blob_found_only_when_requested(tmp_path: Path):
 def test_vendor_prefixed_key_in_history_is_detected(tmp_path: Path):
     module = _load()
     repo = _repo(tmp_path)
-    _commit(repo, {"deploy.sh": "export AWS_KEY=AKIAIOSFODNN7EXAMPLE\n"}, "add deploy")
+    # 不用 AWS 文档样例 AKIAIOSFODNN7EXAMPLE：它已被扫描器作为公开样例豁免
+    # （e693 的归因表把它写进了 git 对象），用它做夹具测不到「真密钥会被发现」。
+    _commit(repo, {"deploy.sh": "export AWS_KEY=AKIAQ7Z2X4N8V6M1P3R5\n"}, "add deploy")
     _commit(repo, {"deploy.sh": "export AWS_KEY=<from-secrets-manager>\n"}, "scrub")
     res = module.scan(repo)
     assert any("aws_access_key" in p for p in res["problems"])

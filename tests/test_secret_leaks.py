@@ -111,7 +111,8 @@ def test_payload_scan_reports_missing_dir(tmp_path: Path):
 def test_vendor_prefixed_keys_are_detected(tmp_path: Path):
     module = _load()
     repo = _repo(tmp_path, {
-        "config/aws.env": "AKIAIOSFODNN7EXAMPLE\n",
+        # AWS 文档样例 AKIAIOSFODNN7EXAMPLE 已被扫描器豁免（e693 归因），改用同格式的合成值。
+        "config/aws.env": "AKIAQ7Z2X4N8V6M1P3R5\n",
         "config/gh.env": "ghp_0123456789abcdefghijABCDEFGHIJ0123\n",
         "config/slack.env": "xoxb-123456789012-abcdefghijkl\n",
         "config/g.json": '{"k": "AIzaSyA1234567890abcdefghijklmnopqrstuv"}\n',

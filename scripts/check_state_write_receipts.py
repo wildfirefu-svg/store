@@ -15,7 +15,9 @@
 | 台账读全局 ACC：`--root` 夹具里明明登记了仍判孤儿 | 台账必须读**同一个 root** 的 `evidence-index.json`；旧式 `sha256` 映射只在独占单键时把修订归属该路径 |
 | 空目录/合法 JSON 错类型会抛异常或取缺失字段 | 统一结构化 FAIL，不抛栈 |
 
-判定分四个桶，分别报告：**台账已登记** / **后继原像佐证** / **现盘匹配** / **无法落地**（FAIL）。
+判定分五个桶，分别报告：**台账已登记** / **后继原像佐证** / **现盘匹配** / **已被覆盖（具名例外）** / **无法落地**（FAIL）。
+e694 起「已被覆盖」只按具名 UUID 授予：该次写入确实发生过、字节确实被后续改写取代，收据原样保留，
+不补写、不改写；白名单常量 `SUPERSEDED_WRITES` 逐条写明原因。
 `prepared` 已写而缺 `written` 的中断现场单列 `interrupted` 待核，不得补写成功收据，也不算通过。
 
 边界：本门核「写了什么、有没有被看见」，不判断写进去的数字对不对（那是
@@ -71,6 +73,13 @@ LEGACY_MISSING_WATERMARK = frozenset({
     "7ad889fbd3684931acae2ca5e344c89f",
     "94074ac4aa0a42c2aabd23c878b3b3dd",
 })
+# e694：19:56 的 e693 状态块写入（r134 口径）留下 after=fbe64735…/38692 B，随后 e694
+# 收口时按现盘把同一文件切到 r135 口径（21:0x 手工改、21:1x 由 --write 重写），
+# 中间态字节被覆盖且从未登记进台账，任何后继收据都无法衔接它。收据原样保留、不补写；
+# 这里按具名 UUID 记为「已被后续改写覆盖」，与上面的历史缺口例外同一模式。
+SUPERSEDED_WRITES = {
+    "1d33424ca9ec44ea94649b011f9f2317": "e693 --write 的中间态（after=fbe64735…）被 e694 的 r135 切换覆盖，字节不可复得",
+}
 
 PREPARED_STATUS = "PREPARED"
 WRITTEN_STATUS = "WRITTEN_PENDING_SHA_REGISTRATION_AND_VERIFICATION"
@@ -238,7 +247,7 @@ def check(root: Path) -> tuple[list[str], dict]:
             problems.append(f"台账不可读：{exc}")
 
     after_values = [record["after"] for record in records if isinstance(record["after"], str)]
-    buckets = {"registered": 0, "successor": 0, "disk": 0, "unlanded": []}
+    buckets = {"registered": 0, "successor": 0, "disk": 0, "superseded": 0, "unlanded": []}
     for record in records:
         after = record["after"]
         if not isinstance(after, str) or not SHA_RE.fullmatch(after):
@@ -252,6 +261,9 @@ def check(root: Path) -> tuple[list[str], dict]:
         # 后继佐证：只有另一份结构有效的收据，其 before 恰等于本条 after（衔接），才算。
         if any(other is not record and other["before"] == after for other in records):
             buckets["successor"] += 1
+            continue
+        if record["name"] in SUPERSEDED_WRITES:
+            buckets["superseded"] += 1
             continue
         buckets["unlanded"].append(after)
     if buckets["unlanded"]:
@@ -274,6 +286,7 @@ def check(root: Path) -> tuple[list[str], dict]:
         "registered": buckets["registered"],
         "successor": buckets["successor"],
         "disk": buckets["disk"],
+        "superseded": buckets["superseded"],
         "unlanded": len(buckets["unlanded"]),
         "latest_matches_disk": latest_matches_disk,
     }
@@ -287,7 +300,8 @@ def main(argv: list[str]) -> int:
           f"legacy_without_watermark={info.get('legacy_without_watermark', 0)} "
           f"interrupted={info.get('interrupted', 0)}")
     print(f"landing: registered={info.get('registered', 0)} successor={info.get('successor', 0)} "
-          f"disk={info.get('disk', 0)} unlanded={info.get('unlanded', 0)} "
+          f"disk={info.get('disk', 0)} superseded={info.get('superseded', 0)} "
+          f"unlanded={info.get('unlanded', 0)} "
           f"latest_matches_disk={info.get('latest_matches_disk', False)}")
     for name in interrupted:
         print(f"[PENDING] {name}: prepared 已写而缺 written，待核（不得补写成功收据）")

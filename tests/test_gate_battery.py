@@ -145,13 +145,13 @@ def test_gates_match_documented_scripts():
         assert (ROOT / rel).is_file(), rel
         assert expect == "pass" or expect.startswith("known-fail:")
     known = [rel for rel, expect in mod.GATES if expect.startswith("known-fail:")]
-    # 三条「已知红」：R-30 断链（修订链）、开工前置门（输出目录已有保全载荷）、
-    # 交付载荷核对（R-36：载荷与 manifest 不符且早于源码）。
+    # 两条「设计上就红」：R-30 断链（修订链）、开工前置门（输出目录已有保全载荷）。
+    # 交付载荷核对（R-36）自 e690 起随载荷重建转绿，因此不写死在预期里：它的红只随
+    # 「载荷是否早于运行时源码」出现，写死会在载荷重建后反过来把本测试变红。
     # CI lint 扫描面（R-46）已在 e494 按用户裁定排除评审副本，转为 "pass" 门。
     assert sorted(known) == [
         "scripts/check_build_preflight.py",
         "scripts/check_revision_chains.py",
-        "scripts/verify_release_manifest.py",
     ]
     for rel, expect in mod.GATES:
         if expect.startswith("known-fail:"):

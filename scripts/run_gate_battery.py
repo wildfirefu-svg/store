@@ -92,12 +92,12 @@ GATES: tuple[tuple[str, str], ...] = (
 SLOW_GATES: tuple[tuple[str, str], ...] = (
     ("scripts/check_secret_leaks.py", "pass"),
     ("scripts/check_preserved_payloads.py", "pass"),
-    # R-81（e656/e657）：载荷新鲜度按派生集合重算。当前 r131 载荷确实早于两个运行时源码，
-    # 所以按设计 FAIL；载荷重建（F 项）后应改回 pass。
-    ("scripts/check_payload_freshness.py", "known-fail:R-81"),
+    # R-81（e656/e657）：载荷新鲜度按派生集合重算。r135 载荷（20:54:52）晚于全部派生源码，
+    # e694 起转 pass；R-81 随之关闭（构建顺序见 release-manifest 的 revision_history）。
+    ("scripts/check_payload_freshness.py", "pass"),
 )
 SLOW_REASONS: dict[str, str] = {
-    "scripts/check_payload_freshness.py": "扫 82 个运行时源码并比 mtime，秒级；当前已知 FAIL（R-81）",
+    "scripts/check_payload_freshness.py": "扫 85 个派生运行时源码并比 mtime，秒级；r135 起 PASS（R-81 关闭）",
     "scripts/check_secret_leaks.py": "整树泄漏扫描约 170s（4787 个文件）",
     "scripts/check_preserved_payloads.py": "复算 dist/preserved 已保全载荷 875MB/5.7k 文件逐份 sha256，约 10s",
 }
@@ -124,7 +124,6 @@ def undeclared_gates(root: Path, gates: tuple[tuple[str, str], ...]) -> list[str
 KNOWN_FAIL_SYMPTOMS: dict[str, tuple[str, ...]] = {
     "scripts/check_revision_chains.py": ("不连续",),
     "scripts/check_build_preflight.py": ("需 --authorization-ref", "自查通过的完整保全副本"),
-    "scripts/check_payload_freshness.py": ("runtime source file(s) newer than payload",),
 }
 
 
