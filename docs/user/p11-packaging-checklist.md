@@ -2,22 +2,23 @@
 
 - 建档：2026-10-22（原始内容为「准备清单，待执行」：当时 PyInstaller 未安装、未获打包授权）。
 - 重写：2026-10-27（Round 56）——打包能力已具备，本机产出 lzma2 安装器并完成安装/卸载实测，本文档改为执行记录。
+- **更新：2026-12-04（第 327 批，e694）——现行候选改为 r135**：r134 在 e692 因 R-16 作废（构建后另一会话于 15:19:40 改 `api_server.py`，载荷早于运行时源码；新增 R-92）；r135 在 71 个受控文件的字节 pin 下重建（构建前后 `bad=0`），只换 build-id、源码字节不变；R-16 于 e694 重绑身份后关闭。此前：
 - **更新：2026-12-04（第 324 批，e691，m07030）——现行候选改为 r134**：r132（2026-12-03）在构建后被改写运行时源码、触发 R-16 作废；r133 因构建窗口内并发会话改写工作树而作废（R-91）；r134 按 71 个受控文件的字节 pin 重建（构建前后各校验一次、`bad=0`），只换 build-id、源码字节不变；2026-11-05 的 r126 与其实测记录降为历史/保全（见 §1 历史表）。
-- 当前状态：**r134 已构建、`verify_release_manifest.py` ALL PASS；尚未在任何实机安装验证、未签名、未做安装→起窗→卸载循环**。r126 时代的实测（冻结电池 11/11、打包 exe 浏览器冒烟 8/8、r125→r126 覆盖升级 16/16）是该版产物的证据，不代表 r134；干净 Windows / 普通用户完整主流程、「应用和功能」卸载入口、代码签名仍未完成（残留 R-P11-1 / R-P11-4 / R-P11-6），r134 的实机复验仍未做（R-90）。
-- 证据：r126 构建与安装链 `evidence/e330-t8-r126-candidate-rebuild.json`；冒烟 `evidence/e331-r126-packaged-browser-smoke.json`；覆盖升级 `evidence/e335-r125-to-r126-upgrade.json`；安装执行勘误 `r126-install-execution-errata-20261105.md`（e336）；默认目录失败的性质 `evidence/e332-r-p11-6-root-cause-narrowing.json`；r134 的构建与身份清单见 `evidence/e691-raw/build-facts.md` 与 `evidence/e691-raw/identity-manifest-v5.json`（r132 当时的 v4 清单留在 `evidence/e690-raw/identity-manifest-v4.json`）。
+- 当前状态：**r135 已构建、`verify_release_manifest.py` ALL PASS（e694 重绑后 0 failure / 0 warning）；尚未在任何实机安装验证、未签名、未做安装→起窗→卸载循环**。r126 时代的实测（冻结电池 11/11、打包 exe 浏览器冒烟 8/8、r125→r126 覆盖升级 16/16）是该版产物的证据，不代表 r135；干净 Windows / 普通用户完整主流程、「应用和功能」卸载入口、代码签名仍未完成（残留 R-P11-1 / R-P11-4 / R-P11-6），r135 的实机复验仍未做（R-90）。
+- 证据：r126 构建与安装链 `evidence/e330-t8-r126-candidate-rebuild.json`；冒烟 `evidence/e331-r126-packaged-browser-smoke.json`；覆盖升级 `evidence/e335-r125-to-r126-upgrade.json`；安装执行勘误 `r126-install-execution-errata-20261105.md`（e336）；默认目录失败的性质 `evidence/e332-r-p11-6-root-cause-narrowing.json`；r135 的构建与身份清单见 `evidence/e694-raw/build-r135.log`、`evidence/e694-raw/identity-manifest-v6.json`（r134 的 v5 清单留在 `evidence/e691-raw/identity-manifest-v5.json`）。
 
-## 1. 现行产物（2026-12-04，build-id `20261204r134`）
+## 1. 现行产物（2026-12-04，build-id `20261204r135`）
 
 | 产物 | 大小 (B) | sha256 | 说明 |
 |---|---|---|---|
-| 载荷 `dist/XuanJiZi/XuanJiZi.exe` | 17155971 | `32d39f2c32e242142c85d30a5bdd200fc591284ba58a3345e728d1fa6e8c671c` | 当前候选载荷（PyInstaller 6.22.3 onedir，733 文件 / 128,468,666 B）；`dist/installer/manifest-20261204r134.json` 的 `app_exe_sha256` 与之相同 |
-| `dist/installer/XuanJiZi-Setup-0.1.0-20261204r134.exe` | 45089259 | `cf58d0e34adf05ac8d5f9aede1a05c26afa3a5b35fbff4af6d4cb55b4d5dc376` | 标准变体（写 HKCU 卸载键）；未在实机安装验证 |
-| `dist/installer/XuanJiZi-Setup-0.1.0-20261204r134-noreg.exe` | 45089267 | `ce0fc2f81d0a70a306b4cf89ce8d12a25a18f20a9c2a828ad5d4a906c7f82137` | 不写 HKCU 卸载键的测试变体；未在实机安装验证 |
+| 载荷 `dist/XuanJiZi/XuanJiZi.exe` | 17155971 | `50e043fec08c8fc7e3730157593f973ce81f3c82ad0834f82b26b9f35de50ade` | 当前候选载荷（PyInstaller 6.22.3 onedir，733 文件 / 128,468,666 B）；`dist/installer/manifest-20261204r135.json` 的 `app_exe_sha256` 与之相同 |
+| `dist/installer/XuanJiZi-Setup-0.1.0-20261204r135.exe` | 45087915 | `a0e3d102dcf000491491312dc3d258457c408c33da1e94ecdfb9275d4b42e4e7` | 标准变体（写 HKCU 卸载键）；未在实机安装验证 |
+| `dist/installer/XuanJiZi-Setup-0.1.0-20261204r135-noreg.exe` | 45087914 | `f0896864d03f5d7b57631d98d551cba4df757ac107f7bfc50d68283b9889d6d5` | 不写 HKCU 卸载键的测试变体；未在实机安装验证 |
 
-> **工作区现状（2026-12-04，e691）**：`dist/XuanJiZi/` 是按工作树源码重建的 **r134 候选**（733 文件 / 128,468,666 B）。
+> **工作区现状（2026-12-04，e694）**：`dist/XuanJiZi/` 是按字节 pin 的源码重建的 **r135 候选**（733 文件 / 128,468,666 B；构建窗口 HEAD `c59bd30e`、工作树无未提交源码）。
 > 旧版身份均已降为保全：r126 完整 onedir 副本在 `dist/preserved/r126-20261117/payload/`（62,011,457 B / `491734fa…`），
 > r131 只剩单件 exe 在 `dist/preserved/r131-20261203/payload/`（`_internal/` 已丢，不可运行）；r132 完整副本在 `dist/preserved/r132-20261203/payload/`（733 文件 / 128,468,665 B / `6bba3c0f…`），r133 完整副本在 `dist/preserved/r133-20261204/payload/`（421 文件 / 106,471,663 B / `7aa3dd70…`，混合树无效候选）。
-> **r134 尚未在任何实机上安装复验，不得分发、不得据此宣称已验收。**
+> **r135 尚未在任何实机上安装复验，不得分发、不得据此宣称已验收。**
 
 `python scripts/verify_release_manifest.py` 对上述三件与清单一致时输出 `ALL PASS (0 warning(s))`（2026-12-04 实测）。
 

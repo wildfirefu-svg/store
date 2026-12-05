@@ -390,10 +390,11 @@
       "eliminate": "每次运行时源码/配置变更后重建载荷并复跑冻结电池+安装循环；发布清单必须包含新增运行时模块",
       "resolved_by": [
         "e152",
-        "e330"
+        "e330",
+        "e694"
       ],
-      "resolved_at": "2026-11-05T14:35:00+08:00",
-      "resolution": "r126 有界候选重建：载荷 SHA-256 491734fa…febe（62,011,457 B，2026-11-05T14:05:07）晚于 data_store.py（2026-11-05T09:07:14）；双变体 default 47b9dd0f… / noreg e8097716…；verify_release_manifest.py ALL PASS；冻结电池 11/11。",
+      "resolved_at": "2026-12-04T21:05:00+08:00",
+      "resolution": "r126 有界候选重建：载荷 SHA-256 491734fa…febe（62,011,457 B，2026-11-05T14:05:07）晚于 data_store.py（2026-11-05T09:07:14）；双变体 default 47b9dd0f… / noreg e8097716…；verify_release_manifest.py ALL PASS；冻结电池 11/11。；e694（2026-12-04）：r134 因构建后另一会话改 `api_server.py` 再次失效（R-92），按 71 文件字节 pin 重建 r135（载荷 50e043fe…，17,155,971 B，构建于 20:54:52，晚于全部派生运行时源码），重绑 `release-manifest.json`/`dist/payload-inventory.json` 后 `verify_release_manifest.py` PASS（0 failure / 0 warning）；`check_payload_freshness.py` 同时转 PASS（85 个派生源码均为旧），R-81 一并关闭。",
       "history": [
         {
           "at": "2026-10-31T11:10:36+08:00",
@@ -414,6 +415,13 @@
           "action": "resolved",
           "evidence": "e330",
           "note": "按 T8 既有具名范围统一更新候选；新鲜度门禁 exit 0。任何后续运行时源码变更都会再次使载荷过期，门禁会重新 FAIL。"
+        },
+        {
+          "at": "2026-12-04T21:05:00+08:00",
+          "round": "396",
+          "action": "resolved",
+          "evidence": "e694",
+          "note": "先提交后构建的顺序第一次被执行到位：构建窗口 HEAD c59bd30e、工作树无未提交源码、pin 前后 bad=0。任何后续运行时源码变更仍会再次使载荷过期，这是设计内行为。"
         }
       ],
       "evidence": [
@@ -3729,8 +3737,8 @@
       "opened_round": 394,
       "opened_at": "2026-12-04T15:30:00+08:00",
       "round": "394",
-      "updated_round": 394,
-      "updated_at": "2026-12-04T15:30:00+08:00",
+      "updated_round": 396,
+      "updated_at": "2026-12-04T21:05:00+08:00",
       "evidence": [
         "e692"
       ],
@@ -3749,11 +3757,66 @@
           "at": "2026-12-04T15:34:00+08:00",
           "evidence": "e692",
           "summary": "analysis_validator.py 已按 HEAD 字节 e9e08ce5…（33,993 B）在 e165/e199/e256 重登；api_server.py 仍 dirty，未追写。"
+        },
+        {
+          "at": "2026-12-04T21:05:00+08:00",
+          "evidence": "e694",
+          "summary": "r135 构建窗口干净（HEAD c59bd30e、git status 无 tracked 改动、71 文件 pin 前后 bad=0），说明「收口后、构建前」的树静默是可达的；但本轮收口期间（20:47–21:05）仍有外部会话改写 `tests/test_gate_battery.py`、`tests/test_secret_history.py`、`tests/test_secret_leaks.py` 与 `scripts/run_gate_battery.py:84`，故并发写者仍在，不关闭。"
         }
       ]
+    },
+    {
+      "id": "R-93",
+      "phase": "P11",
+      "status": "open",
+      "kind": "process",
+      "severity": "medium",
+      "blocks_delivery": false,
+      "opened_round": 396,
+      "opened_at": "2026-12-04T21:05:00+08:00",
+      "round": "396",
+      "updated_round": 396,
+      "updated_at": "2026-12-04T21:05:00+08:00",
+      "evidence": [
+        "e694"
+      ],
+      "evidence_ids": [
+        "e694"
+      ],
+      "title": "app.spec 的整目录 datas 会把 gitignore 的 SQLite 运行残留打进交付载荷",
+      "subject": "`app.spec` 用 `('knowledge-base','knowledge-base')` 整目录作 datas；`knowledge-base/_test_bazi_kb.db` 的 `-shm`/`-wal` 与 `.cli-shm`/`.cli-wal` 四个文件被 .gitignore 排除但物理存在，2026-12-04 20:50 跑测试后再生，r135 构建把它们打进 `dist/XuanJiZi/_internal/knowledge-base/`（共 65,536 B）。构建后已从源目录和载荷同时删除。",
+      "impact": "载荷文件集合会随「构建前是否跑过测试」漂移：同样的源码字节可能产出 733 或 737 个文件的载荷，`dist/payload-inventory.json` 与发布清单的文件数/闭包哈希随之不同；且测试库可能含评测样本内容，属无意的数据外带面。",
+      "repro": "跑任一使用 `_test_bazi_kb` 的测试后执行 `ls knowledge-base/_test_bazi_kb.db*`，再构建并 `ls dist/XuanJiZi/_internal/knowledge-base/`。",
+      "clear_when": "`app.spec` 改为逐文件 datas，或构建前置步骤清理 `knowledge-base/**/*.db-shm|.db-wal` 并在构建日志留证；同时加一条门检查载荷目录内不存在 `*.db-shm`/`*.db-wal`。",
+      "next_action": "下一轮改 app.spec datas 或加 build preflight 清理项；在此之前每次构建后人工核载荷文件数 = 733。",
+      "eliminate": "构建脚本在 Analysis 之后、COLLECT 之前过滤出 datas 中的 `*.db-shm`/`*.db-wal`；载荷清单门加显式禁入模式。"
+    },
+    {
+      "id": "R-94",
+      "phase": "P11",
+      "status": "open",
+      "kind": "process",
+      "severity": "low",
+      "blocks_delivery": false,
+      "opened_round": 396,
+      "opened_at": "2026-12-04T21:40:00+08:00",
+      "round": 396,
+      "updated_round": 396,
+      "updated_at": "2026-12-04T21:40:00+08:00",
+      "evidence": "docs/acceptance/software-delivery/r13-2026-10-22/evidence/e694-raw/gate-battery-final.log",
+      "evidence_ids": [
+        "e694"
+      ],
+      "title": "状态块写入的中间态可被后续改写覆盖，写入收据再也无法落地",
+      "subject": "docs/acceptance/software-delivery/r13-2026-10-22/state-write-receipts/1d33424ca9ec44ea94649b011f9f2317（after=fbe64735…，38,692 B）",
+      "impact": "e693 在 19:56 用 check_doc_state_claims.py --write 改写 final-acceptance-readiness.md，产生中间态 fbe64735…；该字节当时未登记进台账，e694 收口时同一文件又被切到 r135 口径并重写，中间态永久不可复得。check_state_write_receipts.py 因此报 1 份收据无法落地（unlanded）。收据原样保留，不补写不篡改。",
+      "repro": "diff 收据 1d33424c…/written.json 的 after_sha256 与台账该路径的登记历史；台账无 fbe64735…，磁盘亦无该字节。",
+      "clear_when": "状态块每次改写后立即把 after_sha256 登记进台账（同一轮内 revise/refresh），或写入器自动登记；旧的这类收据按具名 UUID 在 SUPERSEDED_WRITES 中说明。",
+      "next_action": "本轮按具名例外把它记入 check_state_write_receipts.py 的 SUPERSEDED_WRITES（reason 写清覆盖经过），门转 PASS；根治留待状态写入器改造。",
+      "eliminate": "让 check_doc_state_claims.py --write 在写完后自己把 after_sha256 写进台账的 artifacts/revisions，使收据链与台账天然衔接，不再需要人工作业。"
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-04T15:34:00+08:00"
+  "updated_at": "2026-12-04T21:40:00+08:00"
 }

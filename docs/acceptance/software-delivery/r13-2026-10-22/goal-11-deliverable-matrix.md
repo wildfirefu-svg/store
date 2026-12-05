@@ -7,11 +7,11 @@
 任一不符即 FAIL。
 
 - entries: 以 evidence-index.json 为准（逐轮登记会增加，不在本块固定）
-- residues_total: 118
-- residues_open: 46
+- residues_total: 120
+- residues_open: 48
 - latest_fullsuite: e323 = 3216 passed / 4 failed
-- delivery_build: 20261204r134
-- delivery_payload: 32d39f2c…
+- delivery_build: 20261204r135
+- delivery_payload: 50e043fe…
 
 历史行中的条目数、残余条数、Q7 基线运行名（如 run_q 3150）与 Q2「111 位命主 < 200」等表述，均为当时快照，
 不得作为当前依据；Q2 的现行口径见 `quality-gates.md` Q2 行与 e349/e350/e352 系列证据。

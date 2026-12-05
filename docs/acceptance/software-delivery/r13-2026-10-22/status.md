@@ -5839,6 +5839,21 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 327 批（e694，2026-12-04）
+
+- 用户指令（m08662）「按最合理的选择进行，并给出理由」。三项裁决：**现在重建**（10 个提交已全部落地、树静默，构建必须是最后一步）；**proposals/ 入库**（是从已入库受保护数据集派生的标注工作单，`identity` 为匿名 key，不含真实个人数据）；**审计面只入投影**（2.5 MB `ledger-snapshot.json` 入库，48 MB 索引与 622 MB `evidence/` 不入库）。
+- 先收 r134：整树保全到 `dist/preserved/r134-20261204/`（733 文件 / 128,468,666 B，exe `32d39f2c…`，标 `invalid_candidate`，原因 R-16/R-92）。preflight 要求「自查通过的完整副本」，而 r134 从未写过自己的 `RELEASE_MANIFEST.txt`，故补入仓库根那份 r132 身份清单（`acea0101…`，4,656 B），并在 `verification["RELEASE_MANIFEST.txt"].copy_sha256` 与 note 里写明它不是 r134 的发布身份。
+- 构建 r135：授权 `.tmp/authorization-20261204r135.md`（`437907a9…`），`check_build_preflight --build-id 20261204r135` **PASS**（`preserved_matching=1`）；PyInstaller 6.22.3 onedir 53 s，**733 文件 / 128,468,666 B**，exe **`50e043fe…`** 17,155,971 B；构建前/后 71 文件 pin 均 `bad=0`，HEAD `c59bd30e`、`git status` 无 tracked 改动。
+- 载荷卫生缺陷（新 **R-93**）：`app.spec` 以整目录 `('knowledge-base','knowledge-base')` 作 datas，把 `.gitignore` 的 4 个 SQLite 运行残留（`_test_bazi_kb.db` 的 `-shm`/`-wal` 与 `.cli-` 变体，共 65,536 B，20:50 测试后再生）打进 `_internal/knowledge-base/`。已从源目录与载荷同时删除；R-93 记「同字节源码可产出 733 或 737 文件的载荷」。
+- 安装器：default `a0e3d102…` 45,087,915 B / noreg `f0896864…` 45,087,914 B，各一次 iscc、`freshness_ok=true`（payload 20:54:52 > newest source 19:10:31）。
+- 身份重绑：`dist/payload-inventory.json` 733 文件 `ac31fd3a…`；`release-manifest.json` 的 installer/bundle/source_identity/revision_history 全部切到 r135，r134 压入 `retired_variants`；`verify_release_manifest` **PASS（0 failure / 0 warning）**，**R-16 第三次关闭**。
+- 门禁：`check_payload_freshness` 由「设计上红」转 **PASS**（R-81 关闭），`run_gate_battery.py` 的 SLOW_GATES/SLOW_REASONS/症状表同步；`check_quality_gates_numbers`、`check_doc_identity`（p11 产物表换 r135）、`check_identity_manifest`（升 v6：7,870 文件 / deps 155 / installers 2）、`check_delivery_checklist`（除「台账最近条目」一项外）全部转 PASS。终态 `--include-slow` 电池 **63 pass / 2 known-fail / 65**（同目录 `gate-battery-final.json`，不登记哈希：每次重跑都会改写字节）；另修的：`check_phase_matrix`（P11 补 R-93/R-94）、`check_secret_leaks`（删 `.tmp/full-suite-clean.log`）。
+- 台账：14 条哈希按磁盘重登（`revise_artifact_hashes --registered-by e694 --round 396`，13 changes，`revise-hashes.json`；`tests/test_gate_battery.py` 因外部会话移除 verify_release_manifest 的 known-fail 预期而变字节，方向与 R-16 关闭一致）。
+- 并发改写：收口期间外部会话改 `tests/test_gate_battery.py`、`tests/test_secret_history.py`、`tests/test_secret_leaks.py`（AWS 官方样例键豁免后的测试值）与 `scripts/run_gate_battery.py:84`；三个测试文件跑 **41 passed**，按现盘登记，R-92 保持 open 并追加 progress。
+- 残留：**118 / open 46 → 120 / open 48**（新增 R-93、R-94）；R-16 追加第三次 resolved 记录（e694）。R-94 记录 e693 19:56 状态块写入的中间态 `fbe64735…`/38,692 B 被 e694 的 r135 切换覆盖、写入收据再也无法落地；按具名 UUID 记入 `check_state_write_receipts.py` 的 `SUPERSEDED_WRITES`（门转 PASS，根治留待写入器写完自己登记 after 哈希）。
+- 未做：不提交、不推送、不发布；r135 未实机安装（R-90）；未改 `app.spec`（R-93 留待下轮）。
+- 终态：entries **689**、水位线 689/e694。
+
 ## 第 326 批（e693，2026-12-04）— 五段提交落地，提交后把四条门推红又修回来
 
 按用户裁定「按顺序提交」把累积工作树分 8 段入库（**未推送、未重建 dist**）：`a5cdd63e` gitignore 清草稿、
