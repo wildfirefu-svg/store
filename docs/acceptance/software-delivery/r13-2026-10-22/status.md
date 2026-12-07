@@ -5839,6 +5839,19 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 329 批（e696，2026-12-05）
+
+- 用户裁定（m09690）「就按 A 做：把这四份转成 LF 并重新登记哈希」。四份滚动文档（status.md、final-acceptance-readiness.md、delivery-package-checklist.md、adjudication-request-20261119-r156.md）工作树原为 CRLF、HEAD blob 为 LF，`git status` 因 `text=auto` 归一化判其干净；`git clone`/`worktree add`/`checkout --`/`restore`/`stash pop` 会把工作树重写成 LF 并让 `check_doc_state_claims`/`check_ledger_consistency`/`check_state_write_receipts` 三门误报。
+- 以原始字节 `replace(CRLF→LF)` 重写四份（备份 `.tmp/eol/backup/`），四份工作树 = HEAD blob = index；`refresh_rolling_hashes --apply` 重登 127 条（status 99 / readiness 14 / checklist 14），`revise_artifact_hashes --apply` 重登 adjudication-request 61 条与 watermark 9 条，readiness 机器状态块随 `check_doc_state_claims --write` 推进后再刷 14 条。
+- 台账 +e696（round 398，artifacts 为四份文档终态与 `evidence/e696-raw/` 收据）；水位线 690/e695 → 691/e696。
+- 未提交、未推送。
+
+## 第 328 批（e695，2026-12-05）
+
+- `AGENTS.md` §14 增加规则：被台账登记字节的文本文档改一个字节必须重登全部哈希；这类文件不能用 `git checkout`/`git restore` 回滚（`.gitattributes` 的 `eol=lf` 会把 CRLF 写成 LF、哈希反而更不符），要用 Python 按原始字节重建再 `git add` 刷新 index stat；旧规则中「用 `git restore` 还原」收窄到二进制或不受 eol 转换的文件。
+- 台账 +e695（round 397）；e465/e550 的 AGENTS.md 哈希追加具名 revisions；水位线 689/e694 → 690/e695；连带修正 adjudication-request 4 个数字、checklist 3 处与 readiness。
+- 未提交、未推送。
+
 ## 第 327 批（e694，2026-12-04）
 
 - 用户指令（m08662）「按最合理的选择进行，并给出理由」。三项裁决：**现在重建**（10 个提交已全部落地、树静默，构建必须是最后一步）；**proposals/ 入库**（是从已入库受保护数据集派生的标注工作单，`identity` 为匿名 key，不含真实个人数据）；**审计面只入投影**（2.5 MB `ledger-snapshot.json` 入库，48 MB 索引与 622 MB `evidence/` 不入库）。
@@ -5852,7 +5865,7 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 - 并发改写：收口期间外部会话改 `tests/test_gate_battery.py`、`tests/test_secret_history.py`、`tests/test_secret_leaks.py`（AWS 官方样例键豁免后的测试值）与 `scripts/run_gate_battery.py:84`；三个测试文件跑 **41 passed**，按现盘登记，R-92 保持 open 并追加 progress。
 - 残留：**118 / open 46 → 120 / open 48**（新增 R-93、R-94）；R-16 追加第三次 resolved 记录（e694）。R-94 记录 e693 19:56 状态块写入的中间态 `fbe64735…`/38,692 B 被 e694 的 r135 切换覆盖、写入收据再也无法落地；按具名 UUID 记入 `check_state_write_receipts.py` 的 `SUPERSEDED_WRITES`（门转 PASS，根治留待写入器写完自己登记 after 哈希）。
 - 未做：不提交、不推送、不发布；r135 未实机安装（R-90）；未改 `app.spec`（R-93 留待下轮）。
-- 终态：entries **690**、水位线 690/e695。
+- 终态：entries **691**、水位线 691/e696。
 
 ## 第 326 批（e693，2026-12-04）— 五段提交落地，提交后把四条门推红又修回来
 
