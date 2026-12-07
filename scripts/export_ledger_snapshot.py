@@ -144,10 +144,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     snapshot = build_snapshot(args.index)
-    args.out.write_text(
-        json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n",
-        encoding="utf-8",
-    )
+    payload = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n"
+    # Write bytes, not text: Path.write_text() translates "\n" to the platform
+    # separator, which turned the trailing newline into CRLF on Windows even
+    # though the repository stores this tracked file with LF.
+    args.out.write_bytes(payload.encode("utf-8"))
     size = args.out.stat().st_size
     print(
         f"wrote {args.out.relative_to(REPO_ROOT).as_posix()} "
