@@ -5839,6 +5839,18 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 335 批（e702，2026-12-08）— R-74 分支 B 结案：交付身份口径 + 63 门分类表 + 行尾归一
+
+- **裁定**：用户选定分支 B。源码与验证体系以 Git 提交 + `source-identity.json` 锚定；验证状态（`evidence-index.json`、`evidence/`）与构建产物（`dist/`）按既有 `.gitignore` 外置保管；口径写入 `2026-12-08-r74-clone-scope-adjudication.md` 与新建的 `delivery-package-locations.md`（A/B/C 三分区，每区给出复核命令）。未取消任何 `.gitignore` 规则。
+- **分类固化成门**：逐门分类落 `gate-state-requirements.json`——63 门里 **clone_ready 33 / needs_local_state 30**，不可克隆跑的门必须写 `reason_kind`（五类）与 `reason`；新门 `scripts/check_gate_state_requirements.py` 核门集严格等于电池 `GATES`、`declared_totals` 等于逐门计数、`clone_ready` 与 `clone_status` 不矛盾，并支持 `--clone-report` 把分类与实测逐门比对（不对就红）。
+- **克隆复验（决定性数字）**：同步 7 个文件后重跑，**33 pass / 0 known-fail / 30 fail / 63 门**，`check_* 覆盖 66 门已声明 / 未声明 0 个`；30 条红逐门归因为未入库输入。`--clone-report evidence/e702-raw/battery-clone2.json` → 63 门逐门一致 `RESULT: PASS`。证据 `evidence/e702-raw/battery-clone2.{log,json}`。
+- **克隆跑法坑**：电池必须用克隆自己的解释器 `./.venv/Scripts/python.exe`；用主树 venv 会被门拒绝（`必须用 …\.tmp\r74\clean\.venv\Scripts\python.exe 运行`，rc=2、0 pass）。
+- **两条真缺陷（身份随检出方式变化）**：`record_source_identity.digest()` 与 `check_protected_data` 的用例库快照此前直读工作树字节，CRLF 工作树下会把 `requirements-lock.txt`、`user_data.py`、`tests/case_db.json` 判成「已变」。改为 CRLF→LF 归一后取哈希，与 Git 的「未修改」判定同口径；`source-identity.json` 重录为 `a5d6cfa2…`（旧 `9bd3ae9c…`），`tests/case_db.snapshot.json` 记归一哈希 `b54c72c7…` / 1,920,605 B。三条回归用例钉住（`test_identity_ignores_line_endings`、`test_identity_still_changes_when_only_content_changes`、`test_snapshot_binding_ignores_line_endings`，两文件 35 passed）。
+- **R-74 置 resolved**：`resolved_by = ["e701", "e702"]`；残留 120 条 / open 33 → **32**，交付阻断项只剩 **R-90**（r135/r136 未实机安装与冒烟）。
+- **未做**：未构建 r136（用户同轮另下具名授权，本批只结案 R-74）；`.tmp/r74/clean` 与 `C:\r74` 待清（后者需人工，安全网禁止递归删除仓库外目录）。
+- **主树电池（63 门）**：**60 pass / 2 known-fail / 1 真红**。真红是 `verify_release_manifest.py` 的 R-16（r135 载荷早于 `api_server.py`）与 R-93（r135 载荷内 `bazi_kb.db-shm/-wal`），只能由 r136 重建消除，**未改写成 known-fail**。
+- 台账 `entries=697`（末条 e702，round 404）；本批未发布。
+
 ## 第 334 批（e701，2026-12-08）— R-74 干净克隆复验：体系已在库，状态按设计不入库
 
 - **克隆**：`git clone --depth 1 --branch lead-w18-20261208` 到仓库内忽略目录 `.tmp/r74/clean`，HEAD `bdee36cd`、工作树 0 脏、7,944 个跟踪文件；克隆自带 venv（Python 3.13.18，第三方依赖经 `.pth` 复用本机 site-packages，仓库代码全部取自克隆）。

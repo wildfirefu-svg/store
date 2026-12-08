@@ -3276,7 +3276,7 @@
     },
     {
       "id": "R-74",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "high",
       "phase": "P12",
@@ -3292,12 +3292,25 @@
       ],
       "progress": [
         "Round 330（e626）：把差距量化到闭包。跑通 §28 + 电池需要 129 个文件，其中 114 个未跟踪（scripts 63 / tests 45 / 根模块 6）。更硬的一层：工作树 api_server.py 第 53–56、60 行 import 的 analysis_conditions/analysis_validator/rule_registry/archive_contract/user_data 在 HEAD 里不存在，HEAD 的 api_server.py 也没有这些 import——HEAD 是更旧的代码库，不是本版交付物。",
-        "Round 331（e627）：源码身份门（check_source_identity）此前只取 git ls-files 的 46 个文件，漏掉被 api_server/claude_api 实际 import、却仍未被跟踪的 6 个根模块；已把「被跟踪产品模块 import 的未跟踪根模块」并入身份集并重录为 52 条（identity b134465f…），负向自检证明改动其中一个字节门就红。未入库本身仍待裁定。"
+        "Round 331（e627）：源码身份门（check_source_identity）此前只取 git ls-files 的 46 个文件，漏掉被 api_server/claude_api 实际 import、却仍未被跟踪的 6 个根模块；已把「被跟踪产品模块 import 的未跟踪根模块」并入身份集并重录为 52 条（identity b134465f…），负向自检证明改动其中一个字节门就红。未入库本身仍待裁定。",
+        {
+          "round": 404,
+          "evidence": "e702",
+          "note": "分支 B 落地：口径裁定 + 交付包位置说明 + 63 门分类表与新门 + 行尾归一修复；克隆实测 33 pass / 30 fail / 63 门，30 条红逐门归因。"
+        }
       ],
       "owner": "P12",
       "prep": "待裁定：入库范围与分批（哪些 tests/scripts 入库、根目录探针与产物如何排除）。",
       "evidence": [],
-      "evidence_note": "e625"
+      "evidence_note": "e625",
+      "resolution": "按 2026-12-08 分支 B 裁定结案（2026-12-08-r74-clone-scope-adjudication.md）：原命题把「验证体系」（代码，已全部入库且克隆内可跑）与「验证状态」（evidence-index.json 与 evidence/，按 .gitignore:149/:129 刻意不入库）混为一谈，故「克隆里 62 门全绿」在现行 .gitignore 下不可达。裁定后判据改为可证伪的三条：A 区源码与门禁体系在库并由 source-identity.json 锚定（克隆内 check_source_identity PASS）；B/C 区外置保管并由台账哈希与 release-manifest 锚定；逐门分类固化为 gate-state-requirements.json 并由新门核验、可用 --clone-report 与克隆实测逐门比对。e702 实测克隆 33 pass / 30 fail / 63 门，30 条红逐门注明缺失的未入库输入。未取消任何 .gitignore 规则；R-90（实机安装与冒烟）不受本裁定影响。",
+      "resolved_by": [
+        "e701",
+        "e702"
+      ],
+      "resolved_at": "2026-12-08T17:45:00+08:00",
+      "updated_at": "2026-12-08T17:45:00+08:00",
+      "updated_round": 404
     },
     {
       "id": "R-75",
@@ -3993,5 +4006,5 @@
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-08T15:55:00+08:00"
+  "updated_at": "2026-12-08T17:45:00+08:00"
 }

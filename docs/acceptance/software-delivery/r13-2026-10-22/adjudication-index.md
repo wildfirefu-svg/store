@@ -3347,3 +3347,13 @@ R-76 草案补丁隔离验证：`case_retrieval._dense_embedding_fn()` 先探本
 R-88（批次号口径：编号不要求唯一，唯一键为 e-id）与 R-70（节气语义按「并入交付」结案）已落地；R-87 与 R-86 的缺件挂靠二选一**待用户裁定**：A 另开一条常驻 open 的历史产物缺件登记簿，B 接受两条残留长期 open 并改称缺件挂靠点。先读 `2026-12-08-r88-r70-r87-closure.md` 全文再动手，C2 的 R-86 结案不先解这条就会撞同一条门禁约束。
 
 - 台账：e697 / round 399；水位线 692/e697；残留 120 / open 46。
+
+### Round 404 裁定与收尾（e702，2026-12-08）
+
+用户选定 R-74 分支 B：源码与验证体系以 Git 提交 + `source-identity.json` 锚定；验证状态（`evidence-index.json`、`evidence/`）与构建产物（`dist/`）按既有 `.gitignore` 外置保管。裁定文件 `2026-12-08-r74-clone-scope-adjudication.md`，位置清单 `delivery-package-locations.md`。
+
+- 逐门分类固化 `gate-state-requirements.json`：63 门 / clone_ready 33 / needs_local_state 30；新门 `scripts/check_gate_state_requirements.py` 核门集、计数、`reason_kind`，`--clone-report` 与实测逐门比对。
+- 克隆复验（同步 7 文件后）：33 pass / 0 known-fail / 30 fail / 63 门；`check_* 覆盖 66 门已声明 / 未声明 0 个`；证据 `evidence/e702-raw/battery-clone2.{log,json}`。
+- 行尾归一修复：`record_source_identity.digest()` 与 `check_protected_data` 快照改 CRLF→LF 归一取哈希；身份重录 `a5d6cfa2…`，`tests/case_db.snapshot.json` 记 `b54c72c7…` / 1,920,605 B；三条回归用例。
+- R-74 置 resolved（`resolved_by=["e701","e702"]`）；残留 120 / open 33→32，交付阻断只剩 R-90。
+- 台账：e702 / round 404；水位线 697/e702。
