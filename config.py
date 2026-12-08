@@ -60,7 +60,9 @@ _RATE_LIMIT_RAW = os.environ.get(
     "BAZI_RATE_LIMITS",
     # /api/auth/login gets its own (tighter) budget: it is the one public,
     # unauthenticated endpoint where an attacker can guess the API key.
-    "default:120,60 /api/chat/stream:30,60 /api/analyze/pdf:10,60 /api/auth/login:10,60"
+    # R-85: /api/admin/backup and /api/admin/restore use isolated buckets so
+    # high-frequency business traffic never triggers 429 on maintenance endpoints.
+    "default:120,60 /api/chat/stream:30,60 /api/analyze/pdf:10,60 /api/auth/login:10,60 /api/admin/backup:20,60 /api/admin/restore:10,60"
 )
 RATE_LIMITS = {}
 for entry in _RATE_LIMIT_RAW.split():

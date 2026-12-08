@@ -5,6 +5,30 @@ from pathlib import Path
 
 root = Path('.')
 
+# R-83 / R-93：Analysis 保持静态 datas 字面量以通过 check_packaging_inputs 静态门，
+# 随后在 TOC 层（a.datas）剔除 knowledge-base 下的测试库、WAL/SHM 锁文件与本地向量缓存。
+_KB_EXCLUDE_NAMES = {'__pycache__', '.chroma_db', '.pytest_cache'}
+_KB_EXCLUDE_SUFFIXES = ('.pyc', '.pyo', '.db-shm', '.db-wal', '.log')
+
+
+def _is_excluded_kb_toc_entry(entry) -> bool:
+    if not isinstance(entry, tuple) or len(entry) < 2:
+        return False
+    dest_rel = Path(str(entry[0]).replace('\\', '/'))
+    src_path = Path(str(entry[1]).replace('\\', '/'))
+    parts = dest_rel.parts
+    if not parts or parts[0] != 'knowledge-base':
+        return False
+    if any(part in _KB_EXCLUDE_NAMES for part in parts):
+        return True
+    name = src_path.name or dest_rel.name
+    return name.startswith('_test_') or name.endswith(_KB_EXCLUDE_SUFFIXES)
+
+
+def _filter_kb_datas(toc):
+    return [entry for entry in toc if not _is_excluded_kb_toc_entry(entry)]
+
+
 a = Analysis(
     ['desktop_app.py'],
     # zeri/liunian_calendar/name_analysis/name_wuxing_data/case_retrieval/bazi_kb/hehun
@@ -83,6 +107,8 @@ a = Analysis(
         'sklearn',
     ],
 )
+
+a.datas = _filter_kb_datas(a.datas)
 
 pyz = PYZ(a.pure)
 

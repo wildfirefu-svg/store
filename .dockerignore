@@ -14,12 +14,34 @@ __pycache__/
 # Dev tools & configs
 tests/
 quality/
+docs/
+evidence/
+experiments/
+installer/
+proposals/
+benchmark/outputs/
+.venv/
+.py311/
+.tmp/
+.tmp*/
+.cache/
+.mypy_cache/
+.ruff_cache/
+.better-harness/
+.qoder/
+.reasonix/
+.codebuddy/
 .github/
 .superpowers/
 .claude/
 .codex/
 .codegraph/
 .agents/
+bazi_verify_runtime_*/
+pytest-of-*/
+torchinductor_*/
+diag*/
+e[0-9]*_*/
 
 # Generated data (contains personal data)
 reports/

@@ -12,6 +12,7 @@ services:
       - QWEN_API_KEY=${QWEN_API_KEY:-}
       - BAZI_API_KEY=${BAZI_API_KEY:-}
       - BAZI_API_PORT=${BAZI_API_PORT:-8000}
+      - BAZI_DB_PATH=/app/data/charts/bazi_data.db
       - BAZI_CORS_ORIGINS=${BAZI_CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
       - BAZI_LOG_LEVEL=${BAZI_LOG_LEVEL:-INFO}
     volumes:
@@ -41,6 +42,7 @@ services:
       - "${BAZI_MCP_PORT:-8001}:${BAZI_MCP_PORT:-8001}"
     environment:
       - BAZI_MCP_PORT=${BAZI_MCP_PORT:-8001}
+      - BAZI_DB_PATH=/app/data/charts/bazi_data.db
       - BAZI_LOG_LEVEL=${BAZI_LOG_LEVEL:-INFO}
     volumes:
       - bazi_data:/app/data/charts

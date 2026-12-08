@@ -33,6 +33,11 @@ ISS = ROOT / 'installer' / 'xuanjizi.iss'
 # 参与“正式分析”运行时行为的源码：任何一个比载荷新，载荷就不能作为新候选版本。
 RUNTIME_SOURCES = (
     'api_server.py',
+    'archive_contract.py',
+    'bazi_report_validator.py',
+    'chart_to_image.py',
+    'claude_api.py',
+    'config.py',
     'data_store.py',
     'analysis_validator.py',
     'analysis_conditions.py',
@@ -40,10 +45,15 @@ RUNTIME_SOURCES = (
     'bazi_calculator.py',
     'bazi_features.py',
     'case_index.py',
+    'deepseek_profile.py',
+    'lunar_calendar.py',
     'mcp_server.py',
     'desktop_app.py',
+    'prompt_engine.py',
     'report_builder.py',
     'report_to_pdf.py',
+    'rule_registry.py',
+    'user_data.py',
 )
 
 
@@ -55,12 +65,23 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def _iter_runtime_source_candidates(root: Path):
+    for name in RUNTIME_SOURCES:
+        yield name, root / name
+    # R-81：knowledge-base/*.py 由运行时动态加载并随包发布，修改后旧载荷同样过期。
+    kb_dir = root / 'knowledge-base'
+    if kb_dir.is_dir():
+        for kb_py in sorted(kb_dir.glob('*.py')):
+            if kb_py.name.startswith('_test_'):
+                continue
+            yield f'knowledge-base/{kb_py.name}', kb_py
+
+
 def newest_source(root: Path | None = None) -> tuple[float, str]:
     """返回 (mtime, 相对路径)；缺失文件跳过。"""
     root = root or ROOT
     newest = (0.0, '')
-    for name in RUNTIME_SOURCES:
-        path = root / name
+    for name, path in _iter_runtime_source_candidates(root):
         if not path.is_file():
             continue
         mtime = path.stat().st_mtime

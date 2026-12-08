@@ -685,6 +685,12 @@ class CaseRetriever:
     def _init_chroma(self):
         if self._chroma_client is not None:
             return self.chroma_available
+        # R-76：无网/未显式开启在线下载时，若未声明离线且缺少本地模型缓存，
+        # SentenceTransformer 会向 HuggingFace Hub 探测数分钟；默认在离线或未配置
+        # 在线下载时使用 local_files_only，缺失本地权重即快速退化为 simple_match()。
+        if os.environ.get('BAZI_CASE_VECTOR_ONLINE', '').strip().lower() not in ('1', 'true', 'yes'):
+            os.environ.setdefault('HF_HUB_OFFLINE', '1')
+            os.environ.setdefault('TRANSFORMERS_OFFLINE', '1')
         try:
             import chromadb
             from chromadb.utils import embedding_functions

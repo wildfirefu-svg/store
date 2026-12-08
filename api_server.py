@@ -1747,6 +1747,15 @@ def _clean_old_pdf_jobs(now):
             del _pdf_jobs[jid]
 
 
+def _pdf_temp_dir():
+    """R-84：PDF 临时产物优先写入用户数据临时目录，避免污染进程 CWD。"""
+    import tempfile
+    try:
+        return user_data.app_temp_dir()
+    except OSError:
+        return tempfile.gettempdir()
+
+
 def _run_pdf_job(job_id, chart, conclusions, mode, template, meta=None):
     """Run PDF generation in a worker thread (blocking I/O).
 
@@ -1756,16 +1765,17 @@ def _run_pdf_job(job_id, chart, conclusions, mode, template, meta=None):
     """
     import tempfile
     chart_tmp = concl_tmp = md_tmp = pdf_tmp = None
+    tmp_dir = _pdf_temp_dir()
     try:
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8', dir=tmp_dir) as f:
             json.dump(chart, f, ensure_ascii=False)
             chart_tmp = f.name
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8') as f:
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False, encoding='utf-8', dir=tmp_dir) as f:
             json.dump(conclusions, f, ensure_ascii=False)
             concl_tmp = f.name
         viz_data = _build_visualization_data(chart)
-        md_tmp = os.path.join(tempfile.gettempdir(), f'report_{job_id}.md')
-        pdf_tmp = os.path.join(tempfile.gettempdir(), f'report_{job_id}.pdf')
+        md_tmp = os.path.join(tmp_dir, f'report_{job_id}.md')
+        pdf_tmp = os.path.join(tmp_dir, f'report_{job_id}.pdf')
 
         rb = _import_tool('report_builder', 'report_builder.py')
         rb.build_report(chart_tmp, mode, concl_tmp, md_tmp)

@@ -8,6 +8,7 @@ Tables:
   - chat_history: per-chart chat messages
   - reports: per-chart report cache (tab → content)
 """
+import gc
 import hashlib
 import json
 import os
@@ -100,7 +101,13 @@ def init_db():
     except Exception:  # noqa: BLE001 - 迁移失败不阻断启动，源库保持不动
         pass
     with _conn_lock:
-        conn = _get_conn()
+        try:
+            conn = _get_conn()
+        except sqlite3.DatabaseError as exc:
+            raise RuntimeError(
+                f"用户数据库损坏或无法读取（{DB_PATH}）：{exc}。"
+                f"请先备份该文件，再用同目录的 .pre-restore-* 或手动备份文件恢复，或移走损坏文件后重新启动。"
+            ) from exc
         try:
             conn.executescript("""
                 CREATE TABLE IF NOT EXISTS charts (
@@ -2213,15 +2220,40 @@ def restore_from(source_path: str) -> dict:
         raise
     finally:
         src.close()
-    # 活动库是 WAL 模式：换入新文件后，旧库的 -wal/-shm 与本文件不再配对，
-    # 留着会让 SQLite 读到上一个库的日志，必须一并清掉。
-    for suffix in ("-wal", "-shm"):
-        stale = f"{DB_PATH}{suffix}"
+    # R-73：活动库在 Windows 上可能仍有短生命周期连接尚未释放 WAL/主库句柄；
+    # 删旧 -wal/-shm 与原子替换做有界重试，避免短暂文件锁导致恢复中断。
+    def _retry_fs(op, retries=5, delay=0.1):
+        last_exc = None
+        for attempt in range(retries):
+            try:
+                op()
+                return
+            except PermissionError as exc:
+                last_exc = exc
+                gc.collect()
+                if attempt < retries - 1:
+                    time.sleep(delay)
+        raise last_exc
+
+    try:
+        for suffix in ("-wal", "-shm"):
+            stale = f"{DB_PATH}{suffix}"
+            def _rm(p=stale):
+                try:
+                    os.unlink(p)
+                except FileNotFoundError:
+                    pass
+            _retry_fs(_rm)
+        _retry_fs(lambda: os.replace(staging, DB_PATH))
+    except PermissionError as exc:
         try:
-            os.unlink(stale)
-        except FileNotFoundError:
+            if os.path.exists(staging):
+                os.unlink(staging)
+        except OSError:
             pass
-    os.replace(staging, DB_PATH)
+        raise RuntimeError(
+            f"数据库文件正被占用，无法完成恢复（{DB_PATH}）：{exc}。请关闭其他访问该数据库的进程后重试。"
+        ) from exc
     try:
         audit_log('restore_done', 'db', None, {'restored_from': source})
     except sqlite3.Error:

@@ -95,9 +95,27 @@ def _reject_out_of_domain(year, month, day, hour, minute):
     }, ensure_ascii=False))
 
 
+_VALID_GENDERS = ("male", "female")
+
+
+def _validate_gender(gender) -> str:
+    """R-75：性别输入与 REST 422 同口径，拒绝任意非 male/female 值被静默当作女命。"""
+    normalized = str(gender).strip().lower() if isinstance(gender, str) else ""
+    if normalized not in _VALID_GENDERS:
+        raise ValueError(json.dumps({
+            'code': 'invalid_gender',
+            'field': 'gender',
+            'value': gender,
+            'allowed': list(_VALID_GENDERS),
+            'message': f"性别参数无效：{gender!r}（仅支持 'male' 或 'female'）",
+        }, ensure_ascii=False))
+    return normalized
+
+
 def _calc_chart(year, month, day, hour=0, minute=0, gender="male", location=None,
                 use_solar_time=False, time_basis=None):
     _reject_out_of_domain(year, month, day, hour, minute)
+    gender = _validate_gender(gender)
     try:
         # D11：MCP 与 REST 同口径 —— 民用时间默认服务端校正，已校正时显式跳过
         return compute_chart(year, month, day, hour, minute, gender, location,
