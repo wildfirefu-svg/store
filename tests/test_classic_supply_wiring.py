@@ -259,6 +259,9 @@ import json
 import os
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 sys.path.insert(0, {root!r})
 import api_server
 
@@ -290,6 +293,7 @@ def _run_probe():
 
     env = dict(os.environ)
     env.pop("BAZI_CLASSIC_SUPPLY", None)
+    env["PYTHONUTF8"] = "1"
     proc = subprocess.run(
         [sys.executable, "-B", "-c", PROBE.format(root=str(ROOT))],
         cwd=str(ROOT), env=env, capture_output=True, text=True,
@@ -337,3 +341,31 @@ def test_api_supply_decision_failure_degrades_to_unverified():
     gejue = ["甲歌", "乙歌", "丙歌", "丁歌"]
     legacy = "\n\n## 相关经典歌诀（参考）\n" + "\n".join(f"- {g}" for g in gejue[:3])
     assert result["fragment"] == legacy  # 故障不改变提示词
+
+
+def test_probe_output_independent_of_outer_utf8_flag():
+    """外层带不带 PYTHONUTF8，探针结果必须逐字节相同。
+
+    编码固定点在 _run_probe 内部（子进程 stdout 与 env 都在函数里定死）；
+    本用例防的是把固定点挪回外层环境：那样默认 GBK 环境下的中文 fragment
+    会被父进程按 utf-8 解成 U+FFFD，断言静默失效而不是报错。
+    """
+    import json
+
+    saved = os.environ.get("PYTHONUTF8")
+    try:
+        os.environ.pop("PYTHONUTF8", None)
+        without_flag = _run_probe()
+        os.environ["PYTHONUTF8"] = "1"
+        with_flag = _run_probe()
+    finally:
+        os.environ.pop("PYTHONUTF8", None)
+        if saved is not None:
+            os.environ["PYTHONUTF8"] = saved
+
+    def dump(result):
+        return json.dumps(result, ensure_ascii=False, sort_keys=True)
+
+    assert dump(without_flag) == dump(with_flag), (
+        "外层 PYTHONUTF8 影响了探针输出：编码固定点必须留在 _run_probe 内部"
+    )
