@@ -5839,6 +5839,19 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 333 批（e700，2026-12-08）— 门禁根路径与工作树解耦（R-74 前置）+ 6 条陈旧门转绿
+
+用户指令「修 ROOT 并做 R-74」。前半段（解耦 + 账簿）本批落地，后半段（仓库外干净克隆复验）要在提交推送之后才开始——否则克隆出来的是旧提交，白跑。
+
+- **根路径解耦（11 个脚本）**：`run_gate_battery.py` 与 10 个 `check_*.py` 原本硬编码 `ROOT = Path("G:/project/agent")`，在仓库外克隆里跑会静默读回旧工作树、并且会「通过」，而那个通过证明不了任何事（R-74 的门就是从这里漏的）。全部改为 `ROOT = Path(__file__).resolve().parents[1]`。这 11 个脚本此前已各自带 `--root`，电池又以 `cwd=root` 启动子门，故不需要再给子门传参；`scripts/check_batch_number_uniqueness.py` 未被任何台账条目登记，只改代码不涉哈希。
+- **账簿重登**：`revise_artifact_hashes.py --apply --registered-by e700 --round 402` 对 10 个已登记路径追加具名修订 **85 条**（`run_gate_battery.py` 48、`check_runbook_regression_list.py` 22、`check_round_ledger_coverage.py` 3、`check_phase_matrix.py` 3、`check_state_write_receipts.py` 2、`check_requirements_contract.py` 2、`check_f_completion_matrix.py` 2、`check_user_doc_references.py` 1、`check_goal11_matrix.py` 1、`check_evidence_citations.py` 1），旧值全部留在 `revisions`；收据 `evidence/e700-raw/revise-receipt-gate-roots.json`。
+- **8 门电池暴露 6 条与根路径无关的陈旧红**，全部是步骤 3 收尾时没跟上的登记面，本轮逐条修掉：`check_adjudication_request_facts`（裁定请求文档 5 个数字停在 692 / 46 / e697）、`check_quality_gates_numbers`（矩阵 `residues_open: 46`）、`check_sse_evidence_binding`（SSE 收据仍绑 `api_server.py` 旧字节 `09db4a1b…`）、`check_limitation_disclosure`（R-86 已结案却仍在映射表里）、`check_env_defaults`（`.env.example` 缺 R-85 新增的 `/api/admin/backup`、`/api/admin/restore` 限流桶）、`check_skip_inventory`（`tests/test_phase2_v1_hardening.py` 三个新跳过点未登记）。
+- **修法**：SSE 按当前 `api_server.py`/`claude_api.py` 重跑离线核验（24 项全过，`candidate_sha256=6bbc24e0…`，0 次网络调用，收据 `evidence/e700-raw/sse-stream.json`）；`.env.example` 补两个管理端点桶；跳过点清单补 3 行（均为「依赖已装、分支不触发」的 N/A）；`limitation-disclosure-map.md` 删 R-86 行、`docs/user/known-limitations.md` §8.5 改写为 2026-12-08 方案 C 口径（缺件不可恢复、改以统一构建与外部备份副本替代）；`goal-11-deliverable-matrix.md` 的 `residues_open` 46 → 33。
+- **第 7 条**：`check_phase_matrix` 14 条红——P05/P09/P10/P11/P12 的残留列还写着 e699 已结案的 13 条，`p01-p12-completion-matrix.md` 逐行删去（P11 的「交付阻断」列也去掉 R-86），现 `phases=13 issues=0`。
+- **终态电池**：62 门 **59 pass / 2 known-fail**（`check_build_preflight` 出目录保护、`check_revision_chains` 的 R-30），唯一真红是 `verify_release_manifest.py` = R-16（载荷 2026-12-04 早于 12-08 的 `api_server.py`）+ R-93（r135 载荷里实存 `bazi_kb.db-shm/-wal`）——两条都只能由 r136 重建消除，本轮未掩盖、也未把它改写成 known-fail。台账 `entries=695`（末条 e700）、残留 120 / open 33、links 283、known_absent 10，水位线 694/e699 → **695/e700**。
+- **待续**：干净克隆复验（R-74）、r136 构建（R-83/R-93 靠它）、实机安装（R-90）。本批未构建、未发布。
+
+
 ## 第 332 批（e699，2026-12-08）— 步骤 3：13 条残留按 clear_when 结案 + R-91/R-93 门落地
 
 用户指令「由你执行 3」（顺序 3 → 1 → 2）。本轮做的是本地结案与门禁收口，不构建、不发布。

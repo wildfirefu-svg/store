@@ -22,6 +22,9 @@ e480 那四条 PDF 断言就是这么消失的（「本机有 pdftotext 才跑�
 | `tests/test_p08_archive_viewer.py::test_page_report_and_pdf_read_archive_conclusions` | `pdftotext` 与 `pypdf` 都不可用 | 档案查看器导出 PDF 的正文与结构化结论一致 | tests/_pdf_text.py | - |
 | `tests/test_payload_modules.py::test_real_payloads_give_a_verdict` | 目标载荷不存在时跳过（当前 `dist/XuanJiZi/XuanJiZi.exe` 在盘上，本机不再跳过；载荷存在时由本用例自身执行） | 真实打包载荷能被模块自检脚本给出结论 | tests/test_payload_modules.py | - |
 | `tests/test_pdf_text_helper.py::_make_pdf` | `fpdf` 不可导入（`pytest.importorskip`） | PDF 抽取守门测试需要一个真实 PDF；缺 fpdf2 时退化为跳过 | N/A：fpdf2 在 requirements.txt 且本机已安装，该分支不触发 | - |
+| `tests/test_phase2_v1_hardening.py::test_pdf_temp_dir_avoids_process_cwd` | `fastapi` 不可导入（`pytest.importorskip`） | PDF 临时产物隔离（R-84）里「临时目录不落在进程 CWD」这条断言 | N/A：fastapi 在 requirements.txt 且本机已安装，该分支不触发 | - |
+| `tests/test_phase2_v1_hardening.py::test_pdf_temp_dir_avoids_process_cwd#2` | `api_server` 导入不可用（环境缺依赖） | 同上：`api_server._pdf_temp_dir()` 指向用户数据目录 | N/A：api_server 的依赖齐全时该分支不触发（本机齐全） | - |
+| `tests/test_phase2_v1_hardening.py::test_case_retrieval_degrades_offline_without_local_model` | `case_retrieval` 依赖不可用（缺 chroma / sentence-transformers） | 离线且无本地权重时案例检索在 60 s 内有界退化为 `simple_match`（R-76） | N/A：上述依赖在 requirements.txt 且本机已安装，该分支不触发 | - |
 | `tests/test_phase6_6d_runner.py::test_prompt_diff_only_in_temporal_block` | 冻结数据集里找不到 `ROUTED_WITHOUT_TARGETS` 案例 | 时间路由开启/关闭时提示词差异只落在时间块内 | 无 | R-43 |
 | `tests/test_phase6_6d_runner.py::test_detail_sha_on_routed_is_actual_context_sha` | 冻结数据集里找不到 `ROUTED_WITH_TARGETS` 案例 | `detail.jsonl` 里的 sha 等于实际上下文 sha | 无 | R-43 |
 | `tests/test_phase6_6d_runner.py::test_runtime_target_years_match_frozen_manifest` | 冻结数据集里找不到 `ROUTED_WITH_TARGETS` 案例 | 运行时目标年份与冻结清单一致 | 无 | R-43 |
