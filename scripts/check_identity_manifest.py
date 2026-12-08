@@ -27,7 +27,8 @@ SCHEMA = "xuanjizi.identity/1"
 # 2026-12-03（e690）：F 批按工作树源码重建 r132（Python 3.13.18 venv + 新双安装器），v3 冻结留档，现行记录改为 v4。
 # 2026-12-04（e691）：r133 因并发 stash 窗口作废，按 71 文件字节 pin 重建 r134，v4 冻结留档，现行记录改为 v5。
 # 2026-12-04（e694）：r134 因 R-16 复发（R-92）作废，按字节 pin 重建 r135，v5 冻结留档，现行记录改为 v6。
-MANIFEST = ROOT / "evidence/e694-raw/identity-manifest-v6.json"
+# 2026-12-08（e703）：r135 因 R-16/R-93 作废，按用户 m01269 具名授权重建 r136，v6 冻结留档，现行记录改为 v7。
+MANIFEST = ROOT / "evidence/e703-raw/identity-manifest-v7.json"
 
 
 def _load(name: str, rel: str):
