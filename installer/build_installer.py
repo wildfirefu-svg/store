@@ -213,6 +213,9 @@ def main(argv: list[str] | None = None) -> int:
                         help='允许覆盖同名 setup（默认拒绝，保持“单次构建边界”）')
     parser.add_argument('--dist-app', default=None,
                         help='载荷目录（默认 dist/XuanJiZi）；新候选可用专属目录，避免覆盖旧载荷')
+    parser.add_argument('--preflight-json', default=None,
+                        help='R-91：开工前 check_build_preflight.py --json-out 的记录；'
+                             '编译前重算指纹，构建窗口内源码变化即拒绝生成安装器')
     # 兼容旧调用：与 --variant 等价。
     parser.add_argument('--no-uninstall-regkey', action='store_true',
                         help='等价于 --variant noreg（保留旧参数）')
@@ -269,6 +272,19 @@ def main(argv: list[str] | None = None) -> int:
     if not iscc:
         print('iscc not found in PATH (install Inno Setup)', file=sys.stderr)
         return 1
+
+    if args.preflight_json:
+        # R-91：构建前后重算受构建影响路径的指纹；构建窗口内源码变化即拒绝生成安装器。
+        guard = subprocess.run(
+            [sys.executable, str(ROOT / 'scripts' / 'check_build_preflight.py'),
+             '--root', str(ROOT), '--verify-after', str(args.preflight_json)],
+            cwd=str(ROOT), capture_output=True, text=True, errors='replace',
+        )
+        if guard.returncode != 0:
+            print('[FAIL] 构建期间源码指纹与开工前不一致，拒绝生成安装器（R-91）：',
+                  file=sys.stderr)
+            print((guard.stdout + guard.stderr).strip(), file=sys.stderr)
+            return 7
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     results = []

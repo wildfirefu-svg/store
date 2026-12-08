@@ -169,6 +169,29 @@ def check_declared_identity(mf: dict, exe_sha: str, exe_bytes: int, failures: li
 PAYLOAD_DIR = os.path.join("dist", "XuanJiZi")
 INVENTORY_PATH = os.path.join("dist", "payload-inventory.json")
 INVENTORY_SCHEMA = "payload-inventory@1"
+SIDECAR_SUFFIXES = (".db-wal", ".db-shm", ".db-journal")
+
+
+def check_payload_sqlite_sidecars(failures: list[str], payload_dir: str | None = None) -> None:
+    """R-93：载荷目录内不得出现 SQLite 运行时副产物（WAL/SHM/JOURNAL）。
+
+    app.spec 已从 datas 里剔除这些后缀（R-83）；本条是对**已生成载荷**的独立兜底，
+    防止构建时在 knowledge-base/ 下新生成的副产物被打进发布件。
+    """
+    root = payload_dir or os.path.join(ROOT, PAYLOAD_DIR)
+    if not os.path.isdir(root):
+        return
+    offenders = []
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            if name.lower().endswith(SIDECAR_SUFFIXES):
+                rel = os.path.relpath(os.path.join(dirpath, name), root)
+                offenders.append(rel.replace(os.sep, "/"))
+    if offenders:
+        failures.append(
+            "载荷目录含 SQLite 运行时副产物（R-93）：" + ", ".join(sorted(offenders)[:10])
+            + "——app.spec 或构建前置必须剔除 .db-wal/.db-shm/.db-journal"
+        )
 
 
 def compute_payload_inventory(payload_dir: str | None = None) -> dict:
@@ -360,6 +383,7 @@ def main() -> int:
         warnings.append("非 git 环境，跳过目录项跟踪文件校验")
 
     check_artifact_freshness(closure, warnings, failures)
+    check_payload_sqlite_sidecars(failures)
 
     mf_path = os.path.join(ROOT, "docs", "acceptance", "software-delivery",
                           "r13-2026-10-22", "release-manifest.json")

@@ -199,3 +199,139 @@ def test_build_installer_freshness_covers_knowledge_base_py(tmp_path):
     assert len(problems) == 1
     assert "knowledge-base/bazi_kb.py" in problems[0]
 
+
+def test_build_preflight_rejects_tree_change_after_build(tmp_path, monkeypatch):
+    """R-91：构建后重算指纹，构建窗口内源码变化必须拒绝生成安装器。"""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_build_preflight as preflight
+
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    dirty = {"value": ""}
+
+    def _runner(cmd, **kwargs):
+        if "rev-parse" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, stdout="deadbeef1234\n", stderr="")
+        return subprocess.CompletedProcess(cmd, 0, stdout=dirty["value"], stderr="")
+
+    monkeypatch.setattr(preflight.subprocess, "run", _runner)
+
+    before = preflight.git_fingerprint(repo)
+    after_same = preflight.git_fingerprint(repo)
+    assert preflight.compare_fingerprints(before, after_same) == []
+
+    # 构建窗口内改动已跟踪文件 -> 拒绝
+    dirty["value"] = " M api_server.py\n"
+    after_dirty = preflight.git_fingerprint(repo)
+    problems = preflight.compare_fingerprints(before, after_dirty)
+    assert len(problems) == 1
+    assert "改动集合" in problems[0]
+
+    # HEAD 变化 -> 拒绝
+    problems = preflight.compare_fingerprints(
+        {"state": "ok", "head": "aaa", "dirty_tracked": []},
+        {"state": "ok", "head": "bbb", "dirty_tracked": []},
+    )
+    assert len(problems) == 1 and "HEAD" in problems[0]
+
+    # 指纹不可用 -> fail-closed，不放行
+    problems = preflight.compare_fingerprints(
+        {"state": "error"}, {"state": "ok", "head": "bbb", "dirty_tracked": []})
+    assert len(problems) == 1
+
+
+def test_build_installer_aborts_when_preflight_guard_fails(tmp_path, monkeypatch):
+    """R-91：安装器入口在指纹不一致时返回非零、不调用 iscc。"""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "build_installer_r91", ROOT / "installer" / "build_installer.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    preflight_json = tmp_path / "preflight.json"
+    preflight_json.write_text(json.dumps({"git_tree": {"head": "deadbeef"}}), encoding="utf-8")
+
+    monkeypatch.setattr(mod.shutil, "which", lambda name: "iscc")
+    monkeypatch.setattr(mod, "check_payload_freshness", lambda *a, **k: [])
+    compiled = {"n": 0}
+
+    def _fail_guard(cmd, **kwargs):
+        if "--verify-after" in cmd:
+            return subprocess.CompletedProcess(cmd, 1, stdout="[FAIL] 指纹变化\n", stderr="")
+        compiled["n"] += 1
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(mod.subprocess, "run", _fail_guard)
+    rc = mod.main(["--build-id", "20991231r999", "--preflight-json", str(preflight_json)])
+    assert rc == 7
+    assert compiled["n"] == 0
+
+
+def test_release_manifest_rejects_sqlite_sidecars_in_payload(tmp_path):
+    """R-93：载荷目录出现 .db-wal/.db-shm 必须判失败。"""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import verify_release_manifest as vrm
+
+    payload = tmp_path / "payload"
+    (payload / "knowledge-base").mkdir(parents=True)
+    (payload / "knowledge-base" / "bazi_kb.db").write_bytes(b"db")
+
+    failures: list[str] = []
+    vrm.check_payload_sqlite_sidecars(failures, str(payload))
+    assert failures == []
+
+    (payload / "knowledge-base" / "bazi_kb.db-wal").write_bytes(b"wal")
+    (payload / "knowledge-base" / "bazi_kb.db-shm").write_bytes(b"shm")
+    vrm.check_payload_sqlite_sidecars(failures, str(payload))
+    assert len(failures) == 1
+    assert "bazi_kb.db-wal" in failures[0] and "bazi_kb.db-shm" in failures[0]
+
+
+def test_pdf_temp_dir_avoids_process_cwd(tmp_path):
+    """R-84：PDF 临时产物落在用户数据目录，不污染进程 CWD。"""
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    pytest.importorskip("fastapi")
+    try:
+        import api_server
+    except Exception as exc:  # 环境缺依赖时不算失败，但必须显式跳过
+        pytest.skip(f"api_server 导入不可用：{exc}")
+
+    temp_dir = pathlib.Path(api_server._pdf_temp_dir()).resolve()
+    assert temp_dir != pathlib.Path.cwd().resolve()
+    assert "agent" not in temp_dir.parts[:1]
+
+
+def test_case_retrieval_degrades_offline_without_local_model(tmp_path, monkeypatch):
+    """R-76：未显式开启在线下载且缺本地权重时，chroma 快速退化为 simple_match。"""
+    import sys
+    import time
+
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "knowledge-base"))
+    monkeypatch.delenv("BAZI_CASE_VECTOR_ONLINE", raising=False)
+    monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
+    monkeypatch.delenv("TRANSFORMERS_OFFLINE", raising=False)
+    try:
+        import case_retrieval
+    except Exception as exc:
+        pytest.skip(f"case_retrieval 依赖不可用：{exc}")
+
+    retriever = case_retrieval.CaseRetriever(
+        chroma_persist_dir=str(tmp_path / "chroma-absent"))
+    started = time.monotonic()
+    available = retriever._init_chroma()
+    elapsed = time.monotonic() - started
+
+    assert available is False
+    assert os.environ["HF_HUB_OFFLINE"] == "1"
+    assert elapsed < 60, f"离线退化耗时 {elapsed:.1f}s，超出有界范围"
+
+

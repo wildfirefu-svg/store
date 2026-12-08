@@ -229,12 +229,10 @@ def check_installer_targets(root: Path, version: str, build_id: str,
     facts["installer_targets"] = targets
 
 
-def check_git_cleanliness(root: Path, facts: dict, problems: list[str],
-                          allow_dirty: bool = False) -> None:
-    """C4 树静默门（R-91 / R-92）：构建前确认已跟踪文件无未提交改动并记录 HEAD 指纹。"""
+def git_fingerprint(root: Path) -> dict:
+    """受构建影响的源码指纹（R-91）：HEAD + 已跟踪脏文件全集。"""
     if not (root / ".git").exists():
-        facts["git_tree"] = {"state": "not_a_git_repo"}
-        return
+        return {"state": "not_a_git_repo"}
     try:
         head_proc = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -245,23 +243,53 @@ def check_git_cleanliness(root: Path, facts: dict, problems: list[str],
             cwd=str(root), capture_output=True, text=True, timeout=15,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        facts["git_tree"] = {"state": "error", "error": str(exc)}
+        return {"state": "error", "error": str(exc)}
+    if head_proc.returncode != 0 or status_proc.returncode != 0:
+        return {"state": "error",
+                "error": f"git rc={head_proc.returncode}/{status_proc.returncode}"}
+    dirty = sorted(line for line in status_proc.stdout.splitlines() if line.strip())
+    return {"state": "ok", "head": head_proc.stdout.strip(), "dirty_tracked": dirty}
+
+
+def compare_fingerprints(before: dict, after: dict) -> list[str]:
+    """R-91：构建结束后重算指纹并与开工前比对，不一致即拒绝生成安装器。"""
+    if before.get("state") != "ok" or after.get("state") != "ok":
+        return [f"无法比对构建指纹（开工前={before.get('state')} 构建后={after.get('state')}）："
+                "指纹不可用时不放行"]
+    problems: list[str] = []
+    if before.get("head") != after.get("head"):
+        problems.append(f"构建期间 HEAD 发生变化：{before.get('head')} -> {after.get('head')}")
+    added = sorted(set(after.get("dirty_tracked") or []) - set(before.get("dirty_tracked") or []))
+    removed = sorted(set(before.get("dirty_tracked") or []) - set(after.get("dirty_tracked") or []))
+    if added or removed:
+        problems.append(
+            "构建期间已跟踪文件改动集合发生变化："
+            f"新增 {added[:5]} 消失 {removed[:5]}——载荷身份与开工前检查的树不一致"
+        )
+    return problems
+
+
+def check_git_cleanliness(root: Path, facts: dict, problems: list[str],
+                          allow_dirty: bool = False) -> None:
+    """C4 树静默门（R-91 / R-92）：构建前确认已跟踪文件无未提交改动并记录 HEAD 指纹。"""
+    fp = git_fingerprint(root)
+    if fp["state"] == "not_a_git_repo":
+        facts["git_tree"] = {"state": "not_a_git_repo"}
+        return
+    if fp["state"] == "error":
+        facts["git_tree"] = {"state": "error", "error": fp.get("error")}
         if not allow_dirty:
-            problems.append(f"无法检查 git 工作树静默状态：{exc}")
+            problems.append(f"无法检查 git 工作树静默状态：{fp.get('error')}")
         return
 
-    head_sha = head_proc.stdout.strip() if head_proc.returncode == 0 else None
-    dirty_lines = [line for line in status_proc.stdout.splitlines() if line.strip()]
+    dirty_lines = fp["dirty_tracked"]
     facts["git_tree"] = {
-        "head": head_sha,
+        "head": fp["head"],
         "dirty_tracked_count": len(dirty_lines),
         "dirty_tracked_sample": dirty_lines[:20],
+        "dirty_tracked": dirty_lines,
         "allow_dirty": allow_dirty,
     }
-    if status_proc.returncode != 0:
-        if not allow_dirty:
-            problems.append(f"git status 执行失败（rc={status_proc.returncode}）")
-        return
     if dirty_lines and not allow_dirty:
         problems.append(
             f"工作树存在 {len(dirty_lines)} 处已跟踪文件未提交改动（C4 树静默门）："
@@ -293,7 +321,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-dirty", action="store_true",
                     help="仅排障用：跳过 C4 树静默门对已跟踪修改的阻断")
     ap.add_argument("--json-out", type=Path, default=None)
+    ap.add_argument("--verify-after", type=Path, default=None,
+                    help="R-91 构建后复核：读取开工前 --json-out 记录，重算指纹并比对；"
+                         "不一致返回非零，调用方据此拒绝生成安装器")
     args = ap.parse_args(argv)
+
+    if args.verify_after:
+        recorded = json.loads(args.verify_after.read_text(encoding="utf-8"))
+        tree = recorded.get("git_tree") or {}
+        before = {
+            "state": tree.get("state") or ("ok" if tree.get("head") else "error"),
+            "head": tree.get("head"),
+            "dirty_tracked": tree.get("dirty_tracked") or tree.get("dirty_tracked_sample") or [],
+        }
+        after = git_fingerprint(args.root)
+        problems = compare_fingerprints(before, after)
+        print(f"before_head={before['head']} after_head={after.get('head')}")
+        for issue in problems:
+            print(f"[FAIL] {issue}")
+        print(f"RESULT: {'PASS' if not problems else 'FAIL'} ({len(problems)} issue(s))")
+        return 0 if not problems else 1
     problems, facts = check(args.root, args.build_id, args.version,
                             args.authorization_ref, args.workpath,
                             allow_dirty=args.allow_dirty)
