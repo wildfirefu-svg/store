@@ -5839,6 +5839,16 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 334 批（e701，2026-12-08）— R-74 干净克隆复验：体系已在库，状态按设计不入库
+
+- **克隆**：`git clone --depth 1 --branch lead-w18-20261208` 到仓库内忽略目录 `.tmp/r74/clean`，HEAD `bdee36cd`、工作树 0 脏、7,944 个跟踪文件；克隆自带 venv（Python 3.13.18，第三方依赖经 `.pth` 复用本机 site-packages，仓库代码全部取自克隆）。
+- **发现真缺陷**：裸克隆里 `scripts/run_gate_battery.py` 在「找不到项目虚拟环境解释器」提前返回后仍打印 `facts['undeclared']`，`KeyError` 崩在执行栈 —— 电池在克隆里连报告都出不来。补初始键与 `main()` 的 `facts.get`，新增用例 `test_main_reports_missing_venv_without_crash`（`tests/test_gate_battery.py` 20 → 21 例，21 passed）。
+- **§28 数字修正**：`预期 640 passed` 已过期（e699 新增 5 例 + 本轮 1 例），实测收集 655，改为 655 后 `check_runbook_regression_list.py --check-count` PASS；克隆（无本轮新例）收集 654，差集只有 `tests/test_gate_battery.py`。
+- **克隆内电池**：**30 pass / 0 known-fail / 32 fail**。32 条逐条核对，全部是输入为未入库产物（`evidence-index.json` 49 MB、`evidence/`、`dist/`、冻结收据、依赖载荷的 known-fail 症状），无一条代码缺陷。
+- **结论**：R-74 原文把「验证体系」与「验证状态」混为一谈。体系已入库且克隆可跑；状态按 `.gitignore` 第 129/149 行刻意不入库，因此「克隆里 62 门全绿」在当前决定下不可能达成。结案分支（A 把 49 MB 台账与证据树入库 / B 裁定「以工作树快照为源码身份」并写进交付包）与理由见 `2026-12-08-r74-clean-clone-findings.md`，**本文不结案、不构成验收**。
+- **未决**：分支待裁定；克隆保留在 `.tmp/r74/clean` 待裁定后清理；`C:\r74` 有一份首次克隆失败（`Filename too long`）留下的半成品，安全网不允许我递归删除仓库外目录，需人工清理。
+- 台账 `entries=696`（末条 e701）、残留 120 / open 33 不变；本批未构建、未发布、未结案任何残留。
+
 ## 第 333 批（e700，2026-12-08）— 门禁根路径与工作树解耦（R-74 前置）+ 6 条陈旧门转绿
 
 用户指令「修 ROOT 并做 R-74」。前半段（解耦 + 账簿）本批落地，后半段（仓库外干净克隆复验）要在提交推送之后才开始——否则克隆出来的是旧提交，白跑。
