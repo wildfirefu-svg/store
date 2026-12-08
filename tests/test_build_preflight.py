@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 from scripts import check_build_preflight as gate
@@ -222,3 +223,67 @@ def test_output_dir_absolute_path_recorded(tmp_path: Path):
     _, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", None)
     assert facts["output_abs"] == str((tmp_path / "dist/XuanJiZi").resolve())
     assert facts["payload_abs"] == str((tmp_path / "dist/XuanJiZi/XuanJiZi.exe").resolve())
+
+
+# --- C4 树静默门（R-91 / R-92）：构建前已跟踪文件必须干净 -------------------
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(root), *args], check=True,
+                   capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def _commit_all(root: Path) -> None:
+    _git(root, "init", "-q")
+    _git(root, "config", "user.email", "preflight@test")
+    _git(root, "config", "user.name", "preflight")
+    _git(root, "config", "commit.gpgsign", "false")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "ready")
+
+
+def test_clean_tracked_tree_passes(tmp_path: Path):
+    auth = _ready(tmp_path)
+    _commit_all(tmp_path)
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", auth)
+    assert problems == [], problems
+    assert facts["git_tree"]["dirty_tracked_count"] == 0
+    assert len(facts["git_tree"]["head"]) == 40
+
+
+def test_dirty_tracked_file_fails(tmp_path: Path):
+    auth = _ready(tmp_path)
+    _commit_all(tmp_path)
+    (tmp_path / "docs/acceptance/auth.md").write_text("改动后的授权文本", encoding="utf-8")
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", auth)
+    assert facts["git_tree"]["dirty_tracked_count"] == 1
+    assert any("C4 树静默门" in p for p in problems), problems
+
+
+def test_allow_dirty_is_explicit_and_recorded(tmp_path: Path):
+    """排障开关必须显式传，且 facts 里留下 allow_dirty=True——不许静默放行。"""
+    auth = _ready(tmp_path)
+    _commit_all(tmp_path)
+    with auth.open("a", encoding="utf-8") as fh:
+        fh.write("\n（排障时的已跟踪改动）")
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", auth, allow_dirty=True)
+    assert problems == [], problems
+    assert facts["git_tree"]["allow_dirty"] is True
+
+
+def test_untracked_only_tree_is_not_blocked_but_policy_is_visible(tmp_path: Path):
+    """现行口径只阻断已跟踪改动；未跟踪内容记在 facts 之外，不冒充「树是干净的」。"""
+    auth = _ready(tmp_path)
+    _commit_all(tmp_path)
+    (tmp_path / "experiments/q3").mkdir(parents=True)
+    (tmp_path / "experiments/q3/note.txt").write_text("untracked", encoding="utf-8")
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", auth)
+    assert problems == [], problems
+    assert facts["git_tree"]["dirty_tracked_count"] == 0
+
+
+def test_non_git_root_is_recorded_instead_of_blocking(tmp_path: Path):
+    """合成目录 / 无 .git 的副本：如实记 not_a_git_repo，不算通过也不算失败。"""
+    auth = _ready(tmp_path)
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", auth)
+    assert problems == [], problems
+    assert facts["git_tree"] == {"state": "not_a_git_repo"}

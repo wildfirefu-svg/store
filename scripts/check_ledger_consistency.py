@@ -10,7 +10,9 @@
 4. `adjudication-index.md`：其中的相对链接目标必须存在；
 5. 本目录 `*.md` 里引用的 `eNNN` 证据 id 必须在索引中存在（悬空引用会误导独立审核）；
 6. `absent_artifacts`：已记录但已不存在的历史产物必须逐件具名登记（原 sha256、
-   消失原因、挂 open 残留、可读证据）；重新出现或登记不全会 FAIL。
+   消失原因、可挂靠的残留、可读证据）。缺件可挂在 open 残留上，也可挂在**已结案
+   且裁定丢失不可恢复**的 resolved 残留上：登记人证据必须出现在该残留的
+   `resolved_by` 里，且 `clear_when` 必须写明不可恢复。重新出现或登记不全会 FAIL。
 
 退出码：0 全部通过；1 有 FAIL 项；2 配置/读取错误。
 """
@@ -265,18 +267,34 @@ def as_list(value) -> list:
     return []
 
 
+#: resolved 残留承托缺件时，`clear_when` 里必须出现的「丢失不可恢复」表述。
+#: 缺件一旦挂到已结案残留上就不能再被追问，所以结案文本必须明确写下这一点，
+#: 否则「关掉残留」会变成不经裁定就把缺件静默销账。
+UNRECOVERABLE_MARKERS = ('不可恢复', '不可复原')
+
+
+def _base_evidence_id(value) -> str:
+    """e85a / e83d 这类子产物标识归到基条 e85（与 check_residues 同口径）。"""
+    match = re.match(r'e\d+', str(value or '').strip())
+    return match.group(0) if match else ''
+
+
 def check_absent_artifacts(acc: Path, by_id: dict[str, dict], failures: list[str], info: dict) -> None:
     """逐件登记「已记录但已不存在」的历史产物（具名缺件，不是静默跳过）。
 
-    每条必须写明原登记 sha256、具名消失原因、所挂的 open 残留与可读证据；
-    文件若重新出现、残留已结案、原因/证据缺失、或同一路径又登记为存在，都判 FAIL。
+    每条必须写明原登记 sha256、具名消失原因、可挂靠的残留与可读证据。
+    缺件可以挂在两类残留上：
+      - `open`：仍在追查，缺件是未决事项；
+      - `resolved`：已裁定丢失不可恢复。须同时满足「登记人证据在该残留的
+        `resolved_by` 里」与「`clear_when` 写明不可恢复」，否则判定 FAIL。
+    文件若重新出现、残留不存在/状态非法、原因/证据缺失、或同一路径又登记为存在，都判 FAIL。
     """
     path = acc / 'residue-registry.json'
     items = json.loads(path.read_text(encoding='utf-8')).get('items') or []
-    residue_status = {str(item.get('id')): item.get('status')
-                      for item in items if isinstance(item, dict)}
+    residues = {str(item.get('id')): item for item in items if isinstance(item, dict)}
     seen: dict[str, str] = {}
     paths: list[str] = []
+    carried_on_resolved = 0
     for eid, entry in by_id.items():
         present = {norm_rel(a.get('path')) for a in
                    (list(entry.get('artifacts') or [])
@@ -300,9 +318,30 @@ def check_absent_artifacts(acc: Path, by_id: dict[str, dict], failures: list[str
             if len(str(item.get('reason') or '').strip()) < 8:
                 failures.append(f'{eid}: {rel} 缺少具名缺失原因')
             rid = str(item.get('residue') or '')
-            if residue_status.get(rid) != 'open':
-                failures.append(f'{eid}: {rel} 关联残留 {rid!r} 不存在或已结案'
-                                '（缺件不得挂在已关闭残留下）')
+            residue = residues.get(rid)
+            if residue is None:
+                failures.append(f'{eid}: {rel} 关联残留 {rid!r} 不存在'
+                                '（缺件不得悬空，也不得挂在已关闭残留下）')
+            elif residue.get('status') == 'resolved':
+                # C：resolved 残留可以承托「已裁定丢失不可恢复」的缺件，但必须能被
+                # 该残留的结案证据解释，并且结案文本明确写下不可恢复。
+                registered = _base_evidence_id(item.get('registered_by')) or _base_evidence_id(eid)
+                resolved_by = {_base_evidence_id(x)
+                               for x in as_list(residue.get('resolved_by'))}
+                if registered not in resolved_by:
+                    failures.append(
+                        f'{eid}: {rel} 关联残留 {rid} 已结案，但登记人证据 {registered or "(未登记)"} '
+                        '不在其 resolved_by 中（resolved 残留只能承托由该残留结案证据登记的缺件）')
+                clear_when = str(residue.get('clear_when') or '')
+                if not any(marker in clear_when for marker in UNRECOVERABLE_MARKERS):
+                    failures.append(
+                        f'{eid}: {rel} 关联残留 {rid} 已结案，但 clear_when 未写明丢失不可恢复'
+                        f'（需含 {" / ".join(UNRECOVERABLE_MARKERS)}）')
+                else:
+                    carried_on_resolved += 1
+            elif residue.get('status') != 'open':
+                failures.append(f'{eid}: {rel} 关联残留 {rid!r} 状态非法（{residue.get("status")!r}）'
+                                '——缺件只能挂在 open 或已裁定不可恢复的 resolved 残留上')
             ev = norm_rel(item.get('evidence'))
             ev_path = next((p for p in (acc / ev, ROOT / ev) if ev and p.is_file()), None)
             if ev_path is None:
@@ -316,6 +355,7 @@ def check_absent_artifacts(acc: Path, by_id: dict[str, dict], failures: list[str
             paths.append(rel)
     info['known_absent'] = len(paths)
     info['known_absent_paths'] = paths
+    info['known_absent_carried_on_resolved'] = carried_on_resolved
 
 
 def check_residues(acc: Path, by_id: dict[str, dict], failures: list[str], info: dict) -> None:

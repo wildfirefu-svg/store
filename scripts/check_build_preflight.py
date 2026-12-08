@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -228,11 +229,53 @@ def check_installer_targets(root: Path, version: str, build_id: str,
     facts["installer_targets"] = targets
 
 
+def check_git_cleanliness(root: Path, facts: dict, problems: list[str],
+                          allow_dirty: bool = False) -> None:
+    """C4 树静默门（R-91 / R-92）：构建前确认已跟踪文件无未提交改动并记录 HEAD 指纹。"""
+    if not (root / ".git").exists():
+        facts["git_tree"] = {"state": "not_a_git_repo"}
+        return
+    try:
+        head_proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(root), capture_output=True, text=True, timeout=15,
+        )
+        status_proc = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=str(root), capture_output=True, text=True, timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        facts["git_tree"] = {"state": "error", "error": str(exc)}
+        if not allow_dirty:
+            problems.append(f"无法检查 git 工作树静默状态：{exc}")
+        return
+
+    head_sha = head_proc.stdout.strip() if head_proc.returncode == 0 else None
+    dirty_lines = [line for line in status_proc.stdout.splitlines() if line.strip()]
+    facts["git_tree"] = {
+        "head": head_sha,
+        "dirty_tracked_count": len(dirty_lines),
+        "dirty_tracked_sample": dirty_lines[:20],
+        "allow_dirty": allow_dirty,
+    }
+    if status_proc.returncode != 0:
+        if not allow_dirty:
+            problems.append(f"git status 执行失败（rc={status_proc.returncode}）")
+        return
+    if dirty_lines and not allow_dirty:
+        problems.append(
+            f"工作树存在 {len(dirty_lines)} 处已跟踪文件未提交改动（C4 树静默门）："
+            "构建前须先清理/提交或显式传 --allow-dirty，避免并发或脏树污染载荷身份"
+        )
+
+
 def check(root: Path, build_id: str, version: str,
           auth_ref: Path | None = None,
-          workpath: Path | None = None) -> tuple[list[str], dict]:
+          workpath: Path | None = None,
+          allow_dirty: bool = False) -> tuple[list[str], dict]:
     problems: list[str] = []
     facts: dict = {"build_id": build_id, "version": version}
+    check_git_cleanliness(root, facts, problems, allow_dirty=allow_dirty)
     check_output_dir(root, build_id, auth_ref, facts, problems)
     check_preservation(root, facts, problems)
     check_side_effect_targets(root, build_id, workpath, facts, problems)
@@ -247,10 +290,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--version", default="0.1.0")
     ap.add_argument("--authorization-ref", type=Path, default=None)
     ap.add_argument("--workpath", type=Path, default=Path("build/r128"))
+    ap.add_argument("--allow-dirty", action="store_true",
+                    help="仅排障用：跳过 C4 树静默门对已跟踪修改的阻断")
     ap.add_argument("--json-out", type=Path, default=None)
     args = ap.parse_args(argv)
     problems, facts = check(args.root, args.build_id, args.version,
-                            args.authorization_ref, args.workpath)
+                            args.authorization_ref, args.workpath,
+                            allow_dirty=args.allow_dirty)
 
     payload = facts.get("payload") or {}
     print(f"payload={PAYLOAD_REL.as_posix()} {payload.get('bytes', '-')} {str(payload.get('sha256', '-'))[:8]}…")

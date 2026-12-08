@@ -276,16 +276,61 @@ def test_absent_artifact_that_reappears_fails(tmp_path):
     assert '已登记缺失但磁盘上存在' in out
 
 
+def _resolve_residue(acc: Path, rid: str = 'R-01', **fields) -> None:
+    reg = json.loads((acc / 'residue-registry.json').read_text(encoding='utf-8'))
+    for item in reg['items']:
+        if item['id'] == rid:
+            item.update(fields)
+    (acc / 'residue-registry.json').write_text(json.dumps(reg, ensure_ascii=False), encoding='utf-8')
+
+
 def test_absent_artifact_under_closed_residue_fails(tmp_path):
+    """已结案残留默认不能承托缺件：登记人证据不在 resolved_by、clear_when 也没写不可恢复。"""
     module = _checker()
     acc = _build(tmp_path)
     _add_absent(acc)
-    reg = json.loads((acc / 'residue-registry.json').read_text(encoding='utf-8'))
-    reg['items'][0].update({'status': 'resolved', 'resolved_by': ['e01']})
-    (acc / 'residue-registry.json').write_text(json.dumps(reg, ensure_ascii=False), encoding='utf-8')
+    _resolve_residue(acc, status='resolved', resolved_by=['e01'])
     code, out = _run(module, acc)
     assert code == 1, out
     assert '已结案' in out
+    assert '不在其 resolved_by 中' in out
+    assert '未写明丢失不可恢复' in out
+
+
+def test_absent_artifact_on_resolved_unrecoverable_residue_passes(tmp_path):
+    """C：已结案残留可以承托「已裁定不可恢复」的缺件，前提是登记人证据被该残留结案引言。"""
+    module = _checker()
+    acc = _build(tmp_path)
+    _add_absent(acc)
+    _resolve_residue(acc, status='resolved', resolved_by=['e02'],
+                     clear_when='原字节不可恢复，缺件按具名登记处理，不再要求恢复')
+    code, out = _run(module, acc)
+    assert code == 0, out
+    assert 'known_absent=1' in out
+
+
+def test_absent_artifact_on_resolved_residue_without_registrar_fails(tmp_path):
+    module = _checker()
+    acc = _build(tmp_path)
+    _add_absent(acc)
+    _resolve_residue(acc, status='resolved', resolved_by=['e01'],
+                     clear_when='原字节不可恢复')
+    code, out = _run(module, acc)
+    assert code == 1, out
+    assert '登记人证据 e02 不在其 resolved_by 中' in out
+    assert '未写明丢失不可恢复' not in out
+
+
+def test_absent_artifact_on_resolved_residue_without_declaration_fails(tmp_path):
+    module = _checker()
+    acc = _build(tmp_path)
+    _add_absent(acc)
+    _resolve_residue(acc, status='resolved', resolved_by=['e02'],
+                     clear_when='2026-12-08 已处理（未说明丢失是否可恢复）')
+    code, out = _run(module, acc)
+    assert code == 1, out
+    assert '未写明丢失不可恢复' in out
+    assert '不在其 resolved_by 中' not in out
 
 
 def test_absent_artifact_without_evidence_fails(tmp_path):
