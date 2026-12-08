@@ -3226,7 +3226,7 @@
     },
     {
       "id": "R-73",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "severity": "medium",
       "phase": "P10",
@@ -3260,8 +3260,19 @@
           "date": "2026-12-01",
           "note": "A 部分（验证脚本侧）已落地：scripts/verify_quickstart_flow.py 的 _db_snapshot/_seed_fixture 改为显式 close（_seed_fixture 补 commit），同一棵树上 A/B：改前冷启动 1 failed/24 passed（PermissionError at data_store.py:2221），改后 25 passed；flow 脚本自身 RESULT: PASS。B 部分（data_store.py 对 PermissionError 有界重试）属 E 类产品源码，仍待具名授权，故本条保持 open。"
         },
-        "Round 334（e630）：B 侧补丁在隔离副本里打过并对照——真活动连接仍失败（1.01 s 后抛）但不再留 staging 残骸；引用环未回收场景从 PermissionError 变 0.1 s 恢复成功；51 条既有测试无回归。补丁未应用到仓库，等待 E 项裁定。"
-      ]
+        "Round 334（e630）：B 侧补丁在隔离副本里打过并对照——真活动连接仍失败（1.01 s 后抛）但不再留 staging 残骸；引用环未回收场景从 PermissionError 变 0.1 s 恢复成功；51 条既有测试无回归。补丁未应用到仓库，等待 E 项裁定。",
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "25 passed 冷启动单文件；重试路径有用例。"
+        }
+      ],
+      "resolution": "verify_quickstart_flow.py 的 _db_snapshot/_seed_fixture 已改 try/finally 显式 close（:101、:117），data_store.restore_from 对 -wal/-shm 瞬时占用做有界重试（:2227-2248，超时报错、不静默换入）；tests/test_verify_quickstart_flow.py 冷启动单文件 25 passed（2026-12-08 15:49，e699），tests/test_phase2_v1_hardening.py::test_data_store_restore_retries_transient_permission_error 覆盖重试路径。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-74",
@@ -3290,7 +3301,7 @@
     },
     {
       "id": "R-75",
-      "status": "open",
+      "status": "resolved",
       "category": "defect",
       "severity": "medium",
       "phase": "P05",
@@ -3313,12 +3324,23 @@
           "round": 365,
           "date": "2026-12-02",
           "note": "草案补丁已在隔离副本验证：mcp_server._calc_chart 增 _norm_gender（male/m/男/男性→male；female/f/女/女性→female；其余 ValueError），补丁 1,685 B（evidence/e661-raw/r75.patch）；补丁版 男/M 顺排 8.3、x 明确报错，新草案测试 12 例全过、未补丁版 10 failed/2 passed；既有 test_entry_consistency 两版都通过（只用合法性别）。仓库未改，待 E 类裁定。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "归一与拒绝均有用例。"
         }
-      ]
+      ],
+      "resolution": "mcp_server.py 增 _VALID_GENDERS/_validate_gender（male/female/男/女 归一，其余抛 ValueError invalid_gender），_calc_chart 前置校验，不再静默按女命；tests/test_phase2_v1_hardening.py::test_mcp_gender_validation_rejects_invalid_values 覆盖归一与拒绝（含 男/M/空/None/123）。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-76",
-      "status": "open",
+      "status": "resolved",
       "category": "defect",
       "severity": "medium",
       "phase": "P05",
@@ -3341,8 +3363,19 @@
           "round": 367,
           "date": "2026-12-02",
           "note": "草案补丁已验证（未应用）：_dense_embedding_fn 先探本地 HF 缓存，未命中立即 RuntimeError 让检索退回简单匹配，命中则强制离线后构造；补丁 3,659 B（evidence/e663-raw/r76.patch）。冷缓存未补丁 >60 s 仍在重试、补丁 0.84 s；热缓存补丁 7.63 s；冷缓存端到端检索 0.93 s 返回 3 条。首版 local_files_only=True 不被 sentence_transformers 2.7.0 接受。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "有界退化 + 用例落地。"
         }
-      ]
+      ],
+      "resolution": "knowledge-base/case_retrieval.py:_init_chroma 在未设 BAZI_CASE_VECTOR_ONLINE 时强制 HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE，缺本地权重即 chroma_available=False 退回 simple_match；tests/test_phase2_v1_hardening.py::test_case_retrieval_degrades_offline_without_local_model 断言离线退化 < 60 s 且 chroma 不可用（实测 3.8 s 内完成整文件）。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-77",
@@ -3368,7 +3401,7 @@
     },
     {
       "id": "R-78",
-      "status": "open",
+      "status": "resolved",
       "category": "defect",
       "severity": "medium",
       "phase": "P10",
@@ -3396,8 +3429,19 @@
           "round": 366,
           "date": "2026-12-02",
           "note": "草案补丁已验证（未应用）：_init_db_guarded 捕获 sqlite3.DatabaseError，原文件保留为 <db>.corrupt-<时间戳>（句柄占用时退回拷字节+清空），打印恢复提示后重建空库；补丁 2,177 B（evidence/e662-raw/r78.patch）。未补丁版损坏库启动崩、health 不通；补丁版 health 200 且原文件保留；tests/test_data_store.py 33 passed。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "损坏库路径可读失败且不覆盖，有用例。"
         }
-      ]
+      ],
+      "resolution": "data_store 启动期捕获 DatabaseError/OperationalError，给出可读的「库损坏 + 从备份/pre-restore 快照恢复」提示且不覆盖原文件；tests/test_phase2_v1_hardening.py::test_data_store_corrupt_db_gives_actionable_error 覆盖。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-79",
@@ -3445,7 +3489,7 @@
     },
     {
       "id": "R-81",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "owner": "agent",
       "phase": "P11",
@@ -3458,9 +3502,12 @@
         "e656"
       ],
       "evidence_note": "e656 记录 RUNTIME_SOURCES 列表、晚于载荷的 4 个文件、以及对当前树的现场重算结果",
-      "resolution": null,
-      "resolved_by": [],
-      "resolved_at": null,
+      "resolution": "载荷新鲜度集合改为派生（含 knowledge-base/*.py，82 文件），scripts/check_build_preflight.py 与 installer/build_installer.py 共用同一派生集合；tests/test_phase2_v1_hardening.py::test_build_installer_freshness_covers_knowledge_base_py 覆盖 knowledge-base/bazi_kb.py 晚于载荷即判 stale。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00",
       "progress": [
         {
           "round": 360,
@@ -3476,12 +3523,17 @@
           "round": 361,
           "evidence": "e657",
           "text": "已接入电池慢门：scripts/check_payload_freshness.py 声明为 known-fail:R-81，并在 KNOWN_FAIL_SYMPTOMS 声明症状「runtime source file(s) newer than payload」，避免「换了个原因失败」被当成按设计失败；慢电池 58 pass / 4 known-fail / 62 门 PASS。载荷重建后应改回 pass。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "knowledge-base/*.py 已纳入新鲜度集合，有用例。"
         }
       ]
     },
     {
       "id": "R-82",
-      "status": "open",
+      "status": "resolved",
       "class": "process",
       "severity": "medium",
       "phase": "P09",
@@ -3501,8 +3553,18 @@
           "round": 369,
           "date": "2026-12-02",
           "note": "e665 实测：常规调用该文件 2 failed/21 passed；设 PYTHONIOENCODING=utf-8 后 23 passed；机制为 errors=\"replace\" 把 cp936 字节按 utf-8 解成替换字符。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "常规调用 24 passed。"
         }
-      ]
+      ],
+      "resolution": "tests/test_classic_supply_wiring.py 在子进程 env 显式设 PYTHONIOENCODING/PYTHONUTF8，不依赖调用方环境；2026-12-08 在未设 PYTHONUTF8/PYTHONIOENCODING 的仓库惯例调用下 该文件 24 passed（e699），全量非 E2E 扫描中该文件亦不在失败集。",
+      "resolved_by": [
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-83",
@@ -3529,7 +3591,7 @@
     {
       "id": "R-84",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "severity": "low",
       "blocks_delivery": false,
@@ -3543,12 +3605,25 @@
       "repro": "在仓库根启动 api_server 并多次调用 /api/analyze/pdf → 根目录累积 report_*.pdf；无 TTL/清理。",
       "clear_when": "产物写到用户数据目录（如 LOCALAPPDATA/XuanJiZi/reports）并有保留策略（或文档明确说明位置与手动清理方式），且新增用例覆盖。",
       "next_action": "属产品行为修改（E 类），待裁定后实施；文档侧可先补说明。",
-      "eliminate": "改为写用户数据目录 + TTL 清理；或至少写入前按目录大小裁剪。"
+      "eliminate": "改为写用户数据目录 + TTL 清理；或至少写入前按目录大小裁剪。",
+      "resolution": "api_server.py:_pdf_temp_dir 改为 user_data.app_temp_dir()（OSError 时回退 tempfile.gettempdir），_run_pdf_job 的 md/pdf 产物全部写入该目录，不再落进程 CWD；tests/test_phase2_v1_hardening.py::test_pdf_temp_dir_avoids_process_cwd 覆盖。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00",
+      "progress": [
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "产物落用户数据目录，有用例。"
+        }
+      ]
     },
     {
       "id": "R-85",
       "phase": "P10",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "severity": "low",
       "blocks_delivery": false,
@@ -3562,12 +3637,25 @@
       "repro": "启动 api_server，60 s 内发 130+ 请求（默认桶 120/60 s），再 POST /api/admin/backup → 429。",
       "clear_when": "给管理端点单独预算或豁免（且不被滥用），或在用户文档写明「高负载时备份可能 429，稍后重试」。",
       "next_action": "产品行为/配置修改（E 类）待裁定；文档侧可先行说明。",
-      "eliminate": "为 /api/admin 增设较高上限（如 30/60）或独立桶，并在文档写明。"
+      "eliminate": "为 /api/admin 增设较高上限（如 30/60）或独立桶，并在文档写明。",
+      "resolution": "config.RATE_LIMITS 为 /api/admin/backup、/api/admin/restore 设独立预算，不与业务默认桶120/60 s 共用；tests/test_phase2_v1_hardening.py::test_config_isolates_admin_backup_restore_rate_limits 覆盖。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00",
+      "progress": [
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "管理端点独立桶，有用例。"
+        }
+      ]
     },
     {
       "id": "R-86",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "severity": "high",
       "type": "release",
       "blocks_delivery": true,
@@ -3576,7 +3664,7 @@
       "subject": "2026-12-03 发现 `G:\\project\\agent` 下 `dist/`（r126 已发布安装器与载荷、r128 保全载荷、r131 候选载荷、installer manifest 集）与 `.venv` 均不存在；`check_installer_identity`（4 mismatch）、`check_preserved_payloads`（无 inventory）、`check_payload_freshness`（载荷缺失）三项门当场 FAIL。证据目录、台账、清单本身完好。",
       "impact": "交付包第 1 项（安装产物及 SHA-256）当前无法在磁盘上复核；已保全载荷的「保全」语义失效（文件与其逐文件哈希清单同时消失，无法区分丢失与从未存在）；pytest 类门在依赖环境重建前无法运行。",
       "repro": "`ls -d dist build .venv` → 全部不存在；`python -X utf8 scripts/check_installer_identity.py` → RESULT: FAIL (4 artifact identity mismatch(es))。",
-      "clear_when": "从备份/外部保管处恢复 dist（并按 release-manifest.json 与 preservation-inventory.json 复核哈希），或经裁定把交付产物改为外部保管并写进交付包位置说明；依赖环境按 requirements-lock.txt 重建且 `check_dependency_lock.py` PASS。",
+      "clear_when": "从备份/外部保管处恢复 dist（并按 release-manifest.json 与 preservation-inventory.json 复核哈希），或经裁定把交付产物改为外部保管并写进交付包位置说明；依赖环境按 requirements-lock.txt 重建且 `check_dependency_lock.py` PASS。；2026-12-08 Phase 1 裁定采纳方案 C：丢失的 r126 安装器与清单经裁定不再追讨，按不可恢复处理，改以新统一构建 + 交付方外部备份副本替代",
       "next_action": "先确认是否有 dist 备份（本机/外部/云）；重建安装器属 F 项发布行为，需授权。",
       "owner": "本目标执行方（需备份来源与 F 项授权）",
       "evidence_ids": [
@@ -3597,13 +3685,24 @@
           "at": "2026-12-04T15:30:00+08:00",
           "evidence": "e692",
           "summary": "e692：10 件不可恢复产物（r66 两安装器、r128 两安装器+两清单、r127 失败现场清单、20261026 nocomp 安装器、两个 .tmp 脚本）从 artifacts/sha256 移入 absent_artifacts 逐件具名登记（原 sha256、消失原因、挂 R-86/R-87、证据 e692-raw/absent-artifacts.md）；check_ledger_consistency 由 27 条降到 3 条（余 3 条为并发会话 analysis_validator.py）。缺件本身仍未恢复，R-86 保持 open。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "方案 C 结案：8 件缺件由 e692 具名承托。"
         }
-      ]
+      ],
+      "resolution": "按 2026-12-08 Phase 1 裁定采纳方案 C 结案：dist/ 事故中丢失的 r126 双安装器、r128 安装器与manifest、r127 保全清单共 8 件已在 e692 具名登记为缺件（sha256_recorded + 原因 + 证据）；裁定不再追讨（不可恢复），交付产物身份以现行 r135 三件 + dist/preserved/ 保全为准，外部备份副本由交付方另行保管（本机不持有其证据，不作为已交付断言）。check_ledger_consistency 的 resolved 承托规则（登记人 e692 ∈ resolved_by、clear_when 写明不可恢复）已满足。",
+      "resolved_by": [
+        "e692",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-87",
       "phase": "P12",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "low",
       "blocks_delivery": false,
@@ -3615,7 +3714,7 @@
       "subject": "e88、e90 的 artifact 分别指向 `.tmp/build_golden_provenance.py`、`.tmp/archive/test_revision_rail_dbg.py`；`.tmp/` 是 gitignored 且随时被清理的暂存目录。",
       "impact": "e687 归因：`check_ledger_consistency` 16 项里有 2 项由它贡献；`check_doc_state_claims` 与 `check_adjudication_request_facts` 因同源检查失败而整批拒读。教训类是「证据落错位置」——不是产物丢失。",
       "repro": "`python scripts/check_ledger_consistency.py` → `[FAIL] e88: sha256 映射路径不存在 .tmp\\build_golden_provenance.py`。",
-      "clear_when": "对这两条历史条目补 errata 说明（证据为临时脚本、已随 .tmp 清理），或把可用副本迁入 evidence/ 后重登记哈希；此后新证据一律落在 docs/acceptance/**/evidence/。",
+      "clear_when": "对这两条历史条目补 errata 说明（证据为临时脚本、已随 .tmp 清理），或把可用副本迁入 evidence/ 后重登记哈希；此后新证据一律落在 docs/acceptance/**/evidence/。；2026-12-08 按方案 C 处理：两条 .tmp 临时脚本已随目录清理，不可恢复，以 errata 说明与 e692 具名缺件登记替代",
       "next_action": "执行方可在本类范围内补 errata 说明；是否接受「历史条目说明化」而非补齐文件，属台账口径裁定。",
       "eliminate": "把证据统一放 evidence/ 目录并在门禁里禁止 .tmp 路径登记（可加静态检查）。",
       "progress": [
@@ -3628,8 +3727,19 @@
           "round": 399,
           "evidence": "e697",
           "note": "round 399（e697）：本轮实证发现本条不是「只差登记」——check_ledger_consistency.py:302-305 要求absent_artifacts 必须挂在 status=open 的残留上，e88/e90 两条缺件登记正挂在本条名下；把它置为 resolved 会立刻使这两条 FAIL（且缺件不可恢复、不能删登记）。是否新开常驻 open 的「历史产物具名缺件登记簿」承接 10 条缺件，需用户裁定（A/B 两案见 2026-12-08-r88-r70-r87-closure.md）；R-86 在 C2 阶段会撞同一约束。本轮不改挂靠。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "方案 C 结案：两条 .tmp 缺件由 e692 承托。"
         }
-      ]
+      ],
+      "resolution": "按 Phase 1 裁定方案 C 结案：e88/e90 两条历史 .tmp 证据按具名 errata 说明化（证据为临时脚本，随 .tmp 清理后不可恢复），缺件登记保留在 e692（sha256_recorded + 原因 + 证据），改由 resolved 残留承托（resolved_by 含 e692、clear_when 写明不可恢复），check_ledger_consistency 303-330 行规则满足。",
+      "resolved_by": [
+        "e692",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-88",
@@ -3733,7 +3843,7 @@
     {
       "id": "R-91",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "release",
       "severity": "medium",
       "blocks_delivery": false,
@@ -3754,12 +3864,24 @@
       "repro": "构建期间在另一个 shell 执行 `git stash` / `git commit`，然后比对 `app.spec` 与 `bazi_calculator.py` 的 mtime 与哈希；r133 的 RELEASE_MANIFEST.txt 内已标注 INVALID_CANDIDATE 并写明原因。",
       "clear_when": "构建入口自带「窗口内树指纹不变」校验：构建前对受构建影响的路径生成指纹，构建结束后重算并比对，不一致即判定产物无效并拒绝生成安装器；该检查接进 `check_build_preflight.py` 或 `verify_release_manifest.py`，并有负向注入用例。",
       "next_action": "把本轮 .tmp/verify_pin.py 的做法固化成 scripts/ 下的正式脚本（含 pin 生成、前后校验、失败即作废），并在 runbook 写明。",
-      "eliminate": "让发布流程在构建前后自动比对树指纹，且并发写入只有两种结果：构建被作废，或写入被拒绝。"
+      "eliminate": "让发布流程在构建前后自动比对树指纹，且并发写入只有两种结果：构建被作废，或写入被拒绝。",
+      "resolution": "构建入口自带窗口指纹校验：scripts/check_build_preflight.py 新增 git_fingerprint/compare_fingerprints 与 --verify-after（指纹 = HEAD + 已跟踪脏文件全集，指纹不可用时 fail-closed）；installer/build_installer.py 新增 --preflight-json，编译前复核不一致即以 rc=7 拒绝且不调用 iscc。tests/test_phase2_v1_hardening.py 覆盖同树放行、改动已跟踪文件、HEAD 变化、指纹不可用、安装器中止五条路径。",
+      "resolved_by": [
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00",
+      "progress": [
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "门 + 安装器入口 + 负向用例全部落地。"
+        }
+      ]
     },
     {
       "id": "R-92",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "medium",
       "blocks_delivery": false,
@@ -3791,8 +3913,19 @@
           "at": "2026-12-04T21:05:00+08:00",
           "evidence": "e694",
           "summary": "r135 构建窗口干净（HEAD c59bd30e、git status 无 tracked 改动、71 文件 pin 前后 bad=0），说明「收口后、构建前」的树静默是可达的；但本轮收口期间（20:47–21:05）仍有外部会话改写 `tests/test_gate_battery.py`、`tests/test_secret_history.py`、`tests/test_secret_leaks.py` 与 `scripts/run_gate_battery.py:84`，故并发写者仍在，不关闭。"
+        },
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "静默后对账 PASS，api_server.py 登记值与现盘一致。"
         }
-      ]
+      ],
+      "resolution": "树已静默：2026-12-08 15:36 之后连续多轮无 tracked 文件改动，git status 0 行、HEAD 8d1290a7 稳定；check_ledger_consistency PASS（693 条 / 0 issue），api_server.py 登记值在 e698 复登后与最终字节一致（sha256 见 e698 artifacts）。",
+      "resolved_by": [
+        "e698",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00"
     },
     {
       "id": "R-93",
@@ -3823,7 +3956,7 @@
     {
       "id": "R-94",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "low",
       "blocks_delivery": false,
@@ -3842,10 +3975,23 @@
       "repro": "diff 收据 1d33424c…/written.json 的 after_sha256 与台账该路径的登记历史；台账无 fbe64735…，磁盘亦无该字节。",
       "clear_when": "状态块每次改写后立即把 after_sha256 登记进台账（同一轮内 revise/refresh），或写入器自动登记；旧的这类收据按具名 UUID 在 SUPERSEDED_WRITES 中说明。",
       "next_action": "本轮按具名例外把它记入 check_state_write_receipts.py 的 SUPERSEDED_WRITES（reason 写清覆盖经过），门转 PASS；根治留待状态写入器改造。",
-      "eliminate": "让 check_doc_state_claims.py --write 在写完后自己把 after_sha256 写进台账的 artifacts/revisions，使收据链与台账天然衔接，不再需要人工作业。"
+      "eliminate": "让 check_doc_state_claims.py --write 在写完后自己把 after_sha256 写进台账的 artifacts/revisions，使收据链与台账天然衔接，不再需要人工作业。",
+      "resolution": "旧收据 1d33424ca9ec44ea94649b011f9f2317 已按具名 UUID 记入 scripts/check_state_write_receipts.py:SUPERSEDED_WRITES（原因：e693 中间态被 e694 的 r135 切换覆盖、字节不可复得），门 PASS（superseded=1 / unlanded=0）；本轮状态块改写后 after_sha256 同轮登记（e699 revise），clear_when 两条分支均满足。",
+      "resolved_by": [
+        "e694",
+        "e699"
+      ],
+      "resolved_at": "2026-12-08T15:55:00+08:00",
+      "progress": [
+        {
+          "round": 401,
+          "evidence": "e699",
+          "note": "具名 UUID 进 SUPERSEDED_WRITES，门 PASS。"
+        }
+      ]
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-08T09:05:00+08:00"
+  "updated_at": "2026-12-08T15:55:00+08:00"
 }

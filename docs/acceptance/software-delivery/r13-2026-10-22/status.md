@@ -5839,6 +5839,36 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 332 批（e699，2026-12-08）— 步骤 3：13 条残留按 clear_when 结案 + R-91/R-93 门落地
+
+用户指令「由你执行 3」（顺序 3 → 1 → 2）。本轮做的是本地结案与门禁收口，不构建、不发布。
+
+**结案 13 条**（全部对照各自 `clear_when` 原文，缺一条都不关）：
+
+| 残留 | 依据 |
+|---|---|
+| R-73 | `verify_quickstart_flow.py:101/:117` 改 try/finally 显式 close；`data_store.py:2227-2248` 有界重试；`tests/test_verify_quickstart_flow.py` 冷启动 25 passed |
+| R-75 | `mcp_server.py` `_VALID_GENDERS`/`_validate_gender` + `_calc_chart` 前置校验；`test_mcp_gender_validation_rejects_invalid_values` |
+| R-76 | `knowledge-base/case_retrieval.py:_init_chroma` 强制离线 + 缺权重退 `simple_match`；`test_case_retrieval_degrades_offline_without_local_model`（实测 <60 s） |
+| R-78 | 启动期 `DatabaseError` 可读提示、不覆盖原文件；`test_data_store_corrupt_db_gives_actionable_error` |
+| R-81 | 新鲜度集合改派生（82 文件，含 `knowledge-base/*.py`）；`test_build_installer_freshness_covers_knowledge_base_py` |
+| R-82 | 未设 `PYTHONUTF8`/`PYTHONIOENCODING` 的仓库惯例调用下 `tests/test_classic_supply_wiring.py` 24 passed |
+| R-84 | `api_server.py:_pdf_temp_dir` 落 `user_data.app_temp_dir()`；`test_pdf_temp_dir_avoids_process_cwd` |
+| R-85 | `config.RATE_LIMITS` 管理端点独立桶；`test_config_isolates_admin_backup_restore_rate_limits` |
+| R-86 | 方案 C：8 件缺件由 e692 具名承托，裁定不再追讨（不可恢复）；`resolved_by` 含 e692、`clear_when` 补不可恢复措辞 |
+| R-87 | 方案 C：e88/e90 两条 `.tmp` 缺件同口径承托 |
+| R-91 | **本轮新加门**：`check_build_preflight.py` 新增 `git_fingerprint`/`compare_fingerprints` + `--verify-after`；`build_installer.py` 新增 `--preflight-json`，不一致 rc=7 且不调用 iscc；负向 5 例 |
+| R-92 | 树静默后对账 PASS，`api_server.py` 登记值 = 最终字节（e698 复登） |
+| R-94 | 旧收据 `1d33424c…` 按具名 UUID 进 `SUPERSEDED_WRITES`，门 superseded=1 / unlanded=0 |
+
+残留 **120 条 / open 46 → open 33**。**明确不结案的三条**：R-83（要 r136 重建后 `verify_release_manifest.py` 与目录白名单同时通过）、R-93（门本轮已加，但现行 r135 载荷里仍实存 `_internal/knowledge-base/bazi_kb.db{-shm,-wal}`，门现在报 `[FAIL] 载荷目录含 SQLite 运行时副产物`——结案必须等重建）、R-80（本机无 Docker，clear_when 要求真跑 build+up+健康检查+持久化）。R-74/R-90 分属步骤 1 与实机安装。
+
+**本轮代码改动**（4 个文件）：`scripts/check_build_preflight.py`、`scripts/verify_release_manifest.py`（新增 `check_payload_sqlite_sidecars`）、`installer/build_installer.py`、`tests/test_phase2_v1_hardening.py`（8 → 13 例）。原始输出见 `evidence/e699-raw/step3-tests.txt`。
+
+- 测试：`test_phase2_v1_hardening` 13 passed；`test_build_preflight`+`test_ledger_consistency` 46 passed；payload/manifest 四文件 27 passed；`test_classic_supply_wiring` 24 passed；ruff 4 文件 All checks passed。
+- `verify_release_manifest.py` 现状 **FAIL(2)**：R-16（载荷 2026-12-04，早于 12-08 的 `api_server.py`）+ R-93（载荷含 WAL/SHM 副产物）。两条都只能由 r136 重建消除，本轮不掩盖。
+- 未提交、未推送；整体 NOT_ACCEPTED 不变。
+
 ## 第 331 批（e698，2026-12-08）— 60 条登记过期按工作树现状重登
 
 用户指令「批准刷新台账哈希，然后复跑四个门确认回 PASS」。`check_ledger_consistency` 此前报 60 条哈希不符，
