@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 
 GATES: tuple[tuple[str, str], ...] = (
     ("scripts/check_ledger_consistency.py", "pass"),

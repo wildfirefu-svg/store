@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "docs/acceptance/software-delivery/r13-2026-10-22"
 STATUS = BASE / "status.md"
 LEDGER = BASE / "evidence-index.json"

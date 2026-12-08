@@ -34,7 +34,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "docs/acceptance/software-delivery/r13-2026-10-22"
 MATRIX = BASE / "p01-p12-completion-matrix.md"
 TASKS = BASE / "task-matrix.json"

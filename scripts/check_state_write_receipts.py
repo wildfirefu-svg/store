@@ -32,7 +32,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 ACC_REL = "docs/acceptance/software-delivery/r13-2026-10-22"
 READINESS_REL = f"{ACC_REL}/final-acceptance-readiness.md"
 

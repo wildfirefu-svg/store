@@ -28,7 +28,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 ACC = ROOT / "docs" / "acceptance" / "software-delivery" / "r13-2026-10-22"
 INDEX = ACC / "evidence-index.json"
 

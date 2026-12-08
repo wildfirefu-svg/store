@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("G:/project/agent")
+ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/acceptance/software-delivery/r13-2026-10-22/acceptance-verification-runbook.md"
 SECTION = "## 28."
 COUNT_RE = re.compile(r"预期\s*`?(\d+)\s*passed`?")
