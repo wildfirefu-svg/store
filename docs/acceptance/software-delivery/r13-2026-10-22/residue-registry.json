@@ -3087,7 +3087,7 @@
     {
       "id": "R-70",
       "title": "交付载荷包含未提交的引擎改动（bazi_calculator.py +412/−98）：HEAD 不等于交付物，冻结探针口径也压在这批改动上",
-      "status": "open",
+      "status": "resolved",
       "kind": "decision",
       "severity": "high",
       "phase": "P08",
@@ -3117,10 +3117,22 @@
           "evidence": "e624",
           "note": "e624（round 328）：候选 r131 载荷经 API 自证跑的是工作树引擎——calc_version=chart-core-2026.10、起运 8.3（同输入 HEAD 为 None / 8.7，差 0.4 年）。即 r131 已把未提交的引擎改动打进交付件：发布 r131 = 发布未提交代码；改按 HEAD 口径必须重建。"
         },
-        "Round 332（e628）：把「哪份引擎交付」量化——300 命盘中 266 个起运年龄不同，15 个 |Δ|≥9.5 年；HEAD 的节气近似公式对 48 个节平均错 22.1 h、最坏 51.2 h（1990 清明 +2.1 天），工作树改用表格并跨年检索。按 HEAD 交付等于退回该修复；r131 载荷含修复（e624）。"
+        "Round 332（e628）：把「哪份引擎交付」量化——300 命盘中 266 个起运年龄不同，15 个 |Δ|≥9.5 年；HEAD 的节气近似公式对 48 个节平均错 22.1 h、最坏 51.2 h（1990 清明 +2.1 天），工作树改用表格并跨年检索。按 HEAD 交付等于退回该修复；r131 载荷含修复（e624）。",
+        {
+          "round": 399,
+          "evidence": "e697",
+          "note": "round 399（e697）：命题前提消失——1ae57ad2（2026-12-04T19:12:25+08:00）已把 bazi_calculator.py 的 +412/−98 收进 HEAD，HEAD 版含 chart-core-2026.10 与 solar_terms 表检索；r135 载荷 2026-12-04T20:54:52 构建于其后，check_payload_freshness PASS，git status 对被跟踪文件干净。「HEAD ≠ 交付物」不再成立；回退与单独评审两条候选已不可行，按「并入交付」结案，冻结探针的双语义问题随之消失。"
+        }
       ],
       "clear_when": "裁定未提交引擎改动的处置（并入交付 / 回退 / 单独评审）以及冻结探针应跟随哪条语义；在此之前不把探针数字变化当作产品行为变化。",
-      "next_action": "A 项三选一：全部提交 / 分主题拆分提交 / 只提交引擎+节气表；选项与影响已写进请求 §2T。未授权前不 stage、不 commit、不 push。"
+      "next_action": "已结案（并入交付）：不再 stage/commit 引擎改动，也不再按「HEAD 语义」重建载荷；r135 即为含修复的交付载荷。",
+      "resolved_at": "2026-12-08T09:05:00+08:00",
+      "resolved_by": [
+        "e697"
+      ],
+      "evidence": [
+        "e697"
+      ]
     },
     {
       "id": "R-71",
@@ -3611,27 +3623,44 @@
           "at": "2026-12-04T15:30:00+08:00",
           "evidence": "e692",
           "summary": "e692：两条 .tmp 映射已具名登记为缺件（absent_artifacts），门禁不再把它们当悬空引用；同源检查不再整批拒读。"
+        },
+        {
+          "round": 399,
+          "evidence": "e697",
+          "note": "round 399（e697）：本轮实证发现本条不是「只差登记」——check_ledger_consistency.py:302-305 要求absent_artifacts 必须挂在 status=open 的残留上，e88/e90 两条缺件登记正挂在本条名下；把它置为 resolved 会立刻使这两条 FAIL（且缺件不可恢复、不能删登记）。是否新开常驻 open 的「历史产物具名缺件登记簿」承接 10 条缺件，需用户裁定（A/B 两案见 2026-12-08-r88-r70-r87-closure.md）；R-86 在 C2 阶段会撞同一约束。本轮不改挂靠。"
         }
       ]
     },
     {
       "id": "R-88",
       "phase": "P12",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "low",
       "blocks_delivery": false,
       "opened_round": 390,
       "evidence": [
-        "e688"
+        "e688",
+        "e697"
       ],
       "title": "运行台账有 11 组重复批次号，批次号不能作唯一键",
       "subject": "status.md 的 300 个批次标题里 72/82/96/164/184/193/196/214/299/300/319 各出现两次；164、196、214 是同一 e-id 的标题连写两次，其余是忘了递增、两条不同证据共用一号。",
       "impact": "按批次号查轮次会静默指错（只搜到先出现的那条，另一条永远搜不到）；不影响交付物，也不影响其它门——此前没有门校验编号唯一性。",
       "repro": "python scripts/check_batch_number_uniqueness.py → headings=300 distinct=289 legacy_dup=11 problems=0（历史组按 R-88 钉死）；清空 LEGACY_DUPLICATES 则 RESULT: FAIL (11 issue(s))。",
       "clear_when": "重排 11 组编号并同步改写引用它们的叙述，或裁定「编号不必唯一、以 e-id 为准」后关闭本条；本门届时删除对应的 LEGACY_DUPLICATES 声明。",
-      "next_action": "执行方不擅自重排已发布编号；是否重排属台账口径裁定。",
-      "eliminate": "批次号由脚本分配（下一号 = 现有最大值 + 1）、标题由模板生成，编号不再手写。"
+      "next_action": "已结案：不重排历史编号；新增条目由脚本分配下一号，LEGACY_DUPLICATES 保持冻结清单。",
+      "eliminate": "批次号由脚本分配（下一号 = 现有最大值 + 1）、标题由模板生成，编号不再手写。",
+      "resolved_at": "2026-12-08T09:05:00+08:00",
+      "resolved_by": [
+        "e697"
+      ],
+      "progress": [
+        {
+          "round": 399,
+          "evidence": "e697",
+          "note": "round 399（e697）：门已落地并挂电池（scripts/check_batch_number_uniqueness.py，run_gate_battery.py:86），PASS（headings=308 distinct=297 legacy_dup=11 problems=0）。口径定为「批次号不要求唯一，唯一键为 e-id」：11 组历史重复由 LEGACY_DUPLICATES 永久钉死，门只拦新增重复；对应 clear_when 的第二分支（裁定编号不必唯一后关闭）。"
+        }
+      ]
     },
     {
       "id": "R-89",
@@ -3818,5 +3847,5 @@
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-04T21:40:00+08:00"
+  "updated_at": "2026-12-08T09:05:00+08:00"
 }

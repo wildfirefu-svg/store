@@ -5839,6 +5839,48 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 331 批（e698，2026-12-08）— 60 条登记过期按工作树现状重登
+
+用户指令「批准刷新台账哈希，然后复跑四个门确认回 PASS」。`check_ledger_consistency` 此前报 60 条哈希不符，
+全部是 Phase 2 P0/P1 加固与门禁脚本改动后的登记过期，没有一条来自产品代码本身。
+
+- 59 条走 `scripts/revise_artifact_hashes.py --apply`（`--registered-by e698 --round 400`），涉及 12 个路径：
+  `api_server.py` 17、`source-identity.json` 9、`scripts/check_ledger_consistency.py` 7、
+  `tests/test_ledger_consistency.py` 6、`data_store.py` 4、`app.spec` 4、`mcp_server.py` 3、
+  `installer/build_installer.py` 3、`config.py` 3、`scripts/check_build_preflight.py` 1、
+  `tests/test_build_preflight.py` 1、`knowledge-base/case_retrieval.py` 1；旧值全部留在 `revisions`。
+- 1 条是 e82 的旧式 `sha256` 映射，键写成证据目录相对逃逸路径 `../../../../installer/build_installer.py`：
+  门禁 `resolve_candidates` 会试 `acc/rel` 所以键有效，但修订工具只按仓库根判存在性 → REFUSE；
+  按同一形状单条等价修订，记录见 `evidence/e698-raw/e82-map-fix.json`，不改历史键名。
+- `check_doc_state_claims --write` 把机器状态块 entries 推到 693、readiness 15 条重登；水位线 692/e697 → **693/e698**
+  （13 条登记 `evidence-index-watermark.json` 的条目同轮重登）。
+- 四门复跑：`check_ledger_consistency` PASS（693 条 / 残留 120 / open 46 / links 283 / known_absent 10）、
+  `check_doc_state_claims` PASS、`check_evidence_citations` PASS（473 引用 / unresolved 36）、
+  `check_state_write_receipts` PASS（498 收据 / latest_matches_disk True）。`check_revision_chains` 仍红
+  （README.md 与 docs/user/known-limitations.md 两条历史链、链头 3，属 R-30 既存），本轮 12 个路径链连续。
+- 未提交、未推送；整体 NOT_ACCEPTED 不变。
+
+## 第 330 批（e697，2026-12-08）— R-88 / R-70 结案，R-87 查出结构上关不掉
+
+用户指令「先一次做完 C1/C3/C5（三条纯结案）」。三条里两条落地，第三条不是登记漏项：
+
+- **R-88 结案**：批次号门早已存在并挂在电池（`scripts/check_batch_number_uniqueness.py`，`run_gate_battery.py:86`），
+  PASS（headings=308 / distinct=297 / legacy_dup=11 / problems=0）。口径定为「批次号不要求唯一，唯一键为 e-id」，
+  11 组历史重复由 `LEGACY_DUPLICATES` 永久钉死，门只拦新增重复——对应 `clear_when` 的第二分支。
+- **R-70 结案（结论反转）**：`1ae57ad2`（12-04 19:12:25）已把引擎 +412/−98 收进 HEAD，HEAD 版含
+  `chart-core-2026.10` 与 solar_terms 表检索（`git grep` 命中 1 次 / 9 次）；r135 载荷 20:54:52 构建于其后，
+  `check_payload_freshness` PASS，`git status` 对被跟踪文件干净。三条候选里回退与单独评审已不可行，
+  按「并入交付」结案；冻结探针的双语义问题随之消失。
+- **R-87 不关（本轮新发现）**：`check_ledger_consistency.py:302-305` 要求 `absent_artifacts` 必须挂在
+  status=open 的残留上，e88/e90 两条缺件正挂在 R-87 名下；置为 resolved 会立刻 FAIL，而缺件不可恢复、
+  不能删登记。同理 **R-86 在 C2 阶段会撞同一堵墙**——这是 C2 结案措辞必须先解决的约束。两条出路
+  （新开常驻 open 的「历史产物具名缺件登记簿」/ 接受两条长期 open）已写进裁定文档，等用户选。
+
+台账：残留 120 / **open 48 → 46**；evidence-index +e697（round 399），水位线 691/e696 → **692/e697**；
+`residue-registry.json` 被 68 条历史条目登记，改动按具名 revisions 重登。
+证据：`evidence/e697-raw/closure-c1-c3-c5.md`（三条命令与原始输出）、裁定文档 `2026-12-08-r88-r70-r87-closure.md`。
+未做：R-86 处置、C4 树静默门、`absent_artifacts` 挂靠调整、任何产品代码或载荷改动。
+
 ## 第 329 批（e696，2026-12-05）
 
 - 用户裁定（m09690）「就按 A 做：把这四份转成 LF 并重新登记哈希」。四份滚动文档（status.md、final-acceptance-readiness.md、delivery-package-checklist.md、adjudication-request-20261119-r156.md）工作树原为 CRLF、HEAD blob 为 LF，`git status` 因 `text=auto` 归一化判其干净；`git clone`/`worktree add`/`checkout --`/`restore`/`stash pop` 会把工作树重写成 LF 并让 `check_doc_state_claims`/`check_ledger_consistency`/`check_state_write_receipts` 三门误报。

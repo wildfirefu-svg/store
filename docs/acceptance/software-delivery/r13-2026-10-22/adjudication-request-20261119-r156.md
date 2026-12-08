@@ -71,11 +71,11 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 
 | 面 | 现在 | 来源 |
 |---|---|---|
-| 台账 | entries 691、残留 120 / open 48、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689）；e694 起交付身份切到 r135（R-16 关闭、新增 R-93/R-94），台账 691 条 / 残留 120 / open 48 |
+| 台账 | entries 692、残留 120 / open 46、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689）；e694 起交付身份切到 r135（R-16 关闭、新增 R-93/R-94），台账 692 条 / 残留 120 / open 46 |
 | 交付构建 | `20261204r135`，载荷 `50e043fec08c8f…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r135 未做实机安装与试用，见 R-90） |
 | 全量基线 | e323：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed | 现行冻结基线；4 failed 即 R-04 的 phase8 链 |
 | 门禁电池 | 62 门：**60 pass / 2 known-fail**（另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
-| 最近工程轮 | e696（四份滚动文档对齐 LF 字节：status/readiness/checklist/adjudication-request 工作树 CRLF→LF 后与 HEAD blob 逐字节一致，重登 127+61 条登记；水位线 690/e695→691/e696） | `evidence/e696-raw/refresh.json`、`evidence/e696-raw/revise.json` |
+| 最近工程轮 | e697（R-88 编号口径与 R-70 节气语义结案，R-87 撞缺件挂靠约束待裁：残留 open 48→46、水位线 691/e696→692/e697；上一条 e696 是四份滚动文档对齐 LF 字节，重登 127+61 条登记、水位线 690/e695→691/e696。原 e696 记录 | 四份滚动文档对齐 LF 字节：status/readiness/checklist/adjudication-request 工作树 CRLF→LF 后与 HEAD blob 逐字节一致，重登 127+61 条登记；水位线 690/e695→691/e696） | `evidence/e696-raw/refresh.json`、`evidence/e696-raw/revise.json` |
 
 ## 2. 需要用户裁定的项（A–G 七项，均只需一句批准/拒绝；2B/2C/2D 为后续追加的缺口）
 
@@ -443,7 +443,7 @@ chroma 索引本身只要 188,416 B，但会把 chromadb + sentence-transformers
 
 - 未自签任何验收项：`rg` 可复算本目录没有把「本地已修」写成「已验收」的新增表述；
 - 未改产品代码、未构建、未外呼、未动被跟踪数据（本轮唯一改动是台账/文档/一个只读脚本）；
-- 未下调水位线（现 691/e696，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
+- 未下调水位线（现 692/e697，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
 - 任何一项被批准后，先写裁定文件再动手，并在 `decisions.md` 与 `status.md` 登记本轮编号。
 
 ## 5. 与既有裁定的关系

@@ -4784,3 +4784,11 @@ R-66 的旧名归一很容易写成一句 `aliases.get(category, category)`—�
 ## e605 第四组归档裁定（2026-11-30）
 
 第四组选择 B，补齐关键引用并形成修订清单。执行方为 Harness，实际暂存提交须用户具名授权；81 个不可读路径保留。入口为 2026-11-30-codex-e605-adjudication.md。
+
+## Round 399（e697）R-88/R-70 能关，R-87 关不掉——不是漏登记，是门禁结构
+
+R-88 与 R-70 按纯登记结案。R-88 的门早已在电池里跑通，缺的只是口径：**批次号不要求唯一，唯一键是 e-id**，11 组历史重复由 `LEGACY_DUPLICATES` 钉死，门只拦新增重复，因此不重排已发布编号。R-70 的原始命题是「按 HEAD 交付会退回节气修复」，该前提已被 `1ae57ad2` 推翻——HEAD 版 `bazi_calculator.py` 含 `chart-core-2026.10` 与 `solar_terms` 表检索，r135 载荷 20:54:52 构建于该提交之后且 `check_payload_freshness` PASS，所以按「并入交付」结案，冻结探针不再需要二选一语义。
+
+R-87 置 resolved 会立刻 FAIL，原因不在登记遗漏，而在 `scripts/check_ledger_consistency.py` 的缺件挂靠规则：`absent_artifacts` 每一项都必须挂在一条 **open** 残留上。e88/e90 两条不可恢复的 `.tmp` 缺件正挂在 R-87 名下，R-86 名下还挂着 8 件 dist/ 缺件。于是「关掉残留」与「缺件必须有挂靠点」互斥，除非另造一个常驻 open 的缺件登记簿。A/B 两案已写入 `2026-12-08-r88-r70-r87-closure.md` 等用户选；C2 阶段的 R-86 结案撞的是同一条约束，不是另一个问题。
+
+操作层面补一条：registry/index 这类被几十上百条条目登记的台账，改完不算完。本轮 `revise_artifact_hashes.py` 要重登 residue-registry 68 条与 watermark 13 条，`refresh_rolling_hashes.py` 还要两轮（status.md 100 条、readiness 15 条，顺序不能颠倒——`check_doc_state_claims.py --write` 会再改 readiness，须在其后刷新）。漏任何一处，`check_ledger_consistency` 当场红，而且报错只给哈希不符，不说该用哪个脚本，第一次做很容易去手工改 JSON。
