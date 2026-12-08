@@ -40,6 +40,15 @@ def test_guard_rejects_missing_venv(tmp_path):
     assert facts["gates"] == []
 
 
+def test_main_reports_missing_venv_without_crash(tmp_path, capsys):
+    """没有 .venv 时 check() 提前返回，main() 不能因缺 undeclared 键抛 KeyError（R-74 现场踩到）。"""
+    rc = mod.main(["--root", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert rc == 2
+    assert "找不到项目虚拟环境解释器" in out
+    assert "未声明 0 个" in out
+
+
 def test_expected_pass_ok(tmp_path, monkeypatch):
     _fake_root(tmp_path, monkeypatch, "g1", "print('RESULT: PASS (fine)')\n")
     problems, facts = mod.check(tmp_path, (("scripts/g1.py", "pass"),))

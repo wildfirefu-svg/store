@@ -180,7 +180,7 @@ def open_residues(root: Path) -> set[str]:
 def check(root: Path = ROOT, gates: tuple[tuple[str, str], ...] = GATES, timeout: int = 600) -> tuple[list[str], dict]:
     root = Path(root)
     problems: list[str] = []
-    facts: dict = {"python": None, "gates": [], "passed": 0, "known_fail": 0}
+    facts: dict = {"python": None, "gates": [], "passed": 0, "known_fail": 0, "undeclared": []}
 
     want = _venv_python(root)
     if not want.is_file():
@@ -248,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.include_slow:
         skipped = "；".join(f"{rel}（{SLOW_REASONS.get(rel, '慢')}）" for rel, _ in SLOW_GATES)
         print(f"未纳入本轮（已声明，--include-slow 可跑）：{skipped}")
-    print(f"check_* 覆盖：{len(declared_scripts(gates))} 门已声明 / 未声明 {len(facts['undeclared'])} 个")
+    print(f"check_* 覆盖：{len(declared_scripts(gates))} 门已声明 / 未声明 {len(facts.get('undeclared') or [])} 个")
     if problems:
         for p in problems:
             print(f"[FAIL] {p}")

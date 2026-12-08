@@ -421,7 +421,7 @@ python scripts/check_env_docs.py
   -q --timeout=300
 ```
 
-预期 `640 passed`（＝`--collect-only` 收集数；本机最近实测 **640 passed / 0 skipped / 0 xfail**（57.5 s，e637）；早先那条需要建符号链接的用例已不在本机跳过）。这个数字不是手写常量：`scripts/check_runbook_regression_list.py --check-count` 现场跑 `--collect-only` 核对，测试增加时两者会一起报错；清单本身与该检查的 `CANONICAL` 集合对表（多列、少列、列了不存在的文件都 FAIL）。
+预期 `655 passed`（＝`--collect-only` 收集数；本机 2026-12-08 实测 **655 collected**——e699 的 5 个 Phase 2 用例与第 333 批新增的 `test_main_reports_missing_venv_without_crash` 使 e637 的 640 过期；早先那条需要建符号链接的用例已不在本机跳过）。这个数字不是手写常量：`scripts/check_runbook_regression_list.py --check-count` 现场跑 `--collect-only` 核对，测试增加时两者会一起报错；清单本身与该检查的 `CANONICAL` 集合对表（多列、少列、列了不存在的文件都 FAIL）。
 
 这是门禁与鉴权相关的有界回归，**不是**全量套件证明；全量基线仍是冻结的 `e323`。
 
