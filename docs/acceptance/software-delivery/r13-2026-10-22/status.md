@@ -5839,6 +5839,24 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 336 批（e703，2026-12-08）— 具名授权统一重建 r136：R-16/R-93 同源消除，R-83/R-93 结案
+
+按用户 2026-12-08 的具名授权（`2026-12-08-build-authorization-20261208r136.md`）执行 r136 统一重建，覆盖 r135。
+
+| 项 | 结果 |
+|---|---|
+| r135 保全 | `dist/preserved/r135-20261208/payload/`（733 文件 / 128,468,666 B，清单 `preservation-inventory.json` 记 `ok=true`、逐件 sha256 比对通过） |
+| 构建前置 | `check_build_preflight.py --build-id 20261208r136` PASS（0 issue）；R-93 前置清理 6 个 `*.db-shm`/`*.db-wal`/`*.cli-*` 并留证 `evidence/e703-raw/r93-prebuild-clean.txt`（`remaining_files: 0`） |
+| 载荷 | `dist/XuanJiZi/XuanJiZi.exe` `490f8ad1…` / 17,157,535 B；708 文件 / 127,706,036 B；构后 `--verify-after` 源码指纹 PASS（HEAD `fc111f7b` 未变，R-91） |
+| 载荷差集 | r135→r136 removed 25 / added 0：23 个 `__pycache__/*.pyc` + `bazi_kb.db-shm` + `bazi_kb.db-wal`；载荷内 SQLite 副产物计数 0 |
+| 安装器 | default `92296bfb…` 44,952,408 B、noreg `2da13926…` 44,952,414 B（`manifest-20261208r136{,-noreg}.json`） |
+| 清单 | `release-manifest.json` 切 r136（`generated_at` 2026-12-08T18:00:00+08:00）、`dist/payload-inventory.json` 708 文件 / `e06178e9…` |
+| 身份 | `evidence/e703-raw/identity-manifest-v7.json`（7957 文件、`tree_sha256=00cb584e…`、HEAD `fc111f7b`），`check_identity_manifest.py` 改读 v7 后 PASS |
+| 静态门 | `verify_release_manifest.py` ALL PASS（0 failure / 0 warning）；`check_payload_freshness` / `check_payload_modules` / `check_installer_identity` / `check_preserved_payloads` / `check_source_identity` / `check_rebuild_readiness` 全 PASS |
+| 结案 | R-83（打包规则剔除 pyc/sidecar，重建后 `verify_release_manifest.py` 与载荷清单双核通过）、R-93（构建前清理留证 + 载荷副产物门） |
+
+未做：r136 未在任何实机安装/起窗/冒烟/卸载（R-90 仍开）；未签名；未外呼模型；本轮改动尚待提交推送。
+
 ## 第 335 批（e702，2026-12-08）— R-74 分支 B 结案：交付身份口径 + 63 门分类表 + 行尾归一
 
 - **裁定**：用户选定分支 B。源码与验证体系以 Git 提交 + `source-identity.json` 锚定；验证状态（`evidence-index.json`、`evidence/`）与构建产物（`dist/`）按既有 `.gitignore` 外置保管；口径写入 `2026-12-08-r74-clone-scope-adjudication.md` 与新建的 `delivery-package-locations.md`（A/B/C 三分区，每区给出复核命令）。未取消任何 `.gitignore` 规则。

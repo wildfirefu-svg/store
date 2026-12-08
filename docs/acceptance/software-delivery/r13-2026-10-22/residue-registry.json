@@ -3581,7 +3581,7 @@
     },
     {
       "id": "R-83",
-      "status": "open",
+      "status": "resolved",
       "category": "release",
       "severity": "medium",
       "phase": "P11",
@@ -3598,8 +3598,18 @@
           "round": 374,
           "evidence": "e670",
           "text": "只读观测：4 个测试库 shm/wal + 正式库 shm（mtime 16:25 晚于构建 15:06）；verify_release_manifest 的 13 failure 中 5 条「清单外文件」与 2 条「清单声明但缺失的 cpython-310 pyc」与此相关。"
+        },
+        {
+          "round": 405,
+          "evidence": "e703",
+          "text": "按 clear_when 复核：载荷内 pyc 与 sidecar 已为 0（r135→r136 removed 25 / added 0，25 项全为 pyc 与 sidecar）；`verify_release_manifest.py` ALL PASS 0 failure 0 warning；`check_payload_modules.py` PASS。"
         }
-      ]
+      ],
+      "resolved_at": "2026-12-08T18:05:00+08:00",
+      "resolved_by": [
+        "e703"
+      ],
+      "resolution": "r136 重建：`app.spec` 的 `_filter_kb_datas` 剔除 `_test_` 前缀与 `.pyc/.pyo/.db-shm/.db-wal/.log` 后缀；新载荷 708 文件，`__pycache__`/`*.db-shm`/`*.db-wal` 计数均为 0；`verify_release_manifest.py`（含载荷清单逐文件核对）与 `check_payload_modules.py` 同时 PASS。"
     },
     {
       "id": "R-84",
@@ -3943,7 +3953,7 @@
     {
       "id": "R-93",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "medium",
       "blocks_delivery": false,
@@ -3964,7 +3974,19 @@
       "repro": "跑任一使用 `_test_bazi_kb` 的测试后执行 `ls knowledge-base/_test_bazi_kb.db*`，再构建并 `ls dist/XuanJiZi/_internal/knowledge-base/`。",
       "clear_when": "`app.spec` 改为逐文件 datas，或构建前置步骤清理 `knowledge-base/**/*.db-shm|.db-wal` 并在构建日志留证；同时加一条门检查载荷目录内不存在 `*.db-shm`/`*.db-wal`。",
       "next_action": "下一轮改 app.spec datas 或加 build preflight 清理项；在此之前每次构建后人工核载荷文件数 = 733。",
-      "eliminate": "构建脚本在 Analysis 之后、COLLECT 之前过滤出 datas 中的 `*.db-shm`/`*.db-wal`；载荷清单门加显式禁入模式。"
+      "eliminate": "构建脚本在 Analysis 之后、COLLECT 之前过滤出 datas 中的 `*.db-shm`/`*.db-wal`；载荷清单门加显式禁入模式。",
+      "resolved_at": "2026-12-08T18:05:00+08:00",
+      "resolved_by": [
+        "e703"
+      ],
+      "resolution": "r136 构建前清理 `knowledge-base/**/*.db-shm|.db-wal|.cli-*` 并留证 `evidence/e703-raw/r93-prebuild-clean.txt`（清 6 个、余 0）；`scripts/verify_release_manifest.py` 的 `check_payload_sqlite_sidecars()` 每轮扫描 `dist/XuanJiZi`，命中即 FAIL；新载荷扫描结果 0。",
+      "progress": [
+        {
+          "round": 405,
+          "evidence": "e703",
+          "text": "构建前置清理留证 + 载荷副产物门在 r136 上双双验证：清理后余 0；`verify_release_manifest.py` 对 708 文件载荷 0 failure。"
+        }
+      ]
     },
     {
       "id": "R-94",
@@ -4006,5 +4028,5 @@
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-08T17:45:00+08:00"
+  "updated_at": "2026-12-08T18:05:00+08:00"
 }

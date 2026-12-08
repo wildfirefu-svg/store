@@ -71,11 +71,11 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 
 | 面 | 现在 | 来源 |
 |---|---|---|
-| 台账 | entries 697、残留 120 / open 32、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689）；e694 起交付身份切到 r135（R-16 关闭、新增 R-93/R-94），台账 697 条 / 残留 120 / open 32 |
-| 交付构建 | `20261204r135`，载荷 `50e043fec08c8f…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r135 未做实机安装与试用，见 R-90） |
+| 台账 | entries 698、残留 120 / open 30、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689）；e694 起交付身份切到 r135；e703 起交付身份切到 r136（重新构建，R-16 复发消除、R-93 载荷侧消除，R-83/R-93 结案），台账 698 条 / 残留 120 / open 30 |
+| 交付构建 | `20261208r136`，载荷 `490f8ad181dceb…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r136 于 e703 在 HEAD `fc111f7b`、工作树 0 脏下重建，R-16/R-93 消除；未做实机安装与试用，见 R-90） |
 | 全量基线 | e323：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed | 现行冻结基线；4 failed 即 R-04 的 phase8 链 |
-| 门禁电池 | 63 门：**61 pass / 2 known-fail**（按 `GATES` 期望值静态推导；**实跑 60 pass——第 1 门真红**是 `verify_release_manifest.py` 的 R-16 载荷过期与 R-93 载荷内 SQLite 副产物，只能由 r136 重建消除，未改写为 known-fail；e702 新增 `check_gate_state_requirements.py`；另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
-| 最近工程轮 | e702（R-74 分支 B 落地：交付身份口径裁定 + 63 门分类表 gate-state-requirements.json 与新门 check_gate_state_requirements.py + 克隆 33 pass/30 fail 逐门归因 + 行尾归一修复让克隆内 source_identity 与 protected_data 转绿；上一条 e701（R-74 干净克隆复验：电池裸克隆 KeyError 修复 + §28 收集数 640→655 + 克隆内 30 pass/32 fail 归因；上一条 e700 是门禁根路径与工作树解耦：11 个门禁脚本的硬编码 `G:/project/agent` 改为 `__file__` 相对根、85 条历史登记按现状重登、6 条陈旧门转绿；上一条 e699 是步骤 3 的 13 条残留结案。更早的 e697：R-88 编号口径与 R-70 节气语义结案，R-87 撞缺件挂靠约束待裁：残留 open 48→46、水位线 691/e696→692/e697；上一条 e696 是四份滚动文档对齐 LF 字节，重登 127+61 条登记、水位线 690/e695→691/e696。原 e696 记录 | 四份滚动文档对齐 LF 字节：status/readiness/checklist/adjudication-request 工作树 CRLF→LF 后与 HEAD blob 逐字节一致，重登 127+61 条登记；水位线 690/e695→691/e696） | `evidence/e696-raw/refresh.json`、`evidence/e696-raw/revise.json` |
+| 门禁电池 | 63 门：**61 pass / 2 known-fail**（按 `GATES` 期望值静态推导；**实跑 61 pass**（e703 重建 r136 后 `verify_release_manifest.py` 的 R-16 载荷过期与 R-93 载荷内 SQLite 副产物均已消除）；e702 新增 `check_gate_state_requirements.py`；另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
+| 最近工程轮 | e703（具名授权统一重建 r136：r135 整套保全至 `dist/preserved/r135-20261208/`，载荷 `490f8ad1…` / 17,157,535 B / 708 文件、双安装器 `92296bfb…` / `2da13926…`，发布清单与载荷清单重绑、身份清单切 v7，R-83/R-93 结案、R-16 复发消除；上一条 e702（R-74 分支 B 落地：交付身份口径裁定 + 63 门分类表 gate-state-requirements.json 与新门 check_gate_state_requirements.py + 克隆 33 pass/30 fail 逐门归因 + 行尾归一修复让克隆内 source_identity 与 protected_data 转绿；上一条 e701（R-74 干净克隆复验：电池裸克隆 KeyError 修复 + §28 收集数 640→655 + 克隆内 30 pass/32 fail 归因；上一条 e700 是门禁根路径与工作树解耦：11 个门禁脚本的硬编码 `G:/project/agent` 改为 `__file__` 相对根、85 条历史登记按现状重登、6 条陈旧门转绿；上一条 e699 是步骤 3 的 13 条残留结案。更早的 e697：R-88 编号口径与 R-70 节气语义结案，R-87 撞缺件挂靠约束待裁：残留 open 48→46、水位线 691/e696→692/e697；上一条 e696 是四份滚动文档对齐 LF 字节，重登 127+61 条登记、水位线 690/e695→691/e696。原 e696 记录 | 四份滚动文档对齐 LF 字节：status/readiness/checklist/adjudication-request 工作树 CRLF→LF 后与 HEAD blob 逐字节一致，重登 127+61 条登记；水位线 690/e695→691/e696） | `evidence/e696-raw/refresh.json`、`evidence/e696-raw/revise.json` |
 
 ## 2. 需要用户裁定的项（A–G 七项，均只需一句批准/拒绝；2B/2C/2D 为后续追加的缺口）
 
@@ -443,7 +443,7 @@ chroma 索引本身只要 188,416 B，但会把 chromadb + sentence-transformers
 
 - 未自签任何验收项：`rg` 可复算本目录没有把「本地已修」写成「已验收」的新增表述；
 - 未改产品代码、未构建、未外呼、未动被跟踪数据（本轮唯一改动是台账/文档/一个只读脚本）；
-- 未下调水位线（现 697/e702，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
+- 未下调水位线（现 698/e703，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
 - 任何一项被批准后，先写裁定文件再动手，并在 `decisions.md` 与 `status.md` 登记本轮编号。
 
 ## 5. 与既有裁定的关系
