@@ -197,6 +197,9 @@ def snapshot_problems(root: Path) -> list[str]:
 
     只判「标注与文件是否对得上」：缺标注、字段缺失、sha256/bytes 与当前字节不符、
     `snapshot_of` 指错文件，都算问题。不判断漂移数字是否准确——那是测量的事。
+
+    行尾按 `_norm` 归一后比较（e702）：数据集在主工作树是 CRLF、在干净克隆里是 LF，若按
+    原始字节比对，同一条标注会在克隆里报假红——那说明「标注绑定的是这台机器的检出」。
     """
     import hashlib
     import json
@@ -214,7 +217,7 @@ def snapshot_problems(root: Path) -> list[str]:
     if not isinstance(data, dict):
         return [f"{SNAPSHOT}: 顶层必须是对象"]
     problems = [f"{SNAPSHOT}: 缺少字段 {key}" for key in SNAPSHOT_KEYS if not data.get(key)]
-    blob = target.read_bytes()
+    blob = _norm(target.read_bytes())
     if data.get("sha256") != hashlib.sha256(blob).hexdigest():
         problems.append(f"{SNAPSHOT}: sha256 与 {SNAPSHOT_TARGET} 当前字节不符")
     if data.get("bytes") != len(blob):

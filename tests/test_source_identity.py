@@ -122,3 +122,24 @@ def test_identity_changes_when_any_file_changes(tmp_path):
     (root / "static/js/api.js").write_text("export const a = 2;\n", encoding="utf-8")
     after = RECORD.build_record(root)["identity_sha256"]
     assert before != after, "任一产品文件改动都必须改变合并身份"
+
+
+def test_identity_ignores_line_endings(tmp_path):
+    """同一提交在不同检出下必须算出同一身份（e702）。
+
+    主工作树里 `requirements-lock.txt`、`user_data.py` 是 CRLF、干净克隆里是 LF；
+    按原始字节算身份时，克隆里的 `check_source_identity` 必然报「源码已变」——锚定的就
+    成了「这台机器的检出」而不是「这个提交」。Git 判定未修改用的也是归一后内容。
+    """
+    root = make_repo(tmp_path)
+    write_record(root)
+    (root / "requirements.txt").write_bytes(b"fastapi\r\n")
+    assert CHECK.evaluate(root) == []
+
+
+def test_identity_still_changes_when_only_content_changes(tmp_path):
+    root = make_repo(tmp_path)
+    write_record(root)
+    (root / "requirements.txt").write_bytes(b"fastapi\r\nuvicorn\r\n")
+    issues = CHECK.evaluate(root)
+    assert any("requirements.txt: 源码已变" in i for i in issues), issues

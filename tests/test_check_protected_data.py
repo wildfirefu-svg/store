@@ -336,3 +336,25 @@ def test_snapshot_missing_field_fails(tmp_path):
     code, problems, _ = _evaluate(tmp_path, files, {}, _doc(""), [])
     assert code == 1
     assert any("缺少字段 applicability" in p for p in problems)
+
+
+def test_snapshot_binding_ignores_line_endings(tmp_path):
+    """同一数据集在 CRLF 检出与 LF 克隆里都要与同一条标注对得上（e702）。
+
+    标注记的是内容身份：`tests/case_db.json` 在主工作树是 CRLF、在干净克隆里是 LF，
+    按原始字节比对会克隆里报假红——那等于「标注绑定的是这台机器的检出」。
+    """
+    import hashlib
+    import json
+
+    crlf = b'{"cases": []}\r\n'
+    norm = crlf.replace(b"\r\n", b"\n")
+    assert hashlib.sha256(norm).hexdigest() != hashlib.sha256(crlf).hexdigest()
+    files = {
+        "tests/case_db.json": crlf,
+        "tests/case_db.snapshot.json": json.dumps(
+            _snapshot_payload(norm), ensure_ascii=False
+        ).encode("utf-8"),
+    }
+    code, problems, _ = _evaluate(tmp_path, files, {}, _doc(""), [])
+    assert (code, problems) == (0, [])

@@ -84,6 +84,7 @@ GATES: tuple[tuple[str, str], ...] = (
     ("scripts/verify_release_manifest.py", "pass"),
     ("scripts/check_build_preflight.py", "known-fail:输出目录有载荷，开工前须具名授权"),
     ("scripts/check_batch_number_uniqueness.py", "pass"),
+    ("scripts/check_gate_state_requirements.py", "pass"),
     ("scripts/check_revision_chains.py", "known-fail:R-30"),
 )
 

@@ -9,6 +9,7 @@
 文件集：git 跟踪的产品面（根目录 *.py、`app.spec`、`requirements*.txt`、`ruff.toml`、
 `static/**/*.js`、`templates/*.html`），不含 `scripts/`、`tests/`、`docs/`、`benchmark/`、
 `knowledge-base/`——后者各自有别的身份口径（数据产物禁止随意改，另有冻结清单）。
+字节数按**行尾归一后**计算（CRLF→LF），与 Git 的「未修改」判定同口径，见 `_norm_eol`。
 """
 from __future__ import annotations
 
@@ -78,8 +79,20 @@ def product_files(root: Path) -> list[str]:
     return sorted(set(files))
 
 
+def _norm_eol(data: bytes) -> bytes:
+    """行尾归一后再算身份。
+
+    存在理由（e702）：`.gitattributes` 声明 `* text=auto eol=lf`，但工作树里仍会残留 CRLF
+    （历史工具直写、`core.autocrlf` 不同的检出），而 Git 判定「未修改」用的是归一后的内容。
+    e702 在干净克隆里实测到：同一提交，主工作树 `requirements-lock.txt` 与 `user_data.py`
+    是 CRLF、克隆里是 LF，身份因此不同——身份若随检出方式变化，锚定的就是「这台机器的检出」
+    而不是「这个提交」。归一后两者相等，也与 blob 内容一致。
+    """
+    return data.replace(b"\r\n", b"\n")
+
+
 def digest(root: Path, rel: str) -> dict[str, object]:
-    data = (root / rel).read_bytes()
+    data = _norm_eol((root / rel).read_bytes())
     return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 

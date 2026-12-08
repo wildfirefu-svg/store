@@ -1,0 +1,485 @@
+{
+  "schema": "xuanjizi.gate-state-requirements",
+  "version": 1,
+  "generated_at": "2026-12-08T17:40:00+08:00",
+  "basis": "干净克隆 .tmp/r74/clean（HEAD bdee36cd + 本轮改动同步：行尾归一 2 文件、新门 1 个、电池 +1 门）跑 scripts/run_gate_battery.py 63 门，逐门核对失败原因；证据 evidence/e702-raw/battery-clone2.json",
+  "rule": "clone_ready=true 的门在干净克隆里必须 PASS；false 的门必须 FAIL，且 reason_kind/reason 必填。declared_totals 与本表逐门计数不符即 FAIL（门集变动须同步改本表与文档）。",
+  "declared_totals": {
+    "battery_gates": 63,
+    "clone_ready": 33,
+    "needs_local_state": 30
+  },
+  "reason_kinds": {
+    "ledger_state": "需要未入库的台账本体/证据目录（evidence-index.json、evidence/）",
+    "frozen_receipt": "需要未入库的冻结收据",
+    "build_artifacts": "需要未入库的构建产物（dist/、RELEASE_MANIFEST.txt）",
+    "evidence_refs": "文档引用指向未入库的证据收据或运行时库",
+    "local_env": "本机 venv 依赖差异（非仓库缺陷）"
+  },
+  "battery_gates": [
+    {
+      "script": "scripts/check_ledger_consistency.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "台账本体 evidence-index.json 未入库（.gitignore:149）"
+    },
+    {
+      "script": "scripts/check_doc_state_claims.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "台账本体 evidence-index.json 未入库（.gitignore:149）"
+    },
+    {
+      "script": "scripts/check_user_docs_contract.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_quality_gates_numbers.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "frozen_receipt",
+      "reason": "冻结收据 evidence/e323-fullsuite-run-w.json 未入库（.gitignore:129）"
+    },
+    {
+      "script": "scripts/check_doc_citations.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "evidence_refs",
+      "reason": "文档引用的 evidence/ 收据、knowledge-base/bazi_kb.db 与 tests/test_e2e_auth_login.py 不在克隆内"
+    },
+    {
+      "script": "scripts/check_stability_map.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_task_matrix.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "task-matrix.json 的证据 id 需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_residues.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "残留表引用需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_residue_accountability.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "问责映射需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_env_docs.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_doc_identity.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "声明的 dist/ 载荷与安装器未入库（构建输出）"
+    },
+    {
+      "script": "scripts/check_rebuild_readiness.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "现行 dist/ 三件产物未入库"
+    },
+    {
+      "script": "scripts/check_runbook_regression_list.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_round_ledger_coverage.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "轮次覆盖需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_goal11_matrix.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "证据目录 evidence/ 未入库"
+    },
+    {
+      "script": "scripts/check_packaging_inputs.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_payload_modules.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "载荷 dist/XuanJiZi 未入库"
+    },
+    {
+      "script": "scripts/check_delivery_checklist.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "需台账本体与 dist/ 产物（两者均未入库）"
+    },
+    {
+      "script": "scripts/check_goal11_requirements.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_goal11_status_consistency.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_adjudication_request_facts.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "裁定请求对表需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_state_write_receipts.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "502 条状态写入收据在 evidence/ 未入库"
+    },
+    {
+      "script": "scripts/check_evidence_citations.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "引用对表需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_user_doc_references.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "用户文档引用需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_qs_evidence_index.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "Q/S 证据索引需查台账本体的收据路径（未入库）"
+    },
+    {
+      "script": "scripts/check_f_completion_matrix.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "F 矩阵用例收据在 evidence/ 未入库"
+    },
+    {
+      "script": "scripts/check_f_matrix_evidence.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_identity_manifest.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "身份清单 v6 与安装器身份在 evidence/ 与 dist/（均未入库）"
+    },
+    {
+      "script": "scripts/check_citation_integrity.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_secret_history.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_qs_scenarios.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_quality_gate_citations.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_sse_evidence_binding.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "SSE 绑定收据在 evidence/ 未入库"
+    },
+    {
+      "script": "scripts/check_gate_claim_consistency.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_python_lint.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_ci_lint_scope.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_ci_steps.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_affected_tests_map.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_test_file_collection.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "local_env",
+      "reason": "克隆 venv 经 .pth 复用主树 site-packages，pywin32（pywintypes）只在系统 Python，mcp 导入失败——环境性失败，非仓库缺陷"
+    },
+    {
+      "script": "scripts/check_protected_data.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_limitation_disclosure.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_user_doc_citations.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "evidence_refs",
+      "reason": "用户文档引用的 evidence/ 收据未入库"
+    },
+    {
+      "script": "scripts/check_env_defaults.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_env_contract.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_requirements_contract.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_dependency_lock.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_skip_inventory.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "跳过清单引用的 e496 需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_phase_matrix.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "阶段矩阵需查台账本体（未入库）"
+    },
+    {
+      "script": "scripts/check_api_route_inventory.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_mcp_tool_inventory.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_entry_point_coverage.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_ui_contract.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_source_identity.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_p081_cost_ledger.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "frozen_receipt",
+      "reason": "evidence/p081-ledger.jsonl 未入库"
+    },
+    {
+      "script": "scripts/check_verify_script_inventory.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/verify_spec_closure.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_installer_identity.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "dist/installer 三件产物未入库"
+    },
+    {
+      "script": "scripts/check_chart_correctness.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/verify_release_manifest.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "仓库根 RELEASE_MANIFEST.txt 未入库"
+    },
+    {
+      "script": "scripts/check_build_preflight.py",
+      "expect": "known-fail:输出目录有载荷，开工前须具名授权",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "载荷不存在，失败原因不是声明的「输出目录有载荷」症状"
+    },
+    {
+      "script": "scripts/check_batch_number_uniqueness.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_gate_state_requirements.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true
+    },
+    {
+      "script": "scripts/check_revision_chains.py",
+      "expect": "known-fail:R-30",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "ledger_state",
+      "reason": "修订链需查台账本体（未入库）；主树该门为 R-30 known-fail"
+    }
+  ],
+  "slow_gates": [
+    {
+      "script": "scripts/check_secret_leaks.py",
+      "expect": "pass",
+      "clone_status": "pass",
+      "clone_ready": true,
+      "reason_kind": null,
+      "reason": "整树扫描，不依赖未入库状态"
+    },
+    {
+      "script": "scripts/check_preserved_payloads.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "复算 dist/preserved 保全载荷，dist/ 未入库"
+    },
+    {
+      "script": "scripts/check_payload_freshness.py",
+      "expect": "pass",
+      "clone_status": "fail",
+      "clone_ready": false,
+      "reason_kind": "build_artifacts",
+      "reason": "比对 dist/ 载荷与派生运行时源码，dist/ 未入库"
+    }
+  ]
+}

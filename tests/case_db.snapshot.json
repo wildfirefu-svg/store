@@ -1,7 +1,8 @@
 {
   "snapshot_of": "tests/case_db.json",
-  "sha256": "342dfc5d7cfcdd9b9b4dae45cd8758ddb16b13baf26bcc4bdfca0db3145eeef7",
-  "bytes": 2019782,
+  "sha256": "b54c72c78403ec055c2bf758269178ce3cb62e66d16936977f21014787293605",
+  "bytes": 1920605,
+  "hash_basis": "sha256/bytes 按行尾归一（CRLF→LF）计算，与 Git「未修改」判定同口径（e702：该数据集在工作树是 CRLF、在干净克隆里是 LF，按原始字节比对会让同一条标注在克隆里报假红）",
   "rows": 4128,
   "generated_by": "tests/build_case_db.py:18-36 —— 走 calculate_four_pillars（不做真太阳时校正，location 参数实际未被使用）",
   "snapshot_date": "以本文件 sha256 为准；数据集内容自此刻起不再等同于「当前引擎输出」",
