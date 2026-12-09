@@ -6,6 +6,13 @@ export function _escHtml(s) {
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// 历史聊天记录里存过 <b>/<br> 等标签，气泡只显示纯文本，渲染前先还原
+export function _plainText(s) {
+    return String(s == null ? '' : s)
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?(?:b|strong|i|em)\b[^>]*>/gi, '');
+}
+
 export function _renderMdTable(lines) {
     const parseRow = function(line) {
         return line.replace(/^\||\|$/g, '').split('|').map(function(c) { return _escHtml(c.trim()); });

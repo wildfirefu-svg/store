@@ -55,10 +55,14 @@ export const PersistenceSync = {
                         if (fullResp.ok) {
                             var full = await fullResp.json();
                             var bi = full.birth_info || {};
+                            var pad2 = function(n) { return String(n ?? 0).padStart(2, '0'); };
+                            var birthStr = bi.year
+                                ? (bi.year + '-' + pad2(bi.month || 1) + '-' + pad2(bi.day || 1) + ' ' + pad2(bi.hour ?? 0) + ':' + pad2(bi.minute ?? 0))
+                                : '';
                             local.push({
                                 chart_id: c.chart_id,
                                 name: c.name || '命主',
-                                birth: (bi.year||'')+'-'+String(bi.month||'')+'-'+String(bi.day||'')+' '+String(bi.hour||'')+':'+String(bi.minute||'0'),
+                                birth: birthStr,
                                 gender: bi.gender || 'male',
                                 day_master: (full.chart_data || {}).day_master ? full.chart_data.day_master.gan + (full.chart_data.day_master.wuxing||'') : '',
                                 _chart: full.chart_data || {}
@@ -184,7 +188,7 @@ export const ChatHistory = {
         localStorage.removeItem(this._key(chartId));
     },
 
-    restore(chartId) {
+    restore(chartId, renderMsg) {
         this._restoring = true;
         var msgs = this.load(chartId);
         var container = document.getElementById('chat-messages');
@@ -193,7 +197,7 @@ export const ChatHistory = {
             container.innerHTML = '<div class="chat-welcome"><p>已切换到 <b>' + _escHtml(mz ? mz.name : '命主') + '</b></p></div>';
         } else {
             container.innerHTML = '';
-            msgs.forEach(function(m) { addChatMsg(m.role, m.text, m.tool); });
+            msgs.forEach(function(m) { renderMsg(m.role, m.text, m.tool); });
         }
         this._restoring = false;
     }

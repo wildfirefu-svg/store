@@ -2,9 +2,24 @@
 // 玄机子 Frontend — 八字命盘渲染
 // ================================================================
 
+export function hasValidFourPillars(chart) {
+    const fp = chart && chart.four_pillars;
+    return !!(fp && fp.year && fp.month && fp.day && fp.hour && fp.day.gan);
+}
+
 export function renderBaziTable(chart) {
-    if (!chart || !chart.four_pillars) { document.getElementById('bazi-table').innerHTML = '<p style="color:var(--coral);text-align:center;padding:8px">八字数据缺失</p>'; return; }
-    const fp = chart.four_pillars, dm = chart.day_master, ws = chart.wuxing_stats;
+    if (!hasValidFourPillars(chart)) {
+        document.getElementById('bazi-table').innerHTML =
+            '<div class="chart-empty-state">' +
+            '<div class="empty-glyph">☰</div>' +
+            '<div class="empty-title">命盘四柱数据待生成</div>' +
+            '<div class="empty-desc">该档案缺少完整四柱排盘，可在左侧切换其他命主或重新添加排盘</div>' +
+            '</div>';
+        const sumEl = document.getElementById('bazi-summary');
+        if (sumEl) sumEl.innerHTML = '';
+        return;
+    }
+    const fp = chart.four_pillars, ws = chart.wuxing_stats || {};
     const ss = chart.shensha || [];
     const dy = chart.da_yun || [];
 

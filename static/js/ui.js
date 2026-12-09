@@ -5,8 +5,8 @@
 
 import { MingzhuManager, PersistenceSync, ChatHistory, ReportArchive } from './state.js';
 import { API } from './api.js';
-import { renderMarkdown, _escHtml } from './markdown.js';
-import { renderBaziTable } from './render-bazi.js';
+import { renderMarkdown, _escHtml, _plainText } from './markdown.js';
+import { renderBaziTable, hasValidFourPillars } from './render-bazi.js';
 import { renderZiweiTable, renderFullChart } from './render-ziwei.js';
 import { renderLifeChartTimeline } from './timeline.js';
 export { _escHtml };
@@ -169,7 +169,7 @@ export function addChatMsg(role, text, tool) {
     const w = c.querySelector('.chat-welcome'); if (w) w.remove();
     const d = document.createElement('div');
     d.className = 'chat-msg ' + (role==='user'?'user':role==='system'?'system':'agent');
-    const safeText = _escHtml(text);
+    const safeText = _escHtml(role==='user' ? text : _plainText(text));
     d.innerHTML = '<div class="sender">' + _escHtml(role==='user'?'您':role==='system'?'系统':'玄机子') + (tool?' <span class="tool-tag">🔧 '+_escHtml(tool)+'</span>':'') + '</div><div class="bubble">' + safeText + '</div>';
     c.appendChild(d);
     const cur = MingzhuManager.getCurrent();
@@ -178,16 +178,30 @@ export function addChatMsg(role, text, tool) {
     return d;
 }
 
+function _formatBirthDisplay(raw) {
+    if (!raw) return '出生时间未详';
+    var s = String(raw).trim();
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{0,2}):(\d{1,2})$/);
+    if (m) {
+        var hh = m[4] === '' ? '00' : m[4].padStart(2, '0');
+        return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') + ' ' + hh + ':' + m[5].padStart(2, '0');
+    }
+    if (/^--/.test(s)) return '出生时间未详';
+    return s;
+}
+
 export function refreshPanel() {
     const list = MingzhuManager.getAll(), cur = MingzhuManager.getCurrent();
-    document.getElementById('mingzhu-count').textContent = list.length + ' 个命盘';
+    document.getElementById('mingzhu-count').textContent = '共 ' + list.length + ' 份命盘';
     const container = document.getElementById('mingzhu-list');
-    if (list.length === 0) { container.innerHTML = '<div class="mingzhu-empty">点击 ＋ 添加命主</div>'; return; }
-    container.innerHTML = list.map(m =>
-        '<div class="mingzhu-card' + (m.chart_id===cur?.chart_id?' active':'') + '" data-chart-id="' + _escHtml(m.chart_id) + '">' +
-        '<span class="mingzhu-delete" data-delete-id="' + _escHtml(m.chart_id) + '" title="删除">×</span>' +
-        '<div class="name">' + _escHtml(m.name) + '</div><div class="info">' + m.birth + '</div><div class="pattern">' + m.day_master + '</div></div>'
-    ).join('') + '<div class="add-card" id="add-mingzhu-card-btn">＋</div>';
+    if (list.length === 0) { container.innerHTML = '<div class="mingzhu-empty">点击右上角 ＋ 添加首位命主</div>'; return; }
+    container.innerHTML = list.map(m => {
+        const dmBadge = m.day_master ? '<span class="pattern">' + _escHtml(m.day_master) + '</span>' : '';
+        return '<div class="mingzhu-card' + (m.chart_id===cur?.chart_id?' active':'') + '" data-chart-id="' + _escHtml(m.chart_id) + '">' +
+            '<span class="mingzhu-delete" data-delete-id="' + _escHtml(m.chart_id) + '" title="删除命盘">×</span>' +
+            '<div class="card-top"><div class="name">' + _escHtml(m.name) + '</div>' + dmBadge + '</div>' +
+            '<div class="info">' + _escHtml(_formatBirthDisplay(m.birth)) + '</div></div>';
+    }).join('') + '<div class="add-card" id="add-mingzhu-card-btn">＋ 新增命主</div>';
     // Bind event listeners (ES modules — no global onclick)
     container.querySelectorAll('.mingzhu-card').forEach(function(card) {
         card.addEventListener('click', function() { switchMingzhu(card.dataset.chartId); });
@@ -197,7 +211,7 @@ export function refreshPanel() {
     });
     var addBtn = document.getElementById('add-mingzhu-card-btn');
     if (addBtn) addBtn.addEventListener('click', showModal);
-    document.getElementById('current-mingzhu-label').textContent = cur ? '当前：' + cur.name : '';
+    document.getElementById('current-mingzhu-label').textContent = cur ? cur.name : '';
     ['hehun-p1','hehun-p2'].forEach(id => { const s=document.getElementById(id); if(s) s.innerHTML = list.map(m=>'<option value="'+_escHtml(m.chart_id)+'">'+_escHtml(m.name)+'</option>').join(''); });
 }
 
@@ -215,7 +229,7 @@ export function switchMingzhu(chartId) {
                 if (serverMsgs && serverMsgs.length > 0) {
                     localStorage.setItem('bazi_chat_' + chartId, JSON.stringify(serverMsgs));
                 }
-                ChatHistory.restore(chartId);
+                ChatHistory.restore(chartId, addChatMsg);
             }),
             PersistenceSync.loadReports(chartId).then(function(reports) {
                 if (reports && Object.keys(reports).length > 0) {
@@ -236,7 +250,7 @@ export function switchMingzhu(chartId) {
             })
         ]).catch(function() {});
     } else {
-        ChatHistory.restore(chartId);
+        ChatHistory.restore(chartId, addChatMsg);
         var store = ReportTabs._getStore();
         var firstTab = 'overview';
         for (var tid in store) {
@@ -248,28 +262,28 @@ export function switchMingzhu(chartId) {
     document.getElementById('bazi-table').innerHTML = '<p style="text-align:center;color:var(--text-tertiary);padding:20px">加载中…</p>';
     document.getElementById('ziwei-table').innerHTML = '';
 
-    if (mz && mz._chart && mz._chart.four_pillars) {
+    if (mz && hasValidFourPillars(mz._chart)) {
         renderFullChart(mz._chart);
         return;
     }
 
     fetch(API + '/chart/' + chartId).then(r => r.json()).then(c => {
-        if (c && c.four_pillars) {
+        if (hasValidFourPillars(c)) {
             if (mz) { mz._chart = c; MingzhuManager.save(mz); }
             renderFullChart(c);
         } else {
-            document.getElementById('bazi-table').innerHTML = '<p style="color:var(--coral);text-align:center;padding:8px">命盘缓存已过期，请重新添加命主</p>';
+            return Promise.reject(new Error('empty'));
         }
     }).catch(function() {
         fetch(API + '/charts/' + chartId + '/data').then(function(r2) { return r2.json(); }).then(function(full) {
-            if (full && full.chart_data && full.chart_data.four_pillars) {
+            if (full && hasValidFourPillars(full.chart_data)) {
                 if (mz) { mz._chart = full.chart_data; MingzhuManager.save(mz); }
                 renderFullChart(full.chart_data);
             } else {
-                document.getElementById('bazi-table').innerHTML = '<p style="color:var(--coral);text-align:center;padding:8px">加载失败，请重新添加</p>';
+                renderBaziTable(full ? full.chart_data : null);
             }
         }).catch(function() {
-            document.getElementById('bazi-table').innerHTML = '<p style="color:var(--coral);text-align:center;padding:8px">加载失败，请重新添加</p>';
+            renderBaziTable(null);
         });
     });
 }

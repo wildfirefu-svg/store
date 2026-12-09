@@ -18,6 +18,96 @@ import { initAuth } from './js/auth.js';
 initAuth();
 
 // ── 辅助函数 ──
+function _hasValidPillars(chart) {
+    var fp = chart && chart.four_pillars;
+    return !!(fp && fp.year && fp.month && fp.day && fp.hour && fp.day.gan);
+}
+
+export function showToast(message, type, actionLabel, onAction) {
+    var host = document.getElementById('toast-container');
+    if (!host) {
+        host = document.createElement('div');
+        host.id = 'toast-container';
+        host.className = 'toast-container';
+        document.body.appendChild(host);
+    }
+    var item = document.createElement('div');
+    item.className = 'toast-item toast-' + (type || 'info');
+    var msgSpan = document.createElement('span');
+    msgSpan.className = 'toast-msg';
+    msgSpan.textContent = message;
+    item.appendChild(msgSpan);
+    if (actionLabel && typeof onAction === 'function') {
+        var actBtn = document.createElement('button');
+        actBtn.type = 'button';
+        actBtn.className = 'toast-action-btn';
+        actBtn.textContent = actionLabel;
+        actBtn.addEventListener('click', function() {
+            onAction();
+            item.remove();
+        });
+        item.appendChild(actBtn);
+    }
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close-btn';
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', function() { item.remove(); });
+    item.appendChild(closeBtn);
+    host.appendChild(item);
+    setTimeout(function() {
+        if (item.parentNode) item.remove();
+    }, actionLabel ? 8000 : 4200);
+}
+
+function _blobToBase64(blob) {
+    return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() {
+            var res = String(reader.result || '');
+            var comma = res.indexOf(',');
+            resolve(comma >= 0 ? res.slice(comma + 1) : res);
+        };
+        reader.onerror = function() { reject(new Error('文件读取失败')); };
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function _saveBlob(blob, filename) {
+    var bridge = window.pywebview && window.pywebview.api;
+    if (bridge && typeof bridge.save_file_base64 === 'function') {
+        var b64 = await _blobToBase64(blob);
+        var res = await bridge.save_file_base64(filename, b64);
+        if (res && res.cancelled) return { saved: false, cancelled: true };
+        if (!res || !res.saved) {
+            throw new Error((res && res.error) || '文件保存未完成');
+        }
+        var savedPath = res.path || filename;
+        showToast(
+            '已保存至：' + savedPath,
+            'success',
+            typeof bridge.open_saved_file === 'function' ? '打开文件' : null,
+            typeof bridge.open_saved_file === 'function'
+                ? function() { bridge.open_saved_file(savedPath); }
+                : null
+        );
+        return { saved: true, path: savedPath };
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+        if (a.parentNode) a.remove();
+        URL.revokeObjectURL(url);
+    }, 1500);
+    showToast('已开始下载：' + filename, 'success');
+    return { saved: true, browser: true };
+}
+
 function _hideToolBars() {
     ['hehun-bar','zeri-bar','liunian-bar','name-bar'].forEach(function(id) {
         var el = document.getElementById(id);
@@ -405,17 +495,17 @@ document.getElementById('data-backup-btn').addEventListener('click', async funct
     btn.disabled = true;
     try {
         var r = await fetch(API + '/admin/backup/download', { method: 'POST' });
-        if (!r.ok) { alert('备份失败: HTTP ' + r.status); return; }
+        if (!r.ok) { showToast('备份失败: HTTP ' + r.status, 'error'); return; }
         var blob = await r.blob();
         var m = (r.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/);
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = m ? m[1] : 'bazi-backup.db';
-        a.click();
-        URL.revokeObjectURL(a.href);
+        var filename = m ? m[1] : 'bazi-backup.db';
         var sha = r.headers.get('x-backup-sha256') || '';
-        alert('备份已生成并开始下载' + (sha ? ('，SHA-256: ' + sha) : ''));
-    } catch (e) { alert('备份失败: ' + e.message); }
+        var out = await _saveBlob(blob, filename);
+        if (out && out.saved && sha) {
+            var msgEl = document.getElementById('data-tools-msg');
+            if (msgEl) msgEl.textContent = '最近备份 SHA-256: ' + sha.slice(0, 16) + '…';
+        }
+    } catch (e) { showToast('备份失败: ' + e.message, 'error'); }
     finally { btn.disabled = false; }
 });
 
@@ -444,28 +534,27 @@ document.getElementById('data-restore-file').addEventListener('change', async fu
 
 document.getElementById('data-export-btn').addEventListener('click', async function() {
     var cur = MingzhuManager.getCurrent();
-    if (!cur) { alert('请先添加命主并完成排盘'); return; }
+    if (!cur) { showToast('请先添加命主并完成排盘', 'warn'); return; }
     try {
         var r = await fetch(API + '/charts/' + encodeURIComponent(cur.chart_id) + '/export');
-        if (!r.ok) { alert('导出失败: HTTP ' + r.status); return; }
+        if (!r.ok) { showToast('导出失败: HTTP ' + r.status, 'error'); return; }
         var blob = await r.blob();
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'bazi_export_' + cur.chart_id + '.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-    } catch (e) { alert('导出失败: ' + e.message); }
+        await _saveBlob(blob, 'bazi_export_' + (cur.name || cur.chart_id) + '.json');
+    } catch (e) { showToast('导出失败: ' + e.message, 'error'); }
 });
 
 document.getElementById('report-pdf-btn').addEventListener('click', async function() {
     var cur = MingzhuManager.getCurrent();
-    if (!cur) { alert('请先添加命主'); return; }
+    if (!cur) { showToast('请先添加或选择一位命主', 'warn'); return; }
     var modeMap = {sihechu: 5, wealth: 1, marriage: 1, career: 1, health: 1, name: 1, hehun: 6};
     var activeTab = ReportTabs.getActive();
     var mode = modeMap[activeTab] || 1;
     var archiveId = window._viewingArchiveId || ReportArchive.get(cur.chart_id, activeTab);
     var btn = this;
+    var origHtml = btn.innerHTML;
     btn.disabled = true;
+    btn.classList.add('is-loading');
+    btn.innerHTML = '<span class="btn-spinner"></span><span>生成中…</span>';
     try {
         var payload = {chart_id: cur.chart_id, mode: mode};
         if (archiveId) payload.archive_id = archiveId;
@@ -473,7 +562,19 @@ document.getElementById('report-pdf-btn').addEventListener('click', async functi
             method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         });
-        if (!r.ok) { alert('PDF生成失败: HTTP ' + r.status); return; }
+        // 历史标签若绑定的档案无结构化结论或已失效，自动回退按当前命盘结构化导出
+        if (!r.ok && archiveId && (r.status === 404 || r.status === 409)) {
+            r = await fetch(API + '/analyze/pdf', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({chart_id: cur.chart_id, mode: mode})
+            });
+        }
+        if (!r.ok) {
+            var errDetail = '';
+            try { errDetail = (await r.json()).detail || ''; } catch (e) {}
+            showToast('PDF 生成失败: HTTP ' + r.status + (errDetail ? '（' + errDetail + '）' : ''), 'error');
+            return;
+        }
         var job = await r.json();
         for (var i = 0; i < 150; i++) {
             await new Promise(function(res) { setTimeout(res, 400); });
@@ -481,17 +582,29 @@ document.getElementById('report-pdf-btn').addEventListener('click', async functi
             if (!s.ok) break;
             var st = await s.json();
             if (st.status === 'done') {
-                var a = document.createElement('a');
-                a.href = API + '/jobs/' + job.job_id + '/download';
-                a.download = 'report_' + cur.chart_id + '.pdf';
-                a.click();
+                var dl = await fetch(API + '/jobs/' + job.job_id + '/download');
+                if (!dl.ok) {
+                    showToast('PDF 下载失败: HTTP ' + dl.status, 'error');
+                    return;
+                }
+                var pdfBlob = await dl.blob();
+                var safeTitle = String(cur.name || cur.chart_id || '命盘').replace(/[<>:"/\\|?*]+/g, '_');
+                await _saveBlob(pdfBlob, '玄机子命理报告_' + safeTitle + '.pdf');
                 return;
             }
-            if (st.status === 'error') { alert('PDF生成失败：' + (st.error || '未知错误')); return; }
+            if (st.status === 'error') {
+                showToast('PDF 生成失败：' + (st.error || '未知错误'), 'error');
+                return;
+            }
         }
-        alert('PDF生成超时，请稍后重试');
-    } catch(e) { alert('下载失败: ' + e.message); }
-    finally { btn.disabled = false; }
+        showToast('PDF 生成超时，请稍后重试', 'error');
+    } catch(e) {
+        showToast('PDF 导出失败: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+        btn.innerHTML = origHtml;
+    }
 });
 
 document.getElementById('visualization-btn').addEventListener('click', function() {
@@ -500,8 +613,13 @@ document.getElementById('visualization-btn').addEventListener('click', function(
 
 document.getElementById('share-card-btn').addEventListener('click', function() {
     var cur = MingzhuManager.getCurrent();
-    if (!cur) { alert('请先添加命主'); return; }
-    window.open('/card?id=' + encodeURIComponent(cur.chart_id), '_blank');
+    if (!cur) { showToast('请先添加或选择一位命主', 'warn'); return; }
+    var cardUrl = '/card?id=' + encodeURIComponent(cur.chart_id);
+    if (window.pywebview) {
+        window.location.href = cardUrl;
+    } else {
+        window.open(cardUrl, '_blank');
+    }
 });
 
 // ── Solar time checkbox ──
@@ -605,7 +723,7 @@ document.getElementById('mingzhu-submit-btn').addEventListener('click', async fu
 
     const g = b.gender==='male'?'男':'女';
     document.getElementById('chat-messages').innerHTML = '';
-    addChatMsg('agent', '已为 <b>' + _escHtml(name) + '</b> 排盘完毕。<br>出生：' + mz.birth + ' ' + g + ' ' + _escHtml(b.location) + '<br>日主：<b>' + chart.day_master.gan + chart.day_master.wuxing + chart.day_master.yinyang + '</b><br><br>输入「<b>报告</b>」「<b>分析</b>」或具体问题开始解读。');
+    addChatMsg('agent', '已为 ' + name + ' 排盘完毕。\n出生：' + mz.birth + ' ' + g + ' ' + b.location + '\n日主：' + chart.day_master.gan + chart.day_master.wuxing + chart.day_master.yinyang + '\n\n输入「报告」「分析」或具体问题开始解读。');
 
     showReportFinal('overview', _buildAutoOverview(chart, mz));
     document.getElementById('chat-input').focus();
@@ -805,29 +923,39 @@ document.querySelectorAll('.mnav-btn').forEach(function(btn) {
     ReportTabs.init(cur ? cur.chart_id : null);
 
     if (cur) {
-        if (cur._chart && cur._chart.four_pillars) {
+        document.getElementById('current-mingzhu-label').textContent = cur.name;
+        if (_hasValidPillars(cur._chart)) {
             renderFullChart(cur._chart);
-            document.getElementById('current-mingzhu-label').textContent = '当前：' + cur.name;
         } else {
             try {
                 var resp = await fetch(API + '/charts/' + cur.chart_id + '/data');
                 if (resp.ok) {
                     var full = await resp.json();
-                    if (full.chart_data && full.chart_data.four_pillars) {
+                    if (_hasValidPillars(full.chart_data)) {
                         cur._chart = full.chart_data;
                         MingzhuManager.save(cur);
                         renderFullChart(full.chart_data);
-                        document.getElementById('current-mingzhu-label').textContent = '当前：' + cur.name;
+                    } else {
+                        renderBaziTable(full.chart_data || null);
                     }
+                } else {
+                    renderBaziTable(null);
                 }
-            } catch(e) {}
+            } catch(e) {
+                renderBaziTable(null);
+            }
         }
 
         var serverHistory = await PersistenceSync.loadChatHistory(cur.chart_id);
         if (serverHistory && serverHistory.length > 0) {
             localStorage.setItem('bazi_chat_' + cur.chart_id, JSON.stringify(serverHistory));
         }
-        ChatHistory.restore(cur.chart_id);
+        ChatHistory.restore(cur.chart_id, addChatMsg);
+
+        try {
+            var byTab = await PersistenceSync.loadReportArchives(cur.chart_id);
+            ReportArchive.hydrate(cur.chart_id, byTab);
+        } catch(e) {}
 
         try {
             var serverReports = await PersistenceSync.loadReports(cur.chart_id);
