@@ -5839,6 +5839,18 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 338 批（e705，2026-12-09）— 非阻断尾巴清扫：R-04/R-05/R-66/R-48/R-79/R-96 结案，open 30→24
+
+- 红线约束：零改动进入 `20261208r136` 载荷或 `source-identity.json` 的产品运行时源码；`r136` 构建与 e704 实机结论完全保留。
+- 结案 6 条非阻断残留（全部逐字满足原 `clear_when` / `eliminate`）：
+  - **R-04 / R-05 / R-66**（P05×2、P08×1）：`04c62a77` 已完成 phase8 婚姻能力冻结链再冻结并附 `erratum-20261203-refreeze.md`；本轮实跑 `pytest tests/test_phase8_marriage_capability.py` **84 passed in 2.44s**，跑前跑后受保护文件零改动。
+  - **R-96**（P11）：新增 `tests/conftest.py` 全局重定向测试期 `LOCALAPPDATA` 与 `BAZI_DB_PATH` 至会话临时目录；修复 `tests/test_rate_limit.py`、`test_clients_api.py`、`test_visualization_api.py` 自包含临时库隔离，并补齐测试前后真实 `%LOCALAPPDATA%\XuanJiZi\bazi_data.db` 字节与 SHA-256 零变动断言。
+  - **R-48**（P11）：分支 (b) 已随现行发布身份 `20261208r136` 生效（onedir 708 文件 / 127.7 MB、双安装器 44.95 MB、冷启 TEMP 解包 0 B、e509 首响应 1.1 s、e704 本机实机闭环）。
+  - **R-79**（P12）：`.gitignore` 已覆盖全部运行产物目录且提交态 `git status --porcelain` 为 0 行。
+- **R-80**（P10）：追加 `a6a009d4` 静态修复进展（`.dockerignore` 与 `docker-compose.yml` `BAZI_DB_PATH`），本机无 Docker 环境未执行容器构建与持久化实测，保持 open。
+- 台账：entries **700**（+e705，round 407），水位线 699/e704 → **700/e705**；残留 122 条 / **open 30 → 24**，交付阻断项维持 **0**。
+- 证据：`evidence/e705-raw/tail-verification.txt`、结案记录 `2026-12-09-nonblocking-tail-closure.md`。
+
 ## 第 337 批（e704，2026-12-09）— R-90/R-27 本机实机验证：r136 双变体安装→起窗→冒烟→卸载零残留
 
 - 授权与物件：用户 2026-12-09 具名授权「在本机装一次 20261208r136」完成 R-90 与 R-27 C8。被验证件 = r136 载荷

@@ -4800,3 +4800,7 @@ R-87 置 resolved 会立刻 FAIL，原因不在登记遗漏，而在 `scripts/ch
 裁定把判据换成三条可证伪的：A 区在库且 `check_source_identity` 在克隆里 PASS；B/C 区外置并由台账哈希与 `release-manifest.json` 锚定；克隆里哪些门该绿、哪些该红逐门钉死，并由 `check_gate_state_requirements.py` 与 `--clone-report` 和实测逐门比对。这样「30 条红」不再是口头解释，而是可被推翻的断言：只要有一条标了 `clone_ready=true` 的门在克隆里红了，门当场报出来。
 
 两个副作用值得记住。其一，分类表是**有耦合的活文档**：电池 `GATES` 增删必须同步改表，否则新门直接红——这是故意的，防止表慢慢变成过期声明。其二，为了让「A 区身份」真能锚定，必须先修行尾：`record_source_identity.digest()` 直读工作树字节，CRLF 检出下 `requirements-lock.txt` 与 `user_data.py` 会被判成「源码已变」，身份哈希随检出方式漂移。归一后 `a5d6cfa2…` 与 git blob 同口径，克隆（LF）与主树（CRLF）才得到同一个身份。
+
+## Round 407（e705）非阻断尾巴清扫：不碰 r136 产品源码前提下结案 6 条（open 30→24）
+
+按用户选定的路线 A 收尾策略，在不触碰任何 `source-identity.json` / `r136` 运行时源码的前提下清扫非阻断残留：R-04/R-05/R-66 经 `04c62a77` 再冻结与本轮 `tests/test_phase8_marriage_capability.py` 84 passed 对账结案；R-96 通过 `tests/conftest.py` 会话级目录隔离及 `test_rate_limit.py` 等顶层加载脚本显式隔离结案；R-48 随发布身份切至 `20261208r136`（127.7 MB onedir / 44.95 MB 安装器 / 0 B TEMP 解包）结案；R-79 随 `.gitignore` 覆盖与 `git status` 归零结案；R-80 因本机无 Docker 仅追加静态修复进展、保持 open。入口为 `2026-12-09-nonblocking-tail-closure.md`。

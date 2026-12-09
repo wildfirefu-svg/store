@@ -3357,3 +3357,9 @@ R-88（批次号口径：编号不要求唯一，唯一键为 e-id）与 R-70（
 - 行尾归一修复：`record_source_identity.digest()` 与 `check_protected_data` 快照改 CRLF→LF 归一取哈希；身份重录 `a5d6cfa2…`，`tests/case_db.snapshot.json` 记 `b54c72c7…` / 1,920,605 B；三条回归用例。
 - R-74 置 resolved（`resolved_by=["e701","e702"]`）；残留 120 / open 33→32，交付阻断只剩 R-90。
 - 台账：e702 / round 404；水位线 697/e702。
+
+### Round 407 非阻断尾巴清扫（e705，2026-12-09）
+
+不触碰 `20261208r136` 产品源码，结案 R-04、R-05、R-66、R-48、R-79、R-96 共 6 条非阻断残留，R-80 追加静态修复进展保持 open。文件入口：`2026-12-09-nonblocking-tail-closure.md`。
+
+- 台账：e705 / round 407；水位线 700/e705；残留 122 / open 24（交付阻断 0）。

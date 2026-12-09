@@ -8,7 +8,7 @@
 
 - entries: 以 evidence-index.json 为准（逐轮登记会增加，不在本块固定）
 - residues_total: 122
-- residues_open: 30
+- residues_open: 24
 - latest_fullsuite: e323 = 3216 passed / 4 failed
 - delivery_build: 20261208r136
 - delivery_payload: 490f8ad1…

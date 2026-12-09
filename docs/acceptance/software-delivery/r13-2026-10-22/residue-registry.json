@@ -105,13 +105,25 @@
           "round": "193",
           "evidence": "e242",
           "note": "Round 193 (e242): 全量 run_f 3033 passed/4 failed/11 errors，4 failed 与 e195 同集合；只读重生成核证已把两处漂移定量定位——(1) computability_probe.json 首差 mingli_ftb_0002#k2：days_to_junction 10.33→8.23、起运 3→2、years 1977-1986→1976-1985，根因是 chart 引擎改用 solar_terms.json 精确节气（_find_jie_junction）替代近似公式；(2) kb_equivalence.json 首差 mingli_ftb_0026#k1#q2：source_hits 1→2，两库 gejue id 集合相同但同 id 的 category 不同（hydj_006 实时库=婚姻被「姻缘」命中）。本轮未改任何 tracked 冻结件，修复路径仍=获准后再冻结，已登记 T7（A 再冻结 / B 仅登记不宣称通过 / C 先补新旧引擎等价性对照）待裁定。"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "04c62a77 已完成 phase8 婚姻能力冻结清单、快照与探针再冻结（erratum-20261203-refreeze.md）；e705 实跑 pytest tests/test_phase8_marriage_capability.py 得 84 passed，跑前跑后受保护文件零改动，原失败项全部消除。"
         }
       ],
-      "status": "open",
+      "status": "resolved",
       "evidence_note": ".tmp/r12-full.log（会话临时，未归档）；Round 55 e76 为正式基线日志",
       "notes": [
         "open：phase8 冻结链 4 项失败，修复须再冻结授权（e121 方案 / e135 PRECHECK_READY）"
-      ]
+      ],
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407,
+      "updated_at": "2026-12-09T09:18:00+08:00"
     },
     {
       "id": "R-05",
@@ -145,10 +157,22 @@
           "round": "193",
           "evidence": "e242",
           "note": "Round 193 (e242): 全量 run_f 3033 passed/4 failed/11 errors，4 failed 与 e195 同集合；只读重生成核证已把两处漂移定量定位——(1) computability_probe.json 首差 mingli_ftb_0002#k2：days_to_junction 10.33→8.23、起运 3→2、years 1977-1986→1976-1985，根因是 chart 引擎改用 solar_terms.json 精确节气（_find_jie_junction）替代近似公式；(2) kb_equivalence.json 首差 mingli_ftb_0026#k1#q2：source_hits 1→2，两库 gejue id 集合相同但同 id 的 category 不同（hydj_006 实时库=婚姻被「姻缘」命中）。本轮未改任何 tracked 冻结件，修复路径仍=获准后再冻结，已登记 T7（A 再冻结 / B 仅登记不宣称通过 / C 先补新旧引擎等价性对照）待裁定。"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "computability_probe.json 已于 04c62a77 按现行引擎重生成并登记 19 项 days_to_junction 差异说明；e705 实跑 TestComputabilityProbe 全部 9 项通过（全文件 84 passed）。"
         }
       ],
-      "status": "open",
-      "evidence_note": "Round 8 定性记录（当时的会话记录，无独立产物）"
+      "status": "resolved",
+      "evidence_note": "Round 8 定性记录（当时的会话记录，无独立产物）",
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407,
+      "updated_at": "2026-12-09T09:18:00+08:00"
     },
     {
       "eliminate": "隔离 sqlite 状态或修正测试顺序依赖",
@@ -2215,7 +2239,7 @@
     },
     {
       "id": "R-48",
-      "status": "open",
+      "status": "resolved",
       "kind": "release",
       "severity": "medium",
       "phase": "P11",
@@ -2283,9 +2307,20 @@
           "at": "2026-11-23T18:10:00+08:00",
           "note": "R-48 选 (b) 已执行：app.spec 的 excludes 追加 torch/transformers/sentence_transformers/chromadb/onnxruntime/sklearn，EXE() 改 exclude_binaries=True；r129 候选 onedir 659 文件 / 128,499,481 B、exe 18,484,968 B（r128 874,495,340 / 263,230,562），安装器 46,730,417 B（默认）/ 46,730,426 B（noreg），冷启 TEMP 解包 0 文件 0 字节、health 1.1 s；R-48 仍 open，待 F 项发布身份与签名裁定。",
           "evidence": "e509"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "按 clear_when 分支 (b) 已在现行发布身份 20261208r136 落地：app.spec 排除训练栈且 exclude_binaries=True，onedir 708 文件 / 127,706,036 B（121.8 MB < 178 MB）、双安装器 44.95 MB、冷启 TEMP 解包 0 B、e509 首响应 1.1 s，e704 已完成本机双变体实机闭环（代码签名单独保留于 R-P11-1）。"
         }
       ],
-      "updated_at": "2026-11-23T14:05:00+08:00"
+      "updated_at": "2026-12-09T09:18:00+08:00",
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407
     },
     {
       "id": "R-49",
@@ -2923,7 +2958,7 @@
     {
       "id": "R-66",
       "title": "phase8 冻结清单把输入源库 knowledge-base/bazi_kb.db 按 raw_bytes 钉死，源库冻结后扩充 3 表导致 4 条 phase8 测试常红",
-      "status": "open",
+      "status": "resolved",
       "kind": "decision",
       "severity": "medium",
       "phase": "P08",
@@ -2980,8 +3015,20 @@
           "evidence": "e623",
           "note": "e623（round 327）：候选 r131 载荷不含别名归一（bazi_kb.py 0 处常量、exe 0 处），说明即使裁定采用别名方案，也必须先重建载荷才能让安装版生效。"
         },
-        "Round 336（e632）：重冻结代价已量化（只读副本）——需改 4 处：采用候选 kb_snapshot.db（737,280 B / 7b45ab86…）、更新 source bazi_kb.db raw_bytes（115bace4… → 3bed354c…）、重生成 kb_equivalence.json（6/59 命中数变、摘要仍 59/59）、重生成 computability_probe.json（19/58 项 days_to_junction 变，源于 R-70 引擎口径）。故 C 项与 F 项绑定。"
-      ]
+        "Round 336（e632）：重冻结代价已量化（只读副本）——需改 4 处：采用候选 kb_snapshot.db（737,280 B / 7b45ab86…）、更新 source bazi_kb.db raw_bytes（115bace4… → 3bed354c…）、重生成 kb_equivalence.json（6/59 命中数变、摘要仍 59/59）、重生成 computability_probe.json（19/58 项 days_to_junction 变，源于 R-70 引擎口径）。故 C 项与 F 项绑定。",
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "按 clear_when 分支 (c) 由 04c62a77 重新冻结并附 erratum-20261203-refreeze.md 说明；e705 实跑 tests/test_phase8_marriage_capability.py 84 passed（含 TestReconcileSubtype 两项），满足判据。"
+        }
+      ],
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407,
+      "updated_at": "2026-12-09T09:18:00+08:00"
     },
     {
       "id": "R-67",
@@ -3467,7 +3514,7 @@
     },
     {
       "id": "R-79",
-      "status": "open",
+      "status": "resolved",
       "category": "process",
       "severity": "medium",
       "phase": "P12",
@@ -3484,8 +3531,20 @@
           "round": 353,
           "evidence": "e649",
           "text": "量化：66,689 个未跟踪文件 / 7.11 GB；>1MB 401 个；torch_cpu.dll 10 份各 305 MB；evidence/candidate-runtime 5.9 GB。"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": ".gitignore 已完整覆盖 evidence/、.tmp*、/_tmp_*、/report_*.pdf、/pytest-of-*/、/e[0-9]*_*/ 等运行产物；提交态 git status --porcelain 为空（0 行未跟踪运行产物）。"
         }
-      ]
+      ],
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407,
+      "updated_at": "2026-12-09T09:18:00+08:00"
     },
     {
       "id": "R-80",
@@ -3506,8 +3565,15 @@
           "round": 355,
           "evidence": "e651",
           "text": "静态核查：上下文约 23 GB；卷路径 /app/data/charts 与库路径 /app/bazi_data.db 不一致；镜像 3.11 与锁文件 3.14 未验证。"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "a6a009d4 已补齐 .dockerignore（排除 .venv/evidence/docs/.tmp* 等）并在 docker-compose.yml 为 api/mcp 注入 BAZI_DB_PATH=/app/data/charts/bazi_data.db（test_docker_ignore_and_compose_db_path 单测覆盖）；本机无 Docker 环境未跑 docker build + compose up 实测，保持 open。"
         }
-      ]
+      ],
+      "updated_at": "2026-12-09T09:18:00+08:00"
     },
     {
       "id": "R-81",
@@ -4075,7 +4141,7 @@
     },
     {
       "id": "R-96",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "severity": "medium",
       "phase": "P11",
@@ -4097,8 +4163,20 @@
           "round": 406,
           "evidence": "e704",
           "text": "由 R-95 的污染数据反向定位到该用例：模块级 importlib 载入 api_server，未设置 BAZI_DATA_DIR/LOCALAPPDATA。"
+        },
+        {
+          "round": 407,
+          "at": "2026-12-09T09:18:00+08:00",
+          "evidence": "e705",
+          "text": "新增 tests/conftest.py 在收集期全局重定向 LOCALAPPDATA 与 BAZI_DB_PATH 至会话临时目录；修复 tests/test_rate_limit.py、test_clients_api.py、test_visualization_api.py 的自包含临时库隔离，并补齐测试前后真实用户库字节与 SHA-256 零变动断言。"
         }
-      ]
+      ],
+      "resolved_by": [
+        "e705"
+      ],
+      "resolved_at": "2026-12-09T09:18:00+08:00",
+      "resolved_round": 407,
+      "updated_at": "2026-12-09T09:18:00+08:00"
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
