@@ -780,15 +780,24 @@
           "note": "前端会话登录路径首次获得行为验证：test_e2e_auth_login.py 用真实 uvicorn（BAZI_API_KEY 已设）+ 真实 Chromium，验证未登录弹覆盖层、错 key 提示、正确 key 后业务界面可用、key 不落 localStorage/sessionStorage、刷新后靠会话 cookie 免登录；变异检查：把拦截器 credentials 改 omit → 1 failed（cookie 不随请求走），说明测试能抓住真实破坏。",
           "evidence": "e473"
         },
-        "Round 335（e631）：独立复核完成——HTTP 与真实 Chromium 全链路通过（未认证 401 → 正确 key 登录 200 → 带 cookie 200 → 登出后 401；覆盖层出现/错 key 提示/正确 key 进入/刷新免登录），既有 test_e2e_auth_login.py 4 passed。载荷侧确认：r131 候选含 static/js/auth.js 与 initAuth，r126 已发布载荷两者皆无。残留卡点已从「源码缺功能」变为「发布哪份载荷」（与 F 项同一决定）。"
+        "Round 335（e631）：独立复核完成——HTTP 与真实 Chromium 全链路通过（未认证 401 → 正确 key 登录 200 → 带 cookie 200 → 登出后 401；覆盖层出现/错 key 提示/正确 key 进入/刷新免登录），既有 test_e2e_auth_login.py 4 passed。载荷侧确认：r131 候选含 static/js/auth.js 与 initAuth，r126 已发布载荷两者皆无。残留卡点已从「源码缺功能」变为「发布哪份载荷」（与 F 项同一决定）。",
+        {
+          "round": 406,
+          "evidence": "e704",
+          "text": "按 clear_when 复核：现行发布候选 r136 已含登录层并通过桌面主流程验证，r126 时期的「桌面端全部 401」不再适用于现行件。"
+        }
       ],
-      "resolution": "open（部分修正）：源码已实现会话鉴权（/api/auth/login|logout、/api/auth/status、HttpOnly bazi_session、_same_origin、BAZI_SESSION_TTL）；候选载荷 r128 静态 6/6（e430）与运行 11/11（e432：401/403/登出/到期/重启失效）均通过。未闭合部分：安装器未构建、未签名、未分发，正式发布未发生，C8 需随发布那一步复验。",
-      "status": "open",
-      "resolved_by": [],
+      "resolution": "r136 载荷包含 e378 的同源登录层实现，并在实机验证：临时 BAZI_API_KEY 下未认证业务接口 401（带 WWW-Authenticate: Bearer）、正确 key 换取 HttpOnly bazi_session 会话后只读接口 200、会话写操作无 Origin 被 403、登出后失效；真实 Chromium 中未认证弹登录层、错 key 提示「Key 无效」、正确 key 进入并刷新免登录。C8 用例 30/30 PASS（evidence/e704-raw/auth-test.txt）。",
+      "status": "resolved",
+      "resolved_by": [
+        "e378",
+        "e704"
+      ],
       "evidence": [
         "e371"
       ],
-      "prep": "候选重建 r128 已完成（授权 r135 裁定 §4，额度 CONSUMED_ON_FIRST_CALL）；运行侧环境阻塞已于 e432 解除。"
+      "prep": "候选重建 r128 已完成（授权 r135 裁定 §4，额度 CONSUMED_ON_FIRST_CALL）；运行侧环境阻塞已于 e432 解除。",
+      "resolved_at": "2026-12-09T08:50:00+08:00"
     },
     {
       "id": "R-28",
@@ -3824,7 +3833,7 @@
     {
       "id": "R-90",
       "phase": "P11",
-      "status": "open",
+      "status": "resolved",
       "kind": "release",
       "severity": "high",
       "blocks_delivery": true,
@@ -3860,6 +3869,18 @@
         {
           "at": "2026-12-03T21:50:00+08:00",
           "subject": "e690 按工作树引擎重建了 r132：载荷 17,155,970 B / 6bba3c0f…、default 安装器 d5beae7f…、noreg 安装器 c7689504…，静态门（清单/预检/身份/文档/安装器身份/重建就绪）均 PASS；但本机**没有**用 r132 做过安装→起窗→健康检查→浏览器冒烟，也没有迁移读回与卸载回滚实测，更没有试用。已发布身份仍是 r126。"
+        }
+      ],
+      "resolved_by": [
+        "e704"
+      ],
+      "resolved_at": "2026-12-09T08:50:00+08:00",
+      "resolution": "r136 在本机完成双变体实机闭环：noreg 显式目录安装（710 文件 / 132,328,903 B）→ GUI 起窗（窗口句柄 21891038、标题「玄机子 · 八字命理分析」）→ /api/health 200 与 /api/kb/search 200 非空 → Playwright 冒烟（干净数据目录 0 控制台错误/0 页面异常/0 4xx-5xx）→ 静默卸载零残留；default 变体静默装到默认目录、HKCU 卸载键字段齐全、按 UninstallString 卸载后目录/键/快捷方式全消失。用户库 bazi_data.db 4,911,104 B / 6104F1BE…1533 全程逐字节不变，用户目录 changed=0。证据 evidence/e704-raw/。边界：仅本机交互会话，不含干净 Windows 虚拟机（R-P11-1 仍 open）、无代码签名；本机真实用户库上冒烟另见 R-95/R-96。",
+      "progress": [
+        {
+          "round": 406,
+          "evidence": "e704",
+          "text": "按 clear_when 复核：r136 实机安装/起窗/接口/浏览器冒烟/卸载全部留证；同时发现两条与安装无关的新缺陷（R-95 空八字盘渲染崩溃、R-96 限流用例写真实用户库），另立残留。"
         }
       ]
     },
@@ -4024,9 +4045,63 @@
           "note": "具名 UUID 进 SUPERSEDED_WRITES，门 PASS。"
         }
       ]
+    },
+    {
+      "id": "R-95",
+      "status": "open",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "opened_round": 406,
+      "opened_at": "2026-12-09T08:50:00+08:00",
+      "evidence": [
+        "e704"
+      ],
+      "title": "空 four_pillars 的命盘让八字表整块渲染失败",
+      "subject": "命盘 chart_data 为 {\"four_pillars\": {}, …} 时，前端 renderBazi 抛 `TypeError: Cannot read properties of undefined (reading 'cang_gan')`，八字表显示错误文案，且 app.js 启动时自动选中首个命盘，故进入应用即报错。",
+      "impact": "对库里存在此类记录的已安装用户，r136 启动即见渲染错误（本机 119 盘库实测 1 条渲染错误 + 4 条 429）；干净数据目录不触发。当前无前端渲染回归用例。",
+      "repro": "`chart_id=a8ed778f1875`（2000-06-15 00:00 男）的 chart_data 为 {\"four_pillars\": {}, \"test_field\": …}；在已安装 r136 上启动 GUI，选中该命盘即复现。根因 static/js/render-bazi.js:6 守卫只判 four_pillars 是否存在、:23-24 未判 p。",
+      "clear_when": "render-bazi 与 app.js 对空/缺字段 four_pillars 做结构校验（给出「命盘数据不完整」提示而不是抛错），并补一条前端回归用例；修复后随下一次构建发布。",
+      "next_action": "与 R-96 一起排入下一个构建窗口：先加守卫用例，再改前端，再重建并复跑本节冒烟。",
+      "eliminate": "把「命盘数据完整性」当作渲染前置条件，在 fetch 层统一校验，避免每个渲染器各自猜字段。",
+      "progress": [
+        {
+          "round": 406,
+          "evidence": "e704",
+          "text": "实机冒烟时发现；用 .tmp/r90/probe_chart.py 定位到具体命盘与 chart_data；console 栈指向 render-bazi.js:24 renderBaziTable → render-ziwei.js:129 renderFullChart → app.js:809 initApp。"
+        }
+      ]
+    },
+    {
+      "id": "R-96",
+      "status": "open",
+      "kind": "defect",
+      "severity": "medium",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "opened_round": 406,
+      "opened_at": "2026-12-09T08:50:00+08:00",
+      "evidence": [
+        "e704"
+      ],
+      "title": "限流用例以 importlib 加载 api_server 后写进真实用户库",
+      "subject": "tests/test_rate_limit.py:165 以 importlib 载入 api_server.py 时未覆盖数据目录，test_save_then_read_returns_updated 用 POST /api/chart + POST /api/charts/save 写入 %LOCALAPPDATA%\\XuanJiZi\\bazi_data.db。",
+      "impact": "一是污染真实用户库（R-95 的触发源），二是让用例结果依赖本机用户数据，克隆/他人机器上不可重复。",
+      "repro": "在装有用户库的机器上跑 tests/test_rate_limit.py，库内会新增/改写命主记录（本机实测命主名与 2026-11-26 16:07:17 / 2026-12-04 21:02:42 时间戳吻合）。",
+      "clear_when": "该用例（及同类直接 importlib 加载 api_server 的用例）统一走临时数据目录夹具，并在用例中断言测试前后真实用户库路径未被触碰。",
+      "next_action": "按 tests/conftest.py 既有数据目录夹具改这一批用例；改完在装有用户库的机器上复跑并核对库哈希不变。",
+      "eliminate": "在测试夹具层默认隔离用户数据目录，禁止用例直接触及 %LOCALAPPDATA%。",
+      "progress": [
+        {
+          "round": 406,
+          "evidence": "e704",
+          "text": "由 R-95 的污染数据反向定位到该用例：模块级 importlib 载入 api_server，未设置 BAZI_DATA_DIR/LOCALAPPDATA。"
+        }
+      ]
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-08T18:05:00+08:00"
+  "updated_at": "2026-12-09T08:50:00+08:00"
 }

@@ -5839,6 +5839,39 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 337 批（e704，2026-12-09）— R-90/R-27 本机实机验证：r136 双变体安装→起窗→冒烟→卸载零残留
+
+- 授权与物件：用户 2026-12-09 具名授权「在本机装一次 20261208r136」完成 R-90 与 R-27 C8。被验证件 = r136 载荷
+  `490f8ad1…`（17,157,535 B）与两个安装器 `92296bfb…` / `2da13926…`；安装前复核哈希与 `release-manifest.json` 一致。
+- 前置保护：先对 `%LOCALAPPDATA%\XuanJiZi\bazi_data.db`（4,911,104 B / `6104F1BE…1533`）取 SHA-256 并在 `C:\dsh_tmp\r90-backup\`
+  留只读备份；用户目录整体基线 1,836 文件 / 141,571,020 B。
+- noreg 变体：从 `G:` 直跑安装器 **rc=1 且无目录无日志**，复制到 `C:\dsh_tmp\r136-noreg\` + `Unblock-File` 后 rc=0
+  （与 status.md:5178 的 r131 现象一致；建议安装文档补「先解到本地盘并解锁」）。装成 710 文件 / 132,328,903 B，
+  `XuanJiZi.exe` 哈希一致，noreg 卸载键 0（设计如此），开始菜单组与两个快捷方式生成。
+- GUI 与服务：PID 12740、HWND 21891038、标题「玄机子 · 八字命理分析」、rect (130,130,1530,1030)、capture 成功；
+  `/api/health` 200 `{"status":"ok","version":"1.0.0"}`；`/api/kb/search?q=财运` 200 / 3,111 B / 10 条。
+- 浏览器冒烟（Playwright，`LOCALAPPDATA` 覆盖为空目录等价干净安装）：index/app.js/css/auth.js/status 全 200、
+  `#bazi-table`=`等待输入…`、添加命主弹窗开合正常、**console 0 / pageerror 0 / 4xx-5xx 0 / requestfailed 0**。
+  对照：同脚本在本机真实用户库上得到 5 条 console 错误（4×429 + 1 条渲染异常）——「零控制台错误」只在干净数据目录成立，已写进裁定文件。
+- R-27 C8（临时 `BAZI_API_KEY`）：30/30 PASS——未认证 401 带 `WWW-Authenticate: Bearer`、query 传 key 无效、错 Bearer 401、
+  正确 key 换 `bazi_session`（HttpOnly/Max-Age=28800/SameSite=lax）、会话只读 200、会话写无 Origin 403、logout 后失效；
+  Chromium 中登录层显示、「Key 无效」提示、正确 key 进入、刷新免登录。
+- default 变体：静默装到 `%LOCALAPPDATA%\Programs\XuanJiZi\`，HKCU 键 `{8F3D2A1B-…-6E1C5D2B7A44}_is1` 字段齐全
+  （DisplayName/InstalLocation/UninstallString 带引号/QuietUninstallString/EstimatedSize 129063 KB/NoModify=1），
+  开始菜单两项；按 UninstallString 去引号执行 → 目录、键、快捷方式全消失。
+- 零残留与数据不变：两个安装目录/开始菜单/桌面/启动项/卸载键/进程/端口全部为 0；
+  `bazi_data.db` 字节与 SHA-256 与安装前**逐字节一致**；用户目录对比 `changed=0`，新增 204 个文件全部是载荷首次运行
+  物化到 `%LOCALAPPDATA%\XuanJiZi\resources\<指纹>\` 的知识库（设计行为，README 未明说，已列入裁定未决项）。
+- 新登记两条残留（均 `blocks_delivery: false`）：**R-95** 空 `four_pillars` 命盘让八字表整块渲染失败
+  （根因 `static/js/render-bazi.js:6` 守卫只判存在性、`:23-24` 未判 `p`；触发数据 `chart_id=a8ed778f1875`）；
+  **R-96** `tests/test_rate_limit.py` 以 importlib 加载 `api_server` 后写进真实用户库（R-95 的污染源）。两条都排入下一个构建窗口，
+  本轮**不**重建 r137（未获授权）。
+- 结案：R-90、R-27 → resolved（`resolved_by=["e704"]` / `["e378","e704"]`）；残留 122 条 / **open 30**（数量不变：结 2 条、增 2 条），
+  **交付阻断项归零**。`limitation-disclosure-map.md` 的 R-90 行随之移除，`docs/user/known-limitations.md` §3.1/§4.1/§8.6 按实况改写。
+- 证据：`evidence/e704-raw/`（GUI 与冒烟截图 6 张、`auth-test.txt`、`auth-test.py`、`smoke-ui.py`、`probe-chart.py`、
+  `final-residue.txt`、两份安装日志、`evidence-manifest.json`）；裁定 `2026-12-09-r90-r27-real-machine-verification.md`。
+- 边界：仅本机交互会话；干净 Windows 虚拟机（R-P11-1）、代码签名、多用户/升级路径、真实模型调用仍未验；用户最终验收未做。
+
 ## 第 336 批（e703，2026-12-08）— 具名授权统一重建 r136：R-16/R-93 同源消除，R-83/R-93 结案
 
 按用户 2026-12-08 的具名授权（`2026-12-08-build-authorization-20261208r136.md`）执行 r136 统一重建，覆盖 r135。
