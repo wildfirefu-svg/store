@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>玄机子 · 八字命理分析</title>
-    <link rel="stylesheet" href="/static/css/fonts.css?v=20260618a">
-    <link rel="stylesheet" href="/static/css/base.css?v=20261023b">
-    <link rel="stylesheet" href="/static/css/charts.css?v=20260615a">
+    <link rel="stylesheet" href="/static/css/fonts.css?v=20261209a">
+    <link rel="stylesheet" href="/static/css/base.css?v=20261209a">
+    <link rel="stylesheet" href="/static/css/charts.css?v=20261209a">
 </head>
 <body>
 <div class="app-container" id="app-container">
@@ -28,11 +28,16 @@
     <!-- COL 1: 对话区 -->
     <section class="chat-column">
         <div class="chat-header">
-            <span class="chat-title">玄机子</span>
-            <span class="chat-subtitle" id="current-mingzhu-label"></span>
-            <a href="#" id="data-tools-link" style="margin-left:auto;color:var(--text-secondary);font-size:13px;text-decoration:none">数据备份</a>
-            <a href="/static/clients.html" style="margin-left:12px;color:var(--text-secondary);font-size:13px;text-decoration:none">客户管理</a>
-            <a href="/static/card.html" style="margin-left:12px;color:var(--text-secondary);font-size:13px;text-decoration:none">命理卡片</a>
+            <div class="chat-brand">
+                <span class="brand-seal">玄</span>
+                <span class="chat-title">玄机子</span>
+                <span class="chat-subtitle" id="current-mingzhu-label"></span>
+            </div>
+            <nav class="header-nav" aria-label="快捷工具">
+                <a href="#" class="header-nav-link" id="data-tools-link">数据备份</a>
+                <a href="/static/clients.html" class="header-nav-link">客户管理</a>
+                <a href="/static/card.html" class="header-nav-link">命理卡片</a>
+            </nav>
         </div>
         <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="对话消息">
             <div class="chat-welcome">
@@ -86,18 +91,24 @@
                 <button id="name-close-btn">取消</button>
             </div>
             <div class="chat-input-row">
-                <button id="hehun-toggle-btn" title="合婚" aria-label="合婚分析"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><circle cx="15" cy="17" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M17 11h4a2 2 0 0 1 2 2v2"/></svg></button>
-                <button id="zeri-toggle-btn" title="择日" aria-label="择日"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
-                <button id="liunian-toggle-btn" title="流年" aria-label="流年分析"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button>
-                <button id="name-toggle-btn" title="取名" aria-label="取名分析"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-                <button id="add-mingzhu-btn" title="添加命主" aria-label="添加命主"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
-                <button id="correct-btn" title="指正报告错误" aria-label="指正报告错误" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> 指正</button>
-                <label class="trusted-mode-toggle" title="可信推理会显示命理依据、现实解释、谨慎建议和可行动步骤">
-                    <input type="checkbox" id="trusted-mode-toggle">
-                    <span>可信推理</span>
-                </label>
-                <textarea id="chat-input" placeholder="输入出生信息或问题…" rows="1"></textarea>
-                <button id="chat-send-btn">发送</button>
+                <textarea id="chat-input" placeholder="输入问题或指令（如：报告、财运、事业、感情）…" rows="2"></textarea>
+                <div class="composer-toolbar">
+                    <div class="composer-tools">
+                        <button type="button" class="tool-chip" id="hehun-toggle-btn" title="合婚分析" aria-label="合婚分析"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><circle cx="15" cy="17" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M17 11h4a2 2 0 0 1 2 2v2"/></svg><span>合婚</span></button>
+                        <button type="button" class="tool-chip" id="zeri-toggle-btn" title="择日查询" aria-label="择日"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>择日</span></button>
+                        <button type="button" class="tool-chip" id="liunian-toggle-btn" title="流年运势" aria-label="流年分析"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>流年</span></button>
+                        <button type="button" class="tool-chip" id="name-toggle-btn" title="姓名评测与推荐" aria-label="取名分析"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg><span>取名</span></button>
+                        <button type="button" class="tool-chip" id="add-mingzhu-btn" title="添加命主" aria-label="添加命主"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>命主</span></button>
+                        <button type="button" class="tool-chip" id="correct-btn" title="指正报告错误" aria-label="指正报告错误" style="display:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>指正</span></button>
+                    </div>
+                    <div class="composer-actions">
+                        <label class="trusted-mode-toggle" title="可信推理会显示命理依据、现实解释、谨慎建议和可行动步骤">
+                            <input type="checkbox" id="trusted-mode-toggle">
+                            <span>可信推理</span>
+                        </label>
+                        <button type="button" id="chat-send-btn">发送</button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -119,16 +130,34 @@
 
     <!-- COL 3: 报告区 -->
     <section class="report-column">
-        <div class="report-tabs" id="report-tabs" role="tablist" aria-label="报告标签">
-            <span class="report-tab active" data-tab="overview" role="tab" aria-selected="true">总览</span>
-            <span class="report-correct-count hidden" id="correct-count"></span>
+        <div class="report-header">
+            <div class="report-tabs" id="report-tabs" role="tablist" aria-label="报告标签">
+                <span class="report-tab active" data-tab="overview" role="tab" aria-selected="true">总览</span>
+                <span class="report-correct-count hidden" id="correct-count"></span>
+            </div>
+            <div class="report-toolbar" aria-label="报告操作">
+                <button type="button" class="report-pdf-btn report-action-primary hidden" id="report-pdf-btn" title="导出并保存 PDF 报告">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>导出 PDF</span>
+                </button>
+                <button type="button" class="report-pdf-btn hidden" id="report-version-btn" title="查看历史档案与命盘版本">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    <span>版本</span>
+                </button>
+                <button type="button" class="report-pdf-btn" id="visualization-btn" title="切换到运势图表视图">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>图表</span>
+                </button>
+                <button type="button" class="report-pdf-btn" id="share-card-btn" title="生成命理分享卡片">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                    <span>卡片</span>
+                </button>
+            </div>
         </div>
-        <span class="report-version-badge hidden" id="report-version-badge"></span>
-        <div class="report-status done" id="report-status"></div>
-        <button class="report-pdf-btn hidden" id="report-pdf-btn" title="下载PDF报告">📥 PDF</button>
-        <button class="report-pdf-btn hidden" id="report-version-btn" title="查看历史版本">🕘 版本</button>
-        <button class="report-pdf-btn" id="visualization-btn" title="查看可视化">📊 图表</button>
-        <button class="report-pdf-btn" id="share-card-btn" title="生成分享卡片">🧧 卡片</button>
+        <div class="report-meta-strip">
+            <span class="report-version-badge hidden" id="report-version-badge"></span>
+            <div class="report-status done" id="report-status"></div>
+        </div>
         <div class="report-content" id="report-content">
             <p class="report-placeholder">输入出生信息后，报告将在此显示</p>
         </div>
@@ -197,6 +226,6 @@
     </nav>
 </div>
 <script src="/static/vendor/echarts.min.js?v=5"></script>
-<script type="module" src="/static/app.js?v=20261027"></script>
+<script type="module" src="/static/app.js?v=20261209a"></script>
 </body>
 </html>

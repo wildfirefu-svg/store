@@ -6,10 +6,10 @@
 }
 
 .chart-card {
-    border: 1px solid var(--border-color, #decfb8);
+    border: 1px solid var(--border-subtle, rgba(216, 181, 116, 0.18));
     border-radius: 12px;
-    background: var(--panel-bg, #fffaf1);
-    padding: 12px;
+    background: var(--bg-elevated, #1C222E);
+    padding: 14px;
 }
 
 .chart-container {
@@ -18,7 +18,65 @@
 }
 
 .chart-empty {
-    color: var(--text-tertiary, #8c7b67);
+    color: var(--text-dim, #A29B8E);
     padding: 16px;
     text-align: center;
+}
+
+/* Life Timeline Controls & Detail Cards */
+.life-timeline-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.timeline-domain-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.domain-toggle {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim, #A29B8E);
+    font-size: 11.5px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.domain-toggle.active {
+    border-color: var(--dom-color, var(--gold));
+    color: var(--text-primary, #F2EFE9);
+    background: rgba(216, 181, 116, 0.12);
+}
+
+.add-event-btn {
+    margin-left: auto;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong, rgba(216, 181, 116, 0.35));
+    background: var(--gold-light, rgba(216, 181, 116, 0.12));
+    color: var(--gold-bright, #EAD09B);
+    font-size: 12px;
+    font-family: var(--font);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.add-event-btn:hover {
+    background: var(--gold, #D8B574);
+    color: var(--ink, #101319);
+}
+
+.timeline-year-detail {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--bg-elevated, #1C222E);
+    border: 1px solid var(--border-subtle, rgba(216, 181, 116, 0.14));
 }

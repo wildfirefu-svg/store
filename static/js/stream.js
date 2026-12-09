@@ -122,7 +122,7 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
                 sender.appendChild(tag);
             }
             var correctBtn = document.getElementById('correct-btn');
-            if (correctBtn) correctBtn.style.display = 'inline-block';
+            if (correctBtn) correctBtn.style.display = 'inline-flex';
             if (onSuccess) onSuccess();
         },
         streamOptions
