@@ -5839,6 +5839,21 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 339 批（e706，2026-12-09）— 具名授权重建 r137：两条身份门随重建消除
+
+- 触发：2026-12-09 入库并推送的 14 项 UI 改动（`8936d810` / `252dbc8c`）与桌面端原生另存为修复（`f42da392`）动了产品运行时源码，r136 载荷因此 `check_payload_freshness` FAIL（载荷 mtime 2026-12-08T17:58:56 < `desktop_app.py` 2026-12-09T16:40:53，derived_set=132）、`check_source_identity` FAIL（9 issue、8 个源文件已变：登记值 `a5d6cfa20ed7…`，工作树已是另一套 54 文件）。两条都只能由一次重建重新绑定，未改门禁判据。
+- 具名授权：用户消息「开始构建 r137」；授权文件 `2026-12-09-build-authorization-20261209r137.md`（记 `416377cd…`）。
+- 保全：r136 整套复制到 `dist/preserved/r136-20261208/`（`payload/` 708 文件 / 127,706,036 B + `RELEASE_MANIFEST.txt` + `preservation-inventory.json`，自查 `ok=true`，exe `490f8ad1…82e071`）。
+- 前置：`check_build_preflight.py --build-id 20261209r137 --workpath build/r137` **PASS (0 issue)**，`preserved_matching=1`，两安装器目标 absent，workpath 不存在。
+- 构建：`.venv/Scripts/python.exe -X utf8 -m PyInstaller -y --workpath build/r137 app.spec` → rc 0（51 s）；构后 `--verify-after` 指纹 **PASS**（HEAD 前后均 `f42da392`，脏文件集合不变）。
+- 新载荷：**708 文件 / 127,727,273 B**，`XuanJiZi.exe` `7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b` / 17,159,845 B；与 r136 文件集合完全相同（0 增 0 删），差别只在 UI 与下载桥源码；`*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：`installer/build_installer.py --version 0.1.0 --build-id 20261209r137 --variant both --preflight-json …` → rc 0，每变体一次 iscc：default `e6e3a82edaefd0486973eb4d95ea0f589b80b050bdf4bfbebd31e4808844ab7c` / 44,962,042 B；noreg `b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4` / 44,962,040 B。
+- 身份重绑：`dist/payload-inventory.json` 708 文件 / `ba5b1d825817…`；`release-manifest.json` 切 r137（bundle/installer/revision_history + `source_identity.head=f42da392`）；`record_source_identity --apply` → `identity_sha256=5f18084003f68604bbe010c99b55405b62e741952084620dcbbcd3eef1c877b0`（54 文件）；`scripts/check_identity_manifest.py` 现行记录切 v8（`evidence/e706-raw/identity-manifest-v8.json`，7968 文件、`tree_sha256 22c03203…`）。
+- 门禁：`verify_release_manifest.py` **ALL PASS (0 failure / 0 warning)**、`check_payload_freshness` PASS（晚于 132 个派生源码）、`check_source_identity` PASS、`check_payload_modules` PASS、`check_installer_identity` PASS（14 artifact 全部匹配）、`check_identity_manifest` PASS；重建当次电池 6 红（31 条登记过期 + 5 处文档数字），逐条按现状重登后消解。
+- 未做：r137 **未做任何实机安装验证**（r136 的本机链只证明 r136 身份，e704）；未签名；干净 Windows 与「应用和功能」入口仍 open（R-P11-1 / R-P11-4）。
+- 证据：`evidence/e706-raw/{pyinstaller-r137.log,installer-r137.log,build-preflight-r137.json,identity-manifest-v8.json,battery-e706.log,battery-e706.json}`。
+- 台账：entries **701**（+e706，round 408），水位线 700/e705 → **701/e706**；残留 122 条 / open 24 不变，交付阻断项维持 0。
+
 ## 第 338 批（e705，2026-12-09）— 非阻断尾巴清扫：R-04/R-05/R-66/R-48/R-79/R-96 结案，open 30→24
 
 - 红线约束：零改动进入 `20261208r136` 载荷或 `source-identity.json` 的产品运行时源码；`r136` 构建与 e704 实机结论完全保留。

@@ -71,11 +71,11 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 
 | 面 | 现在 | 来源 |
 |---|---|---|
-| 台账 | entries 700、残留 122 / open 24、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名登记、挂 R-86/R-87，磁盘重现即 FAIL；`docs/user/data-and-privacy.md` 按现盘 4,611 B 重登，旧值留在 e318/e466 的 revisions）；16:41:25 那 19 个路径已按用户裁定重登（R-89 关闭，e689）；e694 起交付身份切到 r135；e703 起交付身份切到 r136（重新构建，R-16 复发消除、R-93 载荷侧消除，R-83/R-93 结案），台账 700 条 / 残留 122 / open 24 |
-| 交付构建 | `20261208r136`，载荷 `490f8ad181dceb…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r136 于 e703 在 HEAD `fc111f7b`、工作树 0 脏下重建，R-16/R-93 消除；2026-12-09 已在本机完成安装→起窗→冒烟→卸载，见 e704） |
+| 台账 | entries 701、残留 122 / open 24、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名承托；e705 起 open 由 30 降到 24） |
+| 交付构建 | `20261209r137`，载荷 `7603c68df0212466…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r137 于 e706 在 HEAD `f42da392`、工作树 0 脏下重建，两条身份门随之消除；**r137 尚未实机安装**，r136 的本机实机链见 e704） |
 | 全量基线 | e323：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed | 现行冻结基线；4 failed 即 R-04 的 phase8 链 |
-| 门禁电池 | 63 门：**61 pass / 2 known-fail**（按 `GATES` 期望值静态推导；**实跑 61 pass**（e703 重建 r136 后 `verify_release_manifest.py` 的 R-16 载荷过期与 R-93 载荷内 SQLite 副产物均已消除）；e702 新增 `check_gate_state_requirements.py`；另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
-| 最近工程轮 | e705（非阻断尾巴清扫：R-04/R-05/R-66/R-48/R-79/R-96 结案、R-80 登记静态修复进展，残留 open 30→24、交付阻断 0；上一条 e704：R-90/R-27 本机实机验证：r136 双变体安装→起窗→`/api/health`+`/api/kb/search`→Playwright 冒烟→静默卸载零残留、用户库逐字节不变、鉴权 C8 30/30、R-90 与 R-27 结案，新登记 R-95/R-96；上一条 e703（具名授权统一重建 r136：r135 整套保全至 `dist/preserved/r135-20261208/`，载荷 `490f8ad1…` / 17,157,535 B / 708 文件、双安装器 `92296bfb…` / `2da13926…`，发布清单与载荷清单重绑、身份清单切 v7，R-83/R-93 结案、R-16 复发消除；上一条 e702（R-74 分支 B 落地：交付身份口径裁定 + 63 门分类表 gate-state-requirements.json 与新门 check_gate_state_requirements.py + 克隆 33 pass/30 fail 逐门归因 + 行尾归一修复让克隆内 source_identity 与 protected_data 转绿；上一条 e701（R-74 干净克隆复验：电池裸克隆 KeyError 修复 + §28 收集数 640→655 + 克隆内 30 pass/32 fail 归因；上一条 e700 是门禁根路径与工作树解耦：11 个门禁脚本的硬编码 `G:/project/agent` 改为 `__file__` 相对根、85 条历史登记按现状重登、6 条陈旧门转绿；上一条 e699 是步骤 3 的 13 条残留结案。更早的 e697：R-88 编号口径与 R-70 节气语义结案，R-87 撞缺件挂靠约束待裁：残留 open 48→46、水位线 691/e696→692/e697；上一条 e696 是四份滚动文档对齐 LF 字节，重登 127+61 条登记、水位线 690/e695→691/e696。原 e696 记录 | 四份滚动文档对齐 LF 字节：status/readiness/checklist/adjudication-request 工作树 CRLF→LF 后与 HEAD blob 逐字节一致，重登 127+61 条登记；水位线 690/e695→691/e696） | `evidence/e696-raw/refresh.json`、`evidence/e696-raw/revise.json` |
+| 门禁电池 | 63 门：**61 pass / 2 known-fail**（按 `GATES` 期望值静态推导；**实跑 61 pass**（e706 重建 r137 后 `verify_release_manifest.py`、`check_payload_freshness.py`、`check_source_identity.py` 全部 PASS（重建当次电池曾 6 红，均由本次台账重登与 r137 身份切换消除））；e702 新增 `check_gate_state_requirements.py`；另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
+| 最近工程轮 | e706（r137 重建：14 项 UI 改动与桌面端原生另存为修复入库推送后，载荷新鲜度/源码身份双 FAIL，先保全 r136 再重建 r137；上一条 e705：非阻断尾巴清扫 R-04/R-05/R-66/R-48/R-79/R-96 结案、open 30→24；再上一条 e704：R-90/R-27 本机实机验证） |
 
 ## 2. 需要用户裁定的项（A–G 七项，均只需一句批准/拒绝；2B/2C/2D 为后续追加的缺口）
 
@@ -193,6 +193,7 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 | **18 条无 `phase` 残留** | `p01-p12-completion-matrix.md` 未归小节实际 20 条 open 残留没有 `phase` 字段：R-04、R-05、R-15、R-17、R-18、R-20、R-21、R-26、R-27、R-28、R-30、R-P06-7、R-P08-1、R-P09-1、R-P10-2、R-P11-1、R-P11-4、R-44、R-45、R-47 | 授权补 `phase` 字段 | 按裁定逐条补 `phase`，重算阶段矩阵的「关联未验收残留」列；这会改变判据 2/3 的说法，故不自改 |
 | **R-56** | `POST /api/charts/save` 的部分载荷会静默清空命盘：`SaveChartRequest` 把 `name`/`birth_info`/`chart_data` 默认成 `""`/`{}`/`{}`，只发 `chart_id` 时服务端 200 并把内容写成空、版本推进到新版（重启读回仍是空；旧版只能从 `/versions/{n}` 手工取回）。e522 实测见 `evidence/e522-raw/m1-and-save-findings.txt` | E 类最小源码修改（三选一） | ①未提供字段保留既有值；②缺关键字段返回 422 且不推进版本；③请求模型上强制整份替换。落地后补断言「只发 chart_id 不改变既有内容且不推进版本」 | **（2026-11-26 已授权，e543 已按①实施：部分更新语义 + 新建无数据 422；见 runbook §168）**
 | **R-50** | `api_server.py:3268` 的 `_generate_fallback` 用中文键（`金/木/水/火/土`）读 `wuxing_stats`，而 `bazi_calculator.calculate_wuxing_stats` 产的是 pinyin 键（`jin/mu/shui/huo/tu`）→ 五项全 0、`or 1` 把 total 兜成 1 → 任何命盘都印「身弱（日主占比0%）」；e507 复现后确认它出现在**任何**上游模型错误事件里（模拟 503 同样触发，不限「没配 key」），同一字符串末尾还有「以获取四合出深度报告」错句（证据 `evidence/e506-raw/wuxing-key-mismatch.txt`） | E 类最小源码修改（改 1–2 行键名，或两种键都认） | 让 `_generate_fallback` 与 `auto_analyzer.py:51`／`api_server.py:979` 的口径一致，并加一条断言「降级文案里的占比等于 日主五行计数 / 五行合计」 | 已按 e506 裁定 (b) 执行，见 e508。
+| **R-95** | 空 `four_pillars`（`chart_data` 只有 `{"four_pillars": {}, "test_field": …}`）的命盘会让前端渲染崩溃：`static/js/render-bazi.js:6` 的守卫只判 `!chart || !chart.four_pillars`，空对象通过后 `:23-24` 读 `p.cang_gan` 抛 `TypeError: Cannot read properties of undefined (reading 'cang_gan')`；`static/app.js:814-830` 的 `initApp` 同样只判存在性并自动选中首张命盘。e704 在 r136 载荷上实测命中（证据 `evidence/e704-raw/pw-index-polluted.png`），触发数据来自 R-96 写进真实用户库的空记录 | 前端渲染口径裁定：①给空/缺字段命盘渲染「数据不完整，请重新排盘」占位（推荐）；或②判定为脏数据、只在保存入口校验，不动渲染层 | 按裁定改渲染守卫，并补一条「空 `four_pillars` 不抛错」的前端回归用例 |
 
 补充说明：
 
@@ -443,7 +444,7 @@ chroma 索引本身只要 188,416 B，但会把 chromadb + sentence-transformers
 
 - 未自签任何验收项：`rg` 可复算本目录没有把「本地已修」写成「已验收」的新增表述；
 - 未改产品代码、未构建、未外呼、未动被跟踪数据（本轮唯一改动是台账/文档/一个只读脚本）；
-- 未下调水位线（现 700/e705，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
+- 未下调水位线（现 701/e706，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
 - 任何一项被批准后，先写裁定文件再动手，并在 `decisions.md` 与 `status.md` 登记本轮编号。
 
 ## 5. 与既有裁定的关系

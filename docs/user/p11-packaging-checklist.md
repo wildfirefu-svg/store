@@ -2,32 +2,34 @@
 
 - 建档：2026-10-22（原始内容为「准备清单，待执行」：当时 PyInstaller 未安装、未获打包授权）。
 - 重写：2026-10-27（Round 56）——打包能力已具备，本机产出 lzma2 安装器并完成安装/卸载实测，本文档改为执行记录。
+- **更新：2026-12-09（第 338 批，e706）——现行候选改为 r137**：14 项 UI 改动（工作台四栏对齐、墨玉鎏金视觉、气泡纯文本、历史恢复崩溃与空四柱白屏）与桌面端原生另存为修复入库并推送后，r136 载荷已早于 `desktop_app.py` 等 8 个运行时源码，`check_payload_freshness` 与 `check_source_identity` 双 FAIL。按用户「开始构建 r137」的明示授权（`2026-12-09-build-authorization-20261209r137.md`），先把 r136 整套保全到 `dist/preserved/r136-20261208/`（708 文件 / 127,706,036 B，逐件 sha256 校验 `ok=true`），再在 HEAD `f42da392`、工作树 0 脏下重建 r137；构建前 `check_build_preflight.py --build-id 20261209r137` PASS、构建后 `--verify-after` 源码指纹 PASS（R-91）。两条身份门随之消失，`verify_release_manifest.py` ALL PASS。
 - **更新：2026-12-09（第 337 批，e704）——r136 本机实机安装验证通过**：noreg 变体在显式目录 `C:\dsh_tmp\r136-noreg\app` 真实安装（710 文件 / 132,328,903 B）→ GUI 起窗（HWND 21891038、标题「玄机子 · 八字命理分析」、截图）→ `/api/health` 200、`/api/kb/search?q=财运` 200/10 条 → Playwright 冒烟（干净数据目录 0 控制台错误/0 页面异常/0 4xx-5xx）→ 静默卸载零残留；default 变体静默装到默认目录（HKCU 卸载键字段齐全、开始菜单两项）→ 按 `UninstallString` 卸载后目录/键/快捷方式全消失。用户库 `bazi_data.db`（4,911,104 B / `6104F1BE…`）全程逐字节不变，用户目录 `changed=0`。鉴权 C8 30/30 通过，**R-90 与 R-27 结案**；新登记 R-95（空八字盘渲染崩溃）/R-96（限流用例写真实用户库）。证据 `evidence/e704-raw/`，裁定 `2026-12-09-r90-r27-real-machine-verification.md`。
 - **更新：2026-12-08（第 336 批，e703）——现行候选改为 r136**：r135 在 e703 作废（R-16 复发：2026-12-08 改过 `api_server.py`，载荷早于运行时源码；R-93：载荷内含 `_internal/knowledge-base/bazi_kb.db-shm`/`bazi_kb.db-wal` 与 23 个 `__pycache__/*.pyc`）。按用户 2026-12-08 具名授权（`2026-12-08-build-authorization-20261208r136.md`），先把 r135 整套保全到 `dist/preserved/r135-20261208/payload/`（733 文件 / 128,468,666 B，校验 `ok=true`、逐件 sha256 比对），再在 HEAD `fc111f7b`、工作树 0 脏下重建 r136；构建前 `check_build_preflight.py --build-id 20261208r136` PASS、构建后 `--verify-after` 源码指纹 PASS（R-91）。R-83/R-93 随之关闭。
 - **更新：2026-12-04（第 327 批，e694）——现行候选改为 r135**：r134 在 e692 因 R-16 作废（构建后另一会话于 15:19:40 改 `api_server.py`，载荷早于运行时源码；新增 R-92）；r135 在 71 个受控文件的字节 pin 下重建（构建前后 `bad=0`），只换 build-id、源码字节不变；R-16 于 e694 重绑身份后关闭。此前：
 - **更新：2026-12-04（第 324 批，e691，m07030）——现行候选改为 r134**：r132（2026-12-03）在构建后被改写运行时源码、触发 R-16 作废；r133 因构建窗口内并发会话改写工作树而作废（R-91）；r134 按 71 个受控文件的字节 pin 重建（构建前后各校验一次、`bad=0`），只换 build-id、源码字节不变；2026-11-05 的 r126 与其实测记录降为历史/保全（见 §1 历史表）。
-- 当前状态：**r136 已构建，并通过本机实机验证（2026-12-09，e704）；`verify_release_manifest.py` ALL PASS（0 failure / 0 warning）**。已验证：noreg 显式目录安装→起窗→接口→浏览器冒烟→卸载、default 变体默认目录静默装→卸载键核对→卸载、用户库零改动。未验证：干净 Windows 虚拟机或他人机器（R-P11-1）、代码签名、「应用和功能」卸载入口（R-P11-4）、多用户与升级路径。r126 时代的实测（冻结电池 11/11、打包 exe 浏览器冒烟 8/8、r125→r126 覆盖升级 16/16）只代表 r126。
-- 证据：r126 构建与安装链 `evidence/e330-t8-r126-candidate-rebuild.json`；冒烟 `evidence/e331-r126-packaged-browser-smoke.json`；覆盖升级 `evidence/e335-r125-to-r126-upgrade.json`；安装执行勘误 `r126-install-execution-errata-20261105.md`（e336）；默认目录失败的性质 `evidence/e332-r-p11-6-root-cause-narrowing.json`；r135 的构建与身份清单见 `evidence/e694-raw/build-r135.log`、`evidence/e694-raw/identity-manifest-v6.json`（r134 的 v5 清单留在 `evidence/e691-raw/identity-manifest-v5.json`）。；r136 的构建与身份清单见 `evidence/e703-raw/pyinstaller-r136.log`、`evidence/e703-raw/installer-r136.log`、`evidence/e703-raw/identity-manifest-v7.json`、`evidence/e703-raw/r93-prebuild-clean.txt`；r136 的实机验证见 `evidence/e704-raw/`（GUI 截图、冒烟截图、鉴权 30 项、最终残留扫描、两份安装日志）。
+- 当前状态：**r137 已构建，两条身份门（载荷新鲜度、源码身份）随重建消除；`verify_release_manifest.py` ALL PASS（0 failure / 0 warning）**。r137 尚未在任何实机上安装复验（r136 的实机链见 e704，对 r137 只证明构建与静态门）。已验证：构建前后源码指纹一致、载荷 708 文件 / 127,727,273 B、载荷内无 `*.db-shm`/`*.db-wal`/`*.db-journal`、双安装器与清单逐字节一致。未验证：干净 Windows 虚拟机或他人机器（R-P11-1）、代码签名、「应用和功能」卸载入口（R-P11-4）、多用户与升级路径。r126 时代的实测（冻结电池 11/11、打包 exe 浏览器冒烟 8/8、r125→r126 覆盖升级 16/16）只代表 r126；r136 的本机实机链（710 文件安装→起窗→接口→冒烟→卸载、鉴权 C8 30/30）只代表 r136。
+- 证据：r126 构建与安装链 `evidence/e330-t8-r126-candidate-rebuild.json`；冒烟 `evidence/e331-r126-packaged-browser-smoke.json`；覆盖升级 `evidence/e335-r125-to-r126-upgrade.json`；安装执行勘误 `r126-install-execution-errata-20261105.md`（e336）；默认目录失败的性质 `evidence/e332-r-p11-6-root-cause-narrowing.json`；r135 的构建与身份清单见 `evidence/e694-raw/build-r135.log`、`evidence/e694-raw/identity-manifest-v6.json`（r134 的 v5 清单留在 `evidence/e691-raw/identity-manifest-v5.json`）。；r136 的构建与身份清单见 `evidence/e703-raw/pyinstaller-r136.log`、`evidence/e703-raw/installer-r136.log`、`evidence/e703-raw/identity-manifest-v7.json`、`evidence/e703-raw/r93-prebuild-clean.txt`；r136 的实机验证见 `evidence/e704-raw/`（GUI 截图、冒烟截图、鉴权 30 项、最终残留扫描、两份安装日志）。r137 的构建与身份清单见 `evidence/e706-raw/{pyinstaller-r137.log,installer-r137.log,build-preflight-r137.json,identity-manifest-v8.json}`。
 
-## 1. 现行产物（2026-12-08，build-id `20261208r136`）
+## 1. 现行产物（2026-12-09，build-id `20261209r137`）
 
 | 产物 | 大小 (B) | sha256 | 说明 |
 |---|---|---|---|
-| 载荷 `dist/XuanJiZi/XuanJiZi.exe` | 17157535 | `490f8ad181dcebb99c3b58d81634ec708039ad4d100c2bc1af2254f66182e071` | 当前候选载荷（PyInstaller 6.22.3 onedir，708 文件 / 127,706,036 B）；`dist/installer/manifest-20261208r136.json` 的 `app_exe_sha256` 与之相同；构建后 `--verify-after` 源码指纹 PASS（HEAD `fc111f7b` 未变） |
-| `dist/installer/XuanJiZi-Setup-0.1.0-20261208r136.exe` | 44952408 | `92296bfb4ab29fc2c248c4fe9ad775119b1737b5e2214b0d8336273f85778271` | 标准变体（写 HKCU 卸载键）；未在实机安装验证 |
-| `dist/installer/XuanJiZi-Setup-0.1.0-20261208r136-noreg.exe` | 44952414 | `2da1392627df8e336ed93765498d9af7875ecbbb4031c2088a6918ab942b82cb` | 不写 HKCU 卸载键的测试变体；未在实机安装验证 |
+| 载荷 `dist/XuanJiZi/XuanJiZi.exe` | 17159845 | `7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b` | 当前候选载荷（PyInstaller 6.22.3 onedir，708 文件 / 127,727,273 B）；`dist/installer/manifest-20261209r137.json` 的 `app_exe_sha256` 与之相同；构建后 `--verify-after` 源码指纹 PASS（HEAD `f42da392` 未变） |
+| `dist/installer/XuanJiZi-Setup-0.1.0-20261209r137.exe` | 44962042 | `e6e3a82edaefd0486973eb4d95ea0f589b80b050bdf4bfbebd31e4808844ab7c` | 标准变体（写 HKCU 卸载键）；r137 尚未在实机安装验证 |
+| `dist/installer/XuanJiZi-Setup-0.1.0-20261209r137-noreg.exe` | 44962040 | `b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4` | 不写 HKCU 卸载键的测试变体；r137 尚未在实机安装验证 |
 
-> **工作区现状（2026-12-08，e703）**：`dist/XuanJiZi/` 是按 HEAD `fc111f7b`、工作树 0 脏重建的 **r136 候选**（708 文件 / 127,706,036 B；构后源码指纹比对 PASS，载荷内 SQLite 副产物与 `__pycache__` 计数均为 0）。
-> 旧版身份均已降为保全：r135 完整副本在 `dist/preserved/r135-20261208/payload/`（733 文件 / 128,468,666 B / `50e043fe…`，因 R-16 复发与 R-93 作废），r126 完整 onedir 副本在 `dist/preserved/r126-20261117/payload/`（62,011,457 B / `491734fa…`），
+> **工作区现状（2026-12-09，e706）**：`dist/XuanJiZi/` 是按 HEAD `f42da392`、工作树 0 脏重建的 **r137 候选**（708 文件 / 127,727,273 B；构后源码指纹比对 PASS，载荷内 SQLite 副产物与 `__pycache__` 计数均为 0）。文件集合与 r136 完全相同（0 增 0 删），变化只来自 UI 与桌面端下载桥的源码。
+> 旧版身份均已降为保全：r136 完整副本在 `dist/preserved/r136-20261208/payload/`（708 文件 / 127,706,036 B / `490f8ad1…`，e706 按用户 m03473 授权在重建 r137 前保全），r135 完整副本在 `dist/preserved/r135-20261208/payload/`（733 文件 / 128,468,666 B / `50e043fe…`，因 R-16 复发与 R-93 作废），r126 完整 onedir 副本在 `dist/preserved/r126-20261117/payload/`（62,011,457 B / `491734fa…`），
 > r131 只剩单件 exe 在 `dist/preserved/r131-20261203/payload/`（`_internal/` 已丢，不可运行）；r132 完整副本在 `dist/preserved/r132-20261203/payload/`（733 文件 / 128,468,665 B / `6bba3c0f…`），r133 完整副本在 `dist/preserved/r133-20261204/payload/`（421 文件 / 106,471,663 B / `7aa3dd70…`，混合树无效候选）。
-> **r136 尚未在任何实机上安装复验，不得分发、不得据此宣称已验收。**
+> **r137 尚未在任何实机上安装复验，不得分发、不得据此宣称已验收。**
 
-`python scripts/verify_release_manifest.py` 对上述三件与清单一致时输出 `ALL PASS (0 warning(s))`（2026-12-08 实测：0 failure / 0 warning）。
+`python scripts/verify_release_manifest.py` 对上述三件与清单一致时输出 `ALL PASS (0 warning(s))`（2026-12-09 实测：0 failure / 0 warning）。
 
 历史与保全（仅存档，不得分发；盘上已无的文件只写节选哈希）：
 
 | 产物 | 大小 (B) | sha256 | 状态 |
 |---|---|---|---|
+| `dist/preserved/r136-20261208/payload/XuanJiZi.exe` | 17157535 | `490f8ad181dcebb99c3b58d81634ec708039ad4d100c2bc1af2254f66182e071` | r136 载荷整套保全（708 文件 / 127,706,036 B），已被 r137 取代 |
 | `dist/preserved/r135-20261208/payload/XuanJiZi.exe` | 17155971 | `50e043fec08c8fc7e3730157593f973ce81f3c82ad0834f82b26b9f35de50ade` | r135 载荷整套保全（R-16 复发 + R-93），已被 r136 取代 |
 | `dist/preserved/r126-20261117/payload/XuanJiZi.exe` | 62011457 | `491734fa99c3d858423f1712b1da914141eb851aea2f6b497512c0af5ef9febe` | r126 交付载荷，已被 r132 取代 |
 | `dist/installer/XuanJiZi-Setup-0.1.0-20261128r131-noreg.exe` | 46769068 | `e8ef106c5ae401a12a9a4ad6745095ea4134d4a205ec3d077a5088ceb018337b` | r131 测试变体（盘上仍在，未实机验证） |
