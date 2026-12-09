@@ -200,6 +200,41 @@ def test_build_installer_freshness_covers_knowledge_base_py(tmp_path):
     assert "knowledge-base/bazi_kb.py" in problems[0]
 
 
+def test_r96_conftest_isolates_user_data_dir_and_preserves_real_db():
+    import hashlib
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    import data_store
+    import user_data
+    from tests import conftest as tc
+
+    real_db = tc.real_user_db_path()
+    before = (
+        (real_db.stat().st_size, hashlib.sha256(real_db.read_bytes()).hexdigest())
+        if (real_db is not None and real_db.is_file())
+        else None
+    )
+
+    assert "xjz_pytest_appdata_" in os.environ.get("LOCALAPPDATA", "")
+    assert "xjz_pytest_appdata_" in user_data.default_db_path()
+    if real_db is not None:
+        assert os.path.abspath(data_store.DB_PATH) != os.path.abspath(str(real_db))
+
+    # 实际写一条记录，验证落入隔离库且真实用户库零变动
+    data_store.init_db()
+    data_store.save_chart("r96_probe_id", "r96_probe", {"year": 2000}, {"four_pillars": {}})
+    assert data_store.get_chart("r96_probe_id") is not None
+
+    if real_db is not None:
+        if before is None:
+            assert not real_db.exists()
+        else:
+            after = (real_db.stat().st_size, hashlib.sha256(real_db.read_bytes()).hexdigest())
+            assert after == before
+
+
+
 def test_build_preflight_rejects_tree_change_after_build(tmp_path, monkeypatch):
     """R-91：构建后重算指纹，构建窗口内源码变化必须拒绝生成安装器。"""
     import sys

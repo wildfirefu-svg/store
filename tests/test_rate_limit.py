@@ -1,12 +1,38 @@
 #!/usr/bin/env python3
 """Rate limit, body size, and concurrency stress tests."""
 
+import atexit
+import hashlib
 import os
+import pathlib
+import shutil
 import sys
+import tempfile
 import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# R-96：独立运行或 importlib 载入 api_server 前强制隔离用户数据目录，绝不触碰真实 %LOCALAPPDATA%
+_REAL_LOCALAPPDATA = os.environ.get('_XJZ_REAL_LOCALAPPDATA') or os.environ.get('LOCALAPPDATA', '')
+_REAL_USER_DB = (
+    pathlib.Path(_REAL_LOCALAPPDATA) / 'XuanJiZi' / 'bazi_data.db'
+    if _REAL_LOCALAPPDATA else None
+)
+_REAL_USER_DB_BEFORE = (
+    (_REAL_USER_DB.stat().st_size, hashlib.sha256(_REAL_USER_DB.read_bytes()).hexdigest())
+    if (_REAL_USER_DB is not None and _REAL_USER_DB.is_file()) else None
+)
+
+_ISOLATED_DIR = tempfile.mkdtemp(prefix='xjz_rate_limit_test_')
+atexit.register(lambda: shutil.rmtree(_ISOLATED_DIR, ignore_errors=True))
+_ISOLATED_DB = os.path.join(_ISOLATED_DIR, 'XuanJiZi', 'bazi_data.db')
+os.makedirs(os.path.dirname(_ISOLATED_DB), exist_ok=True)
+os.environ['LOCALAPPDATA'] = _ISOLATED_DIR
+os.environ['BAZI_DB_PATH'] = _ISOLATED_DB
+if 'data_store' in sys.modules:
+    sys.modules['data_store'].DB_PATH = _ISOLATED_DB
+    sys.modules['data_store'].init_db()
 
 spec_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'api_server.py')
 import importlib.util
@@ -172,6 +198,20 @@ class TestCacheInvalidation:
         r = client.get(f'/api/charts/{cid}/data')
         assert r.status_code == 200
         assert r.json().get('chart_data', {}).get('test_field') == 'updated_value'
+
+        # R-96 回归断言：写操作只落在隔离临时库，真实用户库未被创建或改动。
+        # data_store 是进程级单例，多个测试模块在收集期各自改写它的 DB_PATH，
+        # 最终生效的是最后一次写入；因此这里只断言"当前指向某个隔离临时库"，
+        # 不能断言"必须等于本模块创建的目录"（否则失败取决于收集顺序，是假失败）。
+        _active_db = os.path.abspath(api.data_store.DB_PATH)
+        assert any(p.startswith('xjz_') for p in pathlib.Path(_active_db).parts), _active_db
+        if _REAL_USER_DB is not None:
+            assert os.path.abspath(api.data_store.DB_PATH) != os.path.abspath(str(_REAL_USER_DB))
+            if _REAL_USER_DB_BEFORE is None:
+                assert not _REAL_USER_DB.exists()
+            else:
+                after = (_REAL_USER_DB.stat().st_size, hashlib.sha256(_REAL_USER_DB.read_bytes()).hexdigest())
+                assert after == _REAL_USER_DB_BEFORE
 
 
 

@@ -1,9 +1,23 @@
 #!/usr/bin/env python3
+import atexit
 import importlib.util
 import os
+import shutil
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# R-96：隔离临时数据目录，防止直接运行写进真实 %LOCALAPPDATA%
+_ISOLATED_DIR = tempfile.mkdtemp(prefix='xjz_clients_api_test_')
+atexit.register(lambda: shutil.rmtree(_ISOLATED_DIR, ignore_errors=True))
+_ISOLATED_DB = os.path.join(_ISOLATED_DIR, 'XuanJiZi', 'bazi_data.db')
+os.makedirs(os.path.dirname(_ISOLATED_DB), exist_ok=True)
+os.environ['LOCALAPPDATA'] = _ISOLATED_DIR
+os.environ['BAZI_DB_PATH'] = _ISOLATED_DB
+if 'data_store' in sys.modules:
+    sys.modules['data_store'].DB_PATH = _ISOLATED_DB
+    sys.modules['data_store'].init_db()
 
 spec = importlib.util.spec_from_file_location('api_server', 'api_server.py')
 api = importlib.util.module_from_spec(spec)
