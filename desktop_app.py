@@ -4,8 +4,10 @@
 双击运行即可，无需手动启动服务、无需打开浏览器。
 """
 
+import base64
 import logging
 import os
+import re
 import sys
 import threading
 import time
@@ -57,6 +59,66 @@ from api_server import app
 HOST = "127.0.0.1"
 PORT = API_PORT
 
+_FILE_FILTERS = {
+    ".pdf": ("PDF 报告 (*.pdf)", "所有文件 (*.*)"),
+    ".db": ("数据库备份 (*.db)", "所有文件 (*.*)"),
+    ".json": ("JSON 数据 (*.json)", "所有文件 (*.*)"),
+    ".png": ("PNG 图片 (*.png)", "所有文件 (*.*)"),
+}
+
+
+def _sanitize_filename(filename: str, fallback: str = "xuanjizi_export.bin") -> str:
+    raw = os.path.basename((filename or "").strip())
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", raw).strip(" .")
+    return cleaned or fallback
+
+
+class DesktopApi:
+    """pywebview JS bridge for native file save & reveal in desktop mode."""
+
+    def __init__(self) -> None:
+        self._window = None
+        self._saved_paths: set[str] = set()
+
+    def _bind(self, window) -> None:
+        self._window = window
+
+    def save_file_base64(self, filename: str, b64_data: str) -> dict:
+        if self._window is None:
+            return {"saved": False, "error": "桌面窗口尚未就绪"}
+        safe_name = _sanitize_filename(filename)
+        ext = os.path.splitext(safe_name)[1].lower()
+        file_types = _FILE_FILTERS.get(ext, ("所有文件 (*.*)",))
+        dialog_type = getattr(getattr(webview, "FileDialog", None), "SAVE", 30)
+        selected = self._window.create_file_dialog(
+            dialog_type,
+            save_filename=safe_name,
+            file_types=file_types,
+        )
+        if not selected:
+            return {"saved": False, "cancelled": True}
+        target = selected[0] if isinstance(selected, (list, tuple)) else str(selected)
+        if not target:
+            return {"saved": False, "cancelled": True}
+        raw = base64.b64decode(b64_data)
+        parent = os.path.dirname(os.path.abspath(target))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(target, "wb") as fh:
+            fh.write(raw)
+        norm_path = os.path.abspath(target)
+        self._saved_paths.add(norm_path)
+        return {"saved": True, "path": norm_path, "bytes": len(raw)}
+
+    def open_saved_file(self, path: str) -> dict:
+        norm_path = os.path.abspath(path or "")
+        if norm_path not in self._saved_paths or not os.path.isfile(norm_path):
+            return {"opened": False, "error": "文件不存在或未在本次会话保存"}
+        if hasattr(os, "startfile"):
+            os.startfile(norm_path)  # noqa: S606
+            return {"opened": True}
+        return {"opened": False, "error": "当前系统不支持直接打开"}
+
 
 def start_server():
     """Start FastAPI in a daemon thread."""
@@ -87,16 +149,21 @@ def main():
     if not server_ready:
         logger.error(f"Server failed to start on {url} after 9 seconds")
 
+    webview.settings["ALLOW_DOWNLOADS"] = True
+    desktop_api = DesktopApi()
+
     # Create desktop window
     window = webview.create_window(
         title="玄机子 · 八字命理分析",
         url=url,
-        width=1400,
+        width=1440,
         height=900,
-        min_size=(960, 640),
+        min_size=(1024, 680),
         text_select=True,
         confirm_close=True,
+        js_api=desktop_api,
     )
+    desktop_api._bind(window)
     webview.start(debug=False)
 
 

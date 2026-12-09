@@ -100,11 +100,29 @@ document.getElementById('generate-card').addEventListener('click', async () => {
     }
 });
 
-document.getElementById('download-card').addEventListener('click', () => {
+document.getElementById('download-card').addEventListener('click', async () => {
+    const status = document.getElementById('status');
+    const dataUrl = canvas.toDataURL('image/png');
+    const bridge = window.pywebview && window.pywebview.api;
+    if (bridge && typeof bridge.save_file_base64 === 'function') {
+        try {
+            const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+            const res = await bridge.save_file_base64('玄机子命理卡片.png', b64);
+            if (res && res.saved) {
+                status.textContent = '已保存至：' + res.path;
+            }
+        } catch (err) {
+            status.textContent = '保存失败：' + err.message;
+        }
+        return;
+    }
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
+    a.style.display = 'none';
+    a.href = dataUrl;
     a.download = 'bazi-card.png';
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => a.remove(), 1000);
 });
 
 loadBrand();

@@ -91,8 +91,8 @@ def test_health_loop_gives_up_after_30_tries_but_still_opens_window(desktop, mon
     assert len(windows) == 1
     window = windows[0]
     assert window["url"] == expected_url
-    assert (window["width"], window["height"]) == (1400, 900)
-    assert window["min_size"] == (960, 640)
+    assert (window["width"], window["height"]) == (1440, 900)
+    assert window["min_size"] == (1024, 680)
     assert window["confirm_close"] is True
     assert window["text_select"] is True
     assert window["title"].startswith("玄机子")

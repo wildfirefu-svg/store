@@ -137,7 +137,7 @@ def _assert_port_flows(payload: dict, port: int) -> None:
     assert payload["probe_url"] == expected_url + "/api/health", payload["probe_url"]
     assert payload["probe_count"] == 1, "健康探测应在第一次成功即停"
     assert payload["window_url"] == expected_url, payload["window_url"]
-    assert payload["window_width"] == 1400 and payload["window_height"] == 900
+    assert payload["window_width"] == 1440 and payload["window_height"] == 900
     assert payload["webview_start"] == {"debug": False}
 
 
