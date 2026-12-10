@@ -1194,18 +1194,23 @@
     border-bottom: 1px solid var(--border-subtle);
 }
 
-.report-tabs {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    overflow-x: auto;
-    min-width: 0;
-    flex: 1 1 auto;
-    scrollbar-width: none;
+.report-header-title {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--gold-bright);
+    letter-spacing: 1.5px;
+    white-space: nowrap;
 }
 
-.report-tabs::-webkit-scrollbar {
-    display: none;
+.report-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(16, 19, 25, 0.45);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
 }
 
 .report-tab {
@@ -1214,6 +1219,7 @@
     font-size: 12px;
     cursor: pointer;
     white-space: nowrap;
+    flex-shrink: 0;
     font-weight: 500;
     background: rgba(255, 255, 255, 0.035);
     color: var(--text-dim);

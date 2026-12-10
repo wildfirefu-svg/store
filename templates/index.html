@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>玄机子 · 八字命理分析</title>
     <link rel="stylesheet" href="/static/css/fonts.css?v=20261209a">
-    <link rel="stylesheet" href="/static/css/base.css?v=20261209a">
-    <link rel="stylesheet" href="/static/css/charts.css?v=20261209a">
+    <link rel="stylesheet" href="/static/css/base.css?v=20261210a">
+    <link rel="stylesheet" href="/static/css/charts.css?v=20261210b">
 </head>
 <body>
 <div class="app-container" id="app-container">
@@ -106,6 +106,7 @@
                             <input type="checkbox" id="trusted-mode-toggle">
                             <span>可信推理</span>
                         </label>
+                        <button type="button" id="correct-cancel-btn" class="correct-cancel-btn hidden" title="退出指正模式（Esc）">取消</button>
                         <button type="button" id="chat-send-btn">发送</button>
                     </div>
                 </div>
@@ -131,10 +132,7 @@
     <!-- COL 3: 报告区 -->
     <section class="report-column">
         <div class="report-header">
-            <div class="report-tabs" id="report-tabs" role="tablist" aria-label="报告标签">
-                <span class="report-tab active" data-tab="overview" role="tab" aria-selected="true">总览</span>
-                <span class="report-correct-count hidden" id="correct-count"></span>
-            </div>
+            <span class="report-header-title">分析报告</span>
             <div class="report-toolbar" aria-label="报告操作">
                 <button type="button" class="report-pdf-btn report-action-primary hidden" id="report-pdf-btn" title="导出并保存 PDF 报告">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -153,6 +151,10 @@
                     <span>卡片</span>
                 </button>
             </div>
+        </div>
+        <div class="report-tabs" id="report-tabs" role="tablist" aria-label="报告标签">
+            <span class="report-tab active" data-tab="overview" role="tab" aria-selected="true">总览</span>
+            <span class="report-correct-count hidden" id="correct-count"></span>
         </div>
         <div class="report-meta-strip">
             <span class="report-version-badge hidden" id="report-version-badge"></span>
@@ -226,6 +228,6 @@
     </nav>
 </div>
 <script src="/static/vendor/echarts.min.js?v=5"></script>
-<script type="module" src="/static/app.js?v=20261209a"></script>
+<script type="module" src="/static/app.js?v=20261210d"></script>
 </body>
 </html>

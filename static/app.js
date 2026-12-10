@@ -233,10 +233,23 @@ document.getElementById('chat-send-btn').addEventListener('click', function() {
     _sendWithStream(cur.chart_id, prompt, null, isDeep ? 'deep_report' : null);
 });
 
-// 指正按钮
+// 指正按钮（再次点击可退出指正）
 document.getElementById('correct-btn').addEventListener('click', function() {
-    CorrectionManager.startCorrection();
+    if (CorrectionManager.isCorrecting()) {
+        CorrectionManager.endCorrection();
+    } else {
+        CorrectionManager.startCorrection();
+    }
 });
+
+// 取消指正按钮
+var correctCancelBtn = document.getElementById('correct-cancel-btn');
+if (correctCancelBtn) {
+    correctCancelBtn.addEventListener('click', function() {
+        CorrectionManager.endCorrection();
+        document.getElementById('chat-input').focus();
+    });
+}
 
 // Textarea auto-resize
 var chatInput = document.getElementById('chat-input');
@@ -245,6 +258,11 @@ chatInput.addEventListener('input', function() {
     this.style.height = Math.min(this.scrollHeight, 120) + 'px';
 });
 chatInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && CorrectionManager.isCorrecting()) {
+        e.preventDefault();
+        CorrectionManager.endCorrection();
+        return;
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         document.getElementById('chat-send-btn').click();

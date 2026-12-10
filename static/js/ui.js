@@ -3,9 +3,9 @@
 // ReportTabs / addChatMsg / refreshPanel / switchMingzhu / deleteMingzhu / showModal
 // ================================================================
 
-import { MingzhuManager, PersistenceSync, ChatHistory, ReportArchive } from './state.js';
+import { MingzhuManager, PersistenceSync, ChatHistory, ReportArchive, CorrectionManager } from './state.js';
 import { API } from './api.js';
-import { renderMarkdown, _escHtml, _plainText } from './markdown.js';
+import { renderMarkdown, _escHtml, _plainText, stripMachineJson } from './markdown.js';
 import { renderBaziTable, hasValidFourPillars } from './render-bazi.js';
 import { renderZiweiTable, renderFullChart } from './render-ziwei.js';
 import { renderLifeChartTimeline } from './timeline.js';
@@ -169,7 +169,8 @@ export function addChatMsg(role, text, tool) {
     const w = c.querySelector('.chat-welcome'); if (w) w.remove();
     const d = document.createElement('div');
     d.className = 'chat-msg ' + (role==='user'?'user':role==='system'?'system':'agent');
-    const safeText = _escHtml(role==='user' ? text : _plainText(text));
+    const rawText = role==='user' ? text : (stripMachineJson(_plainText(text)) || '分析完成，请查看右侧报告。');
+    const safeText = _escHtml(rawText);
     d.innerHTML = '<div class="sender">' + _escHtml(role==='user'?'您':role==='system'?'系统':'玄机子') + (tool?' <span class="tool-tag">🔧 '+_escHtml(tool)+'</span>':'') + '</div><div class="bubble">' + safeText + '</div>';
     c.appendChild(d);
     const cur = MingzhuManager.getCurrent();
@@ -216,6 +217,9 @@ export function refreshPanel() {
 }
 
 export function switchMingzhu(chartId) {
+    if (CorrectionManager.isCorrecting()) {
+        CorrectionManager.endCorrection();
+    }
     MingzhuManager.setCurrent(chartId); refreshPanel();
     var mz = MingzhuManager.getAll().find(function(x) { return x.chart_id === chartId; });
     var chatContainer = document.getElementById('chat-messages');

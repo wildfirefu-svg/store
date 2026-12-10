@@ -74,9 +74,217 @@
     color: var(--ink, #101319);
 }
 
+.timeline-guide {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(216, 181, 116, 0.07);
+    border: 1px solid rgba(216, 181, 116, 0.22);
+    color: var(--text-secondary, #C6C0B4);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.timeline-guide-title {
+    color: var(--gold-bright, #EAD09B);
+    font-weight: 600;
+}
+
+.timeline-guide b {
+    color: var(--text-primary, #F2EFE9);
+}
+
+.timeline-warnings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.warnings-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold-bright, #EAD09B);
+}
+
+.warning-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary, #C6C0B4);
+}
+
+.warning-badge.urgency-high {
+    border-color: rgba(201, 68, 56, 0.45);
+    background: rgba(201, 68, 56, 0.12);
+}
+
+.warning-badge.urgency-medium {
+    border-color: rgba(216, 181, 116, 0.35);
+    background: rgba(216, 181, 116, 0.08);
+}
+
+.warning-year {
+    font-weight: 600;
+    color: var(--gold-bright, #EAD09B);
+    white-space: nowrap;
+}
+
 .timeline-year-detail {
     padding: 14px 16px;
     border-radius: 10px;
     background: var(--bg-elevated, #1C222E);
     border: 1px solid var(--border-subtle, rgba(216, 181, 116, 0.14));
+    color: var(--text-primary, #F2EFE9);
+}
+
+.year-detail-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 10px;
+    font-size: 13.5px;
+}
+
+.year-detail-age {
+    color: var(--text-dim, #A29B8E);
+    font-size: 12px;
+}
+
+.year-detail-score {
+    margin-left: auto;
+    color: var(--gold-bright, #EAD09B);
+    font-size: 12px;
+}
+
+.year-detail-section {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.year-detail-section > strong {
+    display: block;
+    color: var(--gold, #D8B574);
+    margin-bottom: 4px;
+}
+
+.em-item,
+.ev-item {
+    margin: 4px 0;
+    color: var(--text-secondary, #C6C0B4);
+}
+
+.em-domain,
+.ev-domain {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    background: rgba(216, 181, 116, 0.14);
+    color: var(--gold-bright, #EAD09B);
+}
+
+.year-detail-muted {
+    color: var(--text-dim, #A29B8E);
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+.year-detail-empty {
+    color: var(--text-dim, #A29B8E);
+    font-size: 12px;
+}
+
+.warning-item {
+    padding: 5px 8px;
+    margin-top: 4px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: rgba(216, 181, 116, 0.08);
+    color: var(--text-secondary, #C6C0B4);
+}
+
+.warning-item.urgency-high {
+    background: rgba(201, 68, 56, 0.14);
+    color: #F4B3AC;
+}
+
+/* Add Life Event Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 15, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 120;
+}
+
+.event-modal-form .form-group {
+    margin-bottom: 12px;
+}
+
+.event-modal-form label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim, #A29B8E);
+    margin-bottom: 5px;
+}
+
+.event-modal-form input,
+.event-modal-form select,
+.event-modal-form textarea {
+    width: 100%;
+    background: var(--bg-input, #141821);
+    border: 1px solid var(--border-subtle, rgba(216, 181, 116, 0.18));
+    color: var(--text-primary, #F2EFE9);
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: var(--font);
+}
+
+.event-modal-form select option {
+    background: #171B23;
+    color: #F2EFE9;
+}
+
+.event-modal-form .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.event-modal-form .btn-primary {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: none;
+    background: var(--cinnabar, #C94438);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+}
+
+.event-modal-form .btn-cancel {
+    padding: 9px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle, rgba(216, 181, 116, 0.2));
+    background: transparent;
+    color: var(--text-dim, #A29B8E);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font);
 }

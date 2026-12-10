@@ -96,23 +96,7 @@
 
 ## 4. 系统结构化 JSON 字段
 
-仅当系统在本轮请求中显式要求结构化 JSON 输出时，才提供如下字段。面向用户的回答（聊天、报告正文）一律不得输出这段 JSON，也不得在回答末尾附加「结构化摘要」小节：
-
-```json
-{
-  "prompt_version": "srp_v1",
-  "reasoning_protocol": "xuanjizi_srp_v1",
-  "domain": "career",
-  "scan": {},
-  "relations": [],
-  "severity_items": [],
-  "domain_judgments": [],
-  "event_mappings": [],
-  "final_answer": "",
-  "confidence": 0.0,
-  "safety_notes": []
-}
-```
+仅当系统在本轮评测或接口请求中显式要求 JSON 输出时，才按接口约定的结构化协议返回机器字段。在面向用户的常规聊天、追问、指正与命理报告正文输出中，严禁输出任何 JSON 代码块、机读字段或「结构化摘要」小节。
 
 ## 5. 用户可读 Markdown 字段
 

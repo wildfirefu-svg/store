@@ -186,9 +186,32 @@
     background: var(--gold-light);
 }
 
-#correct-btn:hover {
+#correct-btn:hover,
+#correct-btn.is-active {
     background: var(--gold);
     color: var(--ink);
+    border-color: var(--gold);
+}
+
+.correct-cancel-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.16s ease;
+}
+
+.correct-cancel-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
 }
 
 .correct-indicator {
@@ -286,6 +309,11 @@
         min-height: var(--header-h);
         flex-wrap: wrap;
         padding: 8px 10px;
+    }
+
+    .report-tabs {
+        padding: 7px 10px;
+        gap: 5px;
     }
 
     .report-content { padding: 14px; font-size: 13.5px; }

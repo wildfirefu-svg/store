@@ -1112,37 +1112,184 @@ class ConversationSummaryCreate(BaseModel):
     source_output_ids: list[str] = Field(default_factory=list, max_length=20)
 
 
-def _build_timeline_data(chart):
-    chart_id = chart['chart_id']
-    chart_data = chart.get('chart_data', {})
+_SHISHEN_GROUPS = {
+    '财星': ('正财', '偏财'),
+    '食伤': ('食神', '伤官'),
+    '印星': ('正印', '偏印'),
+    '比劫': ('比肩', '劫财'),
+    '官杀': ('正官', '七杀'),
+}
+_ZHI_CHONG_PAIRS = {
+    '子': '午', '午': '子', '丑': '未', '未': '丑',
+    '寅': '申', '申': '寅', '卯': '酉', '酉': '卯',
+    '辰': '戌', '戌': '辰', '巳': '亥', '亥': '巳',
+}
+_ZHI_LIUHE_PAIRS = {
+    '子': '丑', '丑': '子', '寅': '亥', '亥': '寅',
+    '卯': '戌', '戌': '卯', '辰': '酉', '酉': '辰',
+    '巳': '申', '申': '巳', '午': '未', '未': '午',
+}
 
-    birth_info = chart.get('birth_info', {})
-    birth_year = birth_info.get('year', 1990)
+
+def _expand_shishen_tokens(label: str) -> set[str]:
+    result: set[str] = set()
+    if not label:
+        return result
+    for group_name, members in _SHISHEN_GROUPS.items():
+        if group_name in label:
+            result.update(members)
+        for member in members:
+            if member in label:
+                result.add(member)
+    return result
+
+
+def _score_timeline_pillar(
+    gan: str,
+    zhi: str,
+    day_master_gan: str,
+    favorable_groups: set[str],
+    unfavorable_groups: set[str],
+    natal_branches: list[str],
+) -> float:
+    if not day_master_gan or day_master_gan not in bazi_calculator.GAN_WUXING:
+        return 0.55
+    if gan not in bazi_calculator.GAN_WUXING and zhi not in bazi_calculator.CANGAN:
+        return 0.55
+
+    score = 0.56
+    if gan in bazi_calculator.GAN_WUXING:
+        ss_gan = bazi_calculator.get_shishen(day_master_gan, gan)
+        if ss_gan in favorable_groups:
+            score += 0.14
+        elif ss_gan in unfavorable_groups:
+            score -= 0.14
+
+    if zhi in bazi_calculator.CANGAN:
+        main_gan = bazi_calculator.CANGAN[zhi][0][0]
+        if main_gan in bazi_calculator.GAN_WUXING:
+            ss_zhi = bazi_calculator.get_shishen(day_master_gan, main_gan)
+            if ss_zhi in favorable_groups:
+                score += 0.16
+            elif ss_zhi in unfavorable_groups:
+                score -= 0.16
+
+    for nb in natal_branches:
+        if not nb or not zhi:
+            continue
+        if _ZHI_LIUHE_PAIRS.get(zhi) == nb:
+            score += 0.04
+        elif _ZHI_CHONG_PAIRS.get(zhi) == nb:
+            score -= 0.07
+
+    return round(max(0.22, min(0.92, score)), 3)
+
+
+def _extract_timeline_scoring_ctx(chart_data: dict[str, Any]) -> tuple[str, set[str], set[str], list[str], str | None]:
+    fp = chart_data.get('four_pillars') or {}
+    day_master_gan = ((chart_data.get('day_master') or {}).get('gan')
+                      or (fp.get('day') or {}).get('gan') or '')
+    natal_branches = [
+        (fp.get('month') or {}).get('zhi') or '',
+        (fp.get('day') or {}).get('zhi') or '',
+    ]
+    birth_zhi = (fp.get('year') or {}).get('zhi') or None
+
+    favorable_groups: set[str] = set()
+    unfavorable_groups: set[str] = set()
+    try:
+        analyzed = _auto_analyze(chart_data) if fp and day_master_gan else {}
+    except Exception:
+        analyzed = {}
+    ys = (analyzed or {}).get('yongshen') or {}
+    for key in ('用神', '喜神', '相神'):
+        val = (ys.get(key) or {}).get('ganzhi', '') if isinstance(ys.get(key), dict) else ''
+        favorable_groups.update(_expand_shishen_tokens(val))
+    for key in ('忌神', '仇神'):
+        val = (ys.get(key) or {}).get('ganzhi', '') if isinstance(ys.get(key), dict) else ''
+        unfavorable_groups.update(_expand_shishen_tokens(val))
+    return day_master_gan, favorable_groups, unfavorable_groups, natal_branches, birth_zhi
+
+
+def _build_timeline_data(chart, chart_id: str | None = None):
+    chart_data = chart.get('chart_data') if isinstance(chart.get('chart_data'), dict) else chart
+    chart_id = chart_id or chart.get('chart_id') or chart_data.get('chart_id') or ''
+
+    birth_info = chart.get('birth_info') or chart_data.get('birth_info') or {}
+    birth_year = int(birth_info.get('year') or 1990)
     gender = birth_info.get('gender', 'male')
+
+    day_master_gan, fav_groups, unfav_groups, natal_branches, birth_zhi = _extract_timeline_scoring_ctx(chart_data)
 
     dayun = []
     for item in chart_data.get('da_yun') or chart_data.get('dayun') or []:
         if not isinstance(item, dict):
             continue
-        gan_zhi = item.get('gan_zhi') or ''.join([str(item.get('gan', '')), str(item.get('zhi', ''))])
-        start_age = item.get('start_age') or item.get('age') or 0
-        end_age = start_age + 9
+        gan = str(item.get('gan') or '')
+        zhi = str(item.get('zhi') or '')
+        gan_zhi = item.get('gan_zhi') or f"{gan}{zhi}"
+        if not gan and len(gan_zhi) >= 1:
+            gan = gan_zhi[0]
+        if not zhi and len(gan_zhi) >= 2:
+            zhi = gan_zhi[1]
+        start_age = int(item.get('start_age') if item.get('start_age') is not None else (item.get('age') or 0))
+        end_age = int(item.get('end_age') if item.get('end_age') is not None else (start_age + 9))
+        raw_score = item.get('score', item.get('luck_score'))
+        if raw_score is not None and float(raw_score) > 0:
+            dy_score = round(float(raw_score), 3)
+        else:
+            dy_score = _score_timeline_pillar(gan, zhi, day_master_gan, fav_groups, unfav_groups, natal_branches)
         dayun.append({
             'age': start_age,
             'end_age': end_age,
             'gan_zhi': gan_zhi,
-            'score': float(item.get('score', item.get('luck_score', 0))),
+            'shi_shen_gan': item.get('shi_shen_gan', ''),
+            'shi_shen_zhi': item.get('shi_shen_zhi', ''),
+            'is_current': bool(item.get('is_current', False)),
+            'score': dy_score,
         })
 
-    liunian = []
+    existing_liunian: dict[int, dict[str, Any]] = {}
     for item in chart_data.get('liu_nian') or chart_data.get('liunian') or chart_data.get('yearly_fortune') or []:
-        if not isinstance(item, dict):
+        if not isinstance(item, dict) or not item.get('year'):
             continue
-        gan_zhi = item.get('gan_zhi') or ''.join([str(item.get('gan', '')), str(item.get('zhi', ''))])
-        liunian.append({
-            'year': item.get('year') or 0,
+        yr = int(item['year'])
+        gan = str(item.get('gan') or '')
+        zhi = str(item.get('zhi') or '')
+        gan_zhi = item.get('gan_zhi') or f"{gan}{zhi}"
+        raw_score = item.get('score', item.get('luck_score'))
+        existing_liunian[yr] = {
+            'year': yr,
             'gan_zhi': gan_zhi,
-            'score': float(item.get('score', item.get('luck_score', 0))),
+            'score': float(raw_score) if raw_score is not None else None,
+        }
+
+    def _dayun_score_for_age(age: int) -> float:
+        for dy in dayun:
+            if dy['age'] <= age <= dy['end_age']:
+                return float(dy['score'])
+        return 0.55
+
+    max_year = max(date.today().year + 5, birth_year + 10)
+    liunian = []
+    for yr in range(birth_year, max_year + 1):
+        ex = existing_liunian.get(yr)
+        if ex and ex['gan_zhi']:
+            gan_zhi = ex['gan_zhi']
+        else:
+            gan_zhi = f"{bazi_calculator.TIANGAN[(yr - 4) % 10]}{bazi_calculator.DIZHI[(yr - 4) % 12]}"
+        if ex and ex['score'] is not None and ex['score'] > 0:
+            ln_score = round(ex['score'], 3)
+        else:
+            gan = gan_zhi[0] if len(gan_zhi) >= 1 else ''
+            zhi = gan_zhi[1] if len(gan_zhi) >= 2 else ''
+            pillar_score = _score_timeline_pillar(gan, zhi, day_master_gan, fav_groups, unfav_groups, natal_branches)
+            dy_score = _dayun_score_for_age(yr - birth_year)
+            ln_score = round(max(0.22, min(0.92, 0.4 * dy_score + 0.6 * pillar_score)), 3)
+        liunian.append({
+            'year': yr,
+            'gan_zhi': gan_zhi,
+            'score': ln_score,
         })
 
     user_events = data_store.list_life_events(chart_id=chart_id)
@@ -1161,7 +1308,7 @@ def _build_timeline_data(chart):
                     except (ValueError, IndexError):
                         pass
 
-    future_warnings = _generate_future_warnings(birth_year, dayun, liunian)
+    future_warnings = _generate_future_warnings(birth_year, dayun, liunian, birth_zhi=birth_zhi)
 
     return {
         'chart_id': chart_id,
@@ -1176,7 +1323,7 @@ def _build_timeline_data(chart):
     }
 
 
-def _generate_future_warnings(birth_year, dayun, liunian):
+def _generate_future_warnings(birth_year, dayun, liunian, birth_zhi: str | None = None):
     warnings = []
     current_year = date.today().year
     future_years = [y for y in range(current_year, current_year + 6)]
@@ -1198,12 +1345,12 @@ def _generate_future_warnings(birth_year, dayun, liunian):
                 })
 
     zangans = ['', '子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
-    birth_zhi = None
-    for item in liunian:
-        gz = item.get('gan_zhi', '')
-        if len(gz) == 2:
-            birth_zhi = gz[1]
-            break
+    if not birth_zhi:
+        for item in liunian:
+            gz = item.get('gan_zhi', '')
+            if len(gz) == 2:
+                birth_zhi = gz[1]
+                break
 
     for fy in future_years:
         ln = liunian_by_year.get(fy, {})
@@ -1232,7 +1379,7 @@ def _generate_future_warnings(birth_year, dayun, liunian):
                 'year': fy,
                 'domain': 'annual_fortune',
                 'warning_type': 'score_peak',
-                'message': f'今年运势较强（大运{gz}），可积极把握机会',
+                'message': f'今年运势较强（流年{gz}），可积极把握机会',
                 'urgency': 'low',
             })
         elif score < 0.3:
@@ -1252,7 +1399,7 @@ def api_timeline(chart_id: str):
     chart = _get_chart(chart_id)
     if not chart:
         raise HTTPException(404, "Chart not found")
-    return _build_timeline_data(chart)
+    return _build_timeline_data(chart, chart_id=chart_id)
 
 
 @app.post("/api/charts/{chart_id}/life-events")

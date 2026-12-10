@@ -4,7 +4,7 @@
 
 import { apiChatStream } from './api.js';
 import { ChatHistory, CorrectionManager, MingzhuManager, PersistenceSync, ReportArchive } from './state.js';
-import { renderMarkdown } from './markdown.js';
+import { renderMarkdown, stripMachineJson } from './markdown.js';
 import { addChatMsg, ReportTabs } from './ui.js';
 
 export function showReport(content) {
@@ -59,7 +59,7 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
                 bubble.innerHTML = '<span class="stream-text"></span><span class="streaming-cursor">▌</span>';
                 bubble._streamReady = true;
             }
-            bubble.querySelector('.stream-text').textContent = replyText;
+            bubble.querySelector('.stream-text').textContent = stripMachineJson(replyText);
             if (c.scrollHeight - c.scrollTop - c.clientHeight < 50) {
                 c.scrollTop = c.scrollHeight;
             }
@@ -100,7 +100,8 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
             var versionTag = done.chart_version ? ' · 命盘 v' + done.chart_version : '';
             var degradedTag = done.degraded ? ' · ⚠️ ' + done.degraded : '';
             var conflictTag = done.conflict_note ? ' · ⚖️ ' + done.conflict_note : '';
-            bubble.textContent = replyText || '分析完成，请查看右侧报告。';
+            const cleanReply = stripMachineJson(replyText);
+            bubble.textContent = cleanReply || '分析完成，请查看右侧报告。';
             bubble._streamReady = false;
             if (archiveId) {
                 reportStatus.textContent = (done.reused ? '♻️ 复用已发布档案 ' : '✅ 已发布档案 ') + archiveId.slice(-8) + versionTag + degradedTag + conflictTag;

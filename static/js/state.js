@@ -221,21 +221,43 @@ export const CorrectionManager = {
 
     startCorrection() {
         const inp = document.getElementById('chat-input');
-        inp.placeholder = '请描述哪里分析不对…';
+        inp.placeholder = '请描述哪里分析不对…（按 Esc 退出）';
         inp.focus();
-        document.getElementById('correct-btn').style.display = 'none';
-        document.getElementById('chat-send-btn').textContent = '指正';
-        document.getElementById('chat-send-btn').style.background = 'var(--gold)';
-        document.getElementById('chat-send-btn').style.color = 'var(--ink)';
+        const correctBtn = document.getElementById('correct-btn');
+        if (correctBtn) {
+            correctBtn.style.display = 'inline-flex';
+            correctBtn.classList.add('is-active');
+            const label = correctBtn.querySelector('span');
+            if (label) label.textContent = '退出指正';
+        }
+        const cancelBtn = document.getElementById('correct-cancel-btn');
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        const sendBtn = document.getElementById('chat-send-btn');
+        if (sendBtn) {
+            sendBtn.textContent = '指正';
+            sendBtn.style.background = 'var(--gold)';
+            sendBtn.style.color = 'var(--ink)';
+        }
         this._correcting = true;
     },
 
     endCorrection() {
         const inp = document.getElementById('chat-input');
-        inp.placeholder = '输入出生信息或问题…';
-        document.getElementById('chat-send-btn').textContent = '发送';
-        document.getElementById('chat-send-btn').style.background = 'var(--cinnabar)';
-        document.getElementById('chat-send-btn').style.color = '#fff';
+        inp.placeholder = '输入问题或指令（如：报告、财运、事业、感情）…';
+        const sendBtn = document.getElementById('chat-send-btn');
+        if (sendBtn) {
+            sendBtn.textContent = '发送';
+            sendBtn.style.background = 'var(--cinnabar)';
+            sendBtn.style.color = '#fff';
+        }
+        const cancelBtn = document.getElementById('correct-cancel-btn');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        const correctBtn = document.getElementById('correct-btn');
+        if (correctBtn) {
+            correctBtn.classList.remove('is-active');
+            const label = correctBtn.querySelector('span');
+            if (label) label.textContent = '指正';
+        }
         this._correcting = false;
     },
 
