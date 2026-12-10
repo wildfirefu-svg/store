@@ -1,15 +1,15 @@
 {
   "run_id": "r13-2026-10-22",
-  "generated_at": "2026-12-09T17:50:00+08:00",
+  "generated_at": "2026-12-10T16:58:00+08:00",
   "delivery_version": null,
   "source_identity": {
     "worktree": "G:/project/agent",
-    "head": "f42da392bad257f70604d28b93d948668467c65d",
+    "head": "bb4d48b3ee54e7f299ca6fc25856643dd74a14a8",
     "branch": "main",
     "dirty": false,
     "modified_tracked": [],
     "untracked_count": 1,
-    "note": "r137 构建于 2026-12-09 17:40-17:42（e706），HEAD=f42da392（已提交、工作树无已跟踪改动，未跟踪的仅为本次具名构建授权文件与忽略的 evidence/ 目录）。这次重建收纳了 2026-12-09 入库并推送的 14 项 UI 改动与桌面端原生另存为修复（本地 8936d810/252dbc8c/f42da392，远端 origin/lead-w18-20261208 f3bab06e/033f24ac/ada92b33），因此 check_payload_freshness 与 check_source_identity 两条 FAIL 随重建消除；源码身份按 LF 归一后重录为 identity_sha256=5f18084003f68604bbe010c99b55405b62e741952084620dcbbcd3eef1c877b0（54 文件）。r136 载荷已完整保全至 dist/preserved/r136-20261208/。"
+    "note": "r138 构建于 2026-12-10 16:52-16:54（e709），HEAD=bb4d48b3（已提交、工作树无已跟踪改动，未跟踪的仅为本次具名构建授权文件与忽略的 evidence/ 目录）。这次重建收纳了方案 A 机读 JSON 泄露修复（275d3426：prompts/structured_reasoning_v1.md、static/js/markdown.js、static/css/panels.css）与其后的 UI/timeline 修复（bb4d48b3），因此 check_source_identity 与 check_identity_manifest 两条 FAIL 随重建消除；源码身份按 LF 归一后重录为 identity_sha256=a004d4eb6658f4692abf863a20614fb7b0b1e3ead2d782fd9aaad3d57ba90ab7（54 文件）。r137 载荷已完整保全至 dist/preserved/r137-20261209/。"
   },
   "dependencies": {
     "python": "3.14.6",
@@ -24,11 +24,11 @@
   },
   "installer": {
     "kind": "Inno Setup 7.1 (per-user, no admin), lzma2",
-    "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261209r137.exe",
-    "sha256": "e6e3a82edaefd0486973eb4d95ea0f589b80b050bdf4bfbebd31e4808844ab7c",
-    "bytes": 44962042,
+    "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261210r138.exe",
+    "sha256": "dd0fffa37e89c9ce703b93174611f031767116e0f2cca418b8936e84b8eab625",
+    "bytes": 44959709,
     "version": "0.1.0",
-    "build_id": "20261209r137",
+    "build_id": "20261210r138",
     "script": "installer/xuanjizi.iss",
     "builder": "installer/build_installer.py",
     "iscc": "C:\\\\Users\\\\Administrator\\\\scoop\\\\shims\\\\iscc.EXE",
@@ -41,23 +41,24 @@
       "e94",
       "e95",
       "e152",
-      "e706"
+      "e706",
+      "e709"
     ],
     "standard_install_blocked_here": "本机受管会话拒绝写 HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{8F3D2A1B-...}_is1：RegCreateKeyEx 错误代码 5（拒绝访问）→ 安装回滚（exit 4，日志 evidence/e82-standard-install-regkey-denied.log）",
     "test_variant": {
-      "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261209r137-noreg.exe",
-      "sha256": "b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4",
-      "bytes": 44962040,
-      "build_id": "20261209r137"
+      "path": "dist/installer/XuanJiZi-Setup-0.1.0-20261210r138-noreg.exe",
+      "sha256": "f11fd69bf120aaafcebee71eff0d2cda636cb0b1c4dff9fdaec6fa53235d1fea",
+      "bytes": 44959709,
+      "build_id": "20261210r138"
     },
-    "test_variant_sha256": "b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4",
-    "test_variant_bytes": 44962040,
+    "test_variant_sha256": "f11fd69bf120aaafcebee71eff0d2cda636cb0b1c4dff9fdaec6fa53235d1fea",
+    "test_variant_bytes": 44959709,
     "test_variant_verified": false,
     "payload_exe": "dist/XuanJiZi/XuanJiZi.exe",
-    "payload_exe_sha256": "7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b",
-    "payload_exe_bytes": 17159845,
+    "payload_exe_sha256": "06348f93641909437bb2fddb4591f9d3420a57529d8c4405f5dae6175513c235",
+    "payload_exe_bytes": 17163556,
     "compression": "lzma2",
-    "build_note": "2026-12-09 17:40-17:42 r137（e706）：按用户「开始构建 r137」授权、以 2026-12-09-build-authorization-20261209r137.md 为具名授权文件构建。先保全 r136 载荷字节（dist/preserved/r136-20261208/，ok=true，708 文件 / 127,706,036 B），check_build_preflight --build-id 20261209r137 通过（0 issue），PyInstaller 出载荷后经 R-91 --verify-after 指纹比对（HEAD 前后均 f42da392、脏文件集合不变），再生成本安装器。载荷 708 文件 / 127,727,273 B，无 .db-shm/.db-wal/.db-journal 副产物。",
+    "build_note": "2026-12-10 16:52-16:54 r138（e709）：按用户「按 r136→r137 同流程重建 20261210r138」授权、以 2026-12-10-build-authorization-20261210r138.md 为具名授权文件构建。先保全 r137 载荷字节（dist/preserved/r137-20261209/，ok=true，708 文件 / 127,727,273 B），check_build_preflight --build-id 20261210r138 通过（0 issue），PyInstaller 出载荷后经 R-91 --verify-after 指纹比对（HEAD 前后均 bb4d48b3），双变体各一次 iscc 出安装器。r138 未做实机安装验证（r137 的本机实机链见 e708；r138 需另行具名授权）。未签名。",
     "known_invalid": "",
     "note": "2026-12-04 r135：绑定 HEAD c59bd30e 的已提交源码（工作树干净，0 个未提交跟踪改动；源码字节与此前 71 文件钉一致，仅 mtime 被 pre-commit 改写）。本机标准变体仍受 HKCU 卸载键受限（R-P11-4）；noreg 变体用于避免写注册表。未签名。",
     "retired_variants": [
@@ -87,10 +88,10 @@
     "kind": "pyinstaller-onedir（portable，非安装器）",
     "path": "dist/XuanJiZi",
     "exe": "dist/XuanJiZi/XuanJiZi.exe",
-    "exe_sha256": "7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b",
-    "exe_bytes": 17159845,
+    "exe_sha256": "06348f93641909437bb2fddb4591f9d3420a57529d8c4405f5dae6175513c235",
+    "exe_bytes": 17163556,
     "build_tool": "pyinstaller 6.22.3",
-    "built_at": "2026-12-09T17:41:13+08:00",
+    "built_at": "2026-12-10T16:52:30+08:00",
     "verified_evidence": [
       "e152",
       "e26",
@@ -129,7 +130,8 @@
       "e93",
       "e94",
       "e95",
-      "e706"
+      "e706",
+      "e709"
     ],
     "signed": false,
     "user_data_layout": {
@@ -148,15 +150,15 @@
       "calc_identity_fields": true,
       "uncertainty_propagation": true
     },
-    "built_for": "2026-12-09 HEAD f42da392 的已提交源码（工作树无已跟踪改动）；构建前已把 r136 载荷保全至 dist/preserved/r136-20261208/，并按既有 app.spec TOC 过滤剔除 knowledge-base 下的 __pycache__ 与 SQLite 运行时副产物",
+    "built_for": "2026-12-10 HEAD bb4d48b3ee54e7f299ca6fc25856643dd74a14a8 的已提交源码（工作树无已跟踪改动）；构建前已把 r137 载荷保全至 dist/preserved/r137-20261209/，并按既有 app.spec TOC 过滤剔除 knowledge-base 下的 __pycache__ 与 SQLite 运行时副产物",
     "inventory": {
       "path": "dist/payload-inventory.json",
       "files": 708,
-      "files_sha256": "ba5b1d82581728badd8c9b7dfafa91b179912cb088fa166767096038891b9cb9",
-      "note": "逐文件清单：文件数 + 规范化摘要（relpath\\tbytes\\tsha256 排序后取 sha256）。r137 捕获于 2026-12-09，708 个文件 / 127,727,273 B；相对 r136 文件集合完全相同（0 增 0 删），变化只来自本轮 UI 与桌面端下载桥的源码改动"
+      "files_sha256": "7b76b46872131a7e22e5b73079a3f0a9d3b0e41339ddc34bdde03e258b984c2d",
+      "note": "逐文件清单：文件数 + 规范化摘要（relpath\\tbytes\\tsha256 排序后取 sha256）。r138 捕获于 2026-12-10，708 个文件 / 127,747,120 B；相对 r137 保全副本文件集合完全相同（0 增 0 删），变化只来自方案 A 机读 JSON 泄露修复与 UI/timeline 修复的源码改动"
     }
   },
-  "installer_note": "2026-10-31：载荷与安装器按 r120 §6 运行时修正有界重建为 r124（含 R-14 检索修复、校验器 §4 修复、flash-max 配置）；干净 Windows 安装形态与 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-11-02（Round 193）：修正 installer 区块四个重复字段与磁盘实测不一致（e250）；载荷新鲜度仍 FAIL（e246）。2026-11-03：按 T8 条件授权完成一次有界候选重建 r125；R-16 新鲜度已满足。2026-11-05：按 T8 既有具名范围统一更新候选为 r126（完整导出不继承 UI 分页上限、状态来源缺 SHA 拒绝等修复入载荷），旧 r125 载荷/清单保全在 dist/preserved/；干净 Windows 安装形态、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-12-03：按用户 F 批授权（m06371）把交付候选从 r126 迁移为 20261203r132——载荷按工作树源码（含节气修复）重建、双变体重打、载荷清单重录；r131 单件载荷与 r126 载荷均保全在 dist/preserved/；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证。2026-12-08：按用户 m01269 具名授权把交付候选从 r135 重建为 20261208r136——先保全 r135 载荷字节，再按 R-83/R-93 清理 __pycache__ 与 SQLite 运行副产物后重建载荷与双安装器，载荷 708 文件；R-16/R-93 两条 FAIL 随重建消除。干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证（R-90/R-P11-1/R-P11-4）。2026-12-09：按用户「开始构建 r137」把交付候选从 r136 重建为 20261209r137——先保全 r136 载荷字节，再收纳 14 项 UI 改动与桌面端原生另存为修复重建载荷与双安装器（708 文件 / 127,727,273 B），载荷新鲜度与源码身份两条 FAIL 随重建消除；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4；R-90 已由 r136 本机实机验证结案）。",
+  "installer_note": "2026-10-31：载荷与安装器按 r120 §6 运行时修正有界重建为 r124（含 R-14 检索修复、校验器 §4 修复、flash-max 配置）；干净 Windows 安装形态与 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-11-02（Round 193）：修正 installer 区块四个重复字段与磁盘实测不一致（e250）；载荷新鲜度仍 FAIL（e246）。2026-11-03：按 T8 条件授权完成一次有界候选重建 r125；R-16 新鲜度已满足。2026-11-05：按 T8 既有具名范围统一更新候选为 r126（完整导出不继承 UI 分页上限、状态来源缺 SHA 拒绝等修复入载荷），旧 r125 载荷/清单保全在 dist/preserved/；干净 Windows 安装形态、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4）。2026-12-03：按用户 F 批授权（m06371）把交付候选从 r126 迁移为 20261203r132——载荷按工作树源码（含节气修复）重建、双变体重打、载荷清单重录；r131 单件载荷与 r126 载荷均保全在 dist/preserved/；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证。2026-12-08：按用户 m01269 具名授权把交付候选从 r135 重建为 20261208r136——先保全 r135 载荷字节，再按 R-83/R-93 清理 __pycache__ 与 SQLite 运行副产物后重建载荷与双安装器，载荷 708 文件；R-16/R-93 两条 FAIL 随重建消除。干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证（R-90/R-P11-1/R-P11-4）。2026-12-09：按用户「开始构建 r137」把交付候选从 r136 重建为 20261209r137——先保全 r136 载荷字节，再收纳 14 项 UI 改动与桌面端原生另存为修复重建载荷与双安装器（708 文件 / 127,727,273 B），载荷新鲜度与源码身份两条 FAIL 随重建消除；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4；R-90 已由 r136 本机实机验证结案）。2026-12-10：按用户「按 r136→r137 同流程重建 20261210r138」把交付候选从 r137 重建为 20261210r138——先保全 r137 载荷字节（708 文件 / 127,727,273 B），再收纳方案 A 机读 JSON 泄露修复与 UI/timeline 修复重建载荷与双安装器（708 文件 / 127,747,120 B），源码身份与身份清单两条 FAIL 随重建消除；干净 Windows 安装、签名、标准变体 HKCU 写入仍未验证（R-P11-1/R-P11-4）；r137 的本机实机链见 e708，r138 的实机链需另行具名授权。",
   "revision_history": [
     {
       "at": "2026-10-27T12:03:12+08:00",
@@ -585,6 +587,45 @@
         "installer.payload_exe_sha256": "7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b",
         "installer.payload_exe_bytes": 17159845,
         "source_identity.head": "f42da392bad257f70604d28b93d948668467c65d"
+      }
+    },
+    {
+      "round": "e709-r138",
+      "at": "2026-12-10T16:58:00+08:00",
+      "reason": "用户「按 r136→r137 同流程重建 20261210r138」（e709）：方案 A 机读 JSON 泄露修复（275d3426：prompts/structured_reasoning_v1.md、static/js/markdown.js、static/css/panels.css）与其后的 UI/timeline 修复（bb4d48b3）动了产品运行时源码，check_source_identity 与 check_identity_manifest 如实报 FAIL；只能由一次重建重新绑定。先保全 r137 字节（dist/preserved/r137-20261209/），再过 R-91 构建后指纹比对，最后按构建实况回写载荷与双安装器身份。",
+      "fields_before": {
+        "bundle.exe_sha256": "7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b",
+        "bundle.exe_bytes": 17159845,
+        "bundle.built_at": "2026-12-09T17:41:13+08:00",
+        "bundle.inventory.files": 708,
+        "bundle.inventory.files_sha256": "ba5b1d82581728badd8c9b7dfafa91b179912cb088fa166767096038891b9cb9",
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261209r137.exe",
+        "installer.sha256": "e6e3a82edaefd0486973eb4d95ea0f589b80b050bdf4bfbebd31e4808844ab7c",
+        "installer.bytes": 44962042,
+        "installer.build_id": "20261209r137",
+        "installer.test_variant.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261209r137-noreg.exe",
+        "installer.test_variant.sha256": "b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4",
+        "installer.test_variant.bytes": 44962040,
+        "installer.payload_exe_sha256": "7603c68df0212466b8a77b9d1d342ad7607c047d6d51ee13605c0440b83d278b",
+        "installer.payload_exe_bytes": 17159845,
+        "source_identity.head": "f42da392bad257f70604d28b93d948668467c65d"
+      },
+      "fields_after": {
+        "bundle.exe_sha256": "06348f93641909437bb2fddb4591f9d3420a57529d8c4405f5dae6175513c235",
+        "bundle.exe_bytes": 17163556,
+        "bundle.built_at": "2026-12-10T16:52:30+08:00",
+        "bundle.inventory.files": 708,
+        "bundle.inventory.files_sha256": "7b76b46872131a7e22e5b73079a3f0a9d3b0e41339ddc34bdde03e258b984c2d",
+        "installer.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261210r138.exe",
+        "installer.sha256": "dd0fffa37e89c9ce703b93174611f031767116e0f2cca418b8936e84b8eab625",
+        "installer.bytes": 44959709,
+        "installer.build_id": "20261210r138",
+        "installer.test_variant.path": "dist/installer/XuanJiZi-Setup-0.1.0-20261210r138-noreg.exe",
+        "installer.test_variant.sha256": "f11fd69bf120aaafcebee71eff0d2cda636cb0b1c4dff9fdaec6fa53235d1fea",
+        "installer.test_variant.bytes": 44959709,
+        "installer.payload_exe_sha256": "06348f93641909437bb2fddb4591f9d3420a57529d8c4405f5dae6175513c235",
+        "installer.payload_exe_bytes": 17163556,
+        "source_identity.head": "bb4d48b3ee54e7f299ca6fc25856643dd74a14a8"
       }
     }
   ]

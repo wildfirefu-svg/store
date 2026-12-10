@@ -30,7 +30,9 @@ SCHEMA = "xuanjizi.identity/1"
 # 2026-12-08（e703）：r135 因 R-16/R-93 作废，按用户 m01269 具名授权重建 r136，v6 冻结留档，现行记录改为 v7。
 # 2026-12-09（e706）：r136 被 14 项 UI 改动与桌面端下载桥修复取代，按用户「开始构建 r137」重建，
 # v7 冻结留档，现行记录改为 v8。
-MANIFEST = ROOT / "evidence/e706-raw/identity-manifest-v8.json"
+# 2026-12-10（e709）：r137 被方案 A 机读 JSON 泄露修复与其后的 UI/timeline 修复取代，
+# 按用户「按 r136→r137 同流程重建 20261210r138」重建，v8 冻结留档，现行记录改为 v9。
+MANIFEST = ROOT / "evidence/e709-raw/identity-manifest-v9.json"
 
 
 def _load(name: str, rel: str):
