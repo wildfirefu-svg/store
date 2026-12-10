@@ -5839,6 +5839,21 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 342 批（e709，2026-12-10）— 具名授权重建 r138：方案 A 机读 JSON 修复入载荷，两条身份门随重建消除
+
+- 授权：用户 2026-12-10 明示「按 r136→r137 同流程重建 20261210r138：先整套保全 r137 至 dist/preserved/r137-20261209/，更新构建授权后走 check_build_preflight.py 前后指纹校验，用 .venv PyInstaller + Inno Setup 打出双变体安装器，将身份清单切到 v9 并重绑台账（补新 batch）、按 r137 同规格同步 7 件产物与 SHA256SUMS.txt 到 D:\XuanJiZi-Releases\20261210r138\，最后跑门禁电池并提交推送到 origin/lead-w18-20261208」。
+- 保全：r137 整套保全至 `dist/preserved/r137-20261209/`（708 文件 / 127,727,273 B，副本 exe `7603c68d…` 与当前 dist 逐字节一致，附 RELEASE_MANIFEST.txt 副本 + preservation-inventory.json；`check_preserved_payloads.py` 8 份保全全 PASS）。
+- 构建授权与前置：`2026-12-10-build-authorization-20261210r138.md`；`check_build_preflight.py --build-id 20261210r138` PASS 0 issue。
+- 构建：PyInstaller `--workpath build/r138`（构后 `--verify-after` 指纹 PASS，HEAD `bb4d48b3` 前后未变）；载荷 `06348f93…` 17,163,556 B / 708 文件 / 127,747,120 B，与 r137 文件集合 0 增 0 删，`*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：default `dd0fffa3…` / noreg `f11fd69b…`（各 44,959,709 B），每变体一次 iscc，R-91 指纹门通过后才生成。
+- 身份重绑：`record_source_identity.py --apply`（identity_sha256 `a004d4eb…`，54 文件）；`release-manifest.json` 切 r138（revision_history 追加 e709-r138）；`verify_release_manifest.py --write-inventory`（708 文件 / `7b76b468…` ALL PASS 0/0）；身份清单 v9（7977 文件 / tree_sha256 `a78714c6…`，`check_identity_manifest.py` 切 v9，v8 冻结留档）。
+- 单门：verify_release_manifest ALL PASS、check_payload_freshness PASS、check_payload_modules PASS、check_installer_identity PASS、check_source_identity PASS、check_identity_manifest PASS——重建前两道身份门红（方案 A 改 `markdown.js`/提示词 + 其后 UI/timeline 修复）随重建消除。
+- 外备：`D:\XuanJiZi-Releases\20261210r138\` 7 件 + SHA256SUMS.txt（683 B / `23ebe82a…`），逐件复算 7/7 一致。
+- 收口（电池首轮 3 红的根因修复）：① node 直跑 `strip-machine-json-node.mjs` 行为核验 9/9（绕开 `.venv` python 派生 node.exe 被沙箱拦 0xC0000142 与 node 未装两个跳过点，按规则补入 `tests-skip-inventory.md`，29 行/29 站点，替代覆盖 e709；该核验同时补强 R-95 修复的行为级验证）；② SSE 收据因 `api_server.py` 身份变化重开（`sse-stream.json`，candidate `c85067ca…`）；③ `tests-skip-inventory.md` 三处登记哈希（e481/e494/e586）经 revise 重登。终态电池 **61 pass / 2 known-fail / 63 门 PASS**。
+- 台账：e709（round 411，kind release_build），entries 704，水位线 704/e709。
+- 未做：r138 实机安装验证（r137 的实机链 e708 只证明 r137 身份）；干净 Windows（R-P11-1）、签名、HKCU 入口（R-P11-4）。
+- 证据：`evidence/e709-raw/{build-preflight-r138.json,pyinstaller-r138.log,installer-r138.log,identity-manifest-v9.json,battery-e709.log,battery-e709.json,sse-stream.json,strip-machine-json-node.mjs,strip-machine-json-node.log,backup-r138.json,evidence-manifest.json}`。
+
 ## 第 341 批（e708，2026-12-10）— r137 本机实机验证：R-95 结案，行为级回归用例缺口另开 R-97
 
 - 授权：用户明示口令「实机验 r137 并结 R-95」；本轮只做实机验证与台账登记，不改产品源码。

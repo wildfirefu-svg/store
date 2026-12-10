@@ -13,6 +13,8 @@ e480 那四条 PDF 断言就是这么消失的（「本机有 pdftotext 才跑�
 | `tests/test_a_track_safety.py::test_prepare_base_rejects_junction` | `mklink /J` 也不可用（极端环境兜底；本机 e495 实测可用，e496 记录通过） | A 轨准备阶段拒绝把 junction 当作 base 路径（路径逃逸守卫的运行时证据） | e496 | - |
 | `tests/test_a_track_safety.py::test_resolve_out_rejects_junction_escape` | `mklink /J` 也不可用（极端环境兜底；本机 e495 实测可用，e496 记录通过） | `resolve_out` 拒绝穿过 junction 写到受保护目录之外 | e496 | - |
 | `tests/test_bazi_calculator_shensha.py::test_sanhe_by_year_branch` | 该参数化用例里「紫微」只以日支为参考（`scope == 'day_only'`） | 紫微神煞按年支取象——口径上不适用（源码注释已声明只用日支） | tests/test_bazi_calculator_shensha.py | - |
+| `tests/test_desktop_pdf_and_ui_workbench.py::test_strip_machine_json_behavior_with_node` | `shutil.which("node")` 为空（本机未装 node 时跳过） | 流式/历史文本剥离机读 srp JSON 的行为级核验（`stripMachineJson`：围栏/裸/未闭合流式围栏三类形态、普通代码围栏不受影响） | e709 | - |
+| `tests/test_desktop_pdf_and_ui_workbench.py::test_strip_machine_json_behavior_with_node#2` | .venv python 派生 node.exe 被沙箱拦截（0xC0000142；本机真实可触发） | 同上（同一用例的第二个跳过点） | e709 | - |
 | `tests/test_f1_f11_f7.py::test_f7_pdf_cover_has_archive_metadata` | `pdftotext` 与 `pypdf` 都不可用 | PDF 封面含档案元数据（档案后缀、「命盘 v1」） | tests/_pdf_text.py | - |
 | `tests/test_f_completion_matrix.py::test_resolved_outside_tests_rejected` | 既不能建符号链接也不能建 junction（极端环境兜底；本机改走 junction，e496 实测通过） | F 矩阵里「已被测试覆盖」的声明必须能指到真实测试（含符号链接解析的拒绝路径） | e496 | - |
 | `tests/test_hybrid_dense_influence.py::test_dense_backend_changes_option_evidence` | `holdout` 或语料缺失（且该用例本身是 `xfail(strict)`，理由 R-21） | 稠密分支影响最终证据排序（混合检索是否真的改变结果） | 无 | R-21 |
