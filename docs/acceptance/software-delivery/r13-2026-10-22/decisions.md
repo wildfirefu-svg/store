@@ -4804,3 +4804,10 @@ R-87 置 resolved 会立刻 FAIL，原因不在登记遗漏，而在 `scripts/ch
 ## Round 407（e705）非阻断尾巴清扫：不碰 r136 产品源码前提下结案 6 条（open 30→24）
 
 按用户选定的路线 A 收尾策略，在不触碰任何 `source-identity.json` / `r136` 运行时源码的前提下清扫非阻断残留：R-04/R-05/R-66 经 `04c62a77` 再冻结与本轮 `tests/test_phase8_marriage_capability.py` 84 passed 对账结案；R-96 通过 `tests/conftest.py` 会话级目录隔离及 `test_rate_limit.py` 等顶层加载脚本显式隔离结案；R-48 随发布身份切至 `20261208r136`（127.7 MB onedir / 44.95 MB 安装器 / 0 B TEMP 解包）结案；R-79 随 `.gitignore` 覆盖与 `git status` 归零结案；R-80 因本机无 Docker 仅追加静态修复进展、保持 open。入口为 `2026-12-09-nonblocking-tail-closure.md`。
+
+## Round 410（e708）r137 实机验证：R-95 的「修好了」只能由行为证明
+
+r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修复在源码里，但源码里有守卫不等于载荷里不崩。这次把可执行链走完了：双变体静默安装、真实窗口起窗（拿 HWND + CDP 驱动同一个进程）、用重定向数据目录造一条 `{"four_pillars": {}}` 的命盘、刷新读 DOM 与 console、导出 PDF（接口出字节 + 原生「另存为」对话框实际落盘）、静默卸载并逐项核零残留。R-95 的复现条件与 e704 完全同形，结果从「抛错」变成「空态文案 + 零 pageerror」，这才是结案证据。
+
+两点必须写清楚。其一，`clear_when` 的第二项（补一条前端回归用例）没有真正满足：现有 `tests/test_desktop_pdf_and_ui_workbench.py:136` 只断言 `hasValidFourPillars` 与守卫表达式存在，属资产级。结案时把缺口写成 R-97 单列，而不是让它消失在「已结案」四个字里。其二，本机在开工时默认目录里躺着一份 2026-12-09 10:49 的完整 r136 安装——e704 当时判的「零残留」后来被谁又装了一次，无法归因；只能如实记录，并把它自己卸载器清掉后再做本轮判定。
+

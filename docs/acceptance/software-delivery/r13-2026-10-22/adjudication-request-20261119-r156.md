@@ -71,11 +71,11 @@ check_payload_freshness   RESULT: FAIL (载荷不存在：...dist\XuanJiZi\XuanJ
 
 | 面 | 现在 | 来源 |
 |---|---|---|
-| 台账 | entries 701、残留 122 / open 24、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名承托；e705 起 open 由 30 降到 24） |
-| 交付构建 | `20261209r137`，载荷 `7603c68df0212466…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r137 于 e706 在 HEAD `f42da392`、工作树 0 脏下重建，两条身份门随之消除；**r137 尚未实机安装**，r136 的本机实机链见 e704） |
+| 台账 | entries 703、残留 123 / open 24、链接 283 | `evidence-index.json` + `residue-registry.json`；`check_ledger_consistency.py` 现为 **PASS**（e692：10 件历史缺件用 `absent_artifacts` 逐件具名承托；e705 起 open 由 30 降到 24） |
+| 交付构建 | `20261209r137`，载荷 `7603c68df0212466…` | `release-manifest.json`，`check_doc_state_claims.py` PASS（r137 于 e706 在 HEAD `f42da392`、工作树 0 脏下重建，两条身份门随之消除；r137 已于 2026-12-10 完成本机实机链（e708）） |
 | 全量基线 | e323：3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed | 现行冻结基线；4 failed 即 R-04 的 phase8 链 |
 | 门禁电池 | 63 门：**61 pass / 2 known-fail**（按 `GATES` 期望值静态推导；**实跑 61 pass**（e706 重建 r137 后 `verify_release_manifest.py`、`check_payload_freshness.py`、`check_source_identity.py` 全部 PASS（重建当次电池曾 6 红，均由本次台账重登与 r137 身份切换消除））；e702 新增 `check_gate_state_requirements.py`；另 3 门慢门只在 `--include-slow` 下跑：`check_secret_leaks.py`、`check_preserved_payloads.py`、`check_payload_freshness.py`；e694 全量一轮 65 项里 63 项通过、2 项为已声明 known-fail：`check_build_preflight` 的出目录保护与 `check_revision_chains` 的 R-30；实跑日志见同目录 `gate-battery-final.json`，不登记哈希——每次重跑都会改写字节） | `scripts/run_gate_battery.py`；本轮转绿：`check_ledger_consistency`、`check_doc_state_claims`、`check_adjudication_request_facts`、`check_state_write_receipts`（R-94 具名例外）、`check_quality_gates_numbers`、`check_phase_matrix`、`check_payload_freshness`（R-81 关闭）、`check_secret_leaks`（删掉自留全量日志） |
-| 最近工程轮 | e706（r137 重建：14 项 UI 改动与桌面端原生另存为修复入库推送后，载荷新鲜度/源码身份双 FAIL，先保全 r136 再重建 r137；上一条 e705：非阻断尾巴清扫 R-04/R-05/R-66/R-48/R-79/R-96 结案、open 30→24；再上一条 e704：R-90/R-27 本机实机验证） |
+| 最近工程轮 | e708（r137 本机实机验证：双变体安装→起窗→空四柱复现→PDF 原生另存为→卸载零残留，R-95 结案、另开 R-97，第 341 批；上一条 e707：r137 产物外部备份登记：`D:\XuanJiZi-Releases\20261209r137\` 7 件 + `SHA256SUMS.txt` 7/7 复核一致，**不含 onefile 载荷**，第 340 批；上一条 e706：r137 重建：14 项 UI 改动与桌面端原生另存为修复入库推送后，载荷新鲜度/源码身份双 FAIL，先保全 r136 再重建 r137；上一条 e705：非阻断尾巴清扫 R-04/R-05/R-66/R-48/R-79/R-96 结案、open 30→24；再上一条 e704：R-90/R-27 本机实机验证） |
 
 ## 2. 需要用户裁定的项（A–G 七项，均只需一句批准/拒绝；2B/2C/2D 为后续追加的缺口）
 
@@ -444,7 +444,7 @@ chroma 索引本身只要 188,416 B，但会把 chromadb + sentence-transformers
 
 - 未自签任何验收项：`rg` 可复算本目录没有把「本地已修」写成「已验收」的新增表述；
 - 未改产品代码、未构建、未外呼、未动被跟踪数据（本轮唯一改动是台账/文档/一个只读脚本）；
-- 未下调水位线（现 701/e706，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
+- 未下调水位线（现 703/e708，只允许上调；本文件起草时为 682/e687，e692 已上调）、未删除历史证据；
 - 任何一项被批准后，先写裁定文件再动手，并在 `decisions.md` 与 `status.md` 登记本轮编号。
 
 ## 5. 与既有裁定的关系

@@ -5839,6 +5839,31 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 341 批（e708，2026-12-10）— r137 本机实机验证：R-95 结案，行为级回归用例缺口另开 R-97
+
+- 授权：用户明示口令「实机验 r137 并结 R-95」；本轮只做实机验证与台账登记，不改产品源码。
+- 物件：`20261209r137` 双安装器（`e6e3a82e…` / 44,962,042 B、`b457726a…` / 44,962,040 B）与载荷 exe（`7603c68d…` / 17,159,845 B）；安装器先复制到 `C:\dsh_tmp\` 并 `Unblock-File`（G: 盘直跑 rc=1 的历史现象）。
+- 用户数据保护：真实库基线 5,009,408 B / `6d6a9e8c…`，先做只读备份；全程把 `LOCALAPPDATA` 重定向到 `.tmp/r95/{la,la2}`；结束后复算字节与哈希完全一致。
+- noreg 链（`C:\dsh_tmp\r137-noreg\app`）：安装 EXIT=0 / 710 文件 / 132,350,264 B、载荷 exe 与 dist 同哈希、SQLite 副产物 0、开始菜单 2 个 lnk、卸载键 0；起窗 PID 25512 / HWND 2295306、`/api/health` 200、CDP（`Edg/158.0.4370.61`）可驱动真实窗口；卸载 EXIT=0，目录/快捷方式/进程/键归零。
+- R-95 行为复现：重定向库内造 `{"four_pillars": {}}` 命盘，刷新后 `#bazi-table` 呈现「命盘四柱数据待生成…」空态，`console`/`pageerror`/失败请求均为 0；对照 e704 的 r136 `Cannot read properties of undefined (reading 'cang_gan')`，修复在 r137 载荷上生效。
+- PDF 链：接口段 `POST /api/analyze/pdf` → 作业 `1b8e1780ccb0` → 196,337 B `%PDF-1.3`；桌面段真实点击 `#report-pdf-btn` 弹出原生 `#32770`「另存为」（属 PID 25512），保存落盘 `D:\我的文档\Documents\玄机子命理报告_上海.pdf`（220,428 B、9 个页面对象），路径由「最近使用」快捷方式 TargetPath 反查；「已存在」确认答「否」后静默取消、无 toast、按钮恢复。
+- default 链（默认目录）：安装 EXIT=0 / 711 文件 / 132,398,815 B、HKCU 键 `{8F3D2A1B-…}_is1` 与 `UninstallString` 齐备；起窗 PID 24656 / HWND 19728198 / 端口 8000 / health 200 / CDP 200；按 `UninstallString` 卸载 EXIT=0，目录仅剩一份安装前即存在的手工 `.env`（377 B，2026-08-03，按不删用户文件原则保留），键/快捷方式/进程/端口归零。
+- 既有环境事实：安装前默认目录存在一份完整 r136 default 安装（713 文件 / 132,592,041 B，unins000 时间戳 2026-12-09 10:49），已用其自带卸载器清掉；这说明 e704 的「默认目录零残留」在之后不再成立，属本机环境后续又被装过，不作产品缺陷断言。
+- 结案：R-95 → resolved（`resolved_by=["e708"]`）。其 `clear_when` 第二项（前端回归用例）现有实现仅资产级断言，未覆盖行为，故**另开 R-97**（P11、medium、非阻断）跟踪行为级回归用例；不把缺口写在「已结案」上。
+- 台账：e708 / round 410；残留 122 → 123（结 R-95、开 R-97），open 24 持平；水位线 702/e707 → 703/e708；交付阻断 0。
+- 证据：`evidence/e708-raw/`（`real-machine-verification.txt`、`r95-ui-check.txt`、`pdf-api.txt`、`pdf-native-save.txt`、`uninstall-residue.txt`、双安装日志、两张 GUI 截图、`evidence-manifest.json`）；说明文 `2026-12-10-r137-real-machine-verification.md`。
+- 未做：干净 Windows/他人机器（R-P11-1）、代码签名、「应用和功能」卸载入口（R-P11-4）；未提交、未推送。
+
+## 第 340 批（e707，2026-12-10）— r137 产物外部备份登记：7 件安装器与元数据，onefile 载荷仍未外置
+
+- 触发：用户 2026-12-10 明示「把这次备份结果补进验收台账（第 340 批）」。此前一轮已把 r137 双安装器、两份安装器清单、身份清单 v8、`release-manifest.json`、`source-identity.json` 与 `SHA256SUMS.txt` 拷入 `D:\XuanJiZi-Releases\20261209r137\`（仓库外）并复核通过；本批只登记事实，不改产物。
+- 备份内容：7 件 + `SHA256SUMS.txt`（683 B，UTF-8 BOM + CRLF，7 行，文件名 ASCII 升序）：default 安装器 `XuanJiZi-Setup-0.1.0-20261209r137.exe`（`e6e3a82edaefd0486973eb4d95ea0f589b80b050bdf4bfbebd31e4808844ab7c` / 44,962,042 B）、noreg 安装器 `…-20261209r137-noreg.exe`（`b457726a87ae5083c6016b68e782b5615c0c02c98df85d95e9143c57a20f3ed4` / 44,962,040 B）、`manifest-20261209r137.json`（749 B / `0107329a…`）、`manifest-20261209r137-noreg.json`（754 B / `ce2d6fb6…`）、`identity-manifest-v8.json`（12,356 B / `968d2864…`）、`release-manifest.json`（36,364 B / `f511c444…`）、`source-identity.json`（7,781 B / `3feae56c…`）。
+- 复核（2026-12-10 08:47 本机复算）：按 `SHA256SUMS.txt` 逐件复算 **7/7 一致**；7 件与仓库对应文件逐字节相同（`dist/installer/*`、验收目录 `release-manifest.json` / `source-identity.json`、`evidence/e706-raw/identity-manifest-v8.json`）。
+- 覆盖边界（如实记录，不当作已完成）：备份**不含**独立 onefile 载荷 `dist/XuanJiZi/XuanJiZi.exe`（`7603c68d…` / 17,159,845 B）；r137 未做 `dist/preserved/` 保全，仓库内既有保全只到 r136（`dist/preserved/r136-20261208/`，708 文件 / 127,706,036 B）与 r135。故 r137 的 onefile 载荷当前只有工作树一份，`dist/` 一旦丢失即不可复原——性质同 R-86，但 r137 尚未发布，未单列残留，只在交付清单「安装产物」行保持「历史保全」表述。
+- r136 同规格备份在 `D:\XuanJiZi-Releases\20261208r136\`（7 件），同样不含 onefile 载荷。
+- 台账：新增 **e707**（round 409，kind `release_backup`），artifacts = 本批 2 份证据 + `status.md` + `delivery-package-checklist.md`；水位线 701/e706 → **702/e707**。
+- 未做：未提交、未推送（本轮请求只到「补进验收台账」）；未重建、未实机安装 r137（R-90 已于 e704 对 r136 结案，r137 的实机链仍未做）。
+
 ## 第 339 批（e706，2026-12-09）— 具名授权重建 r137：两条身份门随重建消除
 
 - 触发：2026-12-09 入库并推送的 14 项 UI 改动（`8936d810` / `252dbc8c`）与桌面端原生另存为修复（`f42da392`）动了产品运行时源码，r136 载荷因此 `check_payload_freshness` FAIL（载荷 mtime 2026-12-08T17:58:56 < `desktop_app.py` 2026-12-09T16:40:53，derived_set=132）、`check_source_identity` FAIL（9 issue、8 个源文件已变：登记值 `a5d6cfa20ed7…`，工作树已是另一套 54 文件）。两条都只能由一次重建重新绑定，未改门禁判据。

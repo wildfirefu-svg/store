@@ -4114,7 +4114,7 @@
     },
     {
       "id": "R-95",
-      "status": "open",
+      "status": "resolved",
       "kind": "defect",
       "severity": "medium",
       "phase": "P11",
@@ -4136,8 +4136,21 @@
           "round": 406,
           "evidence": "e704",
           "text": "实机冒烟时发现；用 .tmp/r90/probe_chart.py 定位到具体命盘与 chart_data；console 栈指向 render-bazi.js:24 renderBaziTable → render-ziwei.js:129 renderFullChart → app.js:809 initApp。"
+        },
+        {
+          "round": 410,
+          "at": "2026-12-10T09:35:00+08:00",
+          "evidence": "e708",
+          "text": "本机实机验证：r137 noreg/default 双变体安装 → 起窗（CDP 驱动真实窗口）→ 重定向数据目录内造 chart_data={\"four_pillars\": {}} → 刷新读 DOM（空态文案、零 console/pageerror）→ 卸载零残留；证据 evidence/e708-raw/。"
         }
-      ]
+      ],
+      "resolution": "修复（render-bazi.js/app.js 的空/缺字段 four_pillars 结构校验与空态提示）随 r137 构建发布，并于 2026-12-10 在安装后的 r137 载荷上实机复现通过：同形脏数据下 #bazi-table 呈现「命盘四柱数据待生成」空态，console/pageerror/失败请求均为 0，对照 r136 的 cang_gan TypeError 已消失（e708）。clear_when 第二项（前端回归用例）现有实现仅资产级断言，未覆盖行为，缺口另开 R-97。",
+      "resolved_by": [
+        "e708"
+      ],
+      "resolved_at": "2026-12-10T09:35:00+08:00",
+      "resolved_round": 410,
+      "updated_at": "2026-12-10T09:35:00+08:00"
     },
     {
       "id": "R-96",
@@ -4177,9 +4190,39 @@
       "resolved_at": "2026-12-09T09:18:00+08:00",
       "resolved_round": 407,
       "updated_at": "2026-12-09T09:18:00+08:00"
+    },
+    {
+      "id": "R-97",
+      "status": "open",
+      "kind": "process",
+      "severity": "low",
+      "phase": "P11",
+      "blocks_delivery": false,
+      "opened_round": 410,
+      "opened_at": "2026-12-10T09:35:00+08:00",
+      "evidence": [
+        "e704",
+        "e708"
+      ],
+      "title": "R-95 的前端行为级回归用例仍缺（现有断言只核守卫表达式存在）",
+      "subject": "tests/test_desktop_pdf_and_ui_workbench.py:136 只断言 hasValidFourPillars 函数与 `fp.day && fp.hour && fp.day.gan` 字符串存在，属资产级；没有任何用例真的用空/缺字段 four_pillars 跑渲染并断言空态与零 pageerror。",
+      "impact": "守卫表达式被改成等价但错误的实现（例如把 day.gan 换成可选链后仍返回 true）时，资产级断言照样通过，R-95 那类白屏回归无法被机械拦截，只能靠每次发版做人工实机复现。",
+      "repro": "把 static/js/render-bazi.js 的守卫改成恒真（如 `export function hasValidFourPillars(chart) { return true; }`），现有测试仍通过；而空 four_pillars 会重新触发渲染异常。",
+      "clear_when": "新增行为级前端回归用例：用空/缺字段 four_pillars 触发渲染，断言出现空态提示且无 pageerror；建议复用 tests/test_e2e.py 的 live_server + Playwright 夹具，纳入 -m e2e 或等价自动化。",
+      "next_action": "按现有 e2e 夹具补一个用例文件，跑通后随下一次提交入库；不与产品源码改动混在一起。",
+      "eliminate": "在前端渲染链路补可断言的行为用例，而不是继续加字符串匹配。",
+      "progress": [
+        {
+          "round": 410,
+          "at": "2026-12-10T09:35:00+08:00",
+          "evidence": "e708",
+          "text": "R-95 结案时核对 clear_when 第二项，确认现有用例为资产级，故把缺口单列为 R-97（非阻断）。"
+        }
+      ],
+      "updated_at": "2026-12-10T09:35:00+08:00"
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-09T08:50:00+08:00"
+  "updated_at": "2026-12-10T09:35:00+08:00"
 }

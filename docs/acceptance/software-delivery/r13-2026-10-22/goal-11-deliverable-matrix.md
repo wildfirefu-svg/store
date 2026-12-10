@@ -7,7 +7,7 @@
 任一不符即 FAIL。
 
 - entries: 以 evidence-index.json 为准（逐轮登记会增加，不在本块固定）
-- residues_total: 122
+- residues_total: 123
 - residues_open: 24
 - latest_fullsuite: e323 = 3216 passed / 4 failed
 - delivery_build: 20261209r137
