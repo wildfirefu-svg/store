@@ -1536,6 +1536,47 @@
     margin: 20px 0;
 }
 
+/* Code fences & folded machine JSON (emitted by static/js/markdown.js) */
+.report-content pre {
+    background: var(--surface-dark);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin: 14px 0;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.report-content pre code {
+    color: var(--text-secondary);
+}
+
+.report-content details.machine-json {
+    margin: 14px 0;
+    background: var(--surface-dark);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+}
+
+.report-content details.machine-json > summary {
+    cursor: pointer;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.report-content details.machine-json > summary:hover {
+    color: var(--gold-muted);
+}
+
+.report-content details.machine-json > pre {
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0;
+}
+
 .score-card {
     text-align: center;
     padding: 22px;

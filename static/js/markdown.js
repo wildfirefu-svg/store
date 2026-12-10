@@ -42,13 +42,30 @@ export function _renderMdBlock(block) {
         .replace(/\n/g, '<br>');
 }
 
-export function renderMarkdown(md) {
-    if (!md) return '';
-    const blocks = md.split(/\n\n/);
+// 机读结构化摘要（xuanjizi_srp_v1）识别：命中则折叠为可展开的调试块，不裸露在报告正文
+function _isSrpJson(text) {
+    return text.indexOf('{') !== -1 &&
+        /xuanjizi_srp_v1|"reasoning_protocol"|"severity_items"|"domain_judgments"|"event_mappings"/.test(text);
+}
+
+function _renderCode(code) {
+    return '<pre><code>' + _escHtml(code) + '</code></pre>';
+}
+
+function _foldMachineJson(code) {
+    return '<details class="machine-json"><summary>机读摘要（调试）</summary>' +
+        _renderCode(code) + '</details>';
+}
+
+function _renderText(text) {
+    const blocks = text.split(/\n\n/);
     return blocks.map(function(block) {
         const lines = block.split('\n');
-        if (lines.length >= 2 && lines[0].startsWith('|') && /^\|[\s\-:|]*\-+[\s\-:|]*\|$/.test(lines[1])) {
+        if (lines.length >= 2 && lines[0].startsWith('|') && /^[\s\-:|]*\-+[\s\-:|]*\|$/.test(lines[1])) {
             return _renderMdTable(lines);
+        }
+        if (_isSrpJson(block)) {
+            return _foldMachineJson(block);
         }
         const nonEmpty = lines.filter(function(l) { return l.trim() !== ''; });
         if (nonEmpty.length > 0 && nonEmpty.every(function(l) { return /^- /.test(l); })) {
@@ -56,4 +73,36 @@ export function renderMarkdown(md) {
         }
         return _renderMdBlock(block);
     }).join('<br><br>');
+}
+
+const _FENCE_RE = /^\s*```/;
+
+export function renderMarkdown(md) {
+    if (!md) return '';
+    const lines = String(md).split('\n');
+    const parts = [];
+    let i = 0;
+    while (i < lines.length) {
+        let fenceStart = -1;
+        for (let j = i; j < lines.length; j++) {
+            if (_FENCE_RE.test(lines[j])) { fenceStart = j; break; }
+        }
+        if (fenceStart === -1) {
+            parts.push(_renderText(lines.slice(i).join('\n')));
+            break;
+        }
+        if (fenceStart > i) {
+            parts.push(_renderText(lines.slice(i, fenceStart).join('\n')));
+        }
+        let fenceEnd = -1;
+        for (let j = fenceStart + 1; j < lines.length; j++) {
+            if (_FENCE_RE.test(lines[j])) { fenceEnd = j; break; }
+        }
+        const code = fenceEnd === -1
+            ? lines.slice(fenceStart + 1).join('\n')
+            : lines.slice(fenceStart + 1, fenceEnd).join('\n');
+        parts.push(_isSrpJson(code) ? _foldMachineJson(code) : _renderCode(code));
+        i = (fenceEnd === -1) ? lines.length : fenceEnd + 1;
+    }
+    return parts.join('<br><br>');
 }
