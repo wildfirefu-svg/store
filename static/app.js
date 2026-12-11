@@ -269,6 +269,20 @@ chatInput.addEventListener('keydown', function(e) {
     }
 });
 
+// Esc 关闭已打开的弹窗（指正模式中仍优先退出指正）
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || CorrectionManager.isCorrecting()) return;
+    var closed = false;
+    document.querySelectorAll('.modal:not(.hidden)').forEach(function(m) {
+        m.classList.add('hidden');
+        closed = true;
+    });
+    document.querySelectorAll('.modal-overlay').forEach(function(m) {
+        if (m.style.display === 'flex') { m.style.display = 'none'; closed = true; }
+    });
+    if (closed) e.preventDefault();
+});
+
 // Panel toggle
 document.getElementById('panel-toggle').addEventListener('click', function() {
     document.getElementById('app-container').classList.toggle('panel-collapsed');
@@ -405,6 +419,9 @@ async function _viewChartVersion(chartId, version) {
     } catch (e) { alert('命盘版本读取失败: ' + e.message); }
 }
 
+var _ARCHIVE_STATUS_LABELS = { published: '已发布', failed: '生成失败', superseded: '已被替代' };
+var _TOPIC_LABELS = { overview: '总览', wealth: '财运', marriage: '感情', career: '事业', hehun: '合婚', name: '取名', health: '健康', zeri: '择日', liunian: '流年', sihechu: '四合出', deep_report: '深度报告' };
+
 document.getElementById('report-version-btn').addEventListener('click', async function() {
     var cur = MingzhuManager.getCurrent();
     if (!cur) { alert('请先添加命主'); return; }
@@ -419,9 +436,11 @@ document.getElementById('report-version-btn').addEventListener('click', async fu
         listEl.innerHTML = archives.map(function(a) {
             var id = a.id || '';
             var when = String(a.created_at || '').replace('T', ' ').slice(0, 16);
+            var topicKey = a.topic || a.analysis_type;
+            var statusLabel = _ARCHIVE_STATUS_LABELS[a.status] || a.status || '';
             return '<button class="archive-version-item" data-archive-id="' + _escHtml(id) + '">'
-                + '<span class="archive-version-meta">' + _escHtml((a.status || '') + ' · ' + when) + '</span>'
-                + '<span class="archive-version-topic">' + _escHtml(a.topic || a.analysis_type || '分析') + ' · ' + _escHtml(id.slice(-8)) + ' · v' + _escHtml(String(a.chart_version || 1)) + '</span>'
+                + '<span class="archive-version-meta">' + _escHtml(statusLabel + ' · ' + when) + '</span>'
+                + '<span class="archive-version-topic">' + _escHtml(_TOPIC_LABELS[topicKey] || topicKey || '分析') + ' · ' + _escHtml(id.slice(-8)) + ' · v' + _escHtml(String(a.chart_version || 1)) + '</span>'
                 + '</button>';
         }).join('');
         listEl.querySelectorAll('.archive-version-item').forEach(function(btn) {
@@ -630,6 +649,19 @@ document.getElementById('visualization-btn').addEventListener('click', function(
 });
 
 document.getElementById('share-card-btn').addEventListener('click', function() {
+    var cur = MingzhuManager.getCurrent();
+    if (!cur) { showToast('请先添加或选择一位命主', 'warn'); return; }
+    var cardUrl = '/card?id=' + encodeURIComponent(cur.chart_id);
+    if (window.pywebview) {
+        window.location.href = cardUrl;
+    } else {
+        window.open(cardUrl, '_blank');
+    }
+});
+
+// 顶部导航「命理卡片」与工具条入口一致：直接打开当前命主的卡片页
+document.getElementById('nav-card-link').addEventListener('click', function(e) {
+    e.preventDefault();
     var cur = MingzhuManager.getCurrent();
     if (!cur) { showToast('请先添加或选择一位命主', 'warn'); return; }
     var cardUrl = '/card?id=' + encodeURIComponent(cur.chart_id);

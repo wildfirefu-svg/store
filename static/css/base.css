@@ -246,6 +246,26 @@ body::before {
     .app-container {
         grid-template-columns: 196px minmax(240px, 30fr) minmax(250px, 30fr) minmax(290px, 40fr);
     }
+    .chat-header {
+        height: auto;
+        min-height: var(--header-h);
+        flex-wrap: wrap;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+    .header-nav {
+        flex-wrap: wrap;
+    }
+    .report-header {
+        height: auto;
+        min-height: var(--header-h);
+        flex-wrap: wrap;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+    .report-toolbar {
+        flex-wrap: wrap;
+    }
 }
 
 @media (max-width: 768px) {

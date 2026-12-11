@@ -4,28 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>客户管理 · 玄机子</title>
-    <link rel="stylesheet" href="/static/css/base.css?v=20260613a">
+    <link rel="stylesheet" href="/static/css/base.css?v=20261211a">
     <style>
-        body { background: #f7f3eb; color: #2b2118; }
+        body { background: var(--ink); color: var(--text-primary); }
         .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
         .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
-        .card { background: #fffaf1; border: 1px solid #decfb8; border-radius: 16px; padding: 16px; box-shadow: 0 8px 24px rgba(90,60,30,.08); }
+        .card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-md); }
         .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        input, select, textarea, button { border: 1px solid #cdbb9f; border-radius: 8px; padding: 8px 10px; background: #fff; }
-        button { cursor: pointer; background: #6b3f1d; color: #fff; border-color: #6b3f1d; }
-        button.secondary { background: #fff; color: #6b3f1d; }
+        input, select, textarea, button { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 10px; background: var(--bg-input); color: var(--text-primary); }
+        button { cursor: pointer; background: var(--gold); color: #10131a; border-color: var(--gold); font-weight: 600; }
+        button:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+        button.secondary { background: transparent; color: var(--gold); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
         textarea { grid-column: 1 / -1; min-height: 64px; }
-        .client-item { width: 100%; display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; background: #fff; color: #2b2118; border-color: #decfb8; text-align: left; }
-        .client-item span { color: #7c6a55; font-size: 12px; }
-        .empty { color: #8c7b67; padding: 12px 0; }
+        .client-item { width: 100%; display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; background: var(--bg-input); color: var(--text-primary); border-color: var(--border-subtle); text-align: left; }
+        .client-item span { color: var(--text-dim); font-size: 12px; }
+        .empty { color: var(--text-faint); padding: 12px 0; }
         .detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
-        .timeline-item { border-top: 1px solid #decfb8; padding: 14px 0; }
-        .timeline-meta { color: #8c7b67; font-size: 12px; }
-        pre { white-space: pre-wrap; background: #f3eadc; padding: 10px; border-radius: 8px; max-height: 240px; overflow: auto; }
+        .timeline-item { border-top: 1px solid var(--border-subtle); padding: 14px 0; }
+        .timeline-meta { color: var(--text-dim); font-size: 12px; }
+        pre { white-space: pre-wrap; background: var(--surface-dark); padding: 10px; border-radius: 8px; max-height: 240px; overflow: auto; color: var(--text-secondary); }
         .feedback-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
         .feedback-controls input { min-width: 160px; }
-        .feedback-status { color: #7c6a55; font-size: 12px; }
+        .feedback-status { color: var(--text-dim); font-size: 12px; }
         @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -52,7 +54,7 @@
                     <input name="birth_day" type="number" placeholder="日">
                     <input name="birth_hour" type="number" placeholder="时">
                     <input name="birth_minute" type="number" placeholder="分">
-                    <input name="birth_location" placeholder="地点" value="Beijing">
+                    <input name="birth_location" placeholder="地点" value="北京">
                     <input name="tags" placeholder="标签，用逗号分隔" style="grid-column:1/-1;">
                     <textarea name="notes" placeholder="备注"></textarea>
                     <button type="submit" style="grid-column:1/-1;">创建客户</button>
@@ -65,7 +67,7 @@
                         <p id="detail-meta"></p>
                         <p id="detail-notes"></p>
                     </div>
-                    <button id="delete-client" class="secondary" type="button">删除客户</button>
+                    <button id="delete-client" class="secondary" type="button" disabled>删除客户</button>
                 </div>
                 <h3>关联命盘</h3>
                 <form id="link-chart-form" class="feedback-controls">

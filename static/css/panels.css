@@ -1021,6 +1021,7 @@
     gap: 1.5px;
     aspect-ratio: 1;
     width: 100%;
+    min-width: 560px;
     max-width: 640px;
     margin: 0 auto;
     border: 2px solid #9B9588;
@@ -1540,6 +1541,17 @@
     border: none;
     border-top: 1px solid var(--border-subtle);
     margin: 20px 0;
+}
+
+/* 宽表横向滚动（markdown.js 对 ≥6 列表格包 .table-scroll，窄栏不裁切） */
+.report-content .table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.report-content table.table-wide {
+    width: max-content;
+    min-width: 100%;
 }
 
 /* Code fences & folded machine JSON (emitted by static/js/markdown.js) */

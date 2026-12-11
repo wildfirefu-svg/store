@@ -20,7 +20,8 @@ export function _renderMdTable(lines) {
         });
     };
     const header = parseRow(lines[0]);
-    let h = '<table><thead><tr>';
+    const wide = header.length >= 6 ? ' class="table-wide"' : '';
+    let h = '<div class="table-scroll"><table' + wide + '><thead><tr>';
     header.forEach(function(c) { h += '<th>' + c + '</th>'; });
     h += '</tr></thead><tbody>';
     for (let i = 2; i < lines.length; i++) {
@@ -29,7 +30,7 @@ export function _renderMdTable(lines) {
         cells.forEach(function(c) { h += '<td>' + c + '</td>'; });
         h += '</tr>';
     }
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
     return h;
 }
 
@@ -169,6 +170,10 @@ function _renderText(text) {
             out.push(_renderMdTable(lines));
             continue;
         }
+        if (/^-{3,}$/.test(block.trim())) {
+            out.push('<hr>');
+            continue;
+        }
         const split = _splitLeadingBareJson(block);
         if (split) {
             if (split.before.trim()) {
@@ -180,9 +185,23 @@ function _renderText(text) {
             continue;
         }
         const nonEmpty = lines.filter(function(l) { return l.trim() !== ''; });
-        if (nonEmpty.length > 0 && nonEmpty.every(function(l) { return /^>\s?/.test(l); })) {
-            const quoteBody = nonEmpty.map(function(l) { return l.replace(/^>\s?/, ''); }).join('\n');
-            out.push('<blockquote>' + _renderMdBlock(quoteBody) + '</blockquote>');
+        if (nonEmpty.length > 0 && nonEmpty.some(function(l) { return /^>\s?/.test(l); })) {
+            const runs = [];
+            let cur = null;
+            lines.forEach(function(l) {
+                if (l.trim() === '') return;
+                const isQuote = /^>\s?/.test(l);
+                if (isQuote !== cur) {
+                    runs.push({ quote: isQuote, body: [] });
+                    cur = isQuote;
+                }
+                runs[runs.length - 1].body.push(isQuote ? l.replace(/^>\s?/, '') : l);
+            });
+            runs.forEach(function(run) {
+                const text = run.body.join('\n');
+                if (run.quote) out.push('<blockquote>' + _renderMdBlock(text) + '</blockquote>');
+                else out.push(_renderMdBlock(text));
+            });
             continue;
         }
         if (nonEmpty.length > 0 && nonEmpty.every(function(l) { return /^- /.test(l); })) {

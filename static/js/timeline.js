@@ -145,7 +145,8 @@ export async function renderLifeTimeline(container, timelineData, userEvents, ev
         if (!myChart) return;
         const option = buildKLineOption(
             timelineData, userEvents, eventMappingsByYear,
-            birthYear, liunianMap, years, activeDomains, DOMAIN_COLORS
+            birthYear, liunianMap, years, activeDomains, DOMAIN_COLORS,
+            chartDom.clientWidth || 0
         );
         myChart.setOption(option, true);
     };
@@ -193,7 +194,7 @@ export async function renderLifeTimeline(container, timelineData, userEvents, ev
         }
     });
 
-    const resizeHandler = () => myChart.resize();
+    const resizeHandler = () => { myChart.resize(); refreshChart(); };
     window.addEventListener('resize', resizeHandler);
     container._timelineCleanup = () => {
         window.removeEventListener('resize', resizeHandler);
@@ -201,7 +202,7 @@ export async function renderLifeTimeline(container, timelineData, userEvents, ev
     };
 }
 
-function buildKLineOption(timelineData, userEvents, eventMappingsByYear, birthYear, liunianMap, years, activeDomains, domainColors) {
+function buildKLineOption(timelineData, userEvents, eventMappingsByYear, birthYear, liunianMap, years, activeDomains, domainColors, chartWidth = 0) {
     const dayun = timelineData.dayun || [];
     const yearLabels = years.map(String);
     const minYear = years[0];
@@ -248,7 +249,9 @@ function buildKLineOption(timelineData, userEvents, eventMappingsByYear, birthYe
                     show: true,
                     position: 'insideTop',
                     distance: 4,
-                    formatter: `${dy.gan_zhi || ''}大运\n${startAge}-${endAge}岁`,
+                    formatter: (chartWidth > 0 && chartWidth < 520)
+                        ? `${dy.gan_zhi || ''}大运`
+                        : `${dy.gan_zhi || ''}大运\n${startAge}-${endAge}岁`,
                     fontSize: 10,
                     lineHeight: 13,
                     color: isCurrent ? '#EAD09B' : '#C6B185',
@@ -593,20 +596,28 @@ function renderFutureWarnings(container, warnings) {
     const el = container.querySelector('#timeline-warnings');
     if (!el || !warnings.length) return;
 
-    const next5 = warnings.filter(w => {
-        const now = new Date().getFullYear();
-        return w.year >= now && w.year <= now + 5;
-    }).slice(0, 5);
+    const now = new Date().getFullYear();
+    const rank = { low: 0, medium: 1, high: 2 };
+    const byYear = new Map();
+    warnings.forEach(w => {
+        if (w.year < now || w.year > now + 5) return;
+        const item = byYear.get(w.year) || { year: w.year, urgency: 'low', msgs: [] };
+        if (rank[w.urgency] !== undefined && rank[w.urgency] > rank[item.urgency]) {
+            item.urgency = w.urgency;
+        }
+        if (w.message && !item.msgs.includes(w.message)) item.msgs.push(w.message);
+        byYear.set(w.year, item);
+    });
 
+    const next5 = Array.from(byYear.values()).sort((a, b) => a.year - b.year).slice(0, 5);
     if (!next5.length) return;
 
     el.innerHTML = `<div class="warnings-title">未来5年关键节点</div>
-        ${next5.map(w => {
-            const urgency = ['low', 'medium', 'high'].includes(w.urgency) ? w.urgency : 'low';
+        ${next5.map(item => {
             return `
-            <div class="warning-badge urgency-${urgency}">
-                <span class="warning-year">${esc(w.year)}年</span>
-                <span class="warning-msg">${esc(w.message)}</span>
+            <div class="warning-badge urgency-${item.urgency}">
+                <span class="warning-year">${esc(item.year)}年</span>
+                <span class="warning-msg">${esc(item.msgs.join('；'))}</span>
             </div>`;
         }).join('')}`;
 }

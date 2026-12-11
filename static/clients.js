@@ -29,9 +29,11 @@ function renderClientList() {
 
 async function openClient(id) {
     state.currentClient = await getClient(id);
+    const genderLabels = { male: '男', female: '女' };
     $('detail-title').textContent = state.currentClient.name;
-    $('detail-meta').textContent = [state.currentClient.gender, state.currentClient.birth_year, state.currentClient.birth_location].filter(Boolean).join(' · ');
+    $('detail-meta').textContent = [genderLabels[state.currentClient.gender] || state.currentClient.gender, state.currentClient.birth_year, state.currentClient.birth_location].filter(Boolean).join(' · ');
     $('detail-notes').textContent = state.currentClient.notes || '暂无备注';
+    $('delete-client').disabled = false;
     await refreshClientCharts();
     await refreshTimeline();
 }
@@ -61,7 +63,7 @@ async function handleCreateClient(event) {
         birth_day: numberOrNull(form.birth_day.value),
         birth_hour: numberOrNull(form.birth_hour.value),
         birth_minute: numberOrNull(form.birth_minute.value) || 0,
-        birth_location: form.birth_location.value.trim() || 'Beijing',
+        birth_location: form.birth_location.value.trim() || '北京',
         tags: form.tags.value.split(',').map((s) => s.trim()).filter(Boolean),
         notes: form.notes.value.trim(),
     };
@@ -87,6 +89,7 @@ async function handleDeleteClient() {
     if (!confirm(`确定删除客户 ${state.currentClient.name}？`)) return;
     await deleteClient(state.currentClient.id);
     state.currentClient = null;
+    $('delete-client').disabled = true;
     $('detail-title').textContent = '未选择客户';
     $('detail-meta').textContent = '';
     $('detail-notes').textContent = '';

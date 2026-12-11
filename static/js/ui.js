@@ -111,6 +111,10 @@ export const ReportTabs = {
     switchTo(tabId) {
         this._active = tabId;
         this._renderTabs();
+        if (tabId === 'visualization') {
+            this._renderVisualization();
+            return;
+        }
         var store = this._getStore();
         var content = store[tabId];
         if (content === undefined) {
@@ -123,9 +127,7 @@ export const ReportTabs = {
                 }
             }
         }
-        if (tabId === 'visualization') {
-            this._renderVisualization();
-        } else if (content !== undefined) {
+        if (content !== undefined) {
             document.getElementById('report-content').innerHTML = renderMarkdown(content);
             var pdfBtn = document.getElementById('report-pdf-btn');
             if (pdfBtn) pdfBtn.classList.remove('hidden');
@@ -213,7 +215,7 @@ export function refreshPanel() {
     var addBtn = document.getElementById('add-mingzhu-card-btn');
     if (addBtn) addBtn.addEventListener('click', showModal);
     document.getElementById('current-mingzhu-label').textContent = cur ? cur.name : '';
-    ['hehun-p1','hehun-p2'].forEach(id => { const s=document.getElementById(id); if(s) s.innerHTML = list.map(m=>'<option value="'+_escHtml(m.chart_id)+'">'+_escHtml(m.name)+'</option>').join(''); });
+    ['hehun-p1','hehun-p2'].forEach(id => { const s=document.getElementById(id); if(s) s.innerHTML = list.map(m=>'<option value="'+_escHtml(m.chart_id)+'">'+_escHtml(m.name + (m.birth ? '（' + String(m.birth).split(' ')[0] + '）' : ''))+'</option>').join(''); });
 }
 
 export function switchMingzhu(chartId) {
@@ -248,6 +250,14 @@ export function switchMingzhu(chartId) {
                     if (tid !== 'overview' && store[tid] !== undefined) { firstTab = tid; break; }
                 }
                 ReportTabs.switchTo(firstTab);
+                var correctBtn = document.getElementById('correct-btn');
+                if (correctBtn) {
+                    var hasContent = false;
+                    for (var tid2 in store) {
+                        if (store[tid2] !== undefined) { hasContent = true; break; }
+                    }
+                    correctBtn.style.display = hasContent ? 'inline-flex' : 'none';
+                }
             }),
             PersistenceSync.loadReportArchives(chartId).then(function(byTab) {
                 ReportArchive.hydrate(chartId, byTab);
@@ -293,7 +303,8 @@ export function switchMingzhu(chartId) {
 }
 
 export function deleteMingzhu(chartId) {
-    if (!confirm('确定删除？')) return;
+    var mz = MingzhuManager.getAll().find(function(x) { return x.chart_id === chartId; });
+    if (!confirm('确定删除命主「' + (mz ? mz.name : chartId) + '」？其命盘与报告记录将一并删除。')) return;
     MingzhuManager.remove(chartId);
     ChatHistory.remove(chartId);
     PersistenceSync.deleteChartFromServer(chartId);
