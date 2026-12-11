@@ -5839,6 +5839,20 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 343 批（e710，2026-12-11）— 具名授权重建 r139：整机巡测修复包与全修入载荷，源码身份集 54→53 文件
+
+- 授权：用户 2026-12-11 明示「按 r137→r138 同流程重建 20261211r139：先整套保全 r138 至 dist/preserved/r138-20261210/，更新构建授权后走 check_build_preflight.py 前后指纹校验（注意本轮删除了旧 static/card.html 与 static/js/card.js，产品源码身份集由 54 文件变为 53 文件），用 .venv PyInstaller + Inno Setup 打出双变体安装器，将身份清单切到 v10 并重绑台账（补新 batch 并重登 api_server.py/static/app.js/static/js/api.js 等过期登记哈希）、按 r138 同规格同步 7 件产物与 SHA256SUMS.txt 到 D:\\XuanJiZi-Releases\\20261211r139\\，最后跑全门禁电池确认 RESULT: PASS（61/2/63）并提交推送到 origin/lead-w18-20261208」。
+- 保全：r138 整套保全至 `dist/preserved/r138-20261210/`（708 文件 / 127,747,120 B，副本 exe `06348f93…` 与当前 dist 逐字节一致，附 RELEASE_MANIFEST.txt 副本 + preservation-inventory.json；`check_preserved_payloads.py` 8 份保全全 PASS，含新 r138-20261210）。
+- 构建授权与前置：`2026-12-11-build-authorization-20261211r139.md`；`check_build_preflight.py --build-id 20261211r139` PASS 0 issue。
+- 构建：PyInstaller `--workpath build/r139`（构后 `--verify-after` 指纹 PASS，HEAD `762b6111` 前后未变）；载荷 `759b12ae…` 17,173,977 B / 706 文件 / 127,783,452 B，相对 r138 保全副本文件集合减少 2 个（`_internal/static/card.html`、`_internal/static/js/card.js`，随提交 762b6111 删除旧卡片页），0 增，`*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：default `e6894c6f…`（44,978,501 B）/ noreg `19027364…`（44,978,510 B），每变体一次 iscc，R-91 指纹门通过后才生成。
+- 身份重绑：`record_source_identity.py --apply`（identity_sha256 `1b195d37…`，53 文件——删除 static/js/card.js 后身份集由 54 变 53）；`release-manifest.json` 切 r139（revision_history 追加 e710-r139）；`verify_release_manifest.py --write-inventory`（706 文件 / `5a74ee37…` ALL PASS 0/0）；身份清单 v10（7978 文件 / tree_sha256 `aae19126…`，`check_identity_manifest.py` 切 v10，v9 冻结留档）。
+- 单门：verify_release_manifest ALL PASS、check_payload_freshness PASS、check_payload_modules PASS、check_installer_identity PASS、check_source_identity PASS、check_identity_manifest PASS——重建前 `check_source_identity` FAIL（12 issue：10 个源文件已变 + card.js 已不在跟踪集 + 聚合不符）、`check_payload_freshness` FAIL（2 个派生运行时源码新于载荷）随重建消除。
+- 外备：`D:\\XuanJiZi-Releases\\20261211r139\\` 7 件 + SHA256SUMS.txt（684 B / `8a5bbb85…`），逐件复算 7/7 一致。
+- 台账：e710（round 412，kind release_build），entries 705，水位线 705/e710；重登 `api_server.py`（18 条）/`static/app.js`（2 条）/`static/js/api.js`（1 条）等全部过期登记哈希（21 条，来自 f24e8754/762b6111 两轮源码修复）。
+- 未做：r139 实机安装验证（r137 的实机链 e708 只证明 r137 身份）；干净 Windows（R-P11-1）、签名、HKCU 入口（R-P11-4）。
+- 证据：`evidence/e710-raw/{build-preflight-r139.json,pyinstaller-r139.log,installer-r139.log,identity-manifest-v10.json,battery-e710.log,battery-e710.json}`。
+
 ## 第 342 批（e709，2026-12-10）— 具名授权重建 r138：方案 A 机读 JSON 修复入载荷，两条身份门随重建消除
 
 - 授权：用户 2026-12-10 明示「按 r136→r137 同流程重建 20261210r138：先整套保全 r137 至 dist/preserved/r137-20261209/，更新构建授权后走 check_build_preflight.py 前后指纹校验，用 .venv PyInstaller + Inno Setup 打出双变体安装器，将身份清单切到 v9 并重绑台账（补新 batch）、按 r137 同规格同步 7 件产物与 SHA256SUMS.txt 到 D:\XuanJiZi-Releases\20261210r138\，最后跑门禁电池并提交推送到 origin/lead-w18-20261208」。
