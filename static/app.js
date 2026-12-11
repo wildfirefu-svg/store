@@ -767,9 +767,7 @@ document.getElementById('hehun-analyze-btn').addEventListener('click', async fun
     if (!r.ok) { alert('合婚计算失败'); return; }
     const d = await r.json();
     var prompt = '请严格按照系统提示词中的"合婚分析模板"格式，根据以下数据生成合婚报告。必须包含：总体评分表、日主旺衰对比、日支关系、优势与风险、综合建议。\n\n合婚数据：\n' + JSON.stringify(d, null, 2);
-    _sendWithStream(p1, prompt, function() {
-        ReportTabs.set('hehun', document.getElementById('report-content').innerHTML || '');
-    }, 'hehun');
+    _sendWithStream(p1, prompt, null, 'hehun');
 });
 
 // ── 择日 ──
@@ -785,11 +783,112 @@ document.getElementById('zeri-toggle-btn').addEventListener('click', function() 
 document.getElementById('zeri-close-btn').addEventListener('click', function() {
     document.getElementById('zeri-bar').classList.add('hidden');
 });
+function _safeCell(v) {
+    return String(v == null || v === '' ? '—' : v).replace(/\|/g, '／').replace(/\r?\n/g, ' ');
+}
+
+function _buildZeriReportMarkdown(d, cur) {
+    var dates = Array.isArray(d.dates) ? d.dates : [];
+    var purpose = d.purpose || '通用';
+    var header = '# 择日报告 · ' + purpose + '（' + d.year + '年' + d.month + '月）';
+    var dmText = cur && cur.day_master ? '日主 **' + cur.day_master + '**' : '当前命盘';
+    var firstXishen = (dates[0] && Array.isArray(dates[0].xishen_used) && dates[0].xishen_used.length)
+        ? dates[0].xishen_used.join('、') : '按命盘五行自动平衡';
+
+    var lines = [
+        header,
+        '> **测算对象**：' + (cur ? cur.name : '命主') + '（' + dmText + '）　｜　**喜用参考五行**：' + firstXishen + '\n' +
+        '> **筛选口径**：综合建除十二神黄黑道、传统宜忌、日柱与命主四柱冲害合及神煞（天乙/文昌）、喜用神五行逐日比对后按分排序。',
+    ];
+
+    if (!dates.length) {
+        lines.push('暂无符合该月份条件的优选日期推荐。');
+        return lines.join('\n\n');
+    }
+
+    lines.push('## 一、本月优选吉日总览');
+
+    var tbl = [
+        '| 排名 | 公历日期 | 星期 | 日柱（纳音） | 建除 / 黄黑道 | 日干十神 | 冲煞 | 综合评分 | 推荐吉时 |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ];
+    dates.forEach(function(dt, i) {
+        var ganzhiStr = (dt.ri_ganzhi || '—') + (dt.nayin ? '（' + dt.nayin + '）' : '');
+        var jcStr = (dt.ri_chen || '—') + '日（' + (dt.huangdao ? '黄道' : '黑道') + '）';
+        var scoreStr = '**' + dt.score + '分**' + (dt.level ? ' · ' + dt.level : '');
+        var topHr = (Array.isArray(dt.good_hours) && dt.good_hours.length)
+            ? dt.good_hours.slice(0, 2).map(function(h) { return h.shichen + ' ' + h.range; }).join('；')
+            : '—';
+        tbl.push(
+            '| 第 ' + (i + 1) + ' 名 | ' + _safeCell(dt.date) + ' | 周' + _safeCell(dt.weekday) +
+            ' | ' + _safeCell(ganzhiStr) + ' | ' + _safeCell(jcStr) + ' | ' + _safeCell(dt.shishen) +
+            ' | ' + _safeCell(dt.chong_sha) + ' | ' + scoreStr + ' | ' + _safeCell(topHr) + ' |'
+        );
+    });
+    lines.push(tbl.join('\n'));
+
+    lines.push('## 二、逐日详解与实操建议');
+
+    dates.forEach(function(dt, i) {
+        var title = '### ' + (i + 1) + '. ' + dt.date + '（周' + (dt.weekday || '') + '） · ' +
+            (dt.ri_ganzhi || '') + '日 · ' + (dt.level || (dt.huangdao ? '吉日' : '可用')) + '（' + dt.score + '分）';
+        lines.push(title);
+
+        var bullets = [];
+        var daoTag = dt.huangdao ? '黄道吉日' : '黑道值日';
+        var wxNote = dt.day_wuxing ? '，日柱五行 **' + dt.day_wuxing + '**' : '';
+        var nyNote = dt.nayin ? '，纳音 **' + dt.nayin + '**' : '';
+        bullets.push('- **基本格局**：' + (dt.ri_chen || '') + '日（' + daoTag + '）' + wxNote + nyNote +
+            (dt.shishen ? '，日干十神为 **' + dt.shishen + '**' : '') +
+            (dt.chong_sha ? '，当日 **' + dt.chong_sha + '**' : '') + '。');
+
+        if (dt.jianchu_desc) {
+            bullets.push('- **建除含义**：' + dt.jianchu_desc);
+        }
+
+        var yiTxt = Array.isArray(dt.yi) && dt.yi.length ? dt.yi.join('、') : '常规事务';
+        var jiTxt = Array.isArray(dt.ji) && dt.ji.length ? dt.ji.join('、') : '无特殊大忌';
+        bullets.push('- **黄历宜忌**：宜 ' + yiTxt + '；忌 ' + jiTxt + '。');
+
+        if (Array.isArray(dt.score_breakdown) && dt.score_breakdown.length) {
+            var bdTxt = dt.score_breakdown.map(function(b) {
+                var sign = b.delta >= 0 ? '+' + b.delta : String(b.delta);
+                return b.factor + '（' + sign + '分：' + b.explanation + '）';
+            }).join('；');
+            bullets.push('- **评分依据拆解**：' + bdTxt);
+        } else if (Array.isArray(dt.detail) && dt.detail.length) {
+            bullets.push('- **测算依据**：' + dt.detail.join('；'));
+        }
+
+        if (Array.isArray(dt.good_hours) && dt.good_hours.length) {
+            var ghTxt = dt.good_hours.map(function(h) {
+                return '**' + h.shichen + '（' + h.range + '，' + h.ganzhi + '）**：' + h.reason;
+            }).join('；');
+            bullets.push('- **推荐吉时**：' + ghTxt + '。');
+        }
+
+        if (Array.isArray(dt.avoid_hours) && dt.avoid_hours.length) {
+            var ahTxt = dt.avoid_hours.map(function(h) {
+                return h.shichen + '（' + h.range + '，' + h.reason + '）';
+            }).join('；');
+            bullets.push('- **避忌时段**：' + ahTxt + '。');
+        }
+
+        if (dt.advice) {
+            bullets.push('- **实操建议**：' + dt.advice);
+        }
+
+        lines.push(bullets.join('\n'));
+    });
+
+    return lines.join('\n\n');
+}
+
 document.getElementById('zeri-analyze-btn').addEventListener('click', async function() {
     var cur = MingzhuManager.getCurrent();
     if (!cur) { alert('请先添加命主'); return; }
-    var y = parseInt(document.getElementById('zeri-year').value) || new Date().getFullYear();
-    var m = parseInt(document.getElementById('zeri-month').value) || new Date().getMonth() + 1;
+    var y = parseInt(document.getElementById('zeri-year').value, 10) || new Date().getFullYear();
+    var m = parseInt(document.getElementById('zeri-month').value, 10) || new Date().getMonth() + 1;
     var purpose = document.getElementById('zeri-purpose').value;
     var r = await fetch(API + '/tools/zeri', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -797,16 +896,11 @@ document.getElementById('zeri-analyze-btn').addEventListener('click', async func
     });
     if (!r.ok) { alert('查询失败'); return; }
     var d = await r.json();
-    var md = '# 择日结果\n\n**' + d.purpose + '** ' + d.year + '年' + d.month + '月\n\n';
-    (d.dates || []).forEach(function(dt, i) {
-        md += '### ' + (i + 1) + '. ' + dt.date + '（' + dt.weekday + '）\n';
-        md += '- 建除：' + (dt.ri_chen || '') + ' | 干支：' + (dt.ganzhi || '') + ' | 日干十神：' + (dt.shishen || '') + '\n';
-        md += '- 评分：' + dt.score + '分 | ' + (dt.jianchu || '') + '\n';
-        if (dt.detail) md += '- ' + dt.detail + '\n';
-        md += '\n';
-    });
+    document.getElementById('zeri-bar').classList.add('hidden');
+    var md = _buildZeriReportMarkdown(d, cur);
     ReportTabs.set('zeri', md);
     ReportTabs.switchTo('zeri');
+    PersistenceSync.saveReport(cur.chart_id, 'zeri', md, null);
 });
 
 // ── 流年 ──
@@ -832,9 +926,7 @@ document.getElementById('liunian-analyze-btn').addEventListener('click', async f
     if (!r.ok) { alert('查询失败'); return; }
     var d = await r.json();
     var prompt = '请严格按照系统提示词中的"流年分析模板"格式，根据以下数据生成' + ty + '年流年运势报告。必须包含：年运总览+年度关键词、月度运势表（12个月×5列）、最佳月份、需注意的月份、年度建议。\n\n流年数据：\n' + JSON.stringify(d, null, 2);
-    _sendWithStream(cur.chart_id, prompt, function() {
-        ReportTabs.set('liunian', document.getElementById('report-content').innerHTML || '');
-    }, 'liunian');
+    _sendWithStream(cur.chart_id, prompt, null, 'liunian');
 });
 
 // ── 取名 ──
@@ -874,9 +966,7 @@ document.getElementById('name-analyze-btn').addEventListener('click', async func
         var d = await r.json();
         document.getElementById('name-bar').classList.add('hidden');
         var prompt = '请严格按照系统提示词中的"名字分析模板"格式，根据以下数据生成名字评测报告。必须包含：总分+等级、评分明细表（4维度）、五格数理表（5格）、五行匹配分析、建议。\n\n姓名：' + name + '\n评测数据：\n' + JSON.stringify(d, null, 2);
-        _sendWithStream(cur.chart_id, prompt, function() {
-            ReportTabs.set('name', document.getElementById('report-content').innerHTML || '');
-        }, 'name');
+        _sendWithStream(cur.chart_id, prompt, null, 'name');
     } else {
         var surname = document.getElementById('name-gen-surname').value.trim();
         var gender = document.getElementById('name-gen-gender').value;
@@ -890,9 +980,7 @@ document.getElementById('name-analyze-btn').addEventListener('click', async func
         document.getElementById('name-bar').classList.add('hidden');
         var candidates = Array.isArray(d) ? d : (d.names || d.candidates || []);
         var prompt = '请严格按照系统提示词中的"名字分析模板"格式，为以下候选名字逐一评测并排序。必须包含：总排名表、每个名字的评分明细表+五格数理表+五行匹配分析。\n\n姓氏：' + surname + '　性别：' + gender + '\n候选名字：\n' + JSON.stringify(candidates, null, 2);
-        _sendWithStream(cur.chart_id, prompt, function() {
-            ReportTabs.set('name', document.getElementById('report-content').innerHTML || '');
-        }, 'name');
+        _sendWithStream(cur.chart_id, prompt, null, 'name');
     }
 });
 

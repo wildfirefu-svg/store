@@ -49,6 +49,9 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
         reasoning_mode: trusted ? 'trusted' : 'normal',
         memory_mode: trusted ? 'summary' : 'none'
     };
+    if (forceTab) {
+        streamOptions.topic = forceTab;
+    }
 
     apiChatStream(chartId, prompt,
         function(delta, tool) {
@@ -100,9 +103,16 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
             var versionTag = done.chart_version ? ' · 命盘 v' + done.chart_version : '';
             var degradedTag = done.degraded ? ' · ⚠️ ' + done.degraded : '';
             var conflictTag = done.conflict_note ? ' · ⚖️ ' + done.conflict_note : '';
-            const cleanReply = stripMachineJson(replyText);
-            bubble.textContent = cleanReply || '分析完成，请查看右侧报告。';
+            const cleanReply = stripMachineJson(replyText)
+                .replace(/^正在调用玄机子 AI 分析…\s*/, '')
+                .trim();
+            const finalBubbleText = cleanReply || '分析完成，请查看右侧报告。';
+            bubble.textContent = finalBubbleText;
             bubble._streamReady = false;
+            const historyChartId = chartId || (curChart ? curChart.chart_id : null);
+            if (historyChartId) {
+                ChatHistory.append(historyChartId, 'agent', finalBubbleText, currentTool);
+            }
             if (archiveId) {
                 reportStatus.textContent = (done.reused ? '♻️ 复用已发布档案 ' : '✅ 已发布档案 ') + archiveId.slice(-8) + versionTag + degradedTag + conflictTag;
             } else {

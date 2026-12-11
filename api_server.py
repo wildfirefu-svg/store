@@ -416,6 +416,15 @@ async def body_size_limit_middleware(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def static_assets_cache_middleware(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith(("/static/js/", "/static/css/")) or path == "/static/app.js":
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 # Static files and templates
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
@@ -3092,6 +3101,45 @@ def _validation_note(chart: dict, text: str) -> tuple[str, str]:
     return cleaned, note
 
 
+_VALID_CHAT_TOPICS = frozenset({
+    'sihechu', 'wealth', 'marriage', 'career', 'health',
+    'name', 'liunian', 'hehun', 'deep_report', 'overview',
+})
+_CHAT_DATA_SEPARATORS = ('候选名字：', '评测数据：', '合婚数据：', '流年数据：', '\n{', '\n[')
+
+
+def _detect_chat_tab(msg: str, explicit_topic: str | None = None) -> str:
+    """根据显式参数或提示词指令前缀识别归档/检索主题，不扫注入的 JSON 数据段。"""
+    if explicit_topic and explicit_topic in _VALID_CHAT_TOPICS:
+        return explicit_topic
+    raw = str(msg or '')
+    cut = len(raw)
+    for sep in _CHAT_DATA_SEPARATORS:
+        idx = raw.find(sep)
+        if idx != -1 and idx < cut:
+            cut = idx
+    head = raw[:cut]
+    if '合婚分析模板' in head or '合婚' in head:
+        return 'hehun'
+    if '名字分析模板' in head or any(kw in head for kw in ('取名', '名字', '改名')):
+        return 'name'
+    if '流年分析模板' in head:
+        return 'liunian'
+    if '深度报告' in head or '15章' in head:
+        return 'deep_report'
+    if any(kw in head for kw in ('财运', '发财', '投资', '赚钱', '破财')):
+        return 'wealth'
+    if any(kw in head for kw in ('感情', '婚姻', '结婚', '恋爱', '桃花', '夫妻')):
+        return 'marriage'
+    if any(kw in head for kw in ('事业', '工作', '官运', '升职', '跳槽', '创业')):
+        return 'career'
+    if any(kw in head for kw in ('健康', '疾病', '身体')):
+        return 'health'
+    if any(kw in head for kw in ('流年', '今年', '明年', '2025', '2026', '2027', '2028', '生肖运')):
+        return 'liunian'
+    return 'sihechu'
+
+
 @app.get("/api/chat/stream")
 async def chat_stream(
     chart_id: str,
@@ -3099,6 +3147,7 @@ async def chat_stream(
     reasoning_mode: str = Query('normal'),
     memory_mode: str = Query('none'),
     archive_id: str | None = Query(None),
+    topic: str | None = Query(None),
 ):
     """SSE streaming chat — pre-analyzes chart, searches KB, then calls AI."""
     chart = _get_chart(chart_id)
@@ -3125,20 +3174,13 @@ async def chat_stream(
         'career': '事业 官运 官职 升迁',
         'health': '健康 疾病 寿元 身体',
         'name': '取名 姓名',
+        'hehun': '合婚 婚姻 配偶 夫妻',
         'sihechu': '格局 用神 旺衰 命运',
+        'deep_report': '格局 用神 旺衰 命运',
         'overview': '命盘 格局 用神 运势',
         'liunian': '流年 太岁 运势 吉凶',
     }
-    def _detect_tab(msg):
-        if any(kw in msg for kw in ['财运','发财','投资','赚钱','破财']): return 'wealth'
-        if any(kw in msg for kw in ['感情','婚姻','结婚','恋爱','桃花','夫妻']): return 'marriage'
-        if any(kw in msg for kw in ['事业','工作','官运','升职','跳槽','创业']): return 'career'
-        if any(kw in msg for kw in ['健康','疾病','身体']): return 'health'
-        if any(kw in msg for kw in ['名字','取名','改名']): return 'name'
-        if any(kw in msg for kw in ['流年','今年','明年','2025','2026','2027','2028','生肖运']): return 'liunian'
-        return 'sihechu'
-
-    report_tab = _detect_tab(message)
+    report_tab = _detect_chat_tab(message, explicit_topic=topic)
 
     if archive_id:
         # F5（e438 裁定 §4）：从已发布档案发起追问，核心结论以冻结档案为准
@@ -3348,6 +3390,7 @@ async def chat_stream(
         async def archive_stream():
             yield _sse_event('tool', {'name': '已发布档案'})
             yield _sse_event('reply', {'text': archived_text})
+            yield _sse_event('report', {'text': archived_text, 'tab': report_tab})
             yield _sse_event('done', {
                 'corrections': 0,
                 'archive_id': reused_archive.get('id'),
@@ -3377,9 +3420,17 @@ async def chat_stream(
         report_text = ""
         archive_id = None
 
-        tool_name_map = {'wealth': '流年分析', 'marriage': '命盘分析', 'career': '流年分析',
-                         'health': '命盘分析', 'name': '取名分析', 'sihechu': '四合出分析',
-                         'liunian': '流年详批'}
+        tool_name_map = {
+            'wealth': '财运分析',
+            'marriage': '感情分析',
+            'career': '事业分析',
+            'health': '健康分析',
+            'name': '取名分析',
+            'hehun': '合婚分析',
+            'sihechu': '四合出分析',
+            'deep_report': '深度报告',
+            'liunian': '流年详批',
+        }
         tool_name = tool_name_map.get(report_tab, '四合出分析')
 
         yield _sse_event('tool', {'name': tool_name})

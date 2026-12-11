@@ -15,7 +15,9 @@ export function _plainText(s) {
 
 export function _renderMdTable(lines) {
     const parseRow = function(line) {
-        return line.replace(/^\||\|$/g, '').split('|').map(function(c) { return _escHtml(c.trim()); });
+        return line.replace(/^\||\|$/g, '').split('|').map(function(c) {
+            return _escHtml(c.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        });
     };
     const header = parseRow(lines[0]);
     let h = '<table><thead><tr>';
@@ -178,6 +180,11 @@ function _renderText(text) {
             continue;
         }
         const nonEmpty = lines.filter(function(l) { return l.trim() !== ''; });
+        if (nonEmpty.length > 0 && nonEmpty.every(function(l) { return /^>\s?/.test(l); })) {
+            const quoteBody = nonEmpty.map(function(l) { return l.replace(/^>\s?/, ''); }).join('\n');
+            out.push('<blockquote>' + _renderMdBlock(quoteBody) + '</blockquote>');
+            continue;
+        }
         if (nonEmpty.length > 0 && nonEmpty.every(function(l) { return /^- /.test(l); })) {
             out.push('<ul>' + nonEmpty.map(function(l) { return _renderMdBlock(l); }).join('') + '</ul>');
             continue;

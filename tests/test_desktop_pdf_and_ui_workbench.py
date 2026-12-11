@@ -302,3 +302,138 @@ import({js_url!r}).then(({{ stripMachineJson, renderMarkdown }}) => {{
 """
     proc = subprocess.run([node, "--input-type=module", "-e", probe], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr or proc.stdout
+
+
+def test_zeri_fixes_branch_shadowing_full_month_and_rich_fields():
+    kb_dir = str(ROOT / "knowledge-base")
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    if kb_dir not in sys.path:
+        sys.path.insert(0, kb_dir)
+
+    import bazi_calculator
+    import zeri
+
+    # 1988-02-20 11:00 男 秦皇岛 (年支辰 月支寅 日支巳 时支午)
+    chart = bazi_calculator.compute_chart(1988, 2, 20, 11, 0, "male", "秦皇岛")
+
+    # 非巳日（如丑日）绝不能误报「日支害月柱寅」
+    _, reasons_chou = zeri.score_day_personal("丁", "丑", chart, "开业")
+    assert not any("害月柱" in r for r in reasons_chou), reasons_chou
+    # 真正巳日才触发「日支巳害月柱寅」
+    _, reasons_si = zeri.score_day_personal("癸", "巳", chart, "开业")
+    assert any("害月柱寅" in r for r in reasons_si), reasons_si
+
+    # 必须覆盖 12 月全月 31 天（包含 29/30/31 日）并输出完整详细字段
+    all_dec = zeri.find_good_dates(2026, 12, "开业", top_n=31, chart_data=chart)
+    assert len(all_dec) == 31
+    assert any(d["date"].endswith("-31") for d in all_dec)
+
+    top5 = zeri.find_good_dates(2026, 12, "开业", top_n=5, chart_data=chart)
+    assert len(top5) == 5
+    scores = [d["score"] for d in top5]
+    assert scores == sorted(scores, reverse=True)
+    assert all(-50 <= s <= 250 for s in scores)
+    for d in top5:
+        assert d["ri_ganzhi"] and len(d["ri_ganzhi"]) == 2
+        assert d["shishen"]
+        assert d["level"] in ("上吉", "中吉", "平吉", "慎用")
+        assert d["jianchu_desc"]
+        assert d["chong_sha"].startswith("冲")
+        assert len(d["good_hours"]) >= 2
+        assert d["score_breakdown"]
+        assert d["advice"]
+
+    app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    assert "dt.ri_ganzhi" in app_js
+    assert "dt.good_hours" in app_js
+    assert "dt.score_breakdown" in app_js
+    assert not re.search(r"\bdt\.ganzhi\b", app_js)
+    assert not re.search(r"\bdt\.jianchu\b", app_js)
+
+    markdown_js = (ROOT / "static" / "js" / "markdown.js").read_text(encoding="utf-8")
+    assert "<blockquote>" in markdown_js
+
+
+def _load_chat_tab_detector():
+    src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    tree = ast.parse(src, filename="api_server.py")
+    const_names = {"_VALID_CHAT_TOPICS", "_CHAT_DATA_SEPARATORS"}
+    wanted = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+            if any(n in const_names for n in names):
+                wanted.append(node)
+        elif isinstance(node, ast.FunctionDef) and node.name == "_detect_chat_tab":
+            wanted.append(node)
+    mod = ast.Module(body=wanted, type_ignores=[])
+    ast.fix_missing_locations(mod)
+    ns = {}
+    exec(compile(mod, "api_server.py", "exec"), ns)  # noqa: S102
+    return ns["_detect_chat_tab"]
+
+
+def test_detect_chat_tab_and_archive_stream_and_card_fixes():
+    detect = _load_chat_tab_detector()
+
+    # ① 取名 prompt 含注入 JSON 中的「官运」，绝不能误判成 career
+    name_prompt = (
+        '请严格按照系统提示词中的"名字分析模板"格式，为以下候选名字逐一评测并排序。\n\n'
+        '姓氏：陈　性别：male\n候选名字：\n[{"name":"陈翔旭","detail":"利官运、五行补水"}]'
+    )
+    assert detect(name_prompt) == "name"
+
+    # ② 合婚 prompt 含「合婚分析模板」，必须判为 hehun 而非 sihechu
+    hehun_prompt = (
+        '请严格按照系统提示词中的"合婚分析模板"格式，根据以下数据生成合婚报告。\n\n'
+        '合婚数据：\n{"score": 82, "note": "官运平稳"}'
+    )
+    assert detect(hehun_prompt) == "hehun"
+
+    # 显式 topic 优先生效；非法 explicit_topic 回退到指令扫描
+    assert detect("随便看看", explicit_topic="hehun") == "hehun"
+    assert detect("随便看看", explicit_topic="name") == "name"
+    assert detect(name_prompt, explicit_topic="invalid_topic") == "name"
+
+    # ③ 档案复用流补发 report 事件；tool_name_map 含 hehun
+    api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    assert "yield _sse_event('report', {'text': archived_text, 'tab': report_tab})" in api_src
+    assert "'hehun': '合婚分析'" in api_src
+    assert "topic: str | None = Query(None)" in api_src
+
+    # 前端 topic 透传且工具回调不再把 innerHTML 回写进 Markdown 缓存
+    api_js = (ROOT / "static" / "js" / "api.js").read_text(encoding="utf-8")
+    stream_js = (ROOT / "static" / "js" / "stream.js").read_text(encoding="utf-8")
+    app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    assert "params.set('topic', options.topic)" in api_js
+    assert "streamOptions.topic = forceTab" in stream_js
+    assert not re.search(r"ReportTabs\.set\([^;]*innerHTML", app_js)
+
+    # ⑤ 表格单元格支持 **bold**
+    markdown_js = (ROOT / "static" / "js" / "markdown.js").read_text(encoding="utf-8")
+    assert "_renderMdTable" in markdown_js and "<b>$1</b>" in markdown_js
+
+    # ④⑥ 卡片页支持拼音五行键与 Canvas PNG 导出 / 原生保存
+    card_html = (ROOT / "templates" / "card.html").read_text(encoding="utf-8")
+    for key in ("'jin'", "'mu'", "'shui'", "'huo'", "'tu'"):
+        assert key in card_html
+    assert "toDataURL('image/png')" in card_html
+    assert "save_file_base64" in card_html
+
+
+def test_static_cache_header_and_stream_reply_persistence():
+    api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    assert "async def static_assets_cache_middleware" in api_src
+    assert '"/static/js/"' in api_src
+    assert '"/static/css/"' in api_src
+    assert '"/static/app.js"' in api_src
+    assert 'response.headers["Cache-Control"] = "no-cache"' in api_src
+
+    stream_js = (ROOT / "static" / "js" / "stream.js").read_text(encoding="utf-8")
+    assert "import { ChatHistory" in stream_js
+    assert "正在调用玄机子 AI 分析…" in stream_js
+    assert "ChatHistory.append(historyChartId, 'agent', finalBubbleText, currentTool)" in stream_js
+
+    index_html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
+    assert "/static/app.js?v=20261211c" in index_html

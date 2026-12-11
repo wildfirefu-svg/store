@@ -35,18 +35,183 @@
 (function() {
     var params = new URLSearchParams(window.location.search);
     var chartId = params.get('id');
+    var _loadedCard = null;
+    var WUXING_KEYS = { '金': 'jin', '木': 'mu', '水': 'shui', '火': 'huo', '土': 'tu' };
+
+    function _getWuxingCount(ws, zhName) {
+        if (!ws) return 0;
+        if (ws[zhName] !== undefined && ws[zhName] !== null) return Number(ws[zhName]) || 0;
+        var py = WUXING_KEYS[zhName];
+        if (py && ws[py] !== undefined && ws[py] !== null) return Number(ws[py]) || 0;
+        return 0;
+    }
+
+    function _showHint(text) {
+        var card = document.getElementById('bazi-card');
+        var old = card.querySelector('.save-hint');
+        if (old) old.remove();
+        var hint = document.createElement('div');
+        hint.className = 'save-hint';
+        hint.textContent = text;
+        card.appendChild(hint);
+        setTimeout(function() { if (hint.parentNode) hint.remove(); }, 3600);
+    }
+
+    function _drawCardCanvas(cardData) {
+        var canvas = document.createElement('canvas');
+        canvas.width = 750;
+        canvas.height = 1000;
+        var ctx = canvas.getContext('2d');
+        var c = cardData.chart_data || {};
+        var b = cardData.birth_info || {};
+        var fp = c.four_pillars || {};
+        var dm = c.day_master || {};
+        var ws = c.wuxing_stats || {};
+
+        // Background: Obsidian Ink & Champagne Gold frame
+        ctx.fillStyle = '#141821';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#FAF6EC';
+        ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
+        ctx.strokeStyle = '#C9A84C';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+        ctx.strokeStyle = 'rgba(161, 98, 7, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(48, 48, canvas.width - 96, canvas.height - 96);
+
+        // Header banner
+        var hdrGrad = ctx.createLinearGradient(36, 36, canvas.width - 36, 36);
+        hdrGrad.addColorStop(0, '#8B6914');
+        hdrGrad.addColorStop(0.5, '#C9A84C');
+        hdrGrad.addColorStop(1, '#8B6914');
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(36, 36, canvas.width - 72, 118);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FAF6EC';
+        ctx.font = 'bold 42px "Noto Serif SC", "STKaiti", "SimSun", serif';
+        ctx.fillText('玄 机 子', canvas.width / 2, 98);
+        ctx.fillStyle = 'rgba(250, 246, 235, 0.85)';
+        ctx.font = '20px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('八 字 命 理 分 析 卡 片', canvas.width / 2, 134);
+
+        // Name & Birth & Day Master
+        ctx.fillStyle = '#1C1917';
+        ctx.font = 'bold 42px "Noto Serif SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(cardData.name || '命主', canvas.width / 2, 224);
+
+        var gender = b.gender === 'male' ? '男' : b.gender === 'female' ? '女' : '';
+        var hourStr = (b.hour !== undefined && b.hour !== null && b.hour !== '') ? String(b.hour).padStart(2, '0') : '00';
+        var birthTxt = (b.year || '') + '年' + (b.month || '') + '月' + (b.day || '') + '日 ' +
+            hourStr + ':' + String(b.minute || 0).padStart(2, '0') + (gender ? ' · ' + gender : '');
+        ctx.fillStyle = '#6B5C3E';
+        ctx.font = '22px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(birthTxt, canvas.width / 2, 266);
+
+        var dmTxt = '日主：' + (dm.gan || '') + (dm.wuxing || '') + (dm.yinyang || '');
+        ctx.fillStyle = 'rgba(161, 98, 7, 0.10)';
+        ctx.fillRect(155, 288, 440, 46);
+        ctx.fillStyle = '#9A5B06';
+        ctx.font = 'bold 24px "Noto Serif SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(dmTxt, canvas.width / 2, 319);
+
+        // Four Pillars
+        var order = ['year', 'month', 'day', 'hour'];
+        var labels = ['年柱', '月柱', '日柱', '时柱'];
+        var colW = 142;
+        var gap = 16;
+        var startX = (canvas.width - (colW * 4 + gap * 3)) / 2;
+        for (var i = 0; i < 4; i++) {
+            var px = startX + i * (colW + gap);
+            var py = 364;
+            var p = fp[order[i]] || {};
+            ctx.fillStyle = '#FFFEF9';
+            ctx.strokeStyle = '#C9A84C';
+            ctx.lineWidth = 2;
+            ctx.fillRect(px, py, colW, 174);
+            ctx.strokeRect(px, py, colW, 174);
+
+            ctx.fillStyle = '#F5ECD5';
+            ctx.fillRect(px + 1, py + 1, colW - 2, 40);
+            ctx.fillStyle = '#7D1E18';
+            ctx.font = 'bold 20px "Noto Serif SC", "SimSun", serif';
+            ctx.fillText(labels[i], px + colW / 2, py + 28);
+
+            ctx.fillStyle = '#1C1917';
+            ctx.font = 'bold 42px "Noto Serif SC", "STKaiti", "SimSun", serif';
+            ctx.fillText(p.gan || '—', px + colW / 2, py + 96);
+            ctx.fillText(p.zhi || '—', px + colW / 2, py + 150);
+        }
+
+        // Five Elements Bars
+        var wuxingNames = ['金', '木', '水', '火', '土'];
+        var wxColors = { '金': '#8E95A2', '木': '#2E7D32', '水': '#1565C0', '火': '#C62828', '土': '#A16207' };
+        var total = 0;
+        for (var j = 0; j < wuxingNames.length; j++) total += _getWuxingCount(ws, wuxingNames[j]);
+        total = total || 1;
+
+        ctx.textAlign = 'left';
+        var barX = 96;
+        var trackX = 148;
+        var trackW = 440;
+        for (var k = 0; k < wuxingNames.length; k++) {
+            var wName = wuxingNames[k];
+            var val = _getWuxingCount(ws, wName);
+            var pct = Math.round(val / total * 100);
+            var by = 588 + k * 52;
+
+            ctx.fillStyle = '#2A2216';
+            ctx.font = 'bold 24px "Noto Serif SC", "Microsoft YaHei", sans-serif';
+            ctx.fillText(wName, barX, by + 22);
+
+            ctx.fillStyle = '#E6DEC9';
+            ctx.fillRect(trackX, by + 4, trackW, 20);
+            if (pct > 0) {
+                ctx.fillStyle = wxColors[wName] || '#A16207';
+                ctx.fillRect(trackX, by + 4, Math.max(8, Math.round(trackW * pct / 100)), 20);
+            }
+            ctx.fillStyle = '#5A4D38';
+            ctx.font = '20px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+            ctx.fillText(val + '（' + pct + '%）', trackX + trackW + 16, by + 21);
+        }
+
+        // Pattern & Footer
+        ctx.textAlign = 'center';
+        var patText = c.pattern ? (typeof c.pattern === 'object' ? (c.pattern.name || '') : String(c.pattern)) : '';
+        if (patText) {
+            ctx.fillStyle = '#7D1E18';
+            ctx.font = 'bold 24px "Noto Serif SC", "Microsoft YaHei", sans-serif';
+            ctx.fillText('格局：' + patText, canvas.width / 2, 876);
+        }
+        ctx.strokeStyle = 'rgba(161, 98, 7, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(84, 902);
+        ctx.lineTo(canvas.width - 84, 902);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8A7E6E';
+        ctx.font = '18px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(new Date().toLocaleDateString('zh-CN') + '　·　玄机子八字命理（供趋势参考）', canvas.width / 2, 938);
+
+        return canvas.toDataURL('image/png');
+    }
+
     if (!chartId) { document.getElementById('card-name').textContent = '未指定命主'; return; }
 
     fetch('/api/card/' + chartId)
         .then(function(r) { return r.ok ? r.json() : Promise.reject('加载失败'); })
         .then(function(data) {
+            _loadedCard = data;
             var c = data.chart_data || {};
             var b = data.birth_info || {};
             document.getElementById('card-name').textContent = data.name || '命主';
             var gender = b.gender === 'male' ? '男' : b.gender === 'female' ? '女' : '';
+            var hourStr = (b.hour !== undefined && b.hour !== null && b.hour !== '') ? String(b.hour).padStart(2, '0') : '00';
             document.getElementById('card-birth').textContent =
                 (b.year || '') + '年' + (b.month || '') + '月' + (b.day || '') + '日 ' +
-                (b.hour || '') + ':' + String(b.minute || 0).padStart(2, '0') + ' ' + gender;
+                hourStr + ':' + String(b.minute || 0).padStart(2, '0') + ' ' + gender;
 
             var dm = c.day_master || {};
             document.getElementById('card-dayun').textContent =
@@ -72,10 +237,10 @@
             wuxingEl.innerHTML = '';
             var wuxingNames = ['金', '木', '水', '火', '土'];
             var total = 0;
-            for (var j = 0; j < wuxingNames.length; j++) total += (ws[wuxingNames[j]] || 0);
+            for (var j = 0; j < wuxingNames.length; j++) total += _getWuxingCount(ws, wuxingNames[j]);
             total = total || 1;
             for (var k = 0; k < wuxingNames.length; k++) {
-                var val = ws[wuxingNames[k]] || 0;
+                var val = _getWuxingCount(ws, wuxingNames[k]);
                 var pct = Math.round(val / total * 100);
                 var bar = document.createElement('div');
                 bar.className = 'wuxing-bar';
@@ -85,8 +250,9 @@
                 wuxingEl.appendChild(bar);
             }
 
+            var patText = c.pattern ? (typeof c.pattern === 'object' ? (c.pattern.name || '') : String(c.pattern)) : '';
             document.getElementById('card-pattern').textContent =
-                c.pattern ? '格局：' + c.pattern : '';
+                patText ? '格局：' + patText : '';
 
             document.getElementById('card-date').textContent =
                 new Date().toLocaleDateString('zh-CN');
@@ -99,13 +265,36 @@
         window.location.href = '/';
     });
 
-    document.getElementById('card-save-btn').addEventListener('click', function() {
-        var card = document.getElementById('bazi-card');
-        var hint = document.createElement('div');
-        hint.className = 'save-hint';
-        hint.textContent = '请按 Ctrl+S 保存页面，或使用截图工具保存卡片';
-        card.appendChild(hint);
-        setTimeout(function() { hint.remove(); }, 3000);
+    document.getElementById('card-save-btn').addEventListener('click', async function() {
+        if (!_loadedCard) { _showHint('请先等待命盘数据加载完成'); return; }
+        try {
+            var dataUrl = _drawCardCanvas(_loadedCard);
+            var safeName = String(_loadedCard.name || chartId || '命主').replace(/[<>:"/\\|?*]+/g, '_');
+            var filename = '玄机子命理卡片_' + safeName + '.png';
+            var bridge = window.pywebview && window.pywebview.api;
+            if (bridge && typeof bridge.save_file_base64 === 'function') {
+                var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+                var res = await bridge.save_file_base64(filename, b64);
+                if (res && res.saved) {
+                    _showHint('已保存图片至：' + res.path);
+                } else if (res && res.cancelled) {
+                    _showHint('已取消保存');
+                } else {
+                    _showHint('保存失败：' + ((res && res.error) || '未知错误'));
+                }
+                return;
+            }
+            var a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = dataUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function() { if (a.parentNode) a.remove(); }, 1000);
+            _showHint('已生成 PNG 图片并开始下载：' + filename);
+        } catch (err) {
+            _showHint('图片生成失败：' + (err && err.message ? err.message : err));
+        }
     });
 })();
 </script>
