@@ -11,8 +11,8 @@
       "bytes": 33993
     },
     "api_server.py": {
-      "sha256": "24a827c3bbc554f5c3ae57c8ea768e487eaa347df65f9386ca24c53be0f6da8b",
-      "bytes": 152809
+      "sha256": "4ac95c91de4788552eb1d73b57b4a5d7f8a2e3275bcb4d85571c1b01d20c99b5",
+      "bytes": 154527
     },
     "app.spec": {
       "sha256": "98deb933a236474883e5a71720a93264dabcc82e95af13957cc864ea879650dd",
@@ -127,16 +127,16 @@
       "bytes": 4454
     },
     "static/app.js": {
-      "sha256": "f08e58b113c3b589d5a6ef968c506bd84cfa5c0b5931fa66e3a5c6eb6e2542ef",
-      "bytes": 50872
+      "sha256": "1384e1f463ab9d838596476f055187ab297cc2811ac7961fff1afb4228014d62",
+      "bytes": 56638
     },
     "static/clients.js": {
-      "sha256": "300cc20d4651c29d8d6e4ef0662e34573da581fe0111169074ee5a3e532eb3a7",
-      "bytes": 4559
+      "sha256": "b3084b384b0e7953c7c4e9549536964caa65d3903c9b34c48e5f9e8dd9b1958c",
+      "bytes": 4740
     },
     "static/js/api.js": {
-      "sha256": "e10ab831c82cc3f199723163492759241104ffca9425d67fc06ef4867d044f97",
-      "bytes": 5450
+      "sha256": "359b6071b9714e17a886b3f19c4f046306a44a94ceb08a1eccc34f4b1e48478e",
+      "bytes": 5605
     },
     "static/js/auth.js": {
       "sha256": "1c6128e5bec1ae1dc6430d58c57bbce971cb627299fff21ffaf42bf78cc05e94",
@@ -145,10 +145,6 @@
     "static/js/benchmark-dashboard.js": {
       "sha256": "dba99808be4bf6ca17de7f75c2a00f8df853e89730c74a1943cc6e14215738af",
       "bytes": 5141
-    },
-    "static/js/card.js": {
-      "sha256": "e2e2cc430d3d88f0b6b3afc54fad9380dad7ee3a066552813930529deb003ddb",
-      "bytes": 4654
     },
     "static/js/charts.js": {
       "sha256": "a96ecf92303e2feecd1be900d86056911eaf0155570960e29359602e2ff15c8b",
@@ -163,8 +159,8 @@
       "bytes": 2016
     },
     "static/js/markdown.js": {
-      "sha256": "e3f01fe077d137b2c8b745a23aa1a53c13479ae6b0b050efd97bcb5f82f821f9",
-      "bytes": 8552
+      "sha256": "409382deec755dc86991823f994e17d7b0d5273a9fbf3f2dd3d9dc782b59f576",
+      "bytes": 9657
     },
     "static/js/render-bazi.js": {
       "sha256": "ec77f61a3eaef0bffdb17980e29404454c5306985adf96c8cbcbbd1a2fd7b3ea",
@@ -179,16 +175,16 @@
       "bytes": 11189
     },
     "static/js/stream.js": {
-      "sha256": "acf3ae5363980be91a01563f7a77ce70296f0c41b7ecd7cf14910820fc35bcba",
-      "bytes": 8761
+      "sha256": "4a8d31c66ac4f8dc92ad4f506f9477589619d00af4b4b0c27672af543c24d4cd",
+      "bytes": 9199
     },
     "static/js/timeline.js": {
-      "sha256": "3e829976ea1b04612acf159d476c8a10c7bc8c39192a954ef24a543a4b5b80af",
-      "bytes": 24845
+      "sha256": "d4e4407f17f98b92a025237b382ab06b3069b2d3a7b15f0863a0eeebad771a1d",
+      "bytes": 25448
     },
     "static/js/ui.js": {
-      "sha256": "42c267df098adf1e3e06d340747cfe8fab8d1666dccd16287bfeba7375d33d19",
-      "bytes": 14611
+      "sha256": "b910982c246909f8428ce674f42a5382eb77e5c4f46791c65e9952e470b62151",
+      "bytes": 15282
     },
     "static/tools.js": {
       "sha256": "bdf0b1ad60f4cb2582fa65d098268700285678728373052cc0065f8937732052",
@@ -199,12 +195,12 @@
       "bytes": 1034102
     },
     "templates/card.html": {
-      "sha256": "0a36ace78d860aec4d387f57aa7f8689c069db14d3b25990a7620ccdf268a0dc",
-      "bytes": 5064
+      "sha256": "17797739dbc8e9b8ff85cf2c483802a0dda6c05250230827cdbecfa8f12811c6",
+      "bytes": 13620
     },
     "templates/index.html": {
-      "sha256": "cad8b02ad64bd7cfc53d964b9aba65624602c307ae299dee18aa37ddee8d8b5b",
-      "bytes": 16631
+      "sha256": "3112a3113e74ab52b36f9b79d1eeb4b31196ff9962b99281b6359e7cb1468242",
+      "bytes": 16638
     },
     "templates/test_minimal.html": {
       "sha256": "f2bd2adeb31264de1f757655dd4a39a0af9d68dc8f022a88292c946427f9e6cf",
@@ -219,6 +215,6 @@
       "bytes": 6150
     }
   },
-  "file_count": 54,
-  "identity_sha256": "a004d4eb6658f4692abf863a20614fb7b0b1e3ead2d782fd9aaad3d57ba90ab7"
+  "file_count": 53,
+  "identity_sha256": "1b195d37f98640359e0c866eaa043b2113436b4b2ea55d36e52e2edfd7517fb8"
 }

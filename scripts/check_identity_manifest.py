@@ -32,7 +32,10 @@ SCHEMA = "xuanjizi.identity/1"
 # v7 冻结留档，现行记录改为 v8。
 # 2026-12-10（e709）：r137 被方案 A 机读 JSON 泄露修复与其后的 UI/timeline 修复取代，
 # 按用户「按 r136→r137 同流程重建 20261210r138」重建，v8 冻结留档，现行记录改为 v9。
-MANIFEST = ROOT / "evidence/e709-raw/identity-manifest-v9.json"
+# 2026-12-11（e710）：r138 被整机巡测修复包（f24e8754）与其后的全修（762b6111，删除
+# static/card.html 与 static/js/card.js，源码身份集 54→53 文件）取代，按用户「按 r137→r138
+# 同流程重建 20261211r139」重建，v9 冻结留档，现行记录改为 v10。
+MANIFEST = ROOT / "evidence/e710-raw/identity-manifest-v10.json"
 
 
 def _load(name: str, rel: str):
