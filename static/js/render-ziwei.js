@@ -58,14 +58,29 @@ export function renderZiweiTable(chart) {
     const byZhi = {};
     palaces.forEach(p => { byZhi[p.position] = p; });
 
+    const HUA_BADGES = {
+        '化禄': { cls: 'lu', short: '禄' },
+        '化权': { cls: 'quan', short: '权' },
+        '化科': { cls: 'ke', short: '科' },
+        '化忌': { cls: 'ji', short: '忌' },
+    };
+
     function renderStar(sd) {
         const starName = typeof sd === 'string' ? sd : (sd.name || '');
         const brightness = typeof sd === 'string' ? '' : (sd.brightness || '');
         const cls = classifyStar(starName);
-        const huaTypes = (sihuaMap[starName] || []).join('');
+        const huaList = sihuaMap[starName] || [];
         const bDot = brightness ? briDot(brightness) : '';
         const bCls = brightness ? ' ' + briClass(brightness) : '';
-        if (huaTypes) return '<span class="star star-hua' + bCls + '">' + starName + '(' + huaTypes + ')' + bDot + '</span>';
+        if (huaList.length > 0) {
+            const badges = huaList.map(function(ht) {
+                const b = HUA_BADGES[ht];
+                return b
+                    ? '<span class="hua-badge ' + b.cls + '" title="' + ht + '">' + b.short + '</span>'
+                    : '<span class="hua-badge">' + ht + '</span>';
+            }).join('');
+            return '<span class="star star-hua' + bCls + '">' + starName + bDot + badges + '</span>';
+        }
         return '<span class="star ' + cls + bCls + '">' + starName + bDot + '</span>';
     }
 
@@ -76,16 +91,18 @@ export function renderZiweiTable(chart) {
         const gz = (p.tian_gan || '') + zhi;
         const mainStars = p.main_stars || [], auxStars = p.auxiliary_stars || [];
         const isMing = p.name === '命宫', isShen = p.is_shengong;
-        const name = (p.name || zhi).replace(/(.)/g, '$1 ').trim();
+        const name = p.name || zhi;
 
         h += '<div class="palace' + (isMing ? ' ming-palace' : '') + '" style="grid-row:' + pos.row + ';grid-column:' + pos.col + '">';
-        h += '<div class="stars-area">';
+        h += '<div class="palace-top"><div class="stars-area">';
         mainStars.forEach(s => { h += renderStar(s); });
         auxStars.forEach(s => { h += renderStar(s); });
         h += '</div>';
-        h += '<div class="zhidi-area">' + gz + '</div>';
-        h += '<div class="palace-name">' + name + (isShen ? ' (身)' : '') + '</div>';
-        if (p.daxian) h += '<div class="liunian">' + p.daxian + '</div>';
+        h += '<div class="zhidi-area">' + gz + '</div></div>';
+        h += '<div class="palace-footer">';
+        h += '<span class="liunian">' + (p.daxian || '') + '</span>';
+        h += '<span class="palace-name">' + name + (isShen ? '<span class="shen-tag">身</span>' : '') + '</span>';
+        h += '</div>';
         h += '</div>';
     }
 

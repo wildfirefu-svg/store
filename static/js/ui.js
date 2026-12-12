@@ -109,6 +109,10 @@ export const ReportTabs = {
     },
 
     switchTo(tabId) {
+        var timelineEl = document.getElementById('life-timeline-container');
+        if (tabId !== 'visualization' && timelineEl && typeof timelineEl._timelineCleanup === 'function') {
+            try { timelineEl._timelineCleanup(); } catch (e) {}
+        }
         this._active = tabId;
         this._renderTabs();
         if (tabId === 'visualization') {
@@ -119,7 +123,8 @@ export const ReportTabs = {
         var content = store[tabId];
         if (content === undefined) {
             for (var tid in store) {
-                if (store[tid] !== undefined) {
+                if (tid === 'visualization') continue;
+                if (typeof store[tid] === 'string' && store[tid] !== undefined) {
                     content = store[tid];
                     this._active = tid;
                     this._renderTabs();
@@ -127,12 +132,15 @@ export const ReportTabs = {
                 }
             }
         }
-        if (content !== undefined) {
-            document.getElementById('report-content').innerHTML = renderMarkdown(content);
+        var reportEl = document.getElementById('report-content');
+        if (typeof content === 'string' && content !== '') {
+            if (reportEl) reportEl.innerHTML = renderMarkdown(content);
             var pdfBtn = document.getElementById('report-pdf-btn');
             if (pdfBtn) pdfBtn.classList.remove('hidden');
             var verBtn = document.getElementById('report-version-btn');
             if (verBtn) verBtn.classList.remove('hidden');
+        } else if (reportEl) {
+            reportEl.innerHTML = '<p class="report-placeholder">输入出生信息后，报告将在此显示</p>';
         }
     },
 
@@ -201,6 +209,7 @@ export function refreshPanel() {
     container.innerHTML = list.map(m => {
         const dmBadge = m.day_master ? '<span class="pattern">' + _escHtml(m.day_master) + '</span>' : '';
         return '<div class="mingzhu-card' + (m.chart_id===cur?.chart_id?' active':'') + '" data-chart-id="' + _escHtml(m.chart_id) + '">' +
+            '<span class="mingzhu-edit" data-edit-id="' + _escHtml(m.chart_id) + '" title="编辑命主资料">✎</span>' +
             '<span class="mingzhu-delete" data-delete-id="' + _escHtml(m.chart_id) + '" title="删除命盘">×</span>' +
             '<div class="card-top"><div class="name">' + _escHtml(m.name) + '</div>' + dmBadge + '</div>' +
             '<div class="info">' + _escHtml(_formatBirthDisplay(m.birth)) + '</div></div>';
@@ -208,6 +217,9 @@ export function refreshPanel() {
     // Bind event listeners (ES modules — no global onclick)
     container.querySelectorAll('.mingzhu-card').forEach(function(card) {
         card.addEventListener('click', function() { switchMingzhu(card.dataset.chartId); });
+    });
+    container.querySelectorAll('.mingzhu-edit').forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); showEditModal(btn.dataset.editId); });
     });
     container.querySelectorAll('.mingzhu-delete').forEach(function(btn) {
         btn.addEventListener('click', function(e) { e.stopPropagation(); deleteMingzhu(btn.dataset.deleteId); });
@@ -318,8 +330,73 @@ export function deleteMingzhu(chartId) {
     refreshPanel();
 }
 
+function _resetModalCalendar() {
+    document.querySelectorAll('.toggle-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.cal === 'solar');
+    });
+    var solarEl = document.getElementById('solar-time-check');
+    if (solarEl) solarEl.checked = false;
+    window._solarOriginal = null;
+}
+
 export function showModal() {
-    document.getElementById('add-mingzhu-modal').classList.remove('hidden');
-    document.getElementById('solar-time-check').checked = false;
-    _solarOriginal = null;
+    var modal = document.getElementById('add-mingzhu-modal');
+    if (!modal) return;
+    modal.dataset.editChartId = '';
+    var titleEl = document.getElementById('modal-title');
+    if (titleEl) titleEl.textContent = '添加命主';
+    var submitEl = document.getElementById('mingzhu-submit-btn');
+    if (submitEl) { submitEl.textContent = '排盘'; submitEl.disabled = false; }
+    var nameEl = document.getElementById('mingzhu-name');
+    if (nameEl) nameEl.value = '';
+    _resetModalCalendar();
+    modal.classList.remove('hidden');
+}
+
+export async function showEditModal(chartId) {
+    if (!chartId) return;
+    var modal = document.getElementById('add-mingzhu-modal');
+    if (!modal) return;
+    var mz = MingzhuManager.getAll().find(function(x) { return x.chart_id === chartId; });
+    var bi = (mz && mz._chart && mz._chart.birth_info) ? Object.assign({}, mz._chart.birth_info) : {};
+
+    if (!bi.year || bi.month == null || bi.day == null) {
+        try {
+            var resp = await fetch(`/api/charts/${encodeURIComponent(chartId)}/data`);
+            if (resp.ok) {
+                var full = await resp.json();
+                if (full && full.birth_info) bi = Object.assign({}, full.birth_info);
+                if (mz && !mz.name && full && full.name) mz.name = full.name;
+            }
+        } catch (e) {}
+    }
+
+    if ((!bi.year || !bi.month || !bi.day) && mz && mz.birth) {
+        var bm = String(mz.birth).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?/);
+        if (bm) {
+            bi.year = parseInt(bm[1], 10);
+            bi.month = parseInt(bm[2], 10);
+            bi.day = parseInt(bm[3], 10);
+            bi.hour = bm[4] !== undefined ? parseInt(bm[4], 10) : 0;
+            bi.minute = bm[5] !== undefined ? parseInt(bm[5], 10) : 0;
+        }
+    }
+
+    modal.dataset.editChartId = chartId;
+    var titleEl = document.getElementById('modal-title');
+    if (titleEl) titleEl.textContent = '编辑命主资料';
+    var submitEl = document.getElementById('mingzhu-submit-btn');
+    if (submitEl) { submitEl.textContent = '保存修改'; submitEl.disabled = false; }
+    _resetModalCalendar();
+
+    if (bi.year) document.getElementById('pick-year').value = bi.year;
+    if (bi.month) document.getElementById('pick-month').value = bi.month;
+    if (bi.day) document.getElementById('pick-day').value = bi.day;
+    document.getElementById('pick-hour').value = bi.hour !== undefined ? bi.hour : 0;
+    document.getElementById('pick-minute').value = bi.minute !== undefined ? bi.minute : 0;
+    document.getElementById('mingzhu-name').value = (mz && mz.name) ? mz.name : '';
+    document.getElementById('mingzhu-gender').value = (bi.gender || (mz && mz.gender) || 'male');
+    document.getElementById('mingzhu-location').value = bi.location || '北京';
+
+    modal.classList.remove('hidden');
 }

@@ -161,8 +161,8 @@ function _buildOverview() {
     var getLabel = ReportTabs._tabLabel || function(t) { return t; };
     var parts = [];
     for (var tid in store) {
-        if (tid === 'overview') continue;
-        if (store[tid]) {
+        if (tid === 'overview' || tid === 'visualization') continue;
+        if (typeof store[tid] === 'string' && store[tid]) {
             var h2s = store[tid].match(/^## (.+)$/gm);
             if (h2s && h2s.length > 0) {
                 parts.push('#### ' + getLabel(tid));
@@ -181,7 +181,12 @@ function _buildOverview() {
 export function showReportFinal(tab, content, archiveId) {
     var store = ReportTabs._getStore();
     store[tab] = content;
-    store['overview'] = _buildOverview();
+    if (tab !== 'overview') {
+        var curOverview = store['overview'];
+        if (!curOverview || curOverview === '输入出生信息后，报告将在此显示' || curOverview.indexOf('# 分析总览\n') === 0) {
+            store['overview'] = _buildOverview();
+        }
+    }
     ReportTabs._active = tab;
     ReportTabs._renderTabs();
     document.getElementById('report-content').innerHTML = renderMarkdown(content);

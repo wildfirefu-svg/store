@@ -129,7 +129,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-right: 18px;
+    padding-right: 40px;
 }
 
 .mingzhu-card .name {
@@ -167,6 +167,38 @@
     color: var(--text-dim);
 }
 
+.mingzhu-edit {
+    position: absolute;
+    top: 8px;
+    right: 28px;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0;
+    transition: all 0.15s ease;
+}
+
+.mingzhu-card.active .mingzhu-edit {
+    opacity: 0.78;
+}
+
+.mingzhu-card:hover .mingzhu-edit {
+    opacity: 1;
+}
+
+.mingzhu-edit:hover {
+    background: var(--gold-light);
+    color: var(--gold-bright);
+}
+
 .mingzhu-delete {
     position: absolute;
     top: 8px;
@@ -186,7 +218,39 @@
     transition: all 0.15s ease;
 }
 
-.mingzhu-card:hover .mingzhu-delete {
+.mingzhu-card:hover .mingzhu-edit {
+    position: absolute;
+    top: 8px;
+    right: 28px;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0;
+    transition: all 0.15s ease;
+}
+
+.mingzhu-card.active .mingzhu-edit {
+    opacity: 0.78;
+}
+
+.mingzhu-card:hover .mingzhu-edit {
+    opacity: 1;
+}
+
+.mingzhu-edit:hover {
+    background: var(--gold-light);
+    color: var(--gold-bright);
+}
+
+.mingzhu-delete {
     opacity: 1;
 }
 
@@ -1009,19 +1073,18 @@
     background: var(--parchment-light);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
-    padding: 14px;
+    padding: 10px;
     font-family: var(--font);
-    overflow-x: auto;
+    overflow-x: hidden;
 }
 
 .ziwei-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(104px, auto));
     gap: 1.5px;
-    aspect-ratio: 1;
     width: 100%;
-    min-width: 560px;
+    min-width: 0;
     max-width: 640px;
     margin: 0 auto;
     border: 2px solid #9B9588;
@@ -1032,7 +1095,11 @@
 
 .ziwei-grid .palace {
     background: #FFFEF9;
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px 5px 4px;
+    min-width: 0;
     overflow: hidden;
 }
 
@@ -1041,18 +1108,32 @@
     box-shadow: inset 0 0 0 1.5px rgba(180, 145, 78, 0.38);
 }
 
+.ziwei-grid .palace-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
 .ziwei-grid .stars-area {
-    position: absolute;
-    top: 6px;
-    left: 7px;
     display: flex;
     flex-direction: column;
     gap: 1px;
-    line-height: 1.42;
-    z-index: 2;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.32;
 }
 
-.ziwei-grid .star { font-size: 11px; white-space: nowrap; }
+.ziwei-grid .star {
+    font-size: 10.5px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    max-width: 100%;
+}
 .ziwei-grid .star-main  { color: #1A237E; font-weight: 700; }
 .ziwei-grid .star-aux   { color: #1565C0; }
 .ziwei-grid .star-hua   { color: #C62828; font-weight: 700; }
@@ -1060,7 +1141,21 @@
 .ziwei-grid .star-small { color: #777; font-size: 9px; }
 .ziwei-grid .star-love  { color: #C94A7C; font-weight: 700; }
 
-.bri-dot { font-size: 11px; margin-left: 1px; vertical-align: middle; }
+.ziwei-grid .hua-badge {
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.15;
+    padding: 0 3px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-left: 1px;
+}
+.ziwei-grid .hua-badge.lu   { background: #E6F9ED; color: #1A8A3F; }
+.ziwei-grid .hua-badge.quan { background: #FEF6E0; color: #B8801A; }
+.ziwei-grid .hua-badge.ke   { background: #E6F0FA; color: #1A5FA8; }
+.ziwei-grid .hua-badge.ji   { background: #FDE8E8; color: #C62828; }
+
+.bri-dot { font-size: 10px; margin-left: 1px; vertical-align: middle; flex-shrink: 0; }
 .bri-dot.miao { color: #D99B00; }
 .bri-dot.wang { color: #279E57; }
 .bri-dot.de   { color: #888; }
@@ -1072,6 +1167,7 @@
 
 .zw-legend {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 8px;
     padding: 5px 10px;
@@ -1085,39 +1181,50 @@
 .zw-legend .leg-item { display: inline-flex; align-items: center; gap: 2px; }
 
 .ziwei-grid .zhidi-area {
-    position: absolute;
-    top: 6px;
-    right: 7px;
+    flex-shrink: 0;
     writing-mode: vertical-rl;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     color: #5D4037;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     font-family: var(--font-kai);
-    line-height: 1.3;
-    z-index: 2;
+    line-height: 1.1;
 }
 
-.ziwei-grid .palace-name {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #2C3E50;
-    letter-spacing: 1.5px;
-    z-index: 2;
+.ziwei-grid .palace-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px;
+    margin-top: 4px;
+    padding-top: 2px;
+    border-top: 1px dashed rgba(155, 149, 136, 0.28);
+    min-width: 0;
 }
 
 .ziwei-grid .liunian {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    right: 4px;
-    font-size: 10.5px;
-    font-weight: 700;
+    font-size: 9px;
+    font-weight: 600;
     color: #8E887C;
-    z-index: 2;
+    white-space: nowrap;
+}
+
+.ziwei-grid .palace-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #2C3E50;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+.ziwei-grid .shen-tag {
+    margin-left: 2px;
+    padding: 0 2px;
+    font-size: 8.5px;
+    border-radius: 2px;
+    background: rgba(182, 46, 36, 0.10);
+    color: #9E2E24;
 }
 
 .ziwei-grid .center-info {
@@ -1129,24 +1236,27 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 8px 6px;
+    min-width: 0;
+    overflow: hidden;
     z-index: 3;
 }
 
 .ziwei-grid .center-row {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #332B1E;
-    line-height: 1.7;
+    line-height: 1.55;
     text-align: center;
 }
 
 .ziwei-grid .center-row .label { color: #7C7365; margin-right: 3px; }
 .ziwei-grid .center-sizhu {
-    margin-top: 8px;
-    font-size: 13px;
+    margin-top: 6px;
+    font-size: 12px;
     font-weight: 700;
     color: #7D1E18;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: center;
     font-family: var(--font-kai);
 }
 
