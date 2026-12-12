@@ -149,7 +149,7 @@ function showReportStreaming(tab, content) {
     ReportTabs._active = tab;
     ReportTabs._renderTabs();
     document.getElementById('report-content').innerHTML =
-        renderMarkdown(content) + '<span class="streaming-cursor">▌</span>';
+        renderMarkdown(content, { toc: false }) + '<span class="streaming-cursor">▌</span>';
     var statusEl = document.getElementById('report-status');
     statusEl.classList.remove('done');
     statusEl.textContent = '⏳ 生成中 · 未校验（尚未发布为正式档案）';

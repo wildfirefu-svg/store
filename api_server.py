@@ -3516,22 +3516,18 @@ async def chat_stream(
                 yield _sse_event('report', {'text': report_text, 'tab': report_tab})
             pending = ''
 
-        # R-96 指正回归：校验提示随 report 事件走右侧 Markdown 渲染；气泡只留纯文本摘要，
+        # R-96 指正回归：校验提示统一随 report 事件走右侧 Markdown 渲染；气泡只留纯文本摘要，
         # 不再把 Markdown 符号倒进纯文本聊天气泡。
         validated_text = bazi_report_validator.strip_report_preface(report_text or reply_text)
         final_issues = bazi_report_validator.validate_report_claims(chart, validated_text)
         if final_issues:
             validation_note = bazi_report_validator.format_validation_note(final_issues)
             final_text = f"{validated_text}\n\n{validation_note}"
-            if in_report:
-                yield _sse_event('report', {'text': final_text, 'tab': report_tab})
-                yield _sse_event(
-                    'reply',
-                    {'text': '\n\n⚠️ 规则校验发现' + str(len(final_issues)) + '处待复核，详见右侧报告末尾「系统校验提示」。'},
-                )
-            else:
-                plain_note = '；'.join(issue['message'] for issue in final_issues)
-                yield _sse_event('reply', {'text': '\n\n⚠️ 规则校验提示：' + plain_note})
+            yield _sse_event('report', {'text': final_text, 'tab': report_tab})
+            yield _sse_event(
+                'reply',
+                {'text': '\n\n⚠️ 规则校验发现' + str(len(final_issues)) + '处待复核，详见右侧报告末尾「系统校验提示」。'},
+            )
         else:
             final_text = validated_text
 

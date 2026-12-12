@@ -1435,9 +1435,9 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: 22px 26px 32px;
-    font-size: 14px;
-    line-height: 1.82;
+    padding: 22px 26px 36px;
+    font-size: 14.5px;
+    line-height: 1.88;
     color: var(--text-primary);
 }
 
@@ -1446,6 +1446,53 @@
     color: var(--text-faint);
     padding: 64px 24px;
     font-size: 13.5px;
+}
+
+.report-toc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    margin: 0 0 18px;
+    background: rgba(255, 250, 240, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+}
+
+.report-toc-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    margin-right: 4px;
+    flex-shrink: 0;
+}
+
+.report-toc-item {
+    display: inline-block;
+    padding: 3px 9px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(216, 181, 116, 0.14);
+    transition: all 0.15s ease;
+}
+
+.report-toc-item:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    background: var(--gold-light);
+}
+
+.report-toc-item.report-toc-highlight {
+    color: var(--gold-bright);
+    background: rgba(216, 181, 116, 0.14);
+    border-color: rgba(216, 181, 116, 0.42);
+    font-weight: 600;
 }
 
 .report-content h1 {
@@ -1460,40 +1507,71 @@
 }
 
 .report-content h2 {
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--gold-bright);
-    margin: 22px 0 10px;
-    padding-left: 10px;
+    margin: 26px 0 12px;
+    padding: 5px 12px;
     border-left: 3px solid var(--gold);
-    line-height: 1.4;
+    background: linear-gradient(90deg, rgba(216, 181, 116, 0.09) 0%, transparent 100%);
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    line-height: 1.45;
+    scroll-margin-top: 12px;
 }
 
 .report-content h3 {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 600;
-    color: var(--text-secondary);
-    margin: 16px 0 8px;
+    color: var(--text-primary);
+    margin: 18px 0 8px;
+}
+
+.report-content h4 {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--gold);
+    margin: 14px 0 6px;
 }
 
 .report-content p {
-    margin: 8px 0;
-    color: rgba(242, 239, 233, 0.9);
+    margin: 0 0 11px;
+    color: rgba(242, 239, 233, 0.92);
 }
 
 .report-content ul,
 .report-content ol {
-    margin: 8px 0 12px 20px;
-    color: rgba(242, 239, 233, 0.88);
+    margin: 6px 0 14px 20px;
+    color: rgba(242, 239, 233, 0.9);
 }
 
 .report-content li {
-    margin: 4px 0;
+    margin: 5px 0;
+    padding-left: 2px;
 }
 
-.report-content strong {
+.report-content li::marker {
+    color: var(--gold-muted);
+}
+
+.report-content strong,
+.report-content b {
     color: var(--gold-bright);
     font-weight: 600;
+}
+
+.report-content em {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+.report-content :not(pre) > code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(216, 181, 116, 0.10);
+    border: 1px solid rgba(216, 181, 116, 0.18);
+    color: var(--gold-bright);
 }
 
 .report-content table {
@@ -1514,6 +1592,7 @@
     padding: 9px 12px;
     text-align: left;
     border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
 }
 
 .report-content td {
@@ -1524,6 +1603,25 @@
 
 .report-content tr:nth-child(even) td {
     background: rgba(255, 255, 255, 0.015);
+}
+
+.report-content tbody tr:hover td {
+    background: rgba(216, 181, 116, 0.045);
+}
+
+.report-plain-summary {
+    margin: 24px 0 18px;
+    padding: 16px 18px 14px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(155deg, rgba(216, 181, 116, 0.13) 0%, rgba(216, 181, 116, 0.035) 100%);
+    border: 1px solid rgba(216, 181, 116, 0.36);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.report-plain-summary > h2:first-child {
+    margin-top: 0;
+    background: transparent;
+    padding-left: 10px;
 }
 
 .report-content blockquote {

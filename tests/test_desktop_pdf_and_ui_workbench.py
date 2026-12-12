@@ -437,3 +437,23 @@ def test_static_cache_header_and_stream_reply_persistence():
 
     index_html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
     assert "/static/app.js?v=20261211c" in index_html
+
+
+def test_report_layout_toc_plain_summary_and_correction_validation_routing():
+    panels_css = (ROOT / "static" / "css" / "panels.css").read_text(encoding="utf-8")
+    for selector in (".report-toc", ".report-toc-highlight", ".report-plain-summary", ".report-content b"):
+        assert selector in panels_css
+
+    markdown_js = (ROOT / "static" / "js" / "markdown.js").read_text(encoding="utf-8")
+    assert "report-plain-summary" in markdown_js
+    assert "report-toc" in markdown_js
+    assert "export function _renderInline" in markdown_js
+
+    app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    assert ".report-toc-item[data-target]" in app_js
+    assert "scrollIntoView" in app_js
+    assert "targetTab" in app_js and "originalReport" in app_js
+    assert "initCorrectBtn" in app_js
+
+    api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    assert "详见右侧报告末尾「系统校验提示」" in api_src

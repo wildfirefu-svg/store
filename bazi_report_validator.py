@@ -97,30 +97,86 @@ def _issue(code: str, severity: str, message: str, evidence: str) -> dict[str, s
     }
 
 
-# 指正回归：报告引用被指正内容做否定/纠错说明（如「原报告误写巳酉丑……不构成金三合」）时，
-# 句内出现以下任一标记的组合不构成肯定性断言，校验不再重复报错。
+# 指正回归：报告引用被指正内容做否定/纠错说明（如「原报告误写巳酉丑……不能构成金三合」）时，
+# 句/分句内出现以下任一标记的组合不构成肯定性断言，校验不再重复报错。
+_SENTENCE_BOUNDARY_RE = re.compile(r"[。！？；!?;\n]")
+_CLAUSE_BOUNDARY_RE = re.compile(r"[。！？；!?，,;\n]")
+_CONTRAST_CONJ_RE = re.compile(r"(?:^|[，,])\s*(?:但是|但|然而|不过|可是|而实际上|另外|另：)")
 _CORRECTION_CONTEXT_MARKERS = (
     "不构成",
+    "不能构成",
+    "无法构成",
+    "未构成",
     "不成",
+    "未成",
+    "未形成",
+    "不能形成",
     "并非",
     "并无",
     "不存在",
+    "没有",
     "缺少",
+    "无此",
+    "无该",
+    "不是",
+    "不为",
+    "不成立",
+    "不作",
+    "不按",
     "误写",
     "误载",
+    "误称",
+    "误判",
+    "误将",
+    "误作",
+    "误认",
     "有误",
+    "原报告",
+    "原稿",
+    "旧稿",
+    "旧版",
+    "先前",
+    "此前",
     "已修正",
     "已删除",
+    "全部删除",
     "已更正",
+    "已纠正",
+    "去掉",
+    "剔除",
+    "更正为",
+    "不能直接",
+    "不可直接",
+    "不能说",
+    "不能写",
 )
 
 
+def _is_negated_or_correction_context(text: str, start: int, end: int) -> bool:
+    """命中位置位于否定/纠错分句，或其同句右侧紧跟纠错谓语（转折词前）时，视为非肯定断言。"""
+    clause_start = 0
+    for m in _CLAUSE_BOUNDARY_RE.finditer(text, 0, start):
+        clause_start = m.end()
+    next_c = _CLAUSE_BOUNDARY_RE.search(text, end)
+    clause_end = next_c.start() if next_c else len(text)
+    clause = text[clause_start:clause_end]
+    if any(marker in clause for marker in _CORRECTION_CONTEXT_MARKERS):
+        return True
+
+    next_s = _SENTENCE_BOUNDARY_RE.search(text, end)
+    sent_tail = text[clause_end:(next_s.start() if next_s else len(text))]
+    contrast_m = _CONTRAST_CONJ_RE.search(sent_tail)
+    if contrast_m:
+        sent_tail = sent_tail[:contrast_m.start()]
+    return any(marker in sent_tail for marker in _CORRECTION_CONTEXT_MARKERS)
+
+
 def _combo_mention_is_affirmative(text: str, combo: str) -> bool:
-    """combo 存在任一不带纠错语境的句级出现，才视为肯定性断言。"""
-    for sentence in re.split(r"[。！？；!?;\n]", text):
-        if combo in sentence and not any(marker in sentence for marker in _CORRECTION_CONTEXT_MARKERS):
-            return True
-    return False
+    """combo 存在任一不带纠错语境的分句级出现，才视为肯定性断言。"""
+    return any(
+        not _is_negated_or_correction_context(text, m.start(), m.end())
+        for m in re.finditer(re.escape(combo), text)
+    )
 
 
 def _validate_branch_combos(chart: dict, text: str) -> Iterable[dict[str, str]]:
@@ -139,7 +195,10 @@ def _validate_branch_combos(chart: dict, text: str) -> Iterable[dict[str, str]]:
 
 
 def _validate_storage_claims(text: str) -> Iterable[dict[str, str]]:
-    for branch, element in re.findall(r"([子丑寅卯辰巳午未申酉戌亥])(?:土)?为([木火金水])库", text):
+    for m in re.finditer(r"([子丑寅卯辰巳午未申酉戌亥])(?:土)?为([木火金水])库", text):
+        if _is_negated_or_correction_context(text, m.start(), m.end()):
+            continue
+        branch, element = m.group(1), m.group(2)
         expected = STORAGE_BRANCH_BY_ELEMENT[element]
         if branch != expected:
             yield _issue(
@@ -151,7 +210,10 @@ def _validate_storage_claims(text: str) -> Iterable[dict[str, str]]:
 
 
 def _validate_month_wealth_order(chart: dict, text: str) -> Iterable[dict[str, str]]:
-    if not any(phrase in text for phrase in ("财星当令", "月令财星", "财星得令")):
+    matches = list(re.finditer(r"财星当令|月令财星|财星得令", text))
+    if not matches:
+        return
+    if not any(not _is_negated_or_correction_context(text, m.start(), m.end()) for m in matches):
         return
     month_zhi = _month_branch(chart)
     day_element = _day_master_element(chart)

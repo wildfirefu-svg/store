@@ -164,8 +164,12 @@ function _buildAutoOverview(chart, mz) {
 
 function _expandPrompt(raw) {
     const kw = raw.replace(/\s/g, '');
+    const layoutAndPlainRule =
+        '- 排版要求：段落精炼（每段 2-4 句），关键结论用 > 引用框点明，多用短小标题与要点列表，避免大块文字墙；\n' +
+        '- 自我认知深度：结合原局十神与大运，深入剖析外在形象 vs 内在驱动力、核心天赋长板、压力下的惯性盲区与自我消耗模式；\n' +
+        '- 文末必须单列 `## 白话人生重点总结`：用普通人日常能看懂的大白话，依次讲清 5 件事（1.你的核心底色与最大优势；2.早年/当前大运/未来3-5年/中晚年关键节奏；3.最容易顺风发力的方向；4.一生最要避开的 2-3 个现实坑；5.眼下最值得立刻落地的 1-3 步）。';
     if (/^(报告|分析|帮我看看|看看|算|解读|详批|详测)$/.test(kw)) {
-        return '请对此八字进行四合出（子平真诠+滴天髓+紫微斗数+盲派）综合分析，按以下12段结构输出完整报告：\n\n' +
+        return '请对此八字进行四合出（子平真诠+滴天髓+紫微斗数+盲派）综合分析，按以下结构输出完整报告：\n\n' +
             '## 一、八字排盘\n' +
             '## 二、共识结论（四派一致认定）\n' +
             '## 三、旺衰量化基准（得分表）\n' +
@@ -176,29 +180,36 @@ function _expandPrompt(raw) {
             '## 八、应期共识（未来3年逐年预报）\n' +
             '## 九、纳音气质+五行补益\n' +
             '## 十、命理依据溯源\n' +
-            '## 十一、命主画像（少年/青年/中年/晚年+当前大运+未来三年）\n' +
-            '## 十二、免责声明\n\n' +
+            '## 十一、命主画像与深层自我认知（外在形象与内在驱动、天赋长板与能量盲区、少年/青年/中年/晚年+当前大运+未来三年）\n' +
+            '## 十二、白话人生重点总结\n' +
+            '## 十三、免责声明\n\n' +
             '**输出要求**：\n' +
             '- 所有对比/统计类数据必须用 Markdown 表格\n' +
             '- 每张表格必须有表头行\n' +
             '- 评分用 ⭐ 视觉标记\n' +
             '- 每个判断给出理法依据和象法翻译\n' +
-            '- 引用经典原文标注出处';
+            '- 引用经典原文标注出处\n' +
+            layoutAndPlainRule;
     }
-    // 深度报告：15章完整模板
+    // 深度报告：15章完整模板 + 白话人生重点总结
     if (/^(深度报告|深度分析|深度解读|深度详批|深度)$/.test(kw)) {
         window._forceDeepReport = true;
-        return '请严格遵循系统提示词中的通用命盘分析模板（15章完整版），生成八字命盘深度分析报告。每章标题、每个表格列均不可跳过。\n\n必须包含全部15章：一、八字排盘 | 二、五行力量分析（量化表+流通路径+旺衰表）| 三、格局判定 | 四、用神体系（六位表）| 五、十神全局统计 | 六、刑冲合会深度解析（关系总表+重点解读）| 七、神煞系统（吉神/凶煞/特殊组合）| 八、大运分析（10步列表+当前大运详解+人生关键年份）| 九、七维人生解读（性格/事业/财运/感情/健康/学业/流年）| 十、胎元命宫身宫 | 十一、五行补益 | 十二、命理溯源 | 十三、行动纲领（P0/P1/P2+时间窗口）| 十四、综合总结精华（8条）| 十五、附录速查卡 | 免责声明\n\n输出要求：每章标题## N、章节名，所有数据用Markdown表格，star评分不全部同级，每个判断附依据。数据不足时写—，不删表格列。';
+        return '请严格遵循系统提示词中的通用命盘分析模板（15章完整版），生成八字命盘深度分析报告。每章标题、每个表格列均不可跳过。\n\n必须包含全部15章及白话总结：一、八字排盘 | 二、五行力量分析（量化表+流通路径+旺衰表）| 三、格局判定 | 四、用神体系（六位表）| 五、十神全局统计 | 六、刑冲合会深度解析（关系总表+重点解读）| 七、神煞系统（吉神/凶煞/特殊组合）| 八、大运分析（10步列表+当前大运详解+人生关键年份）| 九、七维人生解读（深挖性格张力、内在驱动力、压力盲区及事业/财运/感情/健康/学业/流年）| 十、胎元命宫身宫 | 十一、五行补益 | 十二、命理溯源 | 十三、行动纲领（P0/P1/P2+时间窗口）| 十四、综合总结精华（8条）| 十五、附录速查卡 | 白话人生重点总结 | 免责声明\n\n输出要求：每章标题## N、章节名，所有数据用Markdown表格，star评分不全部同级，每个判断附依据。数据不足时写—，不删表格列。\n' + layoutAndPlainRule;
     }
-    const tableRule = '\n\n**输出格式要求**：所有统计数据、对比信息、评分、运势时间线必须使用 Markdown 表格呈现，禁止用纯文本罗列数据。\n表格示例：\n| 列1 | 列2 |\n|---|---|\n| 值1 | 值2 |';
+    const tableRule =
+        '\n\n**输出格式要求**：\n' +
+        '- 统计数据、对比信息、评分、运势时间线必须使用 Markdown 表格呈现；\n' +
+        '- 段落保持短小清晰（每段 2-4 句），重点结论用 > 引用框突出，深入剖析命主的底层心理驱动与现实盲区；\n' +
+        '- 文末必须附 `## 白话重点总结`（零术语大白话，点透底层规律、关键时间节点、避坑点与 1-3 条眼下可执行建议）。\n' +
+        '表格示例：\n| 列1 | 列2 |\n|---|---|\n| 值1 | 值2 |';
     if (/^(财运|钱|发财|投资)/.test(kw)) {
-        return '请对此八字的财运进行深度分析，包括：日主旺衰能否担财、财星是否得力、食伤能否生财、比劫是否夺财、大运流年财运走势、最佳求财方向和行业建议。' + tableRule;
+        return '请对此八字的财运进行深度分析，包括：日主旺衰能否担财、财星是否得力、食伤能否生财、比劫是否夺财、赚钱模式与守财盲区、大运流年财运走势、最佳求财方向和行业建议。' + tableRule;
     }
     if (/^(感情|婚姻|结婚|恋爱|桃花|夫妻)/.test(kw)) {
-        return '请对此八字的婚姻感情进行深度分析，包括：配偶宫状态、财官星与日主关系、婚姻宫有无冲合刑害、紫微夫妻宫解读、大运流年感情走势、改善建议。' + tableRule;
+        return '请对此八字的婚姻感情进行深度分析，包括：配偶宫状态、财官星与日主关系、婚姻宫有无冲合刑害、亲密关系依恋与冲突模式、紫微夫妻宫解读、大运流年感情走势、改善建议。' + tableRule;
     }
     if (/^(事业|工作|官运|升职|跳槽|创业)/.test(kw)) {
-        return '请对此八字的事业官运进行深度分析，包括：官杀状态、印星配合、食伤制杀、格局层次、适合行业和岗位类型、大运流年事业走势。' + tableRule;
+        return '请对此八字的事业官运进行深度分析，包括：官杀状态、印星配合、食伤制杀、格局层次、最适发的角色定位与职涯盲区、适合行业和岗位类型、大运流年事业走势。' + tableRule;
     }
     return raw;
 }
@@ -218,15 +229,16 @@ document.getElementById('chat-send-btn').addEventListener('click', function() {
         addChatMsg('user', '🔧 指正：' + text);
         inp.value = ''; inp.style.height = 'auto';
         const activeTab = ReportTabs.getActive();
+        const targetTab = (activeTab && activeTab !== 'overview' && activeTab !== 'visualization') ? activeTab : null;
         const store = ReportTabs._getStore();
-        const originalReport = (activeTab && store && store[activeTab]) ? store[activeTab] : '';
+        const originalReport = (activeTab && store && store[activeTab]) ? String(store[activeTab]).slice(0, 6000) : '';
         const prompt = '用户指出以下分析有误，请重新审视并修正报告中对应的章节（仅修正有误部分，保留其余内容不变）：\n\n用户反馈：' + text +
-            '\n\n当前报告标签：' + activeTab +
+            '\n\n当前报告标签：' + (activeTab || 'overview') +
             (originalReport ? '\n\n原报告全文：\n\n' + originalReport : '') +
-            '\n\n请直接输出修正后的完整报告，不要复述或保留已被指正的错误内容。';
+            '\n\n请直接输出修正后的完整报告，不要在正文中重复引用已被指正或删除的错误表述，并在文末保留白话重点总结。';
         _sendWithStream(cur.chart_id, prompt, function() {
             CorrectionManager.increment();
-        }, activeTab);
+        }, targetTab);
         return;
     }
 
@@ -1118,7 +1130,24 @@ document.querySelectorAll('.mnav-btn').forEach(function(btn) {
                         document.getElementById('report-version-btn').classList.remove('hidden');
                     }
                 }
+                var initCorrectBtn = document.getElementById('correct-btn');
+                if (initCorrectBtn) {
+                    var hasAnyReport = Object.keys(store).some(function(k) { return store[k] !== undefined; });
+                    initCorrectBtn.style.display = hasAnyReport ? 'inline-flex' : 'none';
+                }
             }
         } catch(e) {}
+    }
+
+    // 报告顶部章节目录点击平滑定位
+    var reportContentEl = document.getElementById('report-content');
+    if (reportContentEl) {
+        reportContentEl.addEventListener('click', function(e) {
+            var tocLink = e.target.closest('.report-toc-item[data-target]');
+            if (!tocLink) return;
+            e.preventDefault();
+            var targetEl = document.getElementById(tocLink.getAttribute('data-target'));
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     }
 })();

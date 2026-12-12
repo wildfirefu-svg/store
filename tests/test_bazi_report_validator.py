@@ -157,3 +157,15 @@ def test_correction_reword_wuzai_and_deleted_all_not_reflagged():
     issues = validate_report_claims(CHART_1990_05_12_FEMALE, report)
 
     assert "missing_branch_for_combo" not in issue_codes(issues)
+
+
+def test_comma_mixed_negation_still_flags_affirmative_clause_and_storage_wealth_negations():
+    mixed = "虽然不构成申子辰水局，但地支巳酉丑三合金局成立。"
+    mixed_issues = validate_report_claims(CHART_1990_05_12_FEMALE, mixed)
+    assert "missing_branch_for_combo" in issue_codes(mixed_issues)
+    assert any("巳酉丑" in i["evidence"] for i in mixed_issues)
+
+    neg_storage_wealth = "此前误认为丑为火库，其实丑并非火库；而且不能直接写财星当令。"
+    neg_issues = validate_report_claims(CHART_1990_05_12_FEMALE, neg_storage_wealth)
+    assert "wrong_storage_branch" not in issue_codes(neg_issues)
+    assert "unsupported_month_wealth_order" not in issue_codes(neg_issues)
