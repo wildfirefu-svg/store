@@ -242,7 +242,64 @@ def score_xishen(chart1, chart2, fp1, fp2):
 # 5. 综合合婚引擎
 # ============================================================
 
+def _summarize_dayun(raw_dayun):
+    """提取精简大运序列，兼顾字段体积与八字阶段分析完整度。"""
+    if not isinstance(raw_dayun, list):
+        return []
+    out = []
+    for item in raw_dayun[:8]:
+        if not isinstance(item, dict):
+            continue
+        gz = item.get('gan_zhi') or item.get('ganzhi') or (
+            (item.get('gan') or '') + (item.get('zhi') or '')
+        )
+        entry = {'gan_zhi': gz}
+        if item.get('age') is not None:
+            entry['age'] = item['age']
+        elif item.get('start_age') is not None:
+            entry['age'] = item['start_age']
+        if item.get('end_age') is not None:
+            entry['end_age'] = item['end_age']
+        if item.get('start_year') is not None:
+            entry['start_year'] = item['start_year']
+        out.append(entry)
+    return out
+
+
+def _build_person_profile(raw, fp, dm_gan, birth, dayun, gender, default_name):
+    """组装双方完整命盘档案（含四柱/五行/大运与全部既有兼容字段）。"""
+    bazi_parts = []
+    for key in ('year', 'month', 'day', 'hour'):
+        p = fp.get(key) or {}
+        gz = (p.get('gan') or '') + (p.get('zhi') or '')
+        if gz:
+            bazi_parts.append(gz)
+    raw_dm = raw.get('day_master')
+    dm_detail = raw_dm if isinstance(raw_dm, dict) else {'gan': dm_gan}
+    wuxing_stats = raw.get('wuxing_stats') or raw.get('wu_counts') or {}
+    return {
+        'name': birth.get('name') or raw.get('name') or default_name,
+        'day_master': dm_gan,
+        'year': birth.get('year', ''),
+        'month': birth.get('month', ''),
+        'day': birth.get('day', ''),
+        'hour': birth.get('hour', ''),
+        'minute': birth.get('minute', 0),
+        'location': birth.get('location', ''),
+        'gender': gender,
+        'bazi': ' '.join(bazi_parts),
+        'four_pillars': fp,
+        'day_master_detail': dm_detail,
+        'wuxing_stats': wuxing_stats,
+        'dayun': _summarize_dayun(raw.get('da_yun') or raw.get('dayun') or dayun),
+    }
+
+
 def hehun_analysis(chart1_path, chart2_path, gender1='male', gender2='female'):
+    with open(chart1_path, 'r', encoding='utf-8') as f:
+        raw1 = json.load(f)
+    with open(chart2_path, 'r', encoding='utf-8') as f:
+        raw2 = json.load(f)
     fp1, dm1, birth1, dayun1 = load_chart(chart1_path)
     fp2, dm2, birth2, dayun2 = load_chart(chart2_path)
 
@@ -274,12 +331,8 @@ def hehun_analysis(chart1_path, chart2_path, gender1='male', gender2='female'):
         grade = 'D — 不宜'
 
     return {
-        'person1': {'name': birth1.get('name','甲方'), 'day_master': dm1,
-                    'year': birth1.get('year',''), 'month': birth1.get('month',''),
-                    'gender': gender1},
-        'person2': {'name': birth2.get('name','乙方'), 'day_master': dm2,
-                    'year': birth2.get('year',''), 'month': birth2.get('month',''),
-                    'gender': gender2},
+        'person1': _build_person_profile(raw1, fp1, dm1, birth1, dayun1, gender1, '甲方'),
+        'person2': _build_person_profile(raw2, fp2, dm2, birth2, dayun2, gender2, '乙方'),
         'scores': {
             '纳音合婚(20%)': {'score': nayin['score'], 'detail': nayin['detail']},
             '日柱合婚(35%)': {'score': rizhu['score'], 'detail': rizhu['detail']},

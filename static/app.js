@@ -4,7 +4,7 @@
 //   render-ziwei.js / ui.js / stream.js 已独立加载
 // ================================================================
 
-import { API, apiCreateChart, apiChatStream } from './js/api.js';
+import { API, apiCreateChart, apiUpdateChart, apiChatStream } from './js/api.js';
 import { MingzhuManager, PersistenceSync, ChatHistory, CorrectionManager, ReportArchive } from './js/state.js';
 import { renderMarkdown, _escHtml } from './js/markdown.js';
 import { renderBaziTable } from './js/render-bazi.js';
@@ -741,15 +741,17 @@ document.querySelectorAll('.toggle-btn').forEach(function(b) {
     });
 });
 
-// ── 排盘提交 ──
+// ── 排盘 / 编辑保存提交 ──
 document.getElementById('mingzhu-submit-btn').addEventListener('click', async function() {
     const getV = function(id) { const el = document.getElementById(id); return parseInt(el.value) || 0; };
+    const modal = document.getElementById('add-mingzhu-modal');
+    const editChartId = modal ? (modal.dataset.editChartId || '') : '';
     const calType = document.querySelector('.toggle-btn.active')?.dataset?.cal || 'solar';
     let b = {
         year: getV('pick-year'), month: getV('pick-month'), day: getV('pick-day'),
         hour: getV('pick-hour'), minute: getV('pick-minute'),
         gender: document.getElementById('mingzhu-gender').value,
-        location: document.getElementById('mingzhu-location').value || '北京',
+        location: (document.getElementById('mingzhu-location').value || '').trim() || '北京',
         use_solar_time: document.getElementById('solar-time-check').checked
     };
 
@@ -766,8 +768,50 @@ document.getElementById('mingzhu-submit-btn').addEventListener('click', async fu
         } catch(e) { console.error('lunar convert error:', e); }
     }
 
-    const name = document.getElementById('mingzhu-name').value || '命主';
+    const name = (document.getElementById('mingzhu-name').value || '').trim() || '命主';
     const btn = document.getElementById('mingzhu-submit-btn');
+
+    if (editChartId) {
+        btn.textContent = '保存中…'; btn.disabled = true;
+        try {
+            const res = await apiUpdateChart(editChartId, {
+                year: b.year, month: b.month, day: b.day,
+                hour: b.hour, minute: b.minute,
+                gender: b.gender, location: b.location,
+                use_solar_time: b.use_solar_time,
+                name: name,
+            });
+            const updatedChart = res.chart;
+            const bi = res.birth_info || b;
+            const updatedName = res.name || name;
+            const mz = {
+                chart_id: editChartId,
+                name: updatedName,
+                birth: bi.year + '-' + String(bi.month).padStart(2,'0') + '-' + String(bi.day).padStart(2,'0') + ' ' + String(bi.hour).padStart(2,'0') + ':' + String(bi.minute).padStart(2,'0'),
+                gender: bi.gender || b.gender,
+                day_master: updatedChart.day_master.gan + updatedChart.day_master.wuxing,
+                _chart: updatedChart,
+            };
+            const cur = MingzhuManager.getCurrent();
+            const isCurrent = !cur || cur.chart_id === editChartId;
+            MingzhuManager.save(mz);
+            if (isCurrent) MingzhuManager.setCurrent(editChartId);
+            modal.dataset.editChartId = '';
+            modal.classList.add('hidden');
+            refreshPanel();
+            if (isCurrent) {
+                renderFullChart(updatedChart);
+                showReportFinal('overview', _buildAutoOverview(updatedChart, mz));
+            }
+            showToast('已更新「' + updatedName + '」资料（命盘 v' + (res.version || 1) + '）', 'success');
+        } catch (err) {
+            alert('保存失败：' + (err && err.message ? err.message : '未知错误'));
+        } finally {
+            btn.textContent = '保存修改'; btn.disabled = false;
+        }
+        return;
+    }
+
     btn.textContent = '排盘中…'; btn.disabled = true;
 
     const chart = await apiCreateChart(b);
@@ -808,14 +852,20 @@ document.getElementById('hehun-analyze-btn').addEventListener('click', async fun
     const p2 = document.getElementById('hehun-p2').value;
     if (p1 === p2) { alert('请选择两个不同的命主'); return; }
     document.getElementById('hehun-bar').classList.add('hidden');
+    const allMz = MingzhuManager.getAll();
+    const m1 = allMz.find(function(x) { return x.chart_id === p1; });
+    const m2 = allMz.find(function(x) { return x.chart_id === p2; });
+    const body = { chart_id1: p1, chart_id2: p2 };
+    if (m1 && m1.gender) body.gender1 = m1.gender;
+    if (m2 && m2.gender) body.gender2 = m2.gender;
     const r = await fetch(API + '/tools/hehun', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chart_id1: p1, chart_id2: p2 })
+        body: JSON.stringify(body)
     });
     if (!r.ok) { alert('合婚计算失败'); return; }
     const d = await r.json();
-    var prompt = '请严格按照系统提示词中的"合婚分析模板"格式，根据以下数据生成合婚报告。必须包含：总体评分表、日主旺衰对比、日支关系、优势与风险、综合建议。\n\n合婚数据：\n' + JSON.stringify(d, null, 2);
+    var prompt = '请严格按照系统提示词中的"合婚分析模板"格式，根据以下双方完整八字与合婚测算数据生成合婚报告。双方（person1 与 person2）均已提供完整四柱八字、五行与大运信息，请直接做全面对比（总体评分表、双方旺衰用神对比、日柱及四柱合冲、优势与风险、相处模式剖析、综合建议），并在文末单列 `## 白话重点总结`。\n\n合婚数据：\n' + JSON.stringify(d, null, 2);
     _sendWithStream(p1, prompt, null, 'hehun');
 });
 

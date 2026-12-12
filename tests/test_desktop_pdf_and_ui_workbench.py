@@ -4,6 +4,7 @@ import ast
 import base64
 from collections import defaultdict
 from datetime import date
+import json
 from pathlib import Path
 import re
 import shutil
@@ -457,3 +458,110 @@ def test_report_layout_toc_plain_summary_and_correction_validation_routing():
 
     api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
     assert "详见右侧报告末尾「系统校验提示」" in api_src
+
+
+def test_ziwei_grid_fits_container_without_horizontal_clipping():
+    panels_css = (ROOT / "static" / "css" / "panels.css").read_text(encoding="utf-8")
+    assert "min-width: 560px" not in panels_css
+    assert "repeat(4, minmax(0, 1fr))" in panels_css
+    for selector in (".palace-top", ".palace-footer", ".hua-badge"):
+        assert selector in panels_css
+
+    ziwei_js = (ROOT / "static" / "js" / "render-ziwei.js").read_text(encoding="utf-8")
+    for token in ("palace-top", "palace-footer", "hua-badge"):
+        assert token in ziwei_js
+
+
+def test_overview_preserved_when_switching_to_visualization_and_back():
+    stream_js = (ROOT / "static" / "js" / "stream.js").read_text(encoding="utf-8")
+    assert "if (tab !== 'overview')" in stream_js
+    assert "tid === 'overview' || tid === 'visualization'" in stream_js
+
+    ui_js = (ROOT / "static" / "js" / "ui.js").read_text(encoding="utf-8")
+    assert "_timelineCleanup" in ui_js
+    assert "if (tid === 'visualization') continue;" in ui_js
+
+
+def test_mingzhu_edit_endpoint_and_ui_wiring(tmp_path, monkeypatch):
+    api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    assert "class UpdateChartRequest(ChartBirthInfo):" in api_src
+    assert '@app.put("/api/charts/{chart_id}")' in api_src
+    assert "data_store.save_chart_partial(" in api_src
+
+    api_js = (ROOT / "static" / "js" / "api.js").read_text(encoding="utf-8")
+    assert "export async function apiUpdateChart" in api_js
+    assert "method: 'PUT'" in api_js
+
+    ui_js = (ROOT / "static" / "js" / "ui.js").read_text(encoding="utf-8")
+    assert "export async function showEditModal" in ui_js
+    assert "mingzhu-edit" in ui_js
+    assert "window._solarOriginal = null" in ui_js
+
+    app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    assert "apiUpdateChart" in app_js and "editChartId" in app_js
+
+    panels_css = (ROOT / "static" / "css" / "panels.css").read_text(encoding="utf-8")
+    assert ".mingzhu-edit" in panels_css
+
+    # 验证隔离临时数据库下：改名不升版、改出生信息自动升版且保留旧版快照（不触碰真实用户库）
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import bazi_calculator
+    import data_store
+
+    monkeypatch.setattr(data_store, "DB_PATH", str(tmp_path / "test_edit.db"))
+    data_store.init_db()
+
+    birth1 = {"year": 1992, "month": 5, "day": 15, "hour": 8, "minute": 0, "gender": "male", "location": "北京"}
+    chart1 = bazi_calculator.compute_chart(**birth1)
+    v1 = data_store.save_chart_partial("edit_c1", name="初始姓名", birth_info=birth1, chart_data=chart1)
+    assert v1 == 1
+
+    v_rename = data_store.save_chart_partial("edit_c1", name="新姓名", birth_info=birth1, chart_data=chart1)
+    assert v_rename == 1
+    assert data_store.get_chart("edit_c1")["name"] == "新姓名"
+
+    birth2 = {"year": 1992, "month": 5, "day": 15, "hour": 14, "minute": 30, "gender": "male", "location": "上海"}
+    chart2 = bazi_calculator.compute_chart(**birth2)
+    v2 = data_store.save_chart_partial("edit_c1", name="新姓名", birth_info=birth2, chart_data=chart2)
+    assert v2 == 2
+    assert data_store.get_chart_version("edit_c1", 1)["birth_info"]["hour"] == 8
+    assert data_store.get_chart("edit_c1")["birth_info"]["hour"] == 14
+
+
+def test_hehun_returns_complete_four_pillars_and_preserves_gender(tmp_path):
+    kb_dir = str(ROOT / "knowledge-base")
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    if kb_dir not in sys.path:
+        sys.path.insert(0, kb_dir)
+
+    import bazi_calculator
+    import hehun
+
+    chart1 = bazi_calculator.compute_chart(1988, 2, 20, 11, 0, "female", "秦皇岛")
+    chart1["birth_info"]["name"] = "甲方测试"
+    chart2 = bazi_calculator.compute_chart(1990, 5, 12, 8, 30, "male", "北京")
+    chart2["birth_info"]["name"] = "乙方测试"
+
+    p1 = tmp_path / "c1.json"
+    p2 = tmp_path / "c2.json"
+    p1.write_text(json.dumps(chart1, ensure_ascii=False), encoding="utf-8")
+    p2.write_text(json.dumps(chart2, ensure_ascii=False), encoding="utf-8")
+
+    res = hehun.hehun_analysis(str(p1), str(p2), "female", "male")
+    for idx, expected_gender in (("person1", "female"), ("person2", "male")):
+        person = res[idx]
+        assert person["gender"] == expected_gender
+        assert person["day"] and person["hour"] != ""
+        assert len(person["bazi"].split()) == 4
+        assert set(("year", "month", "day", "hour")).issubset(person["four_pillars"].keys())
+        assert person["wuxing_stats"]
+        assert isinstance(person["dayun"], list) and len(person["dayun"]) >= 1
+
+    api_src = (ROOT / "api_server.py").read_text(encoding="utf-8")
+    assert "gender1: str | None = None" in api_src
+    assert "_enrich_for_hehun" in api_src
+
+    app_js = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+    assert "body.gender1 = m1.gender" in app_js and "body.gender2 = m2.gender" in app_js

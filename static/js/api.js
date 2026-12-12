@@ -8,6 +8,25 @@ export async function apiCreateChart(birth) {
     return r.ok ? r.json() : null;
 }
 
+export async function apiUpdateChart(chartId, payload) {
+    const r = await fetch(`/api/charts/${encodeURIComponent(chartId)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+        let msg = '保存失败';
+        try {
+            const err = await r.json();
+            if (err && err.detail) {
+                msg = typeof err.detail === 'string' ? err.detail : (err.detail.message || msg);
+            }
+        } catch (e) {}
+        throw new Error(msg);
+    }
+    return r.json();
+}
+
 
 export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onToolStart, onDone, options) {
     var params = new URLSearchParams({chart_id: chartId, message: message});

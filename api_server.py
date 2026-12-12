@@ -475,6 +475,12 @@ class ChartBirthInfo(BirthInfo):
 
     gender: str = Field(..., pattern="^(male|female)$", description="必填：male 或 female（缺省/空/非法均 422）")
 
+
+class UpdateChartRequest(ChartBirthInfo):
+    """编辑已有命主资料与出生信息（保留原 chart_id 并触发 S7 版本管理）。"""
+
+    name: str | None = Field(None, max_length=100, description="命主姓名（留空则沿用原名）")
+
 class ChartCache:
     def __init__(self, max_size=128):
         self._cache = {}
@@ -775,6 +781,55 @@ def api_save_chart(req: SaveChartRequest):
         # Invalidate memory cache so next read gets updated data
         chart_cache._cache.pop(req.chart_id, None)
         return {"status": "ok", "version": version}
+    except Exception as e:
+        raise HTTPException(500, str(e))
+
+
+@app.put("/api/charts/{chart_id}")
+def api_update_chart(chart_id: str, req: UpdateChartRequest):
+    """原位编辑已有命主资料及出生时间，重新排盘并在出生信息变化时自动升版（S7）。"""
+    if req.hour_unknown:
+        raise HTTPException(
+            status_code=422,
+            detail={'code': 'hour_unknown', 'message': '出生时辰未知，不能直接保存为正式盘'},
+        )
+    existing = data_store.get_chart(chart_id)
+    if not existing:
+        raise HTTPException(404, "Chart not found in local storage")
+
+    chart = compute_chart(
+        req.year, req.month, req.day,
+        req.hour, req.minute, req.gender, req.location,
+        use_solar_time=req.use_solar_time,
+        time_basis=req.time_basis,
+    )
+    chart['chart_id'] = chart_id
+    birth_info = {
+        'year': req.year,
+        'month': req.month,
+        'day': req.day,
+        'hour': req.hour,
+        'minute': req.minute,
+        'gender': req.gender,
+        'location': req.location,
+    }
+    final_name = (req.name or '').strip() or existing.get('name') or '命主'
+    try:
+        version = data_store.save_chart_partial(
+            chart_id,
+            name=final_name,
+            birth_info=birth_info,
+            chart_data=chart,
+        )
+        chart_cache._cache[chart_id] = chart
+        return {
+            "status": "ok",
+            "chart_id": chart_id,
+            "name": final_name,
+            "version": version,
+            "chart": chart,
+            "birth_info": birth_info,
+        }
     except Exception as e:
         raise HTTPException(500, str(e))
 
@@ -2054,8 +2109,8 @@ def job_download(job_id: str):
 class HehunRequest(BaseModel):
     chart_id1: str
     chart_id2: str
-    gender1: str = "male"
-    gender2: str = "female"
+    gender1: str | None = None
+    gender2: str | None = None
 
 @app.post("/api/tools/hehun")
 def tool_hehun(req: HehunRequest):
@@ -2065,15 +2120,35 @@ def tool_hehun(req: HehunRequest):
     if not c1 or not c2:
         raise HTTPException(400, "Provide two valid chart_ids from POST /api/chart")
 
+    def _enrich_for_hehun(chart_id: str, chart: dict) -> dict:
+        enriched = dict(chart)
+        bi = dict(enriched.get('birth_info') or {})
+        if not bi.get('name'):
+            try:
+                stored = data_store.get_chart(chart_id)
+                if stored and stored.get('name'):
+                    bi['name'] = stored['name']
+            except Exception:
+                pass
+        enriched['birth_info'] = bi
+        return enriched
+
+    ec1 = _enrich_for_hehun(req.chart_id1, c1)
+    ec2 = _enrich_for_hehun(req.chart_id2, c2)
+    g1 = req.gender1 or (ec1.get('birth_info') or {}).get('gender') or 'male'
+    g2 = req.gender2 or (ec2.get('birth_info') or {}).get('gender') or 'female'
+
     import tempfile
     t1 = os.path.join(tempfile.gettempdir(), f'hehun_c1_{req.chart_id1}.json')
     t2 = os.path.join(tempfile.gettempdir(), f'hehun_c2_{req.chart_id2}.json')
     try:
-        json.dump(c1, open(t1, 'w', encoding='utf-8'), ensure_ascii=False)
-        json.dump(c2, open(t2, 'w', encoding='utf-8'), ensure_ascii=False)
+        with open(t1, 'w', encoding='utf-8') as f1:
+            json.dump(ec1, f1, ensure_ascii=False)
+        with open(t2, 'w', encoding='utf-8') as f2:
+            json.dump(ec2, f2, ensure_ascii=False)
 
         hh = _import_tool('hehun', 'knowledge-base/hehun.py')
-        result = hh.hehun_analysis(t1, t2, req.gender1, req.gender2)
+        result = hh.hehun_analysis(t1, t2, g1, g2)
         return result
     finally:
         for f in [t1, t2]:
