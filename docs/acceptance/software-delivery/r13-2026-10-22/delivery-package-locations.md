@@ -34,8 +34,8 @@ python scripts/check_gate_state_requirements.py --clone-report <电池 --json-ou
 | 项 | 位置 | 复核 |
 | --- | --- | --- |
 | 台账与证据完整性 | 工作区 `docs/acceptance/software-delivery/r13-2026-10-22/evidence-index.json`、`evidence/` | `check_ledger_consistency.py`（条目哈希、残留引用、缺件登记） |
-| 现行候选身份 | `dist/XuanJiZi/XuanJiZi.exe`、`dist/installer/XuanJiZi-Setup-0.1.0-20261211r139*.exe`（`dist/payload-inventory.json`、`release-manifest.json`、`evidence/e710-raw/identity-manifest-v10.json` 同轮切换） | `check_installer_identity.py`、`verify_release_manifest.py`、`check_identity_manifest.py` |
-| 作废候选 | `dist/preserved/r126…/`、`r131…/`、`r132…/`、`r133…/`、`r134…/`、`r135…/`、`r136…/`、`r137…/`、`r138…/` | `check_preserved_payloads.py`（整套保全，逐份 sha256） |
+| 现行候选身份 | `dist/XuanJiZi/XuanJiZi.exe`、`dist/installer/XuanJiZi-Setup-0.1.0-20261212r140*.exe`（`dist/payload-inventory.json`、`release-manifest.json`、`evidence/e711-raw/identity-manifest-v11.json` 同轮切换） | `check_installer_identity.py`、`verify_release_manifest.py`、`check_identity_manifest.py` |
+| 作废候选 | `dist/preserved/r126…/`、`r131…/`、`r132…/`、`r133…/`、`r134…/`、`r135…/`、`r136…/`、`r137…/`、`r138…/`、`r139…/` | `check_preserved_payloads.py`（整套保全，逐份 sha256） |
 | 已丢失且不可恢复 | r126 双安装器、r128/r130 全部产物、r131 标准变体等 8 件 | `absent_artifacts`（`registered_by=e692`），挂 R-86 方案 C；交付方外部备份副本**不在本机**，本机不持其证据 |
 
 ## 4. 与 R-74 的关系

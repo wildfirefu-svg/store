@@ -5839,6 +5839,20 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 344 批（e711，2026-12-12）— 具名授权重建 r140：外部修复包入载荷，身份门与台账红随重登重建消除
+
+- 授权：用户 2026-12-12 明示「下一批次重登 + r140 重建，开始吧」（该轮原文不含提交推送）；随后另行明示「提交，继续 r140」= 12 个外部修复包改动文件与 r140 具名构建授权文件作为一笔 fix(report) 提交先行入库（提交 5f285dd8）；r140 构建与台账批（e711）的最终提交与推送仍须用户另行明示。
+- 保全：r139 整套保全至 `dist/preserved/r139-20261211/`（706 文件 / 127,783,452 B，副本 exe `759b12ae…` 与当时 dist 逐字节一致，附 RELEASE_MANIFEST.txt 副本 + preservation-inventory.json，ok=true；`check_preserved_payloads.py` 全 PASS）。
+- 构建授权与前置：`2026-12-12-build-authorization-20261212r140.md`（含 13:42 五门红实测与 14:55 外部修复包并入追加记录）；`check_build_preflight.py --build-id 20261212r140` PASS 0 issue。
+- 构建：PyInstaller `--workpath build/r140`（构后 `--verify-after` 指纹 PASS，HEAD `5f285dd8` 前后未变）；载荷 `da3c86c3…` 17,176,414 B / 706 文件 / 127,801,945 B，相对 r139 保全副本文件集合 0 增 0 删（字节变化来自外部修复包 5f285dd8 的源码改动），`*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：default `41c6d56c…`（44,982,846 B）/ noreg `d0f1184b…`（44,982,853 B），每变体一次 iscc，R-91 指纹门通过后才生成；SSE 收据重跑 24 项全过（`evidence/e711-raw/sse-stream.json`）。
+- 身份重绑：`record_source_identity.py --apply`（identity_sha256 `e811fccf…`，53 文件不变）；`release-manifest.json` 切 r140（revision_history 追加 e711-r140）；`verify_release_manifest.py --write-inventory`（706 文件 / `f851cdd2…` ALL PASS 0/0）；身份清单 v11（7,982 文件 / tree_sha256 `6d31a83f…`，`check_identity_manifest.py` 切 v11，v10 冻结留档）。
+- 单门：verify_release_manifest ALL PASS、check_payload_freshness PASS、check_source_identity PASS、check_payload_modules PASS、check_installer_identity PASS、check_identity_manifest PASS——重建前 `check_source_identity` FAIL（4 issue）、`check_payload_freshness` FAIL（2 个派生源码新于载荷）、`check_ledger_consistency` FAIL（22 条过期登记）、`check_identity_manifest` FAIL（2 个提示词）、`check_sse_evidence_binding` FAIL（收据过期）、verify_release_manifest FAIL（R-16）随重登与重建消除。
+- 外备：`D:\\XuanJiZi-Releases\\20261212r140\\` 7 件 + SHA256SUMS.txt（684 B / `9315aa93…`），逐件复算 7/7 一致。
+- 台账：e711（round 413，kind release_build），entries 706，水位线 706/e711；重登 `api_server.py`/`static/app.js` 等全部 22 条过期登记哈希（来自 b11b75dd/3b30513e/5f285dd8 多轮源码修复与提示词变化）。
+- 未做：r140 实机安装验证（r137 的实机链 e708 只证明 r137 身份）；干净 Windows（R-P11-1）、签名、HKCU 入口（R-P11-4）；CURRENT_BUILD_ID 过期护栏对 r138–r140 失效仅登记不修。
+- 证据：`evidence/e711-raw/{build-preflight-r140.json,pyinstaller-r140.log,installer-r140.log,identity-manifest-v11.json,sse-stream.json}`。
+
 ## 第 343 批（e710，2026-12-11）— 具名授权重建 r139：整机巡测修复包与全修入载荷，源码身份集 54→53 文件
 
 - 授权：用户 2026-12-11 明示「按 r137→r138 同流程重建 20261211r139：先整套保全 r138 至 dist/preserved/r138-20261210/，更新构建授权后走 check_build_preflight.py 前后指纹校验（注意本轮删除了旧 static/card.html 与 static/js/card.js，产品源码身份集由 54 文件变为 53 文件），用 .venv PyInstaller + Inno Setup 打出双变体安装器，将身份清单切到 v10 并重绑台账（补新 batch 并重登 api_server.py/static/app.js/static/js/api.js 等过期登记哈希）、按 r138 同规格同步 7 件产物与 SHA256SUMS.txt 到 D:\\XuanJiZi-Releases\\20261211r139\\，最后跑全门禁电池确认 RESULT: PASS（61/2/63）并提交推送到 origin/lead-w18-20261208」。
