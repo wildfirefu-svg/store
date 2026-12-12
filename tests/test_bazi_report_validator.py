@@ -134,3 +134,26 @@ def test_yaml_rule_requires_min_support_3(tmp_path):
     )
     rules = load_yaml_rules(yaml_path)
     assert all(r["id"] != "too_few" for r in rules)
+
+
+def test_correction_context_does_not_reflag_missing_combo():
+    report = "原报告误写巳酉丑金三合，本盘地支并无酉，不构成巳酉丑金三合，现已修正为巳丑拱金生扶。"
+    issues = validate_report_claims(CHART_1990_05_12_FEMALE, report)
+
+    assert "missing_branch_for_combo" not in issue_codes(issues)
+
+
+def test_affirmative_combo_outside_correction_sentence_still_flags():
+    report = "原报告误写巳酉丑金三合，现已修正。另：大运地支寅卯辰会木局，木气连枝。"
+    issues = validate_report_claims(CHART_1990_05_12_FEMALE, report)
+
+    assert "missing_branch_for_combo" in issue_codes(issues)
+
+
+def test_correction_reword_wuzai_and_deleted_all_not_reflagged():
+    # 2026-12-12 实机指正全链中模型实际生成的勘误句（曾因「误载」不在
+    # 纠错标记词表、且「已全部删除」不含精确子串「已删除」而误报）。
+    report = "原稿中凡涉及“巳酉丑三合金局生扶金气”一类表述，均属误载，已全部删除并重写。"
+    issues = validate_report_claims(CHART_1990_05_12_FEMALE, report)
+
+    assert "missing_branch_for_combo" not in issue_codes(issues)

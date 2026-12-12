@@ -218,10 +218,15 @@ document.getElementById('chat-send-btn').addEventListener('click', function() {
         addChatMsg('user', '🔧 指正：' + text);
         inp.value = ''; inp.style.height = 'auto';
         const activeTab = ReportTabs.getActive();
-        const prompt = '用户指出以下分析有误，请重新审视并修正报告中对应的章节（仅修正有误部分，保留其余内容不变）：\n\n用户反馈：' + text + '\n\n当前报告标签：' + activeTab;
+        const store = ReportTabs._getStore();
+        const originalReport = (activeTab && store && store[activeTab]) ? store[activeTab] : '';
+        const prompt = '用户指出以下分析有误，请重新审视并修正报告中对应的章节（仅修正有误部分，保留其余内容不变）：\n\n用户反馈：' + text +
+            '\n\n当前报告标签：' + activeTab +
+            (originalReport ? '\n\n原报告全文：\n\n' + originalReport : '') +
+            '\n\n请直接输出修正后的完整报告，不要复述或保留已被指正的错误内容。';
         _sendWithStream(cur.chart_id, prompt, function() {
             CorrectionManager.increment();
-        });
+        }, activeTab);
         return;
     }
 

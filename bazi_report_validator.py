@@ -97,13 +97,39 @@ def _issue(code: str, severity: str, message: str, evidence: str) -> dict[str, s
     }
 
 
+# 指正回归：报告引用被指正内容做否定/纠错说明（如「原报告误写巳酉丑……不构成金三合」）时，
+# 句内出现以下任一标记的组合不构成肯定性断言，校验不再重复报错。
+_CORRECTION_CONTEXT_MARKERS = (
+    "不构成",
+    "不成",
+    "并非",
+    "并无",
+    "不存在",
+    "缺少",
+    "误写",
+    "误载",
+    "有误",
+    "已修正",
+    "已删除",
+    "已更正",
+)
+
+
+def _combo_mention_is_affirmative(text: str, combo: str) -> bool:
+    """combo 存在任一不带纠错语境的句级出现，才视为肯定性断言。"""
+    for sentence in re.split(r"[。！？；!?;\n]", text):
+        if combo in sentence and not any(marker in sentence for marker in _CORRECTION_CONTEXT_MARKERS):
+            return True
+    return False
+
+
 def _validate_branch_combos(chart: dict, text: str) -> Iterable[dict[str, str]]:
     branches = _chart_branches(chart)
     for combo, label in BRANCH_COMBOS.items():
         if combo not in text:
             continue
         missing = [zhi for zhi in combo if zhi not in branches]
-        if missing:
+        if missing and _combo_mention_is_affirmative(text, combo):
             yield _issue(
                 "missing_branch_for_combo",
                 "error",
