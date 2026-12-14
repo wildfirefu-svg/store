@@ -12,6 +12,7 @@ Usage:
 """
 
 import argparse
+import hmac
 import importlib.util
 import ipaddress
 import json
@@ -452,6 +453,68 @@ def resolve_sse_host(raw):
     )
 
 
+def _load_auth_key(key_file=None) -> str:
+    """读取服务鉴权 key，与 api_server 同口径：env BAZI_API_KEY 优先，
+    其次本目录 .bazi_api_key；两者皆空 = 不启用鉴权（R-28）。"""
+    key = os.environ.get('BAZI_API_KEY', '')
+    if key:
+        return key
+    if key_file is None:
+        key_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.bazi_api_key')
+    try:
+        with open(key_file, 'r') as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return ''
+
+
+class _BearerAuthMiddleware:
+    """BAZI_API_KEY 非空时对 SSE 端点强制 Bearer 鉴权（R-28）。
+
+    纯 ASGI 中间件，包住 ``mcp.sse_app()``：``/sse`` 与 ``/messages`` 前缀要求
+    ``Authorization: Bearer <key>``（``hmac.compare_digest`` 恒时比较），缺失或
+    错误一律 401 + ``WWW-Authenticate: Bearer``；key 为空时透明放行，与 REST
+    侧「BAZI_API_KEY 为空即不启用鉴权」同一口径。
+    """
+
+    def __init__(self, app, key):
+        self.app = app
+        self.key = key
+
+    async def __call__(self, scope, receive, send):
+        if scope.get('type') != 'http' or not self.key:
+            await self.app(scope, receive, send)
+            return
+        path = scope.get('path') or ''
+        if not (path == '/sse' or path.startswith('/messages')):
+            await self.app(scope, receive, send)
+            return
+        candidate = ''
+        for name, value in scope.get('headers') or []:
+            if name.decode('latin-1').lower() == 'authorization':
+                auth = value.decode('latin-1')
+                if auth[:7].lower() == 'bearer ':
+                    candidate = auth[7:].strip()
+                break
+        if candidate and hmac.compare_digest(candidate, self.key):
+            await self.app(scope, receive, send)
+            return
+        body = json.dumps(
+            {'error': 'unauthorized', 'message': '需要有效的 Bearer API Key。'},
+            ensure_ascii=False,
+        ).encode('utf-8')
+        await send({
+            'type': 'http.response.start',
+            'status': 401,
+            'headers': [
+                (b'content-type', b'application/json'),
+                (b'www-authenticate', b'Bearer'),
+                (b'content-length', str(len(body)).encode('latin-1')),
+            ],
+        })
+        await send({'type': 'http.response.body', 'body': body})
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='BaZi MCP Server')
     parser.add_argument(
@@ -466,9 +529,14 @@ if __name__ == '__main__':
 
     if args.transport == 'sse':
         host = resolve_sse_host(MCP_HOST)
+        key = _load_auth_key()
+        if key:
+            logger.info('MCP SSE 已启用 Bearer 鉴权（BAZI_API_KEY 非空）：/sse 与 /messages/ 需 Authorization: Bearer <key>')
         logger.info('MCP SSE listening on http://%s:%s/sse（仅本机回环）', host, args.port)
         mcp.settings.host = host
         mcp.settings.port = args.port
-        mcp.run(transport='sse')
+        app = _BearerAuthMiddleware(mcp.sse_app(), key)
+        import uvicorn
+        uvicorn.run(app, host=host, port=args.port)
     else:
         mcp.run(transport='stdio')

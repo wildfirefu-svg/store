@@ -33,7 +33,7 @@ OUTPUT_REL = Path("dist/XuanJiZi")
 PAYLOAD_REL = OUTPUT_REL / "XuanJiZi.exe"
 PRESERVED_REL = Path("dist/preserved")
 INSTALLER_DIR_REL = Path("dist/installer")
-CURRENT_BUILD_ID = "20261203r132"
+RELEASE_MANIFEST_REL = Path("docs/acceptance/software-delivery/r13-2026-10-22/release-manifest.json")
 
 
 def sha256(path: Path) -> str:
@@ -215,10 +215,28 @@ def check_side_effect_targets(root: Path, build_id: str, workpath: Path | None,
                                 f"须事前不存在，避免覆盖上一轮的构建工作现场")
 
 
+def current_delivery_build_id(root: Path) -> str | None:
+    """现行交付身份动态取自 release-manifest.json（R-P11：硬编码 build-id 常量会随构建过期）。
+
+    manifest 缺失或形状异常时返回 None：调用方按「无法判定」跳过同号覆盖检查——宁可少拦一次，
+    也不要拿过期常量去拦错对象。
+    """
+    try:
+        manifest = json.loads((root / RELEASE_MANIFEST_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    build_id = (manifest.get("installer") or {}).get("build_id")
+    return build_id.strip() if isinstance(build_id, str) and build_id.strip() else None
+
+
 def check_installer_targets(root: Path, version: str, build_id: str,
                             facts: dict, problems: list[str]) -> None:
-    if build_id == CURRENT_BUILD_ID:
-        problems.append(f"build-id 等于现行交付身份 {CURRENT_BUILD_ID}：禁止同身份覆盖")
+    current = current_delivery_build_id(root)
+    facts["current_delivery_build_id"] = current
+    if current is None:
+        facts["same_id_check"] = "skipped: release-manifest 不可读，跳过同号覆盖检查（须人工核对 build-id 未复用）"
+    elif build_id == current:
+        problems.append(f"build-id 等于现行交付身份 {current}：禁止同身份覆盖")
     targets = {}
     for suffix in ("", "-noreg"):
         rel = INSTALLER_DIR_REL / f"XuanJiZi-Setup-{version}-{build_id}{suffix}.exe"

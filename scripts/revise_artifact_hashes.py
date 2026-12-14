@@ -78,6 +78,7 @@ def plan(index_path: Path, paths: list[str], meta: dict, root: Path = ROOT) -> d
                         "entry": entry.get("id"),
                         "kind": "artifact",
                         "path": rel,
+                        "_raw_path": artifact.get("path"),
                         "sha256_previous": recorded,
                         "sha256_current": current_sha,
                         "bytes_previous": artifact.get("bytes"),
@@ -88,6 +89,31 @@ def plan(index_path: Path, paths: list[str], meta: dict, root: Path = ROOT) -> d
                         "reason": meta["reason"],
                     }
                 )
+            single = entry.get("artifact")
+            if isinstance(single, dict) and _norm(single.get("path")) == rel:
+                hits += 1
+                recorded = single.get("sha256")
+                if recorded == current_sha:
+                    skipped.append(f"{entry.get('id')}: {rel} 的单体 artifact 已是现状，无需修订")
+                elif not isinstance(recorded, str) or len(recorded) != 64:
+                    refused.append(f"{entry.get('id')}: {rel} 的单体 artifact sha256 缺失或形态异常")
+                else:
+                    changes.append(
+                        {
+                            "entry": entry.get("id"),
+                            "kind": "single",
+                            "path": rel,
+                            "_raw_path": single.get("path"),
+                            "sha256_previous": recorded,
+                            "sha256_current": current_sha,
+                            "bytes_previous": single.get("bytes"),
+                            "bytes_current": current_bytes,
+                            "registered_by": meta["registered_by"],
+                            "round": meta["round"],
+                            "at": meta["at"],
+                            "reason": meta["reason"],
+                        }
+                    )
             legacy = entry.get("sha256")
             if isinstance(legacy, dict) and any(_norm(key) == rel for key in legacy):
                 hits += 1
@@ -120,11 +146,14 @@ def apply(index_path: Path, plan_result: dict) -> None:
 
     注意：这里必须**重新解析**台账再按 (entry, path) 定位 artifact。第一版把 `plan()` 里解析出来的
     artifact 字典塞进 change 直接改，结果改的是另一份解析对象，落盘时什么也没变——台账仍是旧值。
+    同一条目里同一路径可能被登记多次（e118 原样重复、e543/e557 正反斜杠双形态）：每个 change 先按
+    原始 path 精确匹配、再退回未消费的归一化匹配，绝不因第一条命中就中断。
     """
     raw = index_path.read_bytes()
     newline = "\r\n" if raw.count(b"\r\n") else "\n"
     data = json.loads(raw.decode("utf-8"))
     by_entry = {entry.get("id"): entry for entry in data.get("entries", []) if isinstance(entry, dict)}
+    consumed: set[int] = set()
     for change in plan_result["changes"]:
         entry = by_entry.get(change["entry"])
         if change.get("kind") == "map":
@@ -138,12 +167,26 @@ def apply(index_path: Path, plan_result: dict) -> None:
             )
             continue
         artifact = None
-        for candidate in (entry or {}).get("artifacts") or []:
+        if change.get("kind") == "single":
+            candidate = entry.get("artifact") if isinstance(entry, dict) else None
             if isinstance(candidate, dict) and _norm(candidate.get("path")) == change["path"]:
                 artifact = candidate
-                break
+        else:
+            candidates = [c for c in ((entry or {}).get("artifacts") or []) if isinstance(c, dict)]
+            raw_path = change.get("_raw_path")
+            if isinstance(raw_path, str):
+                for c in candidates:
+                    if id(c) not in consumed and c.get("path") == raw_path:
+                        artifact = c
+                        break
+            if artifact is None:
+                for c in candidates:
+                    if id(c) not in consumed and _norm(c.get("path")) == change["path"]:
+                        artifact = c
+                        break
         if artifact is None:
             raise SystemExit(f"台账结构变了：{change['entry']} 里找不到 {change['path']}")
+        consumed.add(id(artifact))
         artifact.setdefault("revisions", []).append(
             {k: v for k, v in change.items() if not k.startswith("_") and k not in ("entry", "path", "kind")}
         )

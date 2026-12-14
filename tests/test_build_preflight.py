@@ -173,8 +173,21 @@ def test_installer_target_already_exists_fails(tmp_path: Path):
 
 
 def test_build_id_equal_to_current_delivery_fails(tmp_path: Path):
-    problems, _ = gate.check(tmp_path, gate.CURRENT_BUILD_ID, "0.1.0", None)
+    """现行交付身份从 release-manifest.json 动态读取（R-P11：硬编码 CURRENT_BUILD_ID 会随构建过期）。"""
+    manifest = tmp_path / "docs/acceptance/software-delivery/r13-2026-10-22/release-manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"installer": {"build_id": BUILD_ID}}), encoding="utf-8")
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", None)
     assert any("同身份覆盖" in p for p in problems)
+    assert facts["current_delivery_build_id"] == BUILD_ID
+
+
+def test_missing_manifest_skips_same_id_check(tmp_path: Path):
+    """release-manifest 不可读时跳过同号覆盖检查并如实记录，不拿过期常量拦错对象。"""
+    problems, facts = gate.check(tmp_path, BUILD_ID, "0.1.0", None)
+    assert facts["current_delivery_build_id"] is None
+    assert facts["same_id_check"].startswith("skipped")
+    assert not any("同身份覆盖" in p for p in problems)
 
 
 def test_json_out_written(tmp_path: Path):

@@ -186,3 +186,84 @@ def test_legacy_sha256_mapping_entry_is_revised_too(mod, tmp_path):
     assert entry["sha256"]["scripts/tool.py"] == _actual(target)[0]
     assert entry["sha256_revisions"][-1]["registered_by"] == "e999"
     assert entry["sha256_revisions"][-1]["sha256_previous"] == "0" * 64
+
+
+def test_legacy_single_artifact_entry_is_revised(mod, tmp_path):
+    """e330 形态：旧式单体 entry['artifact']，工具此前不覆盖（v1.1 批次 A 项 8）。"""
+    root = tmp_path / "root"
+    (root / "scripts").mkdir(parents=True)
+    target = root / "scripts" / "tool.py"
+    target.write_text("print('v3')\n", encoding="utf-8")
+    index = root / "evidence-index.json"
+    index.write_text(
+        json.dumps(
+            {"entries": [
+                {"id": "e330", "artifact": {"path": "scripts/tool.py", "sha256": "0" * 64, "bytes": 999}}
+            ]},
+            ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    result = mod.plan(index, ["scripts/tool.py"], META, root=root)
+    assert [(c["entry"], c["kind"]) for c in result["changes"]] == [("e330", "single")]
+    mod.apply(index, result)
+    sha, size = _actual(target)
+    artifact = json.loads(index.read_text(encoding="utf-8"))["entries"][0]["artifact"]
+    assert artifact["sha256"] == sha
+    assert artifact["bytes"] == size
+    revisions = artifact["revisions"]
+    assert revisions[-1]["sha256_previous"] == "0" * 64
+    assert revisions[-1]["sha256_current"] == sha
+    assert revisions[-1]["registered_by"] == "e999"
+    assert "_raw_path" not in revisions[-1]
+
+
+def test_apply_updates_every_dual_form_registration(mod, tmp_path):
+    """e543/e557 形态：同一条目按正/反斜杠双形态登记，apply 必须两条都刷新（旧实现命中第一条即 break）。"""
+    root = tmp_path / "root"
+    (root / "scripts").mkdir(parents=True)
+    target = root / "scripts" / "tool.py"
+    target.write_text("print('v2')\n", encoding="utf-8")
+    index = root / "evidence-index.json"
+    index.write_text(
+        json.dumps(
+            {"entries": [
+                {"id": "e543", "artifacts": [
+                    {"path": "scripts/tool.py", "sha256": "0" * 64, "bytes": 999},
+                    {"path": "scripts\\tool.py", "sha256": "0" * 64, "bytes": 999},
+                ]}
+            ]},
+            ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    result = mod.plan(index, ["scripts/tool.py"], META, root=root)
+    assert len(result["changes"]) == 2
+    mod.apply(index, result)
+    sha, size = _actual(target)
+    arts = json.loads(index.read_text(encoding="utf-8"))["entries"][0]["artifacts"]
+    assert [a["sha256"] for a in arts] == [sha, sha]
+    assert [a["bytes"] for a in arts] == [size, size]
+    assert [len(a["revisions"]) for a in arts] == [1, 1]
+
+
+def test_apply_updates_duplicate_registrations_same_raw_path(mod, tmp_path):
+    """e118 形态：同一路径原样重复登记两次，两条都必须各刷一次、各追加一条修订。"""
+    root = tmp_path / "root"
+    (root / "scripts").mkdir(parents=True)
+    target = root / "scripts" / "tool.py"
+    target.write_text("print('v2')\n", encoding="utf-8")
+    index = root / "evidence-index.json"
+    index.write_text(
+        json.dumps(
+            {"entries": [
+                {"id": "e118", "artifacts": [
+                    {"path": "scripts/tool.py", "sha256": "0" * 64, "bytes": 999},
+                    {"path": "scripts/tool.py", "sha256": "0" * 64, "bytes": 999},
+                ]}
+            ]},
+            ensure_ascii=False, indent=2),
+        encoding="utf-8")
+    result = mod.plan(index, ["scripts/tool.py"], META, root=root)
+    assert len(result["changes"]) == 2
+    mod.apply(index, result)
+    sha, size = _actual(target)
+    arts = json.loads(index.read_text(encoding="utf-8"))["entries"][0]["artifacts"]
+    assert [a["sha256"] for a in arts] == [sha, sha]
+    assert [len(a["revisions"]) for a in arts] == [1, 1]

@@ -21,6 +21,12 @@ _SESSION_DATA_ROOT = tempfile.mkdtemp(prefix="xjz_pytest_appdata_")
 _SESSION_DB_PATH = os.path.join(_SESSION_DATA_ROOT, "XuanJiZi", "bazi_data.db")
 os.makedirs(os.path.dirname(_SESSION_DB_PATH), exist_ok=True)
 
+# Playwright 浏览器仍指向真实用户目录（重定向 LOCALAPPDATA 会让 E2E 找不到浏览器）
+if _ORIG_LOCALAPPDATA:
+    os.environ.setdefault(
+        "PLAYWRIGHT_BROWSERS_PATH", os.path.join(_ORIG_LOCALAPPDATA, "ms-playwright")
+    )
+
 os.environ["LOCALAPPDATA"] = _SESSION_DATA_ROOT
 os.environ["BAZI_DB_PATH"] = _SESSION_DB_PATH
 
