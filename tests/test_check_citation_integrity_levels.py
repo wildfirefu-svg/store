@@ -91,3 +91,59 @@ def test_result_line_passes_when_all_rules_literal(tmp_path, monkeypatch, capsys
     monkeypatch.setattr(cci, "CORPUS", tmp_path)
     assert cci.main([]) == 0
     assert "RESULT: PASS" in capsys.readouterr().out
+
+
+def test_numeric_zero_padded_chapter_files_resolve_unpadded_rules(tmp_path):
+    """R-20：三命通会三位补零文件 raw_089.txt 应解析到 source_chapter='89'。"""
+    book = tmp_path / "sanmingtonghui"
+    book.mkdir()
+    (book / "raw_089.txt").write_text("煞官混杂类，有去官留煞。", encoding="utf-8")
+    (book / "all_rules.json").write_text(
+        json.dumps([{"id": "sm_1", "source_chapter": "89", "original_text": "有去官留煞"}], ensure_ascii=False),
+        encoding="utf-8",
+    )
+    stats = cci.check_book(book)["stats"]
+    assert stats["chapter_resolved"] == 1
+    assert stats["level_literal"] == 1
+    assert stats["level_unresolved"] == 0
+
+
+def test_numbered_first_line_heading_prefers_longer_chapter_body(tmp_path):
+    """R-20：存根与完整正文并存且首行同为「一、论干支」时，必须选完整正文文件。"""
+    book = tmp_path / "zipingzhenquan"
+    book.mkdir()
+    (book / "raw_01.txt").write_text("一、论干支\n", encoding="utf-8")
+    (book / "raw_45.txt").write_text("一、论干支\n\n天地之间，一气而已。", encoding="utf-8")
+    (book / "all_rules.json").write_text(
+        json.dumps([{"id": "zp_1", "source_chapter": "一、论干支", "original_text": "天地之间，一气而已"}], ensure_ascii=False),
+        encoding="utf-8",
+    )
+    stats = cci.check_book(book)["stats"]
+    assert stats["chapter_resolved"] == 1
+    assert stats["level_literal"] == 1
+    assert stats["chapter_mismatch"] == 0
+
+
+def test_qiongtongbaojian_uses_approved_chapter_corrections(tmp_path):
+    """R-18/R-20：穷通宝鉴对缺失同名章或声明错位章使用 S1 已审定 chapter_correction_map。"""
+    book = tmp_path / "qiongtongbaojian"
+    book.mkdir()
+    (book / "raw_138_三春戊土.txt").write_text("正二月即有甲癸，若无丙除寒。", encoding="utf-8")
+    (book / "raw_109_正月丙火.txt").write_text("正月丙火，火气尚微。", encoding="utf-8")
+    (book / "raw_114_五月丙火.txt").write_text("五月丙火，用癸无根，定主日疾。", encoding="utf-8")
+    (book / "all_rules.json").write_text(
+        json.dumps(
+            [
+                {"id": "q1", "source_chapter": "正二月戊土", "original_text": "若无丙除寒"},
+                {"id": "q2", "source_chapter": "正月丙火", "original_text": "用癸无根，定主日疾"},
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    stats = cci.check_book(book)["stats"]
+    assert stats["chapter_resolved"] == 2
+    assert stats["chapter_ok_via_alias"] == 2
+    assert stats["level_chapter_confirmed"] == 2
+    assert stats["chapter_mismatch"] == 0
+    assert stats["level_unresolved"] == 0

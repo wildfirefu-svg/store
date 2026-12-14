@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import unicodedata
@@ -21,6 +22,23 @@ CORPUS = ROOT / "knowledge_base" / "classic_texts"
 
 _PUNCT_RE = re.compile(r"[\s· -⁯　-〿＀-￯!-/:-@\[-`{-~]")
 _DIGIT_PREFIX_RE = re.compile(r"^\d+_")
+_NUMBERED_HEADING_RE = re.compile(r"^([一二三四五六七八九十百]{1,3})[、.．]\s*(论.+?)\s*$")
+
+
+def _qiongtong_chapter_corrections() -> dict[str, str]:
+    """加载 S1 已审定的穷通宝鉴章题修正映射（classic_supply_identity.chapter_correction_map）。"""
+    identity_path = ROOT / "knowledge-base" / "classic_supply_identity.py"
+    if not identity_path.is_file():
+        return {}
+    spec = importlib.util.spec_from_file_location("classic_supply_identity", identity_path)
+    if spec is None or spec.loader is None:
+        return {}
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return {
+        rule_chapter_key(k): rule_chapter_key(v)
+        for k, v in module.chapter_correction_map().items()
+    }
 
 
 def norm(text: str) -> str:
@@ -45,10 +63,28 @@ WHOLE_BOOK_STEMS = {"raw_full"}
 def check_book(book_dir: Path) -> dict:
     rules = json.loads((book_dir / "all_rules.json").read_text(encoding="utf-8"))
     files = sorted(book_dir.glob("raw_*.txt"))
-    texts = {f: norm(f.read_text(encoding="utf-8")) for f in files}
+    raw_texts = {f: f.read_text(encoding="utf-8") for f in files}
+    texts = {f: norm(raw_texts[f]) for f in files}
     chapter_files = [f for f in files if f.stem not in WHOLE_BOOK_STEMS]
-    by_chapter = {chapter_key(f.stem): texts[f] for f in chapter_files}
+    by_chapter: dict[str, str] = {}
+    for f in chapter_files:
+        key = chapter_key(f.stem)
+        if key not in by_chapter or len(texts[f]) > len(by_chapter[key]):
+            by_chapter[key] = texts[f]
+        bare = f.stem[len("raw_"):] if f.stem.startswith("raw_") else f.stem
+        if bare.isdigit():
+            # R-20：三命通会 raw_081..099 补零文件名 ↔ 规则 `"81".."99"`
+            unpadded = str(int(bare))
+            if unpadded not in by_chapter or len(texts[f]) > len(by_chapter[unpadded]):
+                by_chapter[unpadded] = texts[f]
+            # R-20：子平真诠 raw_NN.txt 正文首行编号章标题索引（存根与完整正文并存时保留较长正文）
+            first_line = next((ln.strip() for ln in raw_texts[f].splitlines() if ln.strip()), "")
+            if _NUMBERED_HEADING_RE.match(first_line):
+                hk = norm(first_line)
+                if hk and (hk not in by_chapter or len(texts[f]) > len(by_chapter[hk])):
+                    by_chapter[hk] = texts[f]
     whole = "".join(texts[f] for f in files)
+    book_corrections = _qiongtong_chapter_corrections() if book_dir.name == "qiongtongbaojian" else {}
 
     stats = {"rules": len(rules), "chapter_resolved": 0, "chapter_ok": 0,
              "chapter_ok_via_alias": 0, "chapter_mismatch": 0, "book_level_ok": 0,
@@ -65,16 +101,21 @@ def check_book(book_dir: Path) -> dict:
         src = by_chapter.get(chapter)
         chapter_failed = False
         level = "unresolved"
+        corr_key = book_corrections.get(chapter)
+        corr_src = by_chapter.get(corr_key) if corr_key else None
         if src is not None:
             stats["chapter_resolved"] += 1
             if original and original in src:
                 stats["chapter_ok"] += 1
                 level = "literal"
             else:
-                # 章名粒度差异：声明「三春甲木」而原文在该书「三春甲木总论」章
+                # 章名粒度差异：声明「三春甲木」而原文在该书「三春甲木总论」章，或命中已审定章题修正
                 alias = by_chapter.get(chapter + "总论")
                 hits = [f for f in chapter_files if original and original in texts[f]]
                 if alias is not None and original in alias:
+                    stats["chapter_ok_via_alias"] += 1
+                    level = "chapter_confirmed"
+                elif corr_src is not None and original and original in corr_src:
                     stats["chapter_ok_via_alias"] += 1
                     level = "chapter_confirmed"
                 elif len(hits) > 1:
@@ -91,6 +132,10 @@ def check_book(book_dir: Path) -> dict:
                     kind = "chapter_mismatch_but_in_book" if original and original in whole else "not_in_book"
                     failures.append({"id": rid, "kind": kind,
                                      "chapter": r.get("source_chapter"), "level": "chapter"})
+        elif corr_src is not None and original and original in corr_src:
+            stats["chapter_resolved"] += 1
+            stats["chapter_ok_via_alias"] += 1
+            level = "chapter_confirmed"
         if original and original in whole:
             stats["book_level_ok"] += 1
             # 只统计「章级定位失败但书级能查到」；已章级命中的不得再累计（r181 §7）
