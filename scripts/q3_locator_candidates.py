@@ -67,6 +67,8 @@ def build_candidates(book_dir: Path) -> dict:
     files = sorted(book_dir.glob("raw_*.txt"))
     chapter_files = [f for f in files if f.stem not in cci.WHOLE_BOOK_STEMS]
     by_chapter = {cci.chapter_key(f.stem): f for f in chapter_files}
+    # 与检查器同口径（check_citation_integrity，a0bde6e0）：穷通宝鉴复用其 S1 已审定章题修正映射
+    corrections = (cci._qiongtong_chapter_corrections() if book_dir.name == "qiongtongbaojian" else {})
     texts = {f.name: cci.norm(f.read_text(encoding="utf-8")) for f in chapter_files}
     shas = {f.name: _sha(f) for f in chapter_files}
     line_cache: dict[str, tuple[str, list[int], list[str]]] = {}
@@ -112,14 +114,22 @@ def build_candidates(book_dir: Path) -> dict:
             literal += 1
             continue
         alias_file = by_chapter.get(declared + "总论")
+        corr_file = by_chapter.get(corrections[declared]) if declared in corrections else None
+        via_correction = False
         hits: list[dict] = [] if (alias_file is not None and original in texts[alias_file.name]) else _hits(original)
-        if declared_file is None:
-            # 与检查器同口径：声明章名无同名章文件 → unresolved；hits 仅作定位候选证据
-            level = "unresolved"
-        elif alias_file is not None and original in texts[alias_file.name]:
+        if declared_file is not None and alias_file is not None and original in texts[alias_file.name]:
             level = "chapter_confirmed"
             hits = [{"file": alias_file.name, "file_sha256": shas[alias_file.name],
                      "note": "声明章 + 总论 别名逐字命中（已生效别名，不计增益）"}]
+        elif corr_file is not None and original in texts[corr_file.name]:
+            # 与检查器同口径（check_citation_integrity，a0bde6e0）：命中已审定章题修正映射
+            via_correction = True
+            level = "chapter_confirmed"
+            hits = [{"file": corr_file.name, "file_sha256": shas[corr_file.name],
+                     "note": "声明章 + 已审定章题修正逐字命中（classic_supply_identity.chapter_correction_map）"}]
+        elif declared_file is None:
+            # 与检查器同口径：声明章名无同名章文件 → unresolved；hits 仅作定位候选证据
+            level = "unresolved"
         elif len(hits) == 1:
             level = "locator"
         elif len(hits) > 1:
@@ -127,7 +137,7 @@ def build_candidates(book_dir: Path) -> dict:
         else:
             level = "unresolved"
         if level == "chapter_confirmed":
-            confidence = "alias_confirmed"
+            confidence = "correction_confirmed" if via_correction else "alias_confirmed"
         elif level == "locator" and hits[0].get("subheading"):
             confidence = "locator_match_with_subheading"
         elif level == "locator":

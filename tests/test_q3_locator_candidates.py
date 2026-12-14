@@ -58,17 +58,20 @@ def test_locator_items_carry_verifiable_source_identity():
         assert it["confidence"] in ("locator_match", "locator_match_with_subheading")
 
 
-def test_may_bing_huo_items_show_subheading_evidence():
-    """裁定 §5 的例子：声明「五月丙火」的规则落在 四月丙火 文件的「五月丙火：」子标题下。"""
+def test_may_bing_huo_rules_now_resolve_in_own_chapter_file():
+    """r193 §5 例子的现状（R-26 切章 a0bde6e0 之后）：「五月丙火」规则已逐字落进
+    raw_114_五月丙火.txt，章级 literal 直查命中——不再是「四月丙火文件子标题」下的
+    locator 候选（旧断言编码的是切章前的语料状态，随 R-26 失效）。"""
     rep = _report()
-    hits = [it for it in rep["items"]
-            if it["source_chapter"] == "五月丙火" and it["level"] == "locator"]
-    assert hits, "应有声明五月丙火的定位候选"
-    for it in hits:
-        hit = it["hits"][0]
-        assert hit["file"] == "raw_113_四月丙火.txt"
-        assert hit["subheading"]["text"].startswith("五月丙火")
-        assert it["confidence"] == "locator_match_with_subheading"
+    rules = json.loads((QT / "all_rules.json").read_text(encoding="utf-8"))
+    may = [r for r in rules if cci.rule_chapter_key(r.get("source_chapter", "")) == "五月丙火"]
+    assert may, "规则表里应仍有声明五月丙火的条目"
+    chapter_text = cci.norm((QT / "raw_114_五月丙火.txt").read_text(encoding="utf-8"))
+    for r in may:
+        original = cci.norm(r.get("original_text", ""))
+        assert original and original in chapter_text, f"{r['id']} 未逐字落在 raw_114_五月丙火.txt"
+    leftover = [it for it in rep["items"] if it["source_chapter"] == "五月丙火"]
+    assert leftover == [], "五月丙火 规则应全部 literal 命中，不再出现在分级候选报告里"
 
 
 def test_multi_items_never_claim_single_location():
@@ -78,16 +81,29 @@ def test_multi_items_never_claim_single_location():
         assert it["confidence"] == "ambiguous_multi_file"
 
 
-def test_unresolvable_chapter_names_keep_locator_candidates():
+def test_qiongtong_resolves_fully_after_r26_resplit():
+    """R-26 切章（a0bde6e0）后穷通宝鉴 chapter_resolution 100%：不再有 unresolved 项。
+    （旧断言「应有未解析项」编码的是切章前语料，随 R-26 失效。）"""
     rep = _report()
-    unresolved = _items(rep, "unresolved")
-    assert unresolved
-    named = [it for it in unresolved if not it["chapter_name_resolvable"]]
-    assert named, "应有「声明章名无同名章文件」的项"
-    with_hits = [it for it in named if it["hits"]]
-    assert with_hits, "至少部分未解析项应带定位候选（否则无法人工复核）"
-    for it in with_hits:
-        assert it["confidence"] == "unresolved_name_with_locator_evidence"
+    assert _items(rep, "unresolved") == []
+
+
+def test_unresolvable_names_keep_locator_evidence_on_synthetic_book(tmp_path):
+    """机器行为锁定（合成语料，不依赖真实语料瞬态）：声明章名无同名章文件、
+    正文能在别章逐字找到 → 分级 unresolved 且保留 hits 作定位证据。"""
+    book = tmp_path / "synbook"
+    book.mkdir()
+    (book / "all_rules.json").write_text(
+        json.dumps([{"id": "syn_1", "source_chapter": "不存在的章",
+                     "original_text": "独特的一句正文"}], ensure_ascii=False), encoding="utf-8")
+    (book / "raw_01_真实章.txt").write_text("开头\n独特的一句正文\n结尾\n", encoding="utf-8")
+    rep = qlc.build_candidates(book)
+    assert rep["literal"] == 0
+    assert rep["counts"]["unresolved"] == 1
+    it = rep["items"][0]
+    assert it["chapter_name_resolvable"] is False
+    assert it["confidence"] == "unresolved_name_with_locator_evidence"
+    assert len(it["hits"]) == 1 and it["hits"][0]["file"] == "raw_01_真实章.txt"
 
 
 def test_report_is_read_only():

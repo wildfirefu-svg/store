@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -118,8 +119,16 @@ def _skeleton(root: Path, with_entry: bool = True, spec_text: str | None = None)
         "a = Analysis(['desktop_app.py'], datas=[])\n", encoding="utf-8")
     if with_entry:
         (root / "desktop_app.py").write_text("from api_server import app\n", encoding="utf-8")
-    for rel in (mod.PAYLOAD_REL, *mod.INSTALLER_RELS):
+    # e690 起现行安装器跟随 release-manifest 具名声明（不再有 mod.INSTALLER_RELS）
+    inst_default = Path("dist/installer/Setup-default.exe")
+    inst_noreg = Path("dist/installer/Setup-noreg.exe")
+    for rel in (mod.PAYLOAD_REL, inst_default, inst_noreg):
         (root / rel).write_bytes(b"x")
+    acc = root / mod.ACC_REL
+    acc.mkdir(parents=True, exist_ok=True)
+    (acc / "release-manifest.json").write_text(json.dumps(
+        {"installer": {"path": inst_default.as_posix()},
+         "test_variant": {"path": inst_noreg.as_posix()}}, ensure_ascii=False), encoding="utf-8")
     (root / "a.md").write_text("第一行\n这里含第二行文本片段\n", encoding="utf-8")
     (root / "b.md").write_text("\n" * 8 + "前段甲乙丙丁 中段 后段丁戊己庚\n", encoding="utf-8")
 
