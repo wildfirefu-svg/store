@@ -20,6 +20,8 @@ EXPECTED_TOP_KEYS = {
     'precision_note', 'solar_time', 'birth_info', 'true_solar_info',
     # F1（Round 33，e43）：计算口径身份字段随命盘输出
     'calc_version', 'lunar_backend',
+    # v1.1 批次 C（项 3）：边界只读警示字段随命盘输出（多为空列表）
+    'boundary_warnings',
 }
 
 
