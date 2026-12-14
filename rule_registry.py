@@ -98,6 +98,14 @@ THEME_RULES = {
                'R-TIAOHOU-01', 'R-YONGSHEN-01', 'R-DAYUN-01'],
     'marriage': ['R-PANPAN-01', 'R-WANGSHUAI-01', 'R-GEJU-01',
                  'R-TIAOHOU-01', 'R-YONGSHEN-01', 'R-DAYUN-01'],
+    # v1.1（2026-12-12）：prompt_engine 外部修复包新增 wealth/health/deep_report
+    # 三个提示词分支；按上口径「只增加报告板块，不裁剪规则集」登记同一全集。
+    'wealth': ['R-PANPAN-01', 'R-WANGSHUAI-01', 'R-GEJU-01', 'R-CAIYUN-01',
+               'R-TIAOHOU-01', 'R-YONGSHEN-01', 'R-DAYUN-01'],
+    'health': ['R-PANPAN-01', 'R-WANGSHUAI-01', 'R-GEJU-01',
+               'R-TIAOHOU-01', 'R-YONGSHEN-01', 'R-DAYUN-01'],
+    'deep_report': ['R-PANPAN-01', 'R-WANGSHUAI-01', 'R-GEJU-01',
+                    'R-TIAOHOU-01', 'R-YONGSHEN-01', 'R-DAYUN-01'],
 }
 
 
