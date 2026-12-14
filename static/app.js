@@ -1211,3 +1211,125 @@ document.querySelectorAll('.mnav-btn').forEach(function(btn) {
         });
     }
 })();
+
+// ================================================================
+// v1.1 项 6：真/平太阳时对比 — 弹窗并排展示两种口径四柱，可按口径更新命盘
+// ================================================================
+(function () {
+    var btn = document.getElementById('solar-compare-btn');
+    var modal = document.getElementById('solar-compare-modal');
+    var body = document.getElementById('solar-compare-body');
+    var applyBtn = document.getElementById('solar-compare-apply-btn');
+    var closeBtn = document.getElementById('solar-compare-close-btn');
+    if (!btn || !modal || !body || !applyBtn) return;
+
+    var compareCtx = null; // {chartId, name, birth}
+
+    btn.addEventListener('click', async function () {
+        var cur = MingzhuManager.getCurrent();
+        var bi = (cur && cur._chart && cur._chart.birth_info) || null;
+        if (!cur || !cur.chart_id || !bi || typeof bi.hour !== 'number') {
+            showToast('请先选择一个出生时辰明确的命主', 'warn');
+            return;
+        }
+        btn.disabled = true;
+        try {
+            var r = await fetch(API + '/chart/solar-compare', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    year: bi.year, month: bi.month, day: bi.day,
+                    hour: bi.hour, minute: bi.minute,
+                    gender: bi.gender, location: bi.location,
+                }),
+            });
+            if (!r.ok) { showToast('对比失败：HTTP ' + r.status, 'error'); return; }
+            var d = await r.json();
+            compareCtx = { chartId: cur.chart_id, name: cur.name, birth: d.birth };
+
+            var parts = [];
+            var locNote = '出生地：' + _escHtml(d.location_canonical || d.birth.location || '未提供');
+            if (d.longitude !== null && d.longitude !== undefined) {
+                locNote += '（东经 ' + d.longitude + '°，经度校正 ' +
+                    (d.longitude_offset_minutes > 0 ? '+' : '') + d.longitude_offset_minutes +
+                    ' 分，均时差 ' + (d.eot_minutes > 0 ? '+' : '') + d.eot_minutes + ' 分）';
+            }
+            parts.push('<div class="sc-meta">' + locNote +
+                (d.precision_note ? '<br>' + _escHtml(d.precision_note) : '') + '</div>');
+            var rows = [['year', '年柱'], ['month', '月柱'], ['day', '日柱'], ['hour', '时柱']];
+            parts.push('<table class="sc-table"><thead><tr><th>柱位</th><th>' +
+                _escHtml(d.civil.label) + '</th><th>' + _escHtml(d.clock.label) + '</th></tr></thead><tbody>');
+            rows.forEach(function (pair) {
+                var c1 = d.civil.four_pillars[pair[0]] || '—';
+                var c2 = d.clock.four_pillars[pair[0]] || '—';
+                parts.push('<tr' + (c1 !== c2 ? ' class="sc-diff"' : '') + '><td>' +
+                    pair[1] + '</td><td>' + c1 + '</td><td>' + c2 + '</td></tr>');
+            });
+            parts.push('</tbody></table>');
+            if (d.identical) {
+                parts.push('<div class="sc-note">两种口径四柱一致：真太阳时校正未改变任何柱位。</div>');
+            } else {
+                var names = { year: '年柱', month: '月柱', day: '日柱', hour: '时柱' };
+                var diffNames = d.diff_pillars.map(function (x) { return names[x.pillar] || x.pillar; }).join('、');
+                parts.push('<div class="sc-note sc-note-warn">高亮柱位因口径不同而变化（' + _escHtml(diffNames) +
+                    '）。出生时间为钟表时刻时按默认真太阳时口径即可；若时间已校正过，请选钟表时刻口径。</div>');
+            }
+            var bw = d.boundary_warnings || [];
+            if (bw.length) {
+                parts.push('<div class="boundary-warnings">' + bw.map(function (w) {
+                    return '<div class="boundary-warning-item">⚠ ' + _escHtml(w.message) + '</div>';
+                }).join('') + '</div>');
+            }
+            body.innerHTML = parts.join('');
+            modal.classList.remove('hidden');
+        } catch (err) {
+            showToast('对比失败：' + (err && err.message ? err.message : '网络错误'), 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    applyBtn.addEventListener('click', async function () {
+        if (!compareCtx) return;
+        var basisEl = document.querySelector('input[name="solar-basis"]:checked');
+        var useClock = !!(basisEl && basisEl.value === 'clock');
+        var b = compareCtx.birth;
+        applyBtn.disabled = true;
+        try {
+            var payload = {
+                year: b.year, month: b.month, day: b.day,
+                hour: b.hour, minute: b.minute,
+                gender: b.gender, location: b.location,
+                use_solar_time: useClock,
+            };
+            if (!useClock) payload.time_basis = 'civil';
+            var res = await apiUpdateChart(compareCtx.chartId, payload);
+            var updatedChart = res.chart;
+            var bi = res.birth_info || b;
+            var mz = {
+                chart_id: compareCtx.chartId,
+                name: res.name || compareCtx.name,
+                birth: bi.year + '-' + String(bi.month).padStart(2, '0') + '-' + String(bi.day).padStart(2, '0') +
+                    ' ' + String(bi.hour).padStart(2, '0') + ':' + String(bi.minute).padStart(2, '0'),
+                gender: bi.gender || b.gender,
+                day_master: updatedChart.day_master.gan + updatedChart.day_master.wuxing,
+                _chart: updatedChart,
+            };
+            MingzhuManager.save(mz);
+            MingzhuManager.setCurrent(compareCtx.chartId);
+            modal.classList.add('hidden');
+            refreshPanel();
+            renderFullChart(updatedChart);
+            showToast('已按' + (useClock ? '钟表时刻' : '真太阳时') + '口径更新命盘（命盘 v' + (res.version || 1) + '）', 'success');
+        } catch (err) {
+            alert('保存失败：' + (err && err.message ? err.message : '未知错误'));
+        } finally {
+            applyBtn.disabled = false;
+        }
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', function () { modal.classList.add('hidden'); });
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.add('hidden');
+    });
+})();

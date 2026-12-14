@@ -35,6 +35,7 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
     if (options.memory_mode) params.set('memory_mode', options.memory_mode);
     // 显式透传主题 tab，避免服务端仅靠关键词扫描注入数据造成误归类
     if (options.topic) params.set('topic', options.topic);
+    if (options.classicSupply) params.set('classic_supply', String(options.classicSupply));
     // F5：带档案锚的追问以该已发布档案冻结的旺衰/格局为准（不传则维持新的条件身份）
     if (options.archive_id) params.set('archive_id', options.archive_id);
     var url = '/api/chat/stream?' + params;

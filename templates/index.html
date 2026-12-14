@@ -106,6 +106,10 @@
                             <input type="checkbox" id="trusted-mode-toggle">
                             <span>可信推理</span>
                         </label>
+                        <label class="trusted-mode-toggle" title="勾选后本轮分析附带古籍原句依据（穷通宝鉴 / 子平真诠）；未勾选跟随服务端默认">
+                            <input type="checkbox" id="classic-supply-toggle">
+                            <span>古籍原句</span>
+                        </label>
                         <button type="button" id="correct-cancel-btn" class="correct-cancel-btn hidden" title="退出指正模式（Esc）">取消</button>
                         <button type="button" id="chat-send-btn">发送</button>
                     </div>
@@ -123,6 +127,7 @@
         <div class="chart-section" id="bazi-section">
             <div id="bazi-table"><p style="color:var(--text-faint);font-size:12px;text-align:center;padding:20px">等待输入…</p></div>
             <div id="bazi-summary"></div>
+            <div class="solar-compare-row"><button type="button" id="solar-compare-btn" class="solar-compare-btn" title="并排对比真太阳时与钟表时刻两种口径的四柱，可选择按某一口径更新命盘">真/平太阳时对比</button></div>
         </div>
         <div class="chart-section hidden" id="ziwei-section">
             <div id="ziwei-table"><p style="color:var(--text-faint);font-size:12px;text-align:center;padding:20px">等待输入…</p></div>
@@ -195,6 +200,22 @@
         </div>
     </div>
 
+    <!-- v1.1 项 6：真/平太阳时对比弹窗 -->
+    <div class="modal hidden" id="solar-compare-modal" role="dialog" aria-modal="true" aria-labelledby="solar-compare-title">
+        <div class="modal-content sc-content">
+            <h3 id="solar-compare-title">真 / 平太阳时对比</h3>
+            <div id="solar-compare-body"></div>
+            <div class="sc-basis-row" id="sc-basis-row">
+                <label class="sc-basis-opt"><input type="radio" name="solar-basis" value="civil" checked> 真太阳时口径（服务端校正，默认）</label>
+                <label class="sc-basis-opt"><input type="radio" name="solar-basis" value="clock"> 钟表时刻口径（输入已是校正后时间）</label>
+            </div>
+            <div class="sc-actions">
+                <button type="button" id="solar-compare-apply-btn">按此口径更新命盘</button>
+                <button type="button" id="solar-compare-close-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 报告版本弹窗 -->
     <div class="modal hidden" id="archive-version-modal" role="dialog" aria-modal="true" aria-labelledby="archive-version-title">
         <div class="modal-content">
@@ -228,6 +249,6 @@
     </nav>
 </div>
 <script src="/static/vendor/echarts.min.js?v=5"></script>
-<script type="module" src="/static/app.js?v=20261214a"></script>
+<script type="module" src="/static/app.js?v=20261214b"></script>
 </body>
 </html>

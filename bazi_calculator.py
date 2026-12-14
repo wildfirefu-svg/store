@@ -227,6 +227,74 @@ def get_solar_term_info(year, month, day, hour=0, minute=0):
 
 
 # =============================================================================
+# 1a-2. BOUNDARY WARNINGS（v1.1 项 3）— 出生时间贴边界的只读提示
+# =============================================================================
+
+# 时辰交界在奇数整点：23:00（子）、01:00（丑）、…、21:00（亥）
+_EARTHLY_HOUR_BOUNDARIES = (23, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21)
+HOUR_BOUNDARY_MINUTES = 15
+SOLAR_TERM_BOUNDARY_MINUTES = 5
+# 2027 起节气表为预测值（±3 分钟误差），贴节气边界时月柱可能落入相邻节气
+SOLAR_TERM_PREDICTED_FROM_YEAR = 2027
+
+
+def compute_boundary_warnings(year, month, day, hour, minute):
+    """v1.1 项 3：出生时间贴近关键边界时的只读警示列表（不参与排盘计算）。
+
+    - hour_boundary：钟表时间距奇数整点时辰交界 ≤ HOUR_BOUNDARY_MINUTES 分钟，
+      真太阳时校正可能使时柱落入相邻时辰。
+    - solar_term_forecast：出生年 ≥ SOLAR_TERM_PREDICTED_FROM_YEAR 时节气表为
+      预测值（±3 分钟误差），距最近节气 ≤ SOLAR_TERM_BOUNDARY_MINUTES 分钟时
+      月柱可能落于相邻节气；只对带钟点的表条目做分钟级判定。
+
+    返回 [{'code', 'level', 'message'}, ...]；无警示返回 []。只读、幂等。
+    """
+    warnings = []
+    birth_minutes = hour * 60 + minute
+
+    for boundary_hour in _EARTHLY_HOUR_BOUNDARIES:
+        delta = abs(birth_minutes - boundary_hour * 60)
+        delta = min(delta, 1440 - delta)
+        if delta <= HOUR_BOUNDARY_MINUTES:
+            warnings.append({
+                'code': 'hour_boundary',
+                'level': 'warning',
+                'message': (
+                    f'出生时间临近时辰交界（{boundary_hour:02d}:00 前后约 {delta} 分钟），'
+                    '真太阳时校正可能影响时柱，建议核对出生时间准确性。'
+                ),
+            })
+            break
+
+    if year >= SOLAR_TERM_PREDICTED_FROM_YEAR:
+        lookup = _load_solar_terms()
+        birth_date = date(year, month, day)
+        best = None  # (delta_minutes, term_name, term_time_text)
+        for y in (year - 1, year, year + 1):
+            for i in range(24):
+                term_name = SOLAR_TERM_NAMES[i]
+                val = lookup.get(f'{y}|{term_name}')
+                if not val or len(val) < 4 or val[2] < 0:
+                    continue  # 无钟点的条目无法做分钟级边界判定
+                term_minutes = val[2] * 60 + val[3]
+                delta = abs((date(y, val[0], val[1]) - birth_date).days * 1440
+                            + term_minutes - birth_minutes)
+                if best is None or delta < best[0]:
+                    best = (delta, term_name, f'{y}年{val[0]}月{val[1]}日 {val[2]:02d}:{val[3]:02d}')
+        if best and best[0] <= SOLAR_TERM_BOUNDARY_MINUTES:
+            warnings.append({
+                'code': 'solar_term_forecast',
+                'level': 'warning',
+                'message': (
+                    f'出生时间距节气「{best[1]}」（{best[2]}）仅约 {best[0]} 分钟：'
+                    f'{SOLAR_TERM_PREDICTED_FROM_YEAR}–2101 为预测节气（±3 分钟误差），'
+                    '月柱可能落于相邻节气。'
+                ),
+            })
+    return warnings
+
+
+# =============================================================================
 # 1b. LUNAR CALENDAR (农历转换) — API spec §2.1, §6
 # =============================================================================
 
@@ -2461,6 +2529,8 @@ def compute_chart(year, month, day, hour=0, minute=0, gender="male", location=No
     # F1：计算口径身份（排盘算法版本 / 农历后端），供档案与审计回读
     chart['calc_version'] = CALC_VERSION
     chart['lunar_backend'] = LUNAR_BACKEND
+    # v1.1 项 3：出生时间贴边界的只读警示（不参与排盘计算，仅供前端提示）
+    chart['boundary_warnings'] = compute_boundary_warnings(year, month, day, hour, minute)
     return chart
 
 

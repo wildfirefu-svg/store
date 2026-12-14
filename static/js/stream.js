@@ -61,6 +61,10 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
     if (forceTab) {
         streamOptions.topic = forceTab;
     }
+    // v1.1 项 5：古籍原句——勾选即请求级开启四书供给（未勾选不传参，跟随服务端默认）
+    if (document.getElementById('classic-supply-toggle')?.checked) {
+        streamOptions.classicSupply = 1;
+    }
     // v1.1 项 1：手动停止收口——气泡纯文本提示、恢复发送按钮、报告区退出加载态
     var sendBtn = document.getElementById('chat-send-btn');
     var sendBtnLabel = sendBtn ? sendBtn.textContent : '';

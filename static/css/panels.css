@@ -1840,3 +1840,116 @@
 .skeleton-line.w60 { width: 60%; }
 .skeleton-line.w50 { width: 50%; }
 .skeleton-line.w40 { width: 40%; }
+
+/* v1.1 项 3：命盘卡片底部浅琥珀边界提示条（boundary_warnings，只读警示） */
+.boundary-warnings {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.boundary-warning-item {
+    background: rgba(216, 181, 116, 0.08);
+    border: 1px solid rgba(216, 181, 116, 0.32);
+    border-left: 3px solid var(--gold-muted);
+    color: var(--gold-bright);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* v1.1 项 6：真/平太阳时对比入口按钮与弹窗 */
+.solar-compare-row {
+    margin-top: 8px;
+    text-align: right;
+}
+.solar-compare-btn {
+    background: transparent;
+    border: 1px solid rgba(216, 181, 116, 0.35);
+    color: var(--gold-muted);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease;
+}
+.solar-compare-btn:hover:not(:disabled) {
+    color: var(--gold-bright);
+    border-color: var(--gold-muted);
+}
+.solar-compare-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+#solar-compare-modal .sc-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 4px;
+}
+#solar-compare-modal .sc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 10px 0 6px;
+}
+#solar-compare-modal .sc-table th,
+#solar-compare-modal .sc-table td {
+    border: 1px solid var(--border-subtle);
+    padding: 8px 10px;
+    text-align: center;
+}
+#solar-compare-modal .sc-table th {
+    color: var(--gold-muted);
+    font-weight: 600;
+}
+#solar-compare-modal .sc-table tr.sc-diff td {
+    background: rgba(216, 181, 116, 0.10);
+    color: var(--gold-bright);
+    font-weight: 600;
+}
+#solar-compare-modal .sc-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+}
+#solar-compare-modal .sc-note-warn {
+    color: var(--gold-bright);
+}
+#solar-compare-modal .sc-basis-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+#solar-compare-modal .sc-basis-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+#solar-compare-modal .sc-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+#solar-compare-modal .sc-actions button {
+    flex: 1;
+}
+#solar-compare-modal #solar-compare-apply-btn {
+    background: linear-gradient(135deg, var(--gold-muted), var(--gold-bright));
+    border: none;
+    color: #10131a;
+    font-weight: 600;
+}
+#solar-compare-modal #solar-compare-close-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+}
+#solar-compare-modal .boundary-warnings {
+    margin-top: 10px;
+}

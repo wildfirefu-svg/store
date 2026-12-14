@@ -41,8 +41,8 @@ def test_manifest_sha_matches_declared_supply_id():
     ok, sha, size = identity.verify_manifest()
     assert ok is True
     assert sha == identity.SUPPLY_ID
-    assert sha == "51ae73630a23c449101131819f58e4ffee81820e995b244633ff5b09322068cd"
-    assert size == identity.SUPPLY_MANIFEST_BYTES == 1275
+    assert sha == "ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db"
+    assert size == identity.SUPPLY_MANIFEST_BYTES == 1276
 
 
 def test_manifest_sha_is_recomputed_not_read_from_constant():
@@ -150,7 +150,7 @@ def test_algo_params_verify_reports_drift_on_sha(monkeypatch):
 def test_token_builds_with_approved_algo_params():
     token = identity.token(identity.STATE_VERIFIED_EMPTY)
     assert token == (
-        "v3|supply=51ae73630a23c449101131819f58e4ffee81820e995b244633ff5b09322068cd"
+        "v3|supply=ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db"
         "|algo=classic-select-v1:"
         "87170ea5aa17d0a4dbd7729f7c477a56f1b790737c93a960aea2a37db46e435d"
         "|state=verified_empty|rule=-|block=-"
@@ -180,7 +180,7 @@ def test_token_builds_exact_string_for_selected(monkeypatch):
     monkeypatch.setattr(identity, "ALGO_PARAMS_SHA", SHA256_HEX)
     token = identity.token("selected", "qtbj_021_003", "b" * 64)
     assert token == (
-        "v3|supply=51ae73630a23c449101131819f58e4ffee81820e995b244633ff5b09322068cd"
+        "v3|supply=ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db"
         "|algo=classic-select-v1:" + SHA256_HEX +
         "|state=selected|rule=qtbj_021_003|block=" + "b" * 64
     )

@@ -9,13 +9,13 @@
 
 SCHEMA = 'classic-supply-manifest-v4'
 
-# 逐字节权威文本（1,275 B，无换行）。修改它必须同时更新 SUPPLY_ID。
-SUPPLY_MANIFEST_JSON = '{"book_order":["qiongtongbaojian","zipingzhenquan"],"members":[{"bytes":906027,"items":2312,"kind":"file","name":"rules/qiongtongbaojian","path":"knowledge_base/classic_texts/qiongtongbaojian/all_rules.json","sha256":"894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007"},{"bytes":70724,"items":156,"kind":"file","name":"rules/zipingzhenquan","path":"knowledge_base/classic_texts/zipingzhenquan/all_rules.json","sha256":"be6c01562f7f47d337715801a64d4161ab24e4f9dbe6692e03222b6623230a43"},{"bytes":1627,"items":106,"kind":"derived","name":"chapter/qiongtongbaojian","sha256":"3e31b096931df8060c153ec3a7b125f26e72967418baef7cf528807242db12bb"},{"bytes":613,"items":21,"kind":"derived","name":"chapter/zipingzhenquan","sha256":"8a733fa83173fe14cf1a41d0ef152e590916c428521e209323d94dceb6bb0803"},{"bytes":601,"items":40,"kind":"derived","name":"excluded_rule_ids","sha256":"37e3ae553a6828ccfb13e9236248f54659469db92a5807e18dbaeed71cd88802"},{"bytes":461,"items":7,"kind":"derived","name":"chapter_corrections","sha256":"4b2c509d63db5544f34baef9a24c4bf0705e3174c1b9a7bef5d442167e690be1"},{"bytes":296,"items":8,"kind":"constant","name":"topic_kw_map","sha256":"a97da766c207d915e7513b325f9a69c76e0c97a01e0f8f0996977d3a45ef127d"}],"schema":"classic-supply-manifest-v4"}'
+# 逐字节权威文本（1,276 B，无换行）。修改它必须同时更新 SUPPLY_ID。
+SUPPLY_MANIFEST_JSON = '{"book_order":["qiongtongbaojian","zipingzhenquan"],"members":[{"bytes":906027,"items":2312,"kind":"file","name":"rules/qiongtongbaojian","path":"knowledge_base/classic_texts/qiongtongbaojian/all_rules.json","sha256":"894901a1a6e9095d7201245fbe4231b94c4e09d36aea372ff9090c26502c5007"},{"bytes":70724,"items":156,"kind":"file","name":"rules/zipingzhenquan","path":"knowledge_base/classic_texts/zipingzhenquan/all_rules.json","sha256":"be6c01562f7f47d337715801a64d4161ab24e4f9dbe6692e03222b6623230a43"},{"bytes":1627,"items":106,"kind":"derived","name":"chapter/qiongtongbaojian","sha256":"3e31b096931df8060c153ec3a7b125f26e72967418baef7cf528807242db12bb"},{"bytes":613,"items":21,"kind":"derived","name":"chapter/zipingzhenquan","sha256":"8a733fa83173fe14cf1a41d0ef152e590916c428521e209323d94dceb6bb0803"},{"bytes":601,"items":40,"kind":"derived","name":"excluded_rule_ids","sha256":"37e3ae553a6828ccfb13e9236248f54659469db92a5807e18dbaeed71cd88802"},{"bytes":461,"items":7,"kind":"derived","name":"chapter_corrections","sha256":"4b2c509d63db5544f34baef9a24c4bf0705e3174c1b9a7bef5d442167e690be1"},{"bytes":378,"items":10,"kind":"constant","name":"topic_kw_map","sha256":"4e779569c70601844d9fe8f44184c381a0aa2701d5304e483e7b080d76077ba9"}],"schema":"classic-supply-manifest-v4"}'
 
-SUPPLY_MANIFEST_BYTES = 1275
+SUPPLY_MANIFEST_BYTES = 1276
 
 # 由 SUPPLY_MANIFEST_JSON 的字节直接得出；verify_manifest() 可随时复核。
-SUPPLY_ID = '51ae73630a23c449101131819f58e4ffee81820e995b244633ff5b09322068cd'
+SUPPLY_ID = 'ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db'
 
 ALGO_VERSION = 'classic-select-v1'
 

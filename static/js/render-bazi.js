@@ -99,6 +99,17 @@ export function renderBaziTable(chart) {
         h += '</div></div>';
     }
 
+    // v1.1 项 3：命盘卡片底部浅琥珀边界提示条（只读警示，非空才渲染）
+    const bw = Array.isArray(chart.boundary_warnings) ? chart.boundary_warnings : [];
+    if (bw.length) {
+        h += '<div class="boundary-warnings">';
+        bw.forEach(function(w) {
+            const msg = String((w && w.message) || '').replace(/</g, '&lt;');
+            if (msg) h += '<div class="boundary-warning-item">⚠ ' + msg + '</div>';
+        });
+        h += '</div>';
+    }
+
     h += '</div>';
     document.getElementById('bazi-table').innerHTML = h;
     document.getElementById('bazi-summary').innerHTML = '';

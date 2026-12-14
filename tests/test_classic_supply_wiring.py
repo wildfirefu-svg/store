@@ -274,6 +274,11 @@ off = api_server._classic_supply_decision(query, gejue)
 os.environ["BAZI_CLASSIC_SUPPLY"] = "1"
 on = api_server._classic_supply_decision(query, gejue)
 
+os.environ.pop("BAZI_CLASSIC_SUPPLY", None)
+forced_on = api_server._classic_supply_decision(query, gejue, True)
+
+os.environ["BAZI_CLASSIC_SUPPLY"] = "1"
+
 
 def _boom():
     raise RuntimeError("pin mismatch")
@@ -282,7 +287,10 @@ def _boom():
 api_server._CLASSIC_RULES_CACHE.clear()
 api_server._load_classic_rules = _boom
 broken = api_server._classic_supply_decision(query, gejue)
-print("@@RESULT@@" + json.dumps({{"off": off, "on": on, "broken": broken}}, ensure_ascii=False))
+
+os.environ["BAZI_CLASSIC_SUPPLY"] = "1"
+forced_off = api_server._classic_supply_decision(query, gejue, False)
+print("@@RESULT@@" + json.dumps({{"off": off, "on": on, "forced_on": forced_on, "broken": broken, "forced_off": forced_off}}, ensure_ascii=False))
 '''
 
 
@@ -322,7 +330,7 @@ def test_api_supply_decision_on_produces_pinned_token():
 
     result = _run_probe()["on"]
     assert result["state"] in ("selected", "verified_empty")
-    assert result["token"].startswith("v3|supply=51ae73630a23c449101131819f58e4ffee81820e995b244633ff5b09322068cd")
+    assert result["token"].startswith("v3|supply=ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db")
     assert "algo=classic-select-v1:87170ea5" in result["token"]
     assert result["blocks_archive"] is False
     if result["state"] == "selected":
@@ -341,6 +349,24 @@ def test_api_supply_decision_failure_degrades_to_unverified():
     gejue = ["甲歌", "乙歌", "丙歌", "丁歌"]
     legacy = "\n\n## 相关经典歌诀（参考）\n" + "\n".join(f"- {g}" for g in gejue[:3])
     assert result["fragment"] == legacy  # 故障不改变提示词
+
+
+def test_request_override_forces_on_when_env_off():
+    """v1.1 项 5：环境关时，请求级 override=True 走供给链并携带现行 SUPPLY_ID。"""
+    result = _run_probe()["forced_on"]
+    assert result["state"] in ("selected", "verified_empty")
+    assert result["token"].startswith("v3|supply=ecf621d33cbbefc0af6cdda5d21c78bc38a96a2904b48cd97009ca655c3662db")
+    assert result["blocks_archive"] is False
+
+
+def test_request_override_forces_off_when_env_on():
+    """v1.1 项 5：环境开时，请求级 override=False 关闭供给：空令牌、片段与关态逐字节一致。"""
+    probe = _run_probe()
+    result = probe["forced_off"]
+    assert result["state"] is None
+    assert result["token"] == ""
+    assert result["fragment"] == probe["off"]["fragment"]
+    assert result["blocks_archive"] is False
 
 
 def test_probe_output_independent_of_outer_utf8_flag():

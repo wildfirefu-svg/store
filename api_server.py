@@ -684,6 +684,78 @@ def chart_hour_candidates(birth: ChartBirthInfo):
     }
 
 
+@app.post("/api/chart/solar-compare")
+def api_chart_solar_compare(birth: ChartBirthInfo):
+    """v1.1 项 6：真/平太阳时并排对比（只读，不落库、不生成 chart_id）。
+
+    civil = 服务端按经度与均时差校正后的真太阳时口径（与正式排盘默认一致）；
+    clock = 按输入钟表时刻直接排盘（声明输入已是校正后时间，服务端不再二次校正）。
+    """
+    if birth.hour_unknown:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                'code': 'hour_unknown',
+                'message': '出生时辰未知，不能对比；请先通过 /api/chart/candidates 选定时辰',
+            },
+        )
+    civil = compute_chart(
+        birth.year, birth.month, birth.day, birth.hour, birth.minute,
+        birth.gender, birth.location, use_solar_time=False, time_basis='civil',
+    )
+    clock = compute_chart(
+        birth.year, birth.month, birth.day, birth.hour, birth.minute,
+        birth.gender, birth.location, use_solar_time=True,
+    )
+
+    def _pillars_brief(chart):
+        fp = chart.get('four_pillars') or {}
+        return {
+            key: ((fp.get(key) or {}).get('gan') or '') + ((fp.get(key) or {}).get('zhi') or '')
+            for key in ('year', 'month', 'day', 'hour')
+        }
+
+    civil_brief = _pillars_brief(civil)
+    clock_brief = _pillars_brief(clock)
+    diff_pillars = [
+        {'pillar': key, 'civil': civil_brief[key], 'clock': clock_brief[key]}
+        for key in ('year', 'month', 'day', 'hour')
+        if civil_brief[key] != clock_brief[key]
+    ]
+    tsi = civil.get('true_solar_info') or {}
+    longitude = tsi.get('longitude')
+    longitude_offset_minutes = round((longitude - 120) * 4, 1) if longitude is not None else None
+    return {
+        'birth': {
+            'year': birth.year, 'month': birth.month, 'day': birth.day,
+            'hour': birth.hour, 'minute': birth.minute,
+            'gender': birth.gender, 'location': birth.location,
+        },
+        'location_status': tsi.get('location_status'),
+        'location_canonical': tsi.get('location_canonical'),
+        'location_source': tsi.get('location_source'),
+        'longitude': longitude,
+        'longitude_offset_minutes': longitude_offset_minutes,
+        'eot_minutes': bazi_calculator.EQUATION_OF_TIME.get(birth.month, 0),
+        'precision_note': tsi.get('precision_note'),
+        'civil': {
+            'label': '真太阳时（服务端按经度与均时差校正）',
+            'adjusted_time': tsi.get('adjusted_time'),
+            'adjustment_minutes': tsi.get('adjustment_minutes'),
+            'four_pillars': civil_brief,
+        },
+        'clock': {
+            'label': '钟表时刻（按输入时间直接排盘，不做校正）',
+            'adjusted_time': tsi.get('original_time'),
+            'adjustment_minutes': 0,
+            'four_pillars': clock_brief,
+        },
+        'diff_pillars': diff_pillars,
+        'identical': not diff_pillars,
+        'boundary_warnings': civil.get('boundary_warnings') or [],
+    }
+
+
 # ============================================================
 # PERSISTENCE API — chart list, chat history, reports
 # ============================================================
@@ -2336,11 +2408,12 @@ def _load_classic_rules():
     return frozen
 
 
-def _classic_supply_decision(query, gejue):
+def _classic_supply_decision(query, gejue, override=None):
     """决定四书供给状态、身份令牌与追加片段。
 
     返回 state/token/fragment/line/rule_id/blocks_archive。开关关时 token 为空、
     片段即旧口径；任何异常都降到故障态，且片段仍为旧口径（提示词不变）。
+    override 为 None 时跟随环境开关；显式 True/False 只对本次请求生效。
     """
     import classic_rule_supply as supply
     import classic_supply_identity as identity
@@ -2348,7 +2421,8 @@ def _classic_supply_decision(query, gejue):
     legacy = supply.compose_fragment(gejue, None)
     off = {'state': None, 'token': '', 'fragment': legacy, 'line': None,
            'rule_id': None, 'blocks_archive': False}
-    if not _classic_supply_enabled():
+    enabled = _classic_supply_enabled() if override is None else bool(override)
+    if not enabled:
         return off
     try:
         rules = _load_classic_rules()
@@ -3214,6 +3288,7 @@ async def chat_stream(
     memory_mode: str = Query('none'),
     archive_id: str | None = Query(None),
     topic: str | None = Query(None),
+    classic_supply: bool | None = Query(None),  # v1.1 项 5：请求级供给开关，None 跟随环境
     request: Request = None,  # FastAPI 注入；测试显式传桩
 ):
     """SSE streaming chat — pre-analyzes chart, searches KB, then calls AI."""
@@ -3295,7 +3370,7 @@ async def chat_stream(
     kb_state['evidence_hash'] = _evidence_hash(kb_gejue)
 
     # 四书供给：开关关 → 令牌为空、片段即旧口径；故障 → 三不（不读档、不合并、不写档）
-    classic_supply = _classic_supply_decision(kb_query, kb_gejue)
+    classic_supply = _classic_supply_decision(kb_query, kb_gejue, override=classic_supply)
     archive_factors, archive_key = _build_archive_identity(
         chart_id, chart, message, report_tab, reasoning_mode, memory_mode,
         conversation_summary, kb_gejue, kb_state,
