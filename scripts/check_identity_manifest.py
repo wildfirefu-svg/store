@@ -38,7 +38,10 @@ SCHEMA = "xuanjizi.identity/1"
 # 2026-12-12（e711）：r139 被外部修复包（5f285dd8：分句级纠错语境、白话总结入全链路、
 # 报告目录与行内渲染）取代，按用户「下一批次重登 + r140 重建，开始吧」重建，
 # v10 冻结留档，现行记录改为 v11。
-MANIFEST = ROOT / "evidence/e711-raw/identity-manifest-v11.json"
+# 2026-12-12（e712）：r140 被四批外部修复（提交 7b5c6167：紫微宫格纯 flex 分区、图表与总览
+# 往返保留正文；提交 5058812a：命主资料原位编辑、合婚双方完整四柱与真实性别透传）取代，
+# 按用户「重建 r141 安装包，让我装上新版看效果」重建，v11 冻结留档，现行记录改为 v12。
+MANIFEST = ROOT / "evidence/e712-raw/identity-manifest-v12.json"
 
 
 def _load(name: str, rel: str):

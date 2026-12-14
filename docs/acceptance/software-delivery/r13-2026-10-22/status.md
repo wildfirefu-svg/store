@@ -5839,6 +5839,20 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 345 批（e712，2026-12-12）— 具名授权重建 r141：紫微宫格/命主编辑/合婚修复入载荷，身份门与台账红随重登重建消除
+
+- 授权：用户 2026-12-12 明示「重建 r141 安装包，让我装上新版看效果」（该轮原文不含提交推送）；r141 构建与台账批（e712）的最终提交与推送仍须用户另行明示。此前的两笔源码提交 7b5c6167（fix(ui) 紫微宫格自适应容器、图表与总览往返切换保留正文）与 5058812a（feat(api) 命主资料原位编辑与合婚双方完整四柱）已按 m08477 授权推至 origin/lead-w18-20261208=85097cf9。
+- 保全：r140 整套保全至 `dist/preserved/r140-20261212/`（706 文件 / 127,801,945 B，副本 exe `da3c86c3…` 与当时 dist 逐字节一致，附 RELEASE_MANIFEST.txt 副本 + preservation-inventory.json，ok=true；`check_preserved_payloads.py` 全 PASS）。
+- 构建授权与前置：`2026-12-12-build-authorization-20261212r141.md`（含 preflight 五门红实测与两步构建记录）；`check_build_preflight.py --build-id 20261212r141` PASS 0 issue。
+- 构建：PyInstaller `--workpath build/r141`（构后 `--verify-after` 指纹 PASS，HEAD `5058812a` 前后未变）；载荷 `a26d5942…` 17,179,386 B / 706 文件 / 127,817,253 B，相对 r140 保全副本文件集合 0 增 0 删（字节变化来自两笔源码提交），`*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：default `a3e6b583…`（44,992,054 B）/ noreg `bb1b072e…`（44,992,054 B），每变体一次 iscc，R-91 指纹门通过后才生成。
+- 身份重绑：`record_source_identity.py --apply`（identity_sha256 `8a3c832c…`，53 文件不变）；`release-manifest.json` 切 r141（revision_history 追加 e712-r141）；`verify_release_manifest.py --write-inventory`（706 文件 / `ef07e1a4…` ALL PASS 0/0）；身份清单 v12（7,984 文件 / tree_sha256 `82ba3f63…`，`check_identity_manifest.py` 切 v12，v11 冻结留档）。
+- 单门：verify_release_manifest ALL PASS、check_payload_freshness PASS、check_source_identity PASS、check_payload_modules PASS、check_installer_identity PASS、check_identity_manifest PASS——重建前 `check_source_identity` FAIL（15 issue）、`check_payload_freshness` FAIL、`check_identity_manifest` FAIL（7 个提示词/模块）随重登与重建消除。
+- 外备：`D:\\XuanJiZi-Releases\\20261212r141\\` 7 件 + SHA256SUMS.txt（684 B / `410b651f…`），逐件复算 7/7 一致。
+- 台账：e712（round 414，kind release_build），entries 707，水位线 707/e712；重登 `api_server.py`/`static/app.js`/`static/js/api.js`/`knowledge-base/hehun.py` 等全部过期登记哈希。
+- 未做：r141 实机安装验证（r137 的实机链 e708 只证明 r137 身份）；干净 Windows（R-P11-1）、签名、HKCU 入口（R-P11-4）；CURRENT_BUILD_ID 过期护栏对 r138–r141 失效仅登记不修。
+- 证据：`evidence/e712-raw/{build-preflight-r141.json,pyinstaller-r141.log,installer-r141.log,identity-manifest-v12.json}`。
+
 ## 第 344 批（e711，2026-12-12）— 具名授权重建 r140：外部修复包入载荷，身份门与台账红随重登重建消除
 
 - 授权：用户 2026-12-12 明示「下一批次重登 + r140 重建，开始吧」（该轮原文不含提交推送）；随后另行明示「提交，继续 r140」= 12 个外部修复包改动文件与 r140 具名构建授权文件作为一笔 fix(report) 提交先行入库（提交 5f285dd8）；r140 构建与台账批（e711）的最终提交与推送仍须用户另行明示。
