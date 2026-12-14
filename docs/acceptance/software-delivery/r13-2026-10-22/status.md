@@ -5839,6 +5839,16 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 347 批（e714，2026-12-14）— v1.1 批次 0–D 落库后 75 条登记重登 + q3 分级对齐 + rebuild_readiness 修复
+
+- **触发**：v1.1 九项升级批 0–D 依用户「按默认推进」分批原子提交后，`check_ledger_consistency` 75 条登记哈希过期（22 个路径：api_server.py、bazi_calculator.py、data_store.py、mcp_server.py、app.spec、static/app.js、static/js/api.js、conftest、8 个脚本与 12 个测试、5 份排盘快照），另有全量 not e2e 24 红待归因。
+- **重登**：`revise_artifact_hashes.py --apply --registered-by e714 --round 416` 单轮完成（无 REFUSE、无旧形状），收据 `evidence/e714-raw/revise-receipt.json`；ledger 复核 PASS（708/123/24/284/10）。
+- **q3 分级对齐**：R-26 切章（raw_114_五月丙火.txt）后 `scripts/q3_locator_candidates.py` 缺 `_qiongtong_chapter_corrections` 判据，chapter_confirmed 133 vs 116 漂移、2 测试红；补 alias→correction 分级链后 literal 2177/confirmed 133/locator 0/multi 2/unresolved 0，两条旧断言改写为切章后事实（16 规则逐字落本章文件 + 合成语料锁 unresolved 行为），16 passed。
+- **rebuild_readiness 修复**：`_skeleton` 仍引用已删除的 `mod.INSTALLER_RELS`，改写合成 `release-manifest.json` 具名声明安装器，21 passed。
+- **q2 定性（不修）**：`q2-dataset-obligations.json` 声明 17 份 `benchmark/datasets/*.jsonl`、盘上仅 3 份，14 份从未入 git、enriched 派生无法确定性重建——数据可得性缺失，本机与 CI 同红，如实报告不改测试。
+- **台账**：新增 `e714`（round 416，kind `ledger_gate`），entries 708→709，水位线 709/e714。
+- **未做**：未改产品运行时源码；身份门不受影响；全量 not e2e 剩 q2 四红为已知数据缺失。
+
 ## 第 346 批（e713，2026-12-14）— 用户按路线 A 已知限制正式签收玄机子 v1.0（20261212r141）
 
 - **用户正式签收**：用户 2026-12-14 明示「确认按路线 A 已知限制正式签收 v1.0（20261212r141），批准将签收裁定与 e713 台账批提交并推送到 origin/lead-w18-20261208」。
