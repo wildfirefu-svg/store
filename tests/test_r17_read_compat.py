@@ -180,8 +180,12 @@ def test_same_payload_dedupes_snapshot_but_keeps_attempts(db):
                 (f"att{i}", "snap_same", f"arch{i}", "2026-11-04T12:00:00+08:00", "boom", "req-v1", "v1", "system"),
             )
         conn.commit()
-        snaps = conn.execute("SELECT COUNT(*) FROM archive_failure_snapshots").fetchone()[0]
-        atts = conn.execute("SELECT COUNT(*) FROM archive_failure_attempts").fetchone()[0]
+        snaps = conn.execute(
+            "SELECT COUNT(*) FROM archive_failure_snapshots WHERE payload_hash = ?", ("same_hash",)
+        ).fetchone()[0]
+        atts = conn.execute(
+            "SELECT COUNT(*) FROM archive_failure_attempts WHERE snapshot_id = ?", ("snap_same",)
+        ).fetchone()[0]
     finally:
         conn.close()
     assert snaps == 1 and atts == 3, "同载荷只存一份快照，attempt 逐次保留"

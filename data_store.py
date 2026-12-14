@@ -357,6 +357,51 @@ def init_db():
             _ensure_columns(conn, 'analysis_archives', {
                 'chart_version': 'INTEGER NOT NULL DEFAULT 1',
             })
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS archive_failure_snapshots (
+                    id TEXT PRIMARY KEY,
+                    payload_hash TEXT NOT NULL UNIQUE,
+                    condition_key TEXT NOT NULL,
+                    condition_factors TEXT NOT NULL DEFAULT '{}',
+                    analysis_type TEXT NOT NULL DEFAULT 'chat',
+                    topic TEXT NOT NULL DEFAULT '',
+                    period TEXT,
+                    chart_version INTEGER NOT NULL DEFAULT 1,
+                    structured_json TEXT NOT NULL DEFAULT '{}',
+                    evidence_json TEXT NOT NULL DEFAULT '[]',
+                    narrative_text TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+                );
+                CREATE TABLE IF NOT EXISTS archive_failure_attempts (
+                    attempt_id TEXT PRIMARY KEY,
+                    snapshot_id TEXT NOT NULL,
+                    archive_id TEXT NOT NULL,
+                    attempted_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+                    failure_reason TEXT NOT NULL DEFAULT '',
+                    request_version TEXT NOT NULL DEFAULT '',
+                    validator_version TEXT NOT NULL DEFAULT '',
+                    actor TEXT NOT NULL DEFAULT 'validator'
+                );
+                CREATE INDEX IF NOT EXISTS idx_failure_snapshot_condition
+                    ON archive_failure_snapshots(condition_key);
+                CREATE INDEX IF NOT EXISTS idx_failure_attempt_snapshot
+                    ON archive_failure_attempts(snapshot_id);
+                CREATE INDEX IF NOT EXISTS idx_failure_attempt_archive
+                    ON archive_failure_attempts(archive_id);
+                CREATE VIEW IF NOT EXISTS v_analysis_archives_effective AS
+                SELECT a.id, a.chart_id, a.chart_version, a.condition_key, a.condition_factors,
+                       a.analysis_type, a.topic, a.period, a.status,
+                       COALESCE(NULLIF(a.structured_json, '{}'), s.structured_json, '{}') AS structured_json,
+                       CASE WHEN a.evidence_json IN ('', '[]') THEN COALESCE(s.evidence_json, '[]')
+                            ELSE a.evidence_json END AS evidence_json,
+                       CASE WHEN a.narrative_text = '' THEN COALESCE(s.narrative_text, '')
+                            ELSE a.narrative_text END AS narrative_text,
+                       a.supersedes_id, a.revision_reason, a.validated_by, a.created_at, a.published_at,
+                       at.attempt_id, at.failure_reason, at.request_version, at.validator_version
+                FROM analysis_archives a
+                LEFT JOIN archive_failure_attempts at ON at.archive_id = a.id
+                LEFT JOIN archive_failure_snapshots s ON s.id = at.snapshot_id;
+            """)
             # 旧库升级：把既有 charts 行回填为第 1 版（幂等，不改内容）
             conn.execute(
                 """INSERT OR IGNORE INTO chart_versions
@@ -563,10 +608,21 @@ def delete_chart(chart_id):
                     "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
                 ).fetchone() is not None
 
+            if _has("archive_failure_attempts") and _has("analysis_archives"):
+                conn.execute(
+                    "DELETE FROM archive_failure_attempts"
+                    " WHERE archive_id IN (SELECT id FROM analysis_archives WHERE chart_id = ?)",
+                    (chart_id,),
+                )
             for table in ("archive_revisions", "analysis_archives",
                           "consultation_facts", "model_requests"):
                 if _has(table):
                     conn.execute(f"DELETE FROM {table} WHERE chart_id = ?", (chart_id,))
+            if _has("archive_failure_snapshots") and _has("archive_failure_attempts"):
+                conn.execute(
+                    "DELETE FROM archive_failure_snapshots WHERE NOT EXISTS ("
+                    "SELECT 1 FROM archive_failure_attempts t WHERE t.snapshot_id = archive_failure_snapshots.id)"
+                )
             conn.execute("DELETE FROM charts WHERE chart_id = ?", (chart_id,))
             conn.commit()
         finally:
@@ -1452,6 +1508,121 @@ def _archive_from_row(row):
     return data
 
 
+def _archive_failure_payload_hash(row_dict):
+    """按完整规范化失败载荷计算 SHA-256（R-17 方案 ①）。"""
+    normalized = {
+        'condition_key': row_dict['condition_key'],
+        'condition_factors': _json_loads(row_dict.get('condition_factors'), {}),
+        'analysis_type': row_dict.get('analysis_type') or 'chat',
+        'topic': row_dict.get('topic') or '',
+        'period': row_dict.get('period'),
+        'chart_version': int(row_dict.get('chart_version') or 1),
+        'structured_json': _json_loads(row_dict.get('structured_json'), {}),
+        'evidence_json': _json_loads(row_dict.get('evidence_json'), []),
+        'narrative_text': row_dict.get('narrative_text') or '',
+    }
+    encoded = json.dumps(normalized, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(encoded.encode('utf-8')).hexdigest()
+
+
+def _persist_failure_dedupe(conn, raw_row, archive_id, reason, actor, validated_by=None, request_version=''):
+    """把 failed 候选的正文/结构化载荷去重存入快照表，并瘦身 analysis_archives 主表行。"""
+    row_dict = dict(raw_row)
+    ph = _archive_failure_payload_hash(row_dict)
+    candidate_snap_id = f'fsnap_{ph[:16]}'
+    conn.execute(
+        """INSERT INTO archive_failure_snapshots (
+               id, payload_hash, condition_key, condition_factors, analysis_type,
+               topic, period, chart_version, structured_json, evidence_json, narrative_text
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(payload_hash) DO NOTHING""",
+        (
+            candidate_snap_id,
+            ph,
+            row_dict['condition_key'],
+            row_dict.get('condition_factors') or '{}',
+            row_dict.get('analysis_type') or 'chat',
+            row_dict.get('topic') or '',
+            row_dict.get('period'),
+            int(row_dict.get('chart_version') or 1),
+            row_dict.get('structured_json') or '{}',
+            row_dict.get('evidence_json') or '[]',
+            row_dict.get('narrative_text') or '',
+        ),
+    )
+    snap_row = conn.execute(
+        "SELECT id FROM archive_failure_snapshots WHERE payload_hash = ?", (ph,)
+    ).fetchone()
+    snapshot_id = snap_row[0]
+    structured_obj = _json_loads(row_dict.get('structured_json'), {})
+    validator_version = validated_by or (structured_obj.get('validation') or {}).get('strategy') or ''
+    conn.execute(
+        """INSERT INTO archive_failure_attempts (
+               attempt_id, snapshot_id, archive_id, failure_reason,
+               request_version, validator_version, actor
+           ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (_new_id('attempt'), snapshot_id, archive_id, reason or '', request_version or '', validator_version, actor or 'system'),
+    )
+    conn.execute(
+        "UPDATE analysis_archives SET status = 'failed', structured_json = '{}',"
+        " evidence_json = '[]', narrative_text = '' WHERE id = ?",
+        (archive_id,),
+    )
+
+
+def _hydrate_archive_rows(conn, rows):
+    """把已瘦身的 failed 档案行透明补全正文/结构化字段，保持对外读取契约不变。"""
+    if not rows:
+        return []
+    items = []
+    slim_ids = []
+    for r in rows:
+        raw = dict(r)
+        item = _archive_from_row(raw)
+        items.append(item)
+        if (
+            raw.get('status') == 'failed'
+            and (
+                (raw.get('narrative_text') or '') == ''
+                or (raw.get('structured_json') or '{}') in ('', '{}')
+                or (raw.get('evidence_json') or '[]') in ('', '[]')
+            )
+        ):
+            slim_ids.append(raw['id'])
+    if not slim_ids:
+        return items
+    has_attempts = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='archive_failure_attempts'"
+    ).fetchone()
+    if not has_attempts:
+        return items
+    placeholders = ','.join('?' for _ in slim_ids)
+    snap_rows = conn.execute(
+        f"""SELECT t.archive_id, s.structured_json, s.evidence_json, s.narrative_text
+            FROM archive_failure_attempts t
+            JOIN archive_failure_snapshots s ON s.id = t.snapshot_id
+            WHERE t.archive_id IN ({placeholders})
+            ORDER BY t.rowid DESC""",
+        tuple(slim_ids),
+    ).fetchall()
+    by_id = {}
+    for sr in snap_rows:
+        aid = sr['archive_id']
+        if aid not in by_id:
+            by_id[aid] = sr
+    for item in items:
+        snap = by_id.get(item['id'])
+        if not snap:
+            continue
+        if not item['structured_json'] and snap['structured_json']:
+            item['structured_json'] = _json_loads(snap['structured_json'], {})
+        if not item['evidence_json'] and snap['evidence_json']:
+            item['evidence_json'] = _json_loads(snap['evidence_json'], [])
+        if not item['narrative_text'] and snap['narrative_text']:
+            item['narrative_text'] = snap['narrative_text'] or ''
+    return items
+
+
 def save_archive_candidate(
     chart_id,
     condition_key,
@@ -1513,7 +1684,7 @@ def get_archive(archive_id):
             row = conn.execute(
                 "SELECT * FROM analysis_archives WHERE id = ?", (archive_id,)
             ).fetchone()
-            return _archive_from_row(row)
+            return _hydrate_archive_rows(conn, [row])[0] if row else None
         finally:
             conn.close()
 
@@ -1529,7 +1700,7 @@ def get_archive_by_condition(condition_key, status=None):
         conn = _get_conn()
         try:
             row = conn.execute(sql, tuple(params)).fetchone()
-            return _archive_from_row(row)
+            return _hydrate_archive_rows(conn, [row])[0] if row else None
         finally:
             conn.close()
 
@@ -1548,12 +1719,12 @@ def list_chart_archives(chart_id, status=None, limit=50):
         conn = _get_conn()
         try:
             rows = conn.execute(sql, tuple(params)).fetchall()
-            return [_archive_from_row(r) for r in rows]
+            return _hydrate_archive_rows(conn, rows)
         finally:
             conn.close()
 
 
-def transition_archive(archive_id, to_status, *, reason='', actor='system', validated_by=None):
+def transition_archive(archive_id, to_status, *, reason='', actor='system', validated_by=None, request_version=''):
     """按状态机迁移档案；非法迁移抛 ArchiveTransitionError，发布冲突抛 ArchiveConflictError。"""
     from archive_contract import assert_publishable, validate_transition
 
@@ -1578,6 +1749,11 @@ def transition_archive(archive_id, to_status, *, reason='', actor='system', vali
                         " published_at = datetime('now','localtime') WHERE id = ?",
                         (to_status, archive['validated_by'], archive_id),
                     )
+                elif to_status == 'failed':
+                    _persist_failure_dedupe(
+                        conn, row, archive_id, reason=reason, actor=actor,
+                        validated_by=validated_by, request_version=request_version,
+                    )
                 else:
                     conn.execute(
                         "UPDATE analysis_archives SET status = ? WHERE id = ?",
@@ -1597,7 +1773,7 @@ def transition_archive(archive_id, to_status, *, reason='', actor='system', vali
             row = conn.execute(
                 "SELECT * FROM analysis_archives WHERE id = ?", (archive_id,)
             ).fetchone()
-            return _archive_from_row(row)
+            return _hydrate_archive_rows(conn, [row])[0] if row else None
         finally:
             conn.close()
 
