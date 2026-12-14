@@ -58,7 +58,7 @@
 - annual_fortune：流年
 - migration：迁移
 - decision：决策
-- naming：取名
+- naming：取名（本知识库古籍歌诀暂不覆盖取名主题，取名分析不强行引用无关歌诀，严格依据八字喜用神、字义、音韵与五格参考规则推演）
 - marriage_matching：合婚
 - date_selection：择日
 
