@@ -5839,6 +5839,14 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 346 批（e713，2026-12-14）— 用户按路线 A 已知限制正式签收玄机子 v1.0（20261212r141）
+
+- **用户正式签收**：用户 2026-12-14 明示「确认按路线 A 已知限制正式签收 v1.0（20261212r141），批准将签收裁定与 e713 台账批提交并推送到 origin/lead-w18-20261208」。
+- **裁定落盘与登记**：新建 `2026-12-14-user-v1-acceptance-signoff.md`（结论 `ACCEPTED_ROUTE_A`），同步登记 `adjudication-index.md` 置顶入口、`decisions.md` Round 415 节、`delivery-package-checklist.md`（第 11 项与判据 5 升为部分、用户已接受置为「是」、对表至 e713）及 `adjudication-request-20261119-r156.md`（entries 708、水位线 708/e713）。
+- **签收标的身份（`20261212r141`）**：运行时基线 `5058812a` / `e712` 收口 `bc46c47e`、载荷 `dist/XuanJiZi/XuanJiZi.exe`（`a26d5942bc3a0731bb93f558592f138a2b22e2f206cec6140dc4fdf890b788f0`，17,179,386 B / 706 文件 / 127,817,253 B）、双安装器（default `a3e6b583…` / noreg `bb1b072e…`，各 44,992,054 B）、外备 `D:\XuanJiZi-Releases\20261212r141\` 7/7 复算一致、身份清单 v12（`evidence/e712-raw/identity-manifest-v12.json`）。
+- **接受边界（路线 A）**：交付阻断残留保持 0；24 条非阻断残留（含 `R-P11-1`/`R-P11-4`/`R-52` 干净 Windows 与代码签名 `signed=false`、`R-P03-1` 6 条历史节气冲突及预测期边界、`R-P10-2` 本地明文存储、`R-80` Docker 实跑等）全部保留不删分母、不外推商业公开发布许可。
+- **台账与门禁**：新增 `e713`（round 415，kind `user_signoff`），水位线上调 `708/e713`，复登 `adjudication-request-20261119-r156.md` 修订哈希并两轮刷新滚动文档哈希；`check_ledger_consistency`、`check_doc_state_claims`、`check_delivery_checklist`、`check_adjudication_request_facts`、`check_state_write_receipts`、`check_evidence_citations`、`check_user_doc_citations`、`check_source_identity`、`check_identity_manifest`、`ruff check .` 全数 PASS。
+
 ## 第 345 批（e712，2026-12-12）— 具名授权重建 r141：紫微宫格/命主编辑/合婚修复入载荷，身份门与台账红随重登重建消除
 
 - 授权：用户 2026-12-12 明示「重建 r141 安装包，让我装上新版看效果」（该轮原文不含提交推送）；r141 构建与台账批（e712）的最终提交与推送仍须用户另行明示。此前的两笔源码提交 7b5c6167（fix(ui) 紫微宫格自适应容器、图表与总览往返切换保留正文）与 5058812a（feat(api) 命主资料原位编辑与合婚双方完整四柱）已按 m08477 授权推至 origin/lead-w18-20261208=85097cf9。

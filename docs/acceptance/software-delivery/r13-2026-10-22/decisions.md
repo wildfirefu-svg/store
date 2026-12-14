@@ -4811,3 +4811,12 @@ r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修
 
 两点必须写清楚。其一，`clear_when` 的第二项（补一条前端回归用例）没有真正满足：现有 `tests/test_desktop_pdf_and_ui_workbench.py:136` 只断言 `hasValidFourPillars` 与守卫表达式存在，属资产级。结案时把缺口写成 R-97 单列，而不是让它消失在「已结案」四个字里。其二，本机在开工时默认目录里躺着一份 2026-12-09 10:49 的完整 r136 安装——e704 当时判的「零残留」后来被谁又装了一次，无法归因；只能如实记录，并把它自己卸载器清掉后再做本轮判定。
 
+## Round 415（e713，2026-12-14）用户按路线 A 已知限制正式签收玄机子 v1.0（20261212r141）
+
+- **日期 / 来源**：2026-12-14，用户最终验收人明确指令：「确认按路线 A 已知限制正式签收 v1.0（20261212r141），批准将签收裁定与 e713 台账批提交并推送到 origin/lead-w18-20261208。」
+- **裁定文件**：`2026-12-14-user-v1-acceptance-signoff.md`（入口已登 `adjudication-index.md` 置顶栏）。
+- **结论与标的**：`ACCEPTED_ROUTE_A`——锚定构建 `20261212r141`（载荷 `dist/XuanJiZi/XuanJiZi.exe` `a26d5942bc3a0731bb93f558592f138a2b22e2f206cec6140dc4fdf890b788f0` / 17,179,386 B / 706 文件、双安装器 `a3e6b583…` / `bb1b072e…`、外备 `D:\XuanJiZi-Releases\20261212r141\` 7/7 一致、身份清单 v12 `82ba3f63…`、源码身份 53 文件 `8a3c832c…`）。
+- **接受边界与禁止范围**：用户在知悉 `docs/user/known-limitations.md` 与 `residue-registry.json`（123 条 / open 24，`blocks_delivery=0`）的前提下按路线 A 正式接受个人/受控交付；不外推为代码签名认证、干净 Windows 商业分发认证或付费模型授权，不改动任何历史工程裁定原件。
+- **替代范围**：替代 `delivery-package-checklist.md` §3「用户已接受：否」与 `final-acceptance-readiness.md` 待用户接受状态；后续改进纳入 v1.1 独立周期。
+
+
