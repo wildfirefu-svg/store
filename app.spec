@@ -40,6 +40,8 @@ a = Analysis(
         ('static', 'static'),
         ('knowledge-base', 'knowledge-base'),
         ('prompts', 'prompts'),
+        # v1.1 批次 D（项 4）：随包 OFL 字体目录（字体后补、机制先行，约定见 assets/fonts/README.md）
+        ('assets/fonts', 'assets/fonts'),
         ('report_to_pdf.py', '.'),
         ('config.py', '.'),
         # R-72：案例检索回退路径读的基准盘；缺它则 /api/tools/case/search 恒空。
