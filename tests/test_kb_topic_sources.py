@@ -111,3 +111,37 @@ def test_kb_query_folds_message_topics():
     assert _kb_query_for('health', '我这几年五运六气如何', table) == '健康 疾病 寿元 身体 五运六气'
     assert _kb_query_for('health', '健康饮食', table) == '健康 疾病 寿元 身体'
     assert _kb_query_for('unknown', '阳宅怎么布置', table) == '格局 用神 阳宅'
+
+
+def test_http_kb_stats_and_search_cover_all_three_tables(tmp_path, monkeypatch):
+    """HTTP /api/kb/stats 与 /api/kb/search 对三张表必须均可用且返回各自 _source（R-67）。"""
+    import sys
+    from fastapi.testclient import TestClient
+
+    sys.path.insert(0, str(KB_SCRIPT_DIR))
+    import api_server
+    import bazi_kb
+
+    copy = tmp_path / "kb_http.db"
+    shutil.copy(SOURCE_DB, copy)
+    monkeypatch.setattr(api_server, "_get_kb", lambda: bazi_kb.BaziKnowledgeBase(db_path=str(copy)))
+
+    headers = {"Authorization": f"Bearer {api_server._BAZI_API_KEY}"} if getattr(api_server, "_BAZI_API_KEY", "") else {}
+    client = TestClient(api_server.app)
+
+    stats_resp = client.get("/api/kb/stats", headers=headers)
+    assert stats_resp.status_code == 200
+    stats = stats_resp.json()
+    for table_name in ("ziwei_patterns", "yangzhai", "wuyun_liuqi"):
+        assert stats.get(table_name, 0) > 0, f"{table_name} stats 应大于 0"
+
+    for query, expected_source in (("五运六气", "wuyun_liuqi"), ("阳宅", "yangzhai"), ("紫微斗数", "ziwei_patterns")):
+        resp = client.get("/api/kb/search", params={"q": query, "top": 5}, headers=headers)
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body.get("count", 0) > 0, f"/api/kb/search?q={query} 结果数应大于 0"
+        results = body.get("results") or []
+        assert any(
+            r.get("_source") == expected_source and str(r.get("text") or "").strip()
+            for r in results
+        ), f"/api/kb/search?q={query} 未命中 {expected_source}"

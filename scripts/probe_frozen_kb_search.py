@@ -21,11 +21,18 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 KEYS = (
     "DEEPSEEK_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY",
     "MOONSHOT_API_KEY", "DASHSCOPE_API_KEY", "ZHIPU_API_KEY", "BAZI_API_KEY",
+)
+
+TOPIC_PROBES = (
+    ("五运六气", "wuyun_liuqi"),
+    ("阳宅", "yangzhai"),
+    ("紫微斗数", "ziwei_patterns"),
 )
 
 
@@ -48,6 +55,11 @@ def _get(port: int, path: str, timeout: float = 20) -> tuple[int | None, bytes]:
 def _verdict(status: int | None, count: object) -> bool:
     """判定：必须 200 且结果数 > 0。count 非整数（500 的纯文本响应）一律不算通过。"""
     return status == 200 and isinstance(count, int) and count > 0
+
+
+def _topic_verdict(status: int | None, count: object, matched_source: bool) -> bool:
+    """R-67 三表主题探针判定：必须 200、结果数 > 0 且命中对应 _source。"""
+    return _verdict(status, count) and bool(matched_source)
 
 
 def probe(payload: pathlib.Path) -> dict:
@@ -86,11 +98,37 @@ def probe(payload: pathlib.Path) -> dict:
             count = data.get("count")
         except Exception:  # noqa: BLE001 - 非 JSON 响应就是要报告的症状
             count = None
+        topics: dict[str, dict] = {}
+        for query, expected_source in TOPIC_PROBES:
+            encoded = urllib.parse.quote(query)
+            t_status, t_body = _get(port, f"/api/kb/search?q={encoded}")
+            t_count = None
+            matched_source = False
+            try:
+                t_data = json.loads(t_body.decode("utf-8"))
+                t_count = t_data.get("count")
+                rows = t_data.get("results") or []
+                matched_source = any(
+                    isinstance(r, dict)
+                    and r.get("_source") == expected_source
+                    and str(r.get("text") or "").strip()
+                    for r in rows
+                )
+            except Exception:  # noqa: BLE001
+                pass
+            topics[query] = {
+                "expected_source": expected_source,
+                "status": t_status,
+                "count": t_count,
+                "matched_source": matched_source,
+            }
         text = log_path.read_bytes().decode("utf-8", "replace")
         symptom = [ln for ln in text.splitlines() if "no such table" in ln or "Traceback" in ln][-3:]
-        ok = _verdict(status, count)
+        ok = _verdict(status, count) and all(
+            _topic_verdict(v["status"], v["count"], v["matched_source"]) for v in topics.values()
+        )
         return {"ok": ok, "payload": str(payload), "ready_s": ready, "status": status,
-                "count": count, "bytes": len(body), "symptom": symptom}
+                "count": count, "bytes": len(body), "topics": topics, "symptom": symptom}
     finally:
         proc.kill()
         proc.wait(timeout=30)

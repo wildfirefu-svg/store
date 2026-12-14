@@ -31,3 +31,16 @@ def test_missing_payload_is_reported_not_raised(tmp_path):
     result = probe_mod.probe(tmp_path)
     assert result["ok"] is False
     assert "XuanJiZi.exe" in result["reason"]
+
+
+@pytest.mark.parametrize(
+    ("status", "count", "matched_source", "expected"),
+    [
+        (200, 5, True, True),
+        (200, 5, False, False),
+        (200, 0, True, False),
+        (500, None, False, False),
+    ],
+)
+def test_topic_verdict_requires_200_count_and_matched_source(status, count, matched_source, expected):
+    assert probe_mod._topic_verdict(status, count, matched_source) is expected
