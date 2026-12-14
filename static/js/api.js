@@ -43,6 +43,23 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
     var reader = null;
 
     var ctrl = new AbortController();
+    var abortNotified = false;
+
+    function notifyAbort() {
+        if (abortNotified) return;
+        abortNotified = true;
+        if (options && typeof options.onAbort === 'function') options.onAbort();
+    }
+
+    function abort() {
+        if (aborted) return;
+        aborted = true;
+        try { ctrl.abort(); } catch(e) {}
+        if (reader) { try { reader.cancel(); } catch(e) {} }
+        notifyAbort();
+    }
+
+    var api = { abort: abort };
 
     function dispatchEvent(eventType, dataLines) {
         if (!eventType || !dataLines.length) return;
@@ -80,6 +97,7 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
         function pump() {
             if (aborted) return;
             return reader.read().then(function(result) {
+                if (aborted) return;
                 if (result.done) {
                     if (buffer) {
                         var remaining = buffer.split(/\r?\n/);
@@ -115,6 +133,7 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
                 }
                 return pump();
             }).catch(function(e) {
+                if (aborted) { notifyAbort(); return; }
                 if (!gotContent) {
                     var detail = (e && e.message) ? e.message : String(e || '');
                     onReplyDelta('\n\n⚠️ AI 服务连接失败（' + detail + '）。\n请确认：\n1. 已设置 DEEPSEEK_API_KEY，或在项目目录创建 .deepseek_key / .anthropic_key 文件\n2. API Key 有效且账户余额/额度可用\n3. 当前启动后端的终端可以访问 DeepSeek/Anthropic API', null);
@@ -124,10 +143,12 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
         }
         return pump();
     }).catch(function(e) {
+        if (aborted) { notifyAbort(); return; }
         if (!gotContent) {
             var detail = (e && e.message) ? e.message : String(e || '');
             onReplyDelta('\n\n⚠️ AI 服务连接失败（' + detail + '）。\n请确认：\n1. 已设置 DEEPSEEK_API_KEY，或在项目目录创建 .deepseek_key / .anthropic_key 文件\n2. API Key 有效且账户余额/额度可用\n3. 当前启动后端的终端可以访问 DeepSeek/Anthropic API', null);
         }
         onDone(0);
     });
+    return api;
 }

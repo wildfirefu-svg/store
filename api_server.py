@@ -3214,6 +3214,7 @@ async def chat_stream(
     memory_mode: str = Query('none'),
     archive_id: str | None = Query(None),
     topic: str | None = Query(None),
+    request: Request = None,  # FastAPI 注入；测试显式传桩
 ):
     """SSE streaming chat — pre-analyzes chart, searches KB, then calls AI."""
     chart = _get_chart(chart_id)
@@ -3485,6 +3486,7 @@ async def chat_stream(
         reply_text = ""
         report_text = ""
         archive_id = None
+        _validation_reasons = []
 
         tool_name_map = {
             'wealth': '财运分析',
@@ -3535,51 +3537,92 @@ async def chat_stream(
         # R-63：模型调用失败必须进入 done.degraded，不能只在正文里提示
         model_degrade = {'reason': ''}
 
-        for event in _guard_model_stream(
-            _stream_claude(enriched, enriched_msg, system_prompt=system_prompt), stream_holder
-        ):
-            if event.get('type') == 'error':
-                stream_holder['error'] = stream_holder['error'] or (event.get('text') or 'upstream_error')
-                model_degrade['reason'] = '模型调用失败'
-                yield _sse_event('reply', {'text': '\n\n⚠️ ' + (event.get('text') or '')})
-                fallback = _generate_fallback(chart)
-                reply_text += fallback
-                yield _sse_event('reply', {'text': fallback})
-                break
+        upstream_events = _stream_claude(enriched, enriched_msg, system_prompt=system_prompt)
+        model_events = _guard_model_stream(upstream_events, stream_holder)
+        client_gone = False
+        _disconnect_checks = 0
+        client_gone = False
+        _cancelled_exc = None
+        _disconnect_checks = 0
+        try:
+            for event in model_events:
+                # v1.1 项 1：流式期间周期性探测客户端连接，断连即停止拉取上游 token
+                if request is not None and _disconnect_checks % 8 == 0:
+                    try:
+                        if await request.is_disconnected():
+                            client_gone = True
+                            logger.info("chat_stream: client disconnected for chart %s, aborting model stream", chart_id)
+                            break
+                    except Exception:  # noqa: BLE001
+                        pass
+                _disconnect_checks += 1
+                if event.get('type') == 'error':
+                    stream_holder['error'] = stream_holder['error'] or (event.get('text') or 'upstream_error')
+                    model_degrade['reason'] = '模型调用失败'
+                    yield _sse_event('reply', {'text': '\n\n⚠️ ' + (event.get('text') or '')})
+                    fallback = _generate_fallback(chart)
+                    reply_text += fallback
+                    yield _sse_event('reply', {'text': fallback})
+                    break
 
-            if event.get('type') == 'text_delta':
-                delta = event.get('text') or ''
-                if not delta:
-                    continue
-                reply_text += delta
-                report_text += delta
+                if event.get('type') == 'text_delta':
+                    delta = event.get('text') or ''
+                    if not delta:
+                        continue
+                    reply_text += delta
+                    report_text += delta
 
-                if in_report:
-                    yield _sse_event('report', {'text': report_text, 'tab': report_tab})
-                    continue
+                    if in_report:
+                        yield _sse_event('report', {'text': report_text, 'tab': report_tab})
+                        continue
 
-                pending += delta
-                if _FORMAL_REPORT_START.search(pending):
-                    # 认出了正式报告的第一节，寒暄部分就此丢弃
-                    pending = bazi_report_validator.strip_report_preface(pending)
-                elif not (
-                    len(pending) >= _PRELUDE_HOLD_CHARS and '\n' in pending
-                    or len(pending) >= _PRELUDE_HOLD_HARD
-                ):
-                    continue
+                    pending += delta
+                    if _FORMAL_REPORT_START.search(pending):
+                        # 认出了正式报告的第一节，寒暄部分就此丢弃
+                        pending = bazi_report_validator.strip_report_preface(pending)
+                    elif not (
+                        len(pending) >= _PRELUDE_HOLD_CHARS and '\n' in pending
+                        or len(pending) >= _PRELUDE_HOLD_HARD
+                    ):
+                        continue
 
-                if '#' in pending:
-                    in_report = True
-                if not in_report:
-                    yield _sse_event('reply', {'text': pending})
-                else:
-                    yield _sse_event('report', {'text': report_text, 'tab': report_tab})
-                pending = ''
+                    if '#' in pending:
+                        in_report = True
+                    if not in_report:
+                        yield _sse_event('reply', {'text': pending})
+                    else:
+                        yield _sse_event('report', {'text': report_text, 'tab': report_tab})
+                    pending = ''
 
-            elif event.get('type') == 'message_delta':
-                stop_reason = event.get('stop_reason', '')
-                if stop_reason == 'max_tokens':
-                    yield _sse_event('reply', {'text': '\n\n⚠️ 报告因长度限制被截断，可输入"继续"获取后续内容。'})
+                elif event.get('type') == 'message_delta':
+                    stop_reason = event.get('stop_reason', '')
+                    if stop_reason == 'max_tokens':
+                        yield _sse_event('reply', {'text': '\n\n⚠️ 报告因长度限制被截断，可输入"继续"获取后续内容。'})
+
+        except (asyncio.CancelledError, GeneratorExit) as exc:
+            # Starlette 在客户端断连时会直接取消响应任务（轮询探测竞争不过取消），
+            # 取消同样视作 client_gone：先关闭上游并给账本记 cancelled，再原样重抛。
+            client_gone = True
+            _cancelled_exc = exc
+        # v1.1 项 1：客户端已断连——停止烧上游 token，账本记 cancelled，半成品不发布、不发 done
+        if client_gone:
+            try:
+                model_events.close()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                upstream_events.close()
+            except Exception:  # noqa: BLE001
+                pass
+            if request_id:
+                try:
+                    data_store.finish_model_request(request_id, 'cancelled', '客户端中断，模型流提前停止')
+                except Exception as e:  # noqa: BLE001
+                    logger.warning("Failed to mark model request cancelled for chart %s: %s", chart_id, e)
+            if _cancelled_exc is not None:
+                # Starlette 取消路径：清理完成后原样重抛，保持任务取消语义
+                raise _cancelled_exc
+            return
 
         if pending:
             pending = bazi_report_validator.strip_report_preface(pending) or pending
@@ -3707,6 +3750,10 @@ async def chat_stream(
                 )
                 archive_id = published_archive.get('id')
             except analysis_validator.ValidationRejected as e:
+                # v1.1 项 2：拒收原因以中文写入 done 事件，前端徽标可点查看
+                _validation_reasons = [
+                    f'{issue.code}：{issue.message}' for issue in e.result.blocking
+                ]
                 logger.warning(
                     "Candidate rejected by validator for chart %s: %s",
                     chart_id, e.to_dict().get('blocking_codes'),
@@ -3746,6 +3793,7 @@ async def chat_stream(
             'reused': False,
             'chart_version': int((data_store.get_chart(chart_id) or {}).get('version') or 1),
             'degraded': _degraded,
+            'validation_reasons': _validation_reasons,
             'conflict_note': _archive_conflict_note(data_store.get_archive(archive_id)) if archive_id else '',
         })
 

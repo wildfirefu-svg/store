@@ -218,6 +218,11 @@ function _expandPrompt(raw) {
 
 // 发送按钮
 document.getElementById('chat-send-btn').addEventListener('click', function() {
+    // v1.1 项 1：流式生成中此按钮显示「停止生成」，点击即中止当前生成
+    if (window._activeChatAbort) {
+        window._activeChatAbort();
+        return;
+    }
     const inp = document.getElementById('chat-input');
     const text = inp.value.trim();
     if (!text) return;
@@ -865,6 +870,7 @@ document.getElementById('hehun-analyze-btn').addEventListener('click', async fun
     });
     if (!r.ok) { alert('合婚计算失败'); return; }
     const d = await r.json();
+    addChatMsg('user', '合婚分析：' + (m1 ? m1.name : p1) + ' × ' + (m2 ? m2.name : p2));
     var prompt = '请严格按照系统提示词中的"合婚分析模板"格式，根据以下双方完整八字与合婚测算数据生成合婚报告。双方（person1 与 person2）均已提供完整四柱八字、五行与大运信息，请直接做全面对比（总体评分表、双方旺衰用神对比、日柱及四柱合冲、优势与风险、相处模式剖析、综合建议），并在文末单列 `## 白话重点总结`。\n\n合婚数据：\n' + JSON.stringify(d, null, 2);
     _sendWithStream(p1, prompt, null, 'hehun');
 });
@@ -996,6 +1002,7 @@ document.getElementById('zeri-analyze-btn').addEventListener('click', async func
     if (!r.ok) { alert('查询失败'); return; }
     var d = await r.json();
     document.getElementById('zeri-bar').classList.add('hidden');
+    addChatMsg('user', '择日：' + y + '年' + m + '月 · ' + purpose);
     var md = _buildZeriReportMarkdown(d, cur);
     ReportTabs.set('zeri', md);
     ReportTabs.switchTo('zeri');
@@ -1025,6 +1032,7 @@ document.getElementById('liunian-analyze-btn').addEventListener('click', async f
     if (!r.ok) { alert('查询失败'); return; }
     var d = await r.json();
     var prompt = '请严格按照系统提示词中的"流年分析模板"格式，根据以下数据生成' + ty + '年流年运势报告。必须包含：年运总览+年度关键词、月度运势表（12个月×5列）、最佳月份、需注意的月份、年度建议。\n\n流年数据：\n' + JSON.stringify(d, null, 2);
+    addChatMsg('user', '流年分析：' + ty + '年运势报告');
     _sendWithStream(cur.chart_id, prompt, null, 'liunian');
 });
 
@@ -1064,6 +1072,7 @@ document.getElementById('name-analyze-btn').addEventListener('click', async func
         if (!r.ok) { alert('查询失败'); return; }
         var d = await r.json();
         document.getElementById('name-bar').classList.add('hidden');
+        addChatMsg('user', '名字评测：' + name);
         var prompt = '请严格按照系统提示词中的"名字分析模板"格式，根据以下数据生成名字评测报告。必须包含：总分+等级、评分明细表（4维度）、五格数理表（5格）、五行匹配分析、建议。\n\n姓名：' + name + '\n评测数据：\n' + JSON.stringify(d, null, 2);
         _sendWithStream(cur.chart_id, prompt, null, 'name');
     } else {
@@ -1077,6 +1086,7 @@ document.getElementById('name-analyze-btn').addEventListener('click', async func
         if (!r.ok) { alert('查询失败'); return; }
         var d = await r.json();
         document.getElementById('name-bar').classList.add('hidden');
+        addChatMsg('user', '取名推荐：' + surname + '姓' + (gender === 'male' ? ' · 男' : ' · 女'));
         var candidates = Array.isArray(d) ? d : (d.names || d.candidates || []);
         var prompt = '请严格按照系统提示词中的"名字分析模板"格式，为以下候选名字逐一评测并排序。必须包含：总排名表、每个名字的评分明细表+五格数理表+五行匹配分析。\n\n姓氏：' + surname + '　性别：' + gender + '\n候选名字：\n' + JSON.stringify(candidates, null, 2);
         _sendWithStream(cur.chart_id, prompt, null, 'name');

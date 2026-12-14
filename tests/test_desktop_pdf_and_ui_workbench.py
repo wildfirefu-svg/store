@@ -437,7 +437,7 @@ def test_static_cache_header_and_stream_reply_persistence():
     assert "ChatHistory.append(historyChartId, 'agent', finalBubbleText, currentTool)" in stream_js
 
     index_html = (ROOT / "templates" / "index.html").read_text(encoding="utf-8")
-    assert "/static/app.js?v=20261211c" in index_html
+    assert "/static/app.js?v=20261214a" in index_html
 
 
 def test_report_layout_toc_plain_summary_and_correction_validation_routing():

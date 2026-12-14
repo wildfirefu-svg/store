@@ -15,6 +15,8 @@ export function showReport(content) {
 export function setVersionBadge(text) {
     var el = document.getElementById('report-version-badge');
     if (!el) return;
+    // v1.1 项 2：每次设置先清旧点击句柄，防止上一次拒收的弹窗残留在新徽标上
+    el.onclick = null;
     if (text) {
         el.textContent = text;
         el.classList.remove('hidden');
@@ -25,6 +27,13 @@ export function setVersionBadge(text) {
 }
 
 export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
+    // v1.1 项 2：记录最近一次流式请求，校验拒收后可一键重新发起
+    window._lastStreamRequest = { chartId: chartId, prompt: prompt, onSuccess: onSuccess, forceTab: forceTab };
+    // v1.1 项 1：同一时刻只保留一条流式生成；新请求发出前自动中止仍在生成的旧流
+    if (window._activeChatAbort) {
+        try { window._activeChatAbort(); } catch (e) {}
+        window._activeChatAbort = null;
+    }
     window._viewingArchiveId = null;
     setVersionBadge('');
     document.getElementById('report-status').classList.remove('done');
@@ -52,8 +61,35 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
     if (forceTab) {
         streamOptions.topic = forceTab;
     }
+    // v1.1 项 1：手动停止收口——气泡纯文本提示、恢复发送按钮、报告区退出加载态
+    var sendBtn = document.getElementById('chat-send-btn');
+    var sendBtnLabel = sendBtn ? sendBtn.textContent : '';
+    function restoreSendBtn() {
+        if (sendBtn) sendBtn.textContent = sendBtnLabel;
+    }
+    streamOptions.onAbort = function () {
+        bubble._streamReady = false;
+        var partial = stripMachineJson(replyText).replace('正在调用玄机子 AI 分析…', '').trim();
+        bubble.textContent = partial ? partial + ' — ⏹ 已手动停止生成' : '⏹ 已手动停止生成';
+        var abortChartId = chartId || (MingzhuManager.getCurrent() ? MingzhuManager.getCurrent().chart_id : null);
+        if (abortChartId) {
+            ChatHistory.append(abortChartId, 'agent', bubble.textContent, currentTool);
+        }
+        if (reportBuf) {
+            reportStatus.classList.remove('done');
+            reportStatus.textContent = '⏹ 已手动停止生成（未发布档案，右侧为已生成的部分内容）';
+        } else {
+            document.getElementById('report-content').innerHTML =
+                '<p class="report-placeholder">已停止生成，可重新发起分析。</p>';
+            reportStatus.classList.remove('done');
+            reportStatus.textContent = '⏹ 已手动停止生成（未发布档案）';
+        }
+        setVersionBadge('');
+        restoreSendBtn();
+        window._activeChatAbort = null;
+    };
 
-    apiChatStream(chartId, prompt,
+    const streamApi = apiChatStream(chartId, prompt,
         function(delta, tool) {
             if (tool) currentTool = tool;
             replyText += delta;
@@ -94,6 +130,8 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
             reportStatus.textContent = '⏳ 玄机子正在' + toolName + '…';
         },
         function(doneData) {
+            restoreSendBtn();
+            window._activeChatAbort = null;
             var done = (doneData && typeof doneData === 'object') ? doneData : { corrections: doneData || 0 };
             var archiveId = done.archive_id || null;
             var curChart = MingzhuManager.getCurrent();
@@ -119,7 +157,24 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
                 reportStatus.textContent = (trusted ? '✅ 可信推理完成（未发布档案）' : '✅ 分析完成（未发布档案）') + versionTag + degradedTag + conflictTag;
             }
             if (reportBuf) showReportFinal(currentTab, reportBuf, archiveId);
-            if (archiveId) {
+            if (!archiveId && done.validation_reasons && done.validation_reasons.length) {
+                var vReasons = done.validation_reasons;
+                setVersionBadge('⚠️ 校验未通过 · 未发布档案（点击查看原因）');
+                var badgeEl = document.getElementById('report-version-badge');
+                if (badgeEl) {
+                    badgeEl.style.cursor = 'pointer';
+                    badgeEl.title = vReasons.join('；');
+                    badgeEl.onclick = function () {
+                        var regen = confirm('本次生成未通过规则校验，未发布档案：' + vReasons.join('；') + '。点击「确定」将重新发起本次生成。');
+                        if (regen && window._lastStreamRequest) {
+                            var r = window._lastStreamRequest;
+                            _sendWithStream(r.chartId, r.prompt, r.onSuccess, r.forceTab);
+                        }
+                    };
+                }
+                reportStatus.classList.remove('done');
+                reportStatus.textContent = '⚠️ 校验未通过，未发布档案（点击右上角徽标查看原因）';
+            } else if (archiveId) {
                 setVersionBadge((done.reused ? '♻️ 复用档案 ' : '📄 已发布档案 ') + archiveId.slice(-8) + versionTag + degradedTag + conflictTag);
             } else if (versionTag || degradedTag) {
                 setVersionBadge('未发布档案' + versionTag + degradedTag + conflictTag);
@@ -138,6 +193,11 @@ export function _sendWithStream(chartId, prompt, onSuccess, forceTab) {
         },
         streamOptions
     );
+    // v1.1 项 1：登记可中断句柄；流式期间发送按钮切换为「停止生成」
+    if (streamApi && typeof streamApi.abort === 'function') {
+        window._activeChatAbort = streamApi.abort;
+        if (sendBtn) sendBtn.textContent = '停止生成';
+    }
 }
 
 function ensureReportTab(tabId) { ReportTabs.set(tabId, ''); }

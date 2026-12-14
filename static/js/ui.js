@@ -231,6 +231,11 @@ export function refreshPanel() {
 }
 
 export function switchMingzhu(chartId) {
+    // v1.1 项 1：切换命主时自动中止仍在进行的流式生成
+    if (window._activeChatAbort) {
+        try { window._activeChatAbort(); } catch (e) {}
+        window._activeChatAbort = null;
+    }
     if (CorrectionManager.isCorrecting()) {
         CorrectionManager.endCorrection();
     }
