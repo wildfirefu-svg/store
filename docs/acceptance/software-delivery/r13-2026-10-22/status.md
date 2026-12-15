@@ -5839,6 +5839,14 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 349 批（e716，2026-12-15）— 具名授权重建 v1.1（20261215r142）：保全 r141、双安装器与身份清单 v13 落盘
+
+- **授权与修复前置**：`static/js/api.js` 修复（`cancelReader()` 捕获 `ctrl.abort()` 后 `reader.cancel()` 异步拒绝，消除 `unhandledrejection`）按用户授权提交为 `9d356322`（`ruff check .`、`tests/test_frontend_assets.py` 3 passed、`verify_smoke.py` verified）；按用户确认启动 v1.1 打包 `20261215r142`（暂不放 OFL 字体按系统字体兜底，`R-77` open），具名授权文件 `2026-12-15-build-authorization-20261215r142.md`。
+- **保全与构建**：先将 `r141`（已签收 v1.0 路线 A 基线）整套保全至 `dist/preserved/r141-20261212/`（706 文件 / 127,817,253 B / `a26d5942…`，`check_preserved_payloads.py` 11/11 PASS）；`check_build_preflight.py --build-id 20261215r142` PASS（0 issue）；PyInstaller 出载荷 `dist/XuanJiZi/XuanJiZi.exe`（`c2c8656f…` / 17,191,699 B，整套 707 文件 / 127,856,640 B，0 SQLite 副产物）；`R-91 --verify-after` 指纹比对 PASS（HEAD `9d356322` 未变）；Inno Setup 编译双安装器 `default`（`4677e7f8…` / 45,018,119 B）与 `-noreg`（`64f578ab…` / 45,018,112 B）；冻结载荷 `probe_frozen_kb_search.py` PASS（基线 7 条 + 五运六气/阳宅/紫微斗数各 10 条均命中对应 `_source`，后已清理探针副产物确认 0 sidecar）。
+- **重绑与单门**：`dist/payload-inventory.json` 更新为 707 文件 / `def0bd8d…`；`release-manifest.json` 追加 `e716-r142`；`record_source_identity.py --apply` 重录 53 文件 `e4c733a1…`；生成身份清单 `v13`（`evidence/e716-raw/identity-manifest-v13.json`，8,005 文件 / `tree e393fb0c…`，验收目录同字节副本 `f9e1c9c8…`）并切换 `scripts/check_identity_manifest.py`；重跑 `verify_sse_stream.py` 24/24 PASS（`candidate_sha256=93dd0f62…`）；7 道身份单门（`verify_release_manifest`、`check_payload_freshness`、`check_source_identity`、`check_payload_modules`、`check_installer_identity`、`check_identity_manifest`、`check_sse_evidence_binding`）全部 PASS。
+- **外备边界与台账**：沙箱阻断直写 `D:\XuanJiZi-Releases\20261215r142`（`WinError 5`），已按同规格在 `.tmp/r142-release-staging/20261215r142/` 暂存 7 件 + `SHA256SUMS.txt`（684 B，7/7 一致），回执 `evidence/e716-raw/backup-r142-staging.json`（`pending_user_copy`）；新增 `e716`（round 418，kind `release_build`），entries 710→711，水位线 `711/e716`，全电池 `61 pass / 2 known-fail / 63 门` PASS。
+- **未做**：未置入 OFL 字体（`R-77` open）、未签名、`r142` 尚未实机安装验证（`R-P11-1`/`R-P11-4` open）、不动已签收 `origin/lead-w18-20261208`。
+
 ## 第 348 批（e715，2026-12-15）— Q2 对照义务集按仓库可得语料收窄（17→3 份），q2 四红清零
 
 - **用户指令与裁定**：用户 m10793「推 v1.1 + 修 q2 再推」；方案经同意：把 `proposals/q2-dataset-obligations.json` 的 `files` 收窄为仓库实际跟踪的 3 份语料，并在 `2026-12-15-q2-dataset-obligations-scope-adjudication.md` 写明范围与 14 份不可重建的外部文件；不重造数据、不改审计判据。

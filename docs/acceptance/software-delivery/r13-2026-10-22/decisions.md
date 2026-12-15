@@ -4827,3 +4827,10 @@ r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修
 - **台账**：e715 / round 417。
 
 
+
+## Round 418（e716，2026-12-15）v1.1 构建 20261215r142 与身份重绑
+
+- **日期 / 来源**：2026-12-15，用户确认授权三项口径：提交 `static/js/api.js` 修复并推送 `origin/feat/v1.1-enhancements`、直接启动 v1.1 构建 `20261215r142`、暂不放 OFL 字体按系统字体兜底（`R-77` open）；授权文件 `2026-12-15-build-authorization-20261215r142.md`。
+- **结论与标的**：先将已签收 v1.0 基线 `r141` 整套保全至 `dist/preserved/r141-20261212/`（706 文件 / 127,817,253 B），在 HEAD `9d356322`、工作树 0 脏下完成 PyInstaller 载荷（`c2c8656f…` / 17,191,699 B / 707 文件 / 127,856,640 B，0 SQLite 副产物）、`R-91 --verify-after` 指纹比对 PASS 与 Inno Setup 双变体安装器（`4677e7f8…` 45,018,119 B / `64f578ab…` 45,018,112 B）；冻结载荷 `R-67` + `R-51` 探针 PASS；身份清单切 `v13`（`evidence/e716-raw/identity-manifest-v13.json`，`8005` 文件 / `tree e393fb0c…`）、源码身份 `53` 文件 `e4c733a1…`、SSE 离线收据 24/24 PASS，7 道身份单门全绿。
+- **外备边界与禁止范围**：因沙箱阻断直写工作区外路径 `D:\XuanJiZi-Releases\20261215r142`（`WinError 5`），7 件产物与 `SHA256SUMS.txt`（684 B）已暂存工作区 `.tmp/r142-release-staging/20261215r142/`（`backup-r142-staging.json`，状态 `pending_user_copy`），如实标注待用户本机复制，不假称已写盘至外部卷；未放 OFL 字体（`R-77` open）、未签名、`r142` 尚未实机安装验证（`R-P11-1` open）、不动已签收 `origin/lead-w18-20261208`。
+- **台账**：e716 / round 418（entries 710→711，水位线 `711/e716`）。

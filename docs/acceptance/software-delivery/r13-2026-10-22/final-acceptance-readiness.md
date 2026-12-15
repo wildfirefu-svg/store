@@ -303,12 +303,12 @@
 
 <!-- acceptance-state:start -->
 机器可读状态块（由 scripts/check_doc_state_claims.py 校验，勿手改数值）
-- entries: 710
+- entries: 711
 - residues_total: 123
 - residues_open: 24
-- links_checked: 285
-- delivery_build: 20261212r141
-- delivery_payload_sha256: a26d5942bc3a0731bb93f558592f138a2b22e2f206cec6140dc4fdf890b788f0
+- links_checked: 286
+- delivery_build: 20261215r142
+- delivery_payload_sha256: c2c8656f4308e8f41739296613e8aa8635a763ba9750cc530b027de890729f1d
 - latest_fullsuite_evidence: e323
 - latest_fullsuite_numbers: 3216 passed / 4 failed / 8 skipped / 7 deselected / 1 xfailed / 0 errors
 <!-- acceptance-state:end -->
