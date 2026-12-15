@@ -3372,3 +3372,7 @@ R-88（批次号口径：编号不要求唯一，唯一键为 e-id）与 R-70（
 
 r137 双变体完成安装→起窗→空四柱复现→PDF 原生另存为→卸载零残留；R-95 结案，`clear_when` 的行为级回归用例缺口另开 R-97（非阻断）。入口为 2026-12-10-r137-real-machine-verification.md。
 
+## Q2 对照义务集口径收窄（2026-12-15，e715）
+
+- [2026-12-15-q2-dataset-obligations-scope-adjudication.md](2026-12-15-q2-dataset-obligations-scope-adjudication.md)：`q2-dataset-obligations.json` 的 `files` 收窄到仓库实际跟踪的 3 份语料（100 例），14 份未入库路径移入 `external_files`；不重造数据、不改审计判据；q2 四红清零，审计覆盖 17→3 份作为已披露限制保留。台账 e715 / round 417。
+

@@ -4819,4 +4819,11 @@ r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修
 - **接受边界与禁止范围**：用户在知悉 `docs/user/known-limitations.md` 与 `residue-registry.json`（123 条 / open 24，`blocks_delivery=0`）的前提下按路线 A 正式接受个人/受控交付；不外推为代码签名认证、干净 Windows 商业分发认证或付费模型授权，不改动任何历史工程裁定原件。
 - **替代范围**：替代 `delivery-package-checklist.md` §3「用户已接受：否」与 `final-acceptance-readiness.md` 待用户接受状态；后续改进纳入 v1.1 独立周期。
 
+## Round 417（e715，2026-12-15）Q2 对照义务集收窄到仓库可得 3 份语料
+
+- **日期 / 来源**：2026-12-15，用户 m10793「推 v1.1 + 修 q2 再推」；裁定文件 `2026-12-15-q2-dataset-obligations-scope-adjudication.md`。
+- **结论**：`proposals/q2-dataset-obligations.json` 的 `files` 收窄为仓库实际跟踪的 3 份语料（2024/2025 enriched 与 mini，共 100 例），14 份从未入 git 的路径移入 `external_files` 并披露不可重建；不重造 enriched、不改审计判据。`tests/test_q2_labeling_worklist.py` 期望值 111/41/70→36/16/20。
+- **结果**：`not e2e` 全量仅剩的 4 条 q2 红清零；审计覆盖面由 17 份 / 5,196 例收窄为 3 份 / 100 例，作为已披露限制保留。
+- **台账**：e715 / round 417。
+
 

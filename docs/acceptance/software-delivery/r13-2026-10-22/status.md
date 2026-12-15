@@ -5839,6 +5839,14 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 348 批（e715，2026-12-15）— Q2 对照义务集按仓库可得语料收窄（17→3 份），q2 四红清零
+
+- **用户指令与裁定**：用户 m10793「推 v1.1 + 修 q2 再推」；方案经同意：把 `proposals/q2-dataset-obligations.json` 的 `files` 收窄为仓库实际跟踪的 3 份语料，并在 `2026-12-15-q2-dataset-obligations-scope-adjudication.md` 写明范围与 14 份不可重建的外部文件；不重造数据、不改审计判据。
+- **数据事实**：盘上 3 份 = 2024 enriched（399,970 B / 40 例 / `4294b2ee…`）、2025 enriched（406,475 B / 40 例 / `775fe054…`）、mini（8,958 B / 20 例 / `7dd7b26c…`）；原义务集给 2024/2025 登记的是 CRLF 字节（400,010 / 406,515 B），LF→CRLF 复算与原 sha 逐字节一致，差异纯行尾；14 份从未入 git，`G:/project/BaziQA/data/` 只有原始 `contest8_2021..2025.json` 与 `celebrity50_zh.json`。
+- **测试**：`tests/test_q2_labeling_worklist.py` 期望位由 111 / 41 / 70（完整 17 份 5,196 例）改为仓库跟踪语料的 36 / 16 / 20（100 例）；q2 四测试文件 50 passed。
+- **台账**：新增 `e715`（round 417，kind `ledger_gate`），entries 709→710，水位线 710/e715；obligations（e340）与 worklist 测试（e292）哈希重登。
+- **未做**：未改产品运行时源码，未改 `benchmark/datasets/` 数据，未改 `scripts/q2_packet_audit.py` / `q2_admission_list.py` 判据；14 份外部语料若重新入库须恢复 17 份口径与旧期望值。
+
 ## 第 347 批（e714，2026-12-14）— v1.1 批次 0–D 落库后 75 条登记重登 + q3 分级对齐 + rebuild_readiness 修复
 
 - **触发**：v1.1 九项升级批 0–D 依用户「按默认推进」分批原子提交后，`check_ledger_consistency` 75 条登记哈希过期（22 个路径：api_server.py、bazi_calculator.py、data_store.py、mcp_server.py、app.spec、static/app.js、static/js/api.js、conftest、8 个脚本与 12 个测试、5 份排盘快照），另有全量 not e2e 24 红待归因。

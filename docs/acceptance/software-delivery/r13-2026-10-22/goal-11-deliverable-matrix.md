@@ -35,7 +35,7 @@
 | 8 | 使用说明 | 已具备 | `docs/user/quickstart.md`（9 节，含 §6 升级与回滚，e150/e249）+ `README.md` 入口 | 无 GUI 截图版 |
 | 9 | 已知限制 | 已具备 | `docs/user/known-limitations.md`（R-14/R-15 已记录、质量口径 v2、旁路与产品默认差异）；`residue-registry.json` **50 条 open 17**（R-24 由 e279、R-25 由 e302 关闭；R-26 蒸馏切章错位仍 open）（R-04/R-05 已补 e242 漂移定量归因，T7） | 六冲突仍 PENDING_SOURCE_REVIEW；再冻结执行、P12 未发生 |
 | 10 | 全部问题处理结论 | 部分 | `residue-registry.json` + `status.md`（Round 55–193）+ `decisions.md`；`scripts/check_ledger_consistency.py` 自洽 PASS（residues=51 open=18；条数与 links 以脚本输出为准） | **12 项待裁定（T1–T12）**，其中 T11 已按裁定 §2① 由 e279 实现（修订继承冻结快照）；再冻结执行、P12 未发生 |
-| 11 | 独立审核和用户最终验收引用 | 缺 | 独立裁定文件：`2026-10-2x-codex-*.md`（r48/r54/r71/r77/r81/r85/r96/e124/e131/e132/e133/e134/e135/e136/r181/flash-max）——过程性审核记录 | **终版独立审核与用户最终验收均未发生**，不得代签或代引 |
+| 11 | 独立审核和用户最终验收引用 | 部分 | 独立裁定文件：`2026-10-2x-codex-*.md`（r48/r54/r71/r77/r81/r85/r96/e124/e131/e132/e133/e134/e135/e136/r181/flash-max）——过程性审核记录；`2026-12-14-user-v1-acceptance-signoff.md`（用户 2026-12-14 按路线 A 已知限制正式签收 v1.0 `20261212r141`，e713） | **终版独立审核未发生**；用户最终验收为路线 A 有限接受，不外推为签名/干净 Windows 商业分发认证，不得代签或代引 |
 
 ## 与 §11「完成判据」五条的关系（Round 193 现状）
 

@@ -8,11 +8,11 @@
 - `exercised`：在 `scripts/verify_quickstart_flow.py` 的 `EXERCISED` 里，被真实起服务的快速启动流调用过（但用户文档没写）。
 - `gap`：既没写进用户文档、也没被快速启动流调用过。**这是需要裁定的桶**——不是「已接受」，而是「当前没有任何一层证明它可用」。
 
-**规模**：82 条路由 → documented 12 / exercised 11 / gap 59。
+**规模**：83 条路由 → documented 12 / exercised 11 / gap 60。
 
 - documented: 12
 - exercised: 11
-- gap: 59
+- gap: 60
 
 **为什么不直接把 62 条补成文档**：`gap` 里混着三类东西——面向用户的业务接口（命盘、档案、事件、导出）、诊断/管理接口（`/api/metrics`、`/api/requests`、`/api/admin/*`）、以及早期保留的兼容入口（`/api/analyze`、`/card`）。三类该不该写进用户文档、要不要扩展快速启动流去真调用，属于交付范围裁定，不是执行方单方面能定的；本表的职责是把规模摆到台面上。
 
@@ -43,6 +43,7 @@
 | GET | /api/card/{chart_id} | gap | 两处都没有 |
 | POST | /api/chart | exercised | verify_quickstart_flow.EXERCISED |
 | POST | /api/chart/candidates | exercised | verify_quickstart_flow.EXERCISED |
+| POST | /api/chart/solar-compare | gap | 两处都没有 |
 | GET | /api/chart/{chart_id} | gap | 两处都没有 |
 | GET | /api/charts | exercised | verify_quickstart_flow.EXERCISED |
 | POST | /api/charts/reports/save | gap | 两处都没有 |
@@ -118,6 +119,7 @@
 - `GET /api/benchmark/runs/{run_id}`
 - `GET /api/card/{chart_id}`
 - `GET /api/chart/{chart_id}`
+- `POST /api/chart/solar-compare`
 - `POST /api/charts/reports/save`
 - `PUT /api/charts/{chart_id}`
 - `GET /api/charts/{chart_id}/analyses`
