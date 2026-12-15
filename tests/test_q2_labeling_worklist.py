@@ -1,7 +1,9 @@
 """Q2 标注工单（r193 §T4「开发/标注准备」）——只读、无标签。
 
 钉住三件事：
-1. 工单覆盖「剩余可用身份 70 位」，且不含开发集（holdout200）的任何 case_id；
+1. 工单覆盖仓库跟踪语料（3 份 / 100 例）的「剩余可用身份 20 位」（36 位身份 - 16 位开发集）。
+   完整 17 份语料（含外部 14 份）时为 70 位（111 - 41），见 2026-12-15 数据可得性裁定；
+   且不含开发集（holdout200）的任何 case_id；
 2. 量表标签列必须留空（本轮只准备工单，不产出标签）；
 3. 每位身份的建议工单行数受限（≤4），且 case_id 可在数据集内追溯。
 """
@@ -46,11 +48,11 @@ def test_worklist_covers_pool_excludes_holdout_and_leaves_labels_empty(tmp_path:
     summary = worklist["summary"]
 
     assert worklist["status"] == "prepared_not_labeled"
-    assert summary["identities_total"] == 111
-    assert summary["identities_dev"] == 41
-    assert summary["identities_pool"] == 70
+    assert summary["identities_total"] == 36
+    assert summary["identities_dev"] == 16
+    assert summary["identities_pool"] == 20
     assert summary["holdout_case_ids_excluded"] == 200
-    assert len(worklist["identities"]) == 70
+    assert len(worklist["identities"]) == 20
 
     rows = wl.write_sheet(worklist, tmp_path / "sheet.csv")
     key_rows = wl.write_key(worklist, tmp_path / "key.csv")
