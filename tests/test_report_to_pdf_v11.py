@@ -82,6 +82,42 @@ class TestBundledFonts:
         monkeypatch.setattr(rp, '_bundled_font_dir', lambda: None)
         assert rp._bundled_candidates(('x.ttf',)) == []
 
+    def test_repo_bundled_fonts_are_used_and_embedded(self):
+        """R-77：随包 OFL 字体实际生效——生成 PDF 时使用并内嵌 XuanJiZiSans，而非系统回退字体。"""
+        assert rp.FONT_HEADER.endswith('xuanjizi-header.ttf')
+        assert rp.FONT_BODY.endswith('xuanjizi-body.ttf')
+        assert os.path.isfile(rp.FONT_HEADER) and os.path.isfile(rp.FONT_BODY)
+        pdf_path, reader = _gen_pdf([
+            '# 随包字体核验', '', '日主乙木，取用离火。', '', '## 小节', '', '正文段落。',
+        ])
+        try:
+            names = set()
+            for page in reader.pages:
+                res = page.get('/Resources')
+                if res is None:
+                    continue
+                fonts = res.get('/Font')
+                if fonts is None:
+                    continue
+                for _key, ref in fonts.get_object().items():
+                    names.add(str(ref.get_object().get('/BaseFont')))
+            joined = ' '.join(names)
+            assert 'XuanJiZiSans' in joined, names
+            assert 'SimHei' not in joined and 'SimKai' not in joined, names
+            text = ''.join((p.extract_text() or '') for p in reader.pages)
+            assert '随包字体核验' in text and '日主乙木' in text
+        finally:
+            if os.path.isfile(pdf_path):
+                os.unlink(pdf_path)
+
+    def test_bundled_font_license_is_preserved(self):
+        fonts_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'fonts')
+        license_path = os.path.join(fonts_dir, 'LICENSE-NotoSansSC.txt')
+        assert os.path.isfile(license_path)
+        content = open(license_path, encoding='utf-8').read()
+        assert 'SIL Open Font License' in content
+        assert 'Reserved Font Name' in content
+
 
 class TestQuoteBlocks:
     def test_consecutive_quote_lines_merge_into_one_block(self):

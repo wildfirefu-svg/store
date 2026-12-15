@@ -1465,6 +1465,11 @@
           "at": "2026-12-02T16:10:00+08:00",
           "evidence": "e645",
           "summary": "本机实测已扩到 default 变体 + 默认目录：安装 rc=0、HKCU 卸载项创建成功、开始菜单两项、GUI 起窗、重启后读回既有命盘、按 UninstallString 卸载 rc=0 且零残留、用户库 SHA-256 前后一致（e645）；同一次安装内的 M2 四步另见 e646。R-P11-1 剩下的是「干净 Windows / 普通用户」，不再是「有没有安装器」。"
+        },
+        {
+          "at": "2026-12-15T16:33:00+08:00",
+          "evidence": "e717",
+          "summary": "r142 双变体本机实机链通过（静默安装→隔离起窗→九项 v1.1 冒烟→卸载零残留，用户库不变）；R-P11-1 剩余范围不变：干净 Windows / 普通用户仍未验，保持 open。"
         }
       ],
       "evidence": [
@@ -3458,15 +3463,23 @@
       "clear_when": "确认 KaiTi/SimHei 子集嵌入在交付场景下的许可边界（或改用有明确再分发许可的字体），并把结论写进交付说明",
       "next_action": "由用户/法务裁定：接受现状并写入交付说明，或替换为开源中文字体（如思源黑体）后重建载荷",
       "evidence_ids": [
-        "e639"
+        "e639",
+        "e718"
       ],
       "progress": [
         {
           "round": 343,
           "evidence": "e639",
           "text": "安装后的载荷生成 7 页 PDF，字体资源为 MPDFAA+KaiTi 与 MPDFAA+SimHei 两个子集；许可结论未定。"
+        },
+        {
+          "round": 420,
+          "at": "2026-12-15T17:45:00+08:00",
+          "evidence": "e718",
+          "text": "已在 assets/fonts/ 置入由 NotoSansSC-VF.ttf 实例化改名的 xuanjizi-header.ttf / xuanjizi-body.ttf（XuanJiZi Sans）与 LICENSE-NotoSansSC.txt（OFL 1.1 + 修改声明）；tests/test_report_to_pdf_v11.py 18 passed，样例 PDF 仅嵌入 XuanJiZiSans。r142 载荷尚未重建，仍 open 待下次具名构建后核对载荷内字体资源。"
         }
-      ]
+      ],
+      "updated_at": "2026-12-15T17:45:00+08:00"
     },
     {
       "id": "R-78",
@@ -4193,7 +4206,7 @@
     },
     {
       "id": "R-97",
-      "status": "open",
+      "status": "resolved",
       "kind": "process",
       "severity": "low",
       "phase": "P11",
@@ -4217,12 +4230,23 @@
           "at": "2026-12-10T09:35:00+08:00",
           "evidence": "e708",
           "text": "R-95 结案时核对 clear_when 第二项，确认现有用例为资产级，故把缺口单列为 R-97（非阻断）。"
+        },
+        {
+          "round": 420,
+          "at": "2026-12-15T17:45:00+08:00",
+          "evidence": "e718",
+          "text": "行为级回归用例实跑通过（2 passed），R-97 结案。"
         }
       ],
-      "updated_at": "2026-12-10T09:35:00+08:00"
+      "updated_at": "2026-12-15T17:45:00+08:00",
+      "resolved_by": [
+        "e718"
+      ],
+      "resolved_at": "2026-12-15T17:45:00+08:00",
+      "resolution": "tests/test_r97_empty_four_pillars_e2e.py 实跑 2 passed（隔离临时库，空/缺字段 four_pillars 断言空态且零 pageerror），满足 clear_when；证据 e718。"
     }
   ],
   "policy": "登记不等于修复；每项需消除条件达成并复验",
   "run_id": "r13-2026-10-22",
-  "updated_at": "2026-12-10T09:35:00+08:00"
+  "updated_at": "2026-12-15T17:45:00+08:00"
 }

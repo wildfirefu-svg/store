@@ -3377,3 +3377,10 @@ r137 双变体完成安装→起窗→空四柱复现→PDF 原生另存为→�
 
 - [2026-12-15-q2-dataset-obligations-scope-adjudication.md](2026-12-15-q2-dataset-obligations-scope-adjudication.md)：`q2-dataset-obligations.json` 的 `files` 收窄到仓库实际跟踪的 3 份语料（100 例），14 份未入库路径移入 `external_files`；不重造数据、不改审计判据；q2 四红清零，审计覆盖 17→3 份作为已披露限制保留。台账 e715 / round 417。
 
+## r142 本机实机验证与外备收口（2026-12-15，e717）
+
+- [2026-12-15-r142-real-machine-verification.md](2026-12-15-r142-real-machine-verification.md)：r142 双变体完成静默安装→隔离起窗→九项 v1.1 冒烟（9/9）→卸载零残留；用户库全程逐字节不变；`D:\XuanJiZi-Releases\20261215r142\` 外备 8 件复制收口；`R-P11-1` 保持 open 仅追加 progress（干净 Windows 未验）。台账 e717 / round 419。
+
+## R-97 结案与 R-77 随包 OFL 字体（2026-12-15，e718）
+
+- [2026-12-15-r77-fonts-and-r97-regression.md](2026-12-15-r77-fonts-and-r97-regression.md)：R-97 行为级回归 `tests/test_r97_empty_four_pillars_e2e.py` 2 passed 并置 resolved；R-77 在 `assets/fonts/` 置入 XuanJiZi Sans（Noto Sans SC 实例化、OFL 1.1）与回归 18 passed，r142 载荷未含待下次具名重建。台账 e718 / round 420。

@@ -4834,3 +4834,16 @@ r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修
 - **结论与标的**：先将已签收 v1.0 基线 `r141` 整套保全至 `dist/preserved/r141-20261212/`（706 文件 / 127,817,253 B），在 HEAD `9d356322`、工作树 0 脏下完成 PyInstaller 载荷（`c2c8656f…` / 17,191,699 B / 707 文件 / 127,856,640 B，0 SQLite 副产物）、`R-91 --verify-after` 指纹比对 PASS 与 Inno Setup 双变体安装器（`4677e7f8…` 45,018,119 B / `64f578ab…` 45,018,112 B）；冻结载荷 `R-67` + `R-51` 探针 PASS；身份清单切 `v13`（`evidence/e716-raw/identity-manifest-v13.json`，`8005` 文件 / `tree e393fb0c…`）、源码身份 `53` 文件 `e4c733a1…`、SSE 离线收据 24/24 PASS，7 道身份单门全绿。
 - **外备边界与禁止范围**：因沙箱阻断直写工作区外路径 `D:\XuanJiZi-Releases\20261215r142`（`WinError 5`），7 件产物与 `SHA256SUMS.txt`（684 B）已暂存工作区 `.tmp/r142-release-staging/20261215r142/`（`backup-r142-staging.json`，状态 `pending_user_copy`），如实标注待用户本机复制，不假称已写盘至外部卷；未放 OFL 字体（`R-77` open）、未签名、`r142` 尚未实机安装验证（`R-P11-1` open）、不动已签收 `origin/lead-w18-20261208`。
 - **台账**：e716 / round 418（entries 710→711，水位线 `711/e716`）。
+## Round 419（e717）r142 本机实机验证与 D: 外备收口
+
+- **日期 / 来源**：2026-12-15，用户指令「继续做 r142 实机安装验证：按既定流程跑 noreg/default 双变体装→起窗→冒烟→卸载零残留」。
+- **结论与标的**：r142（`20261215r142`，载荷 `c2c8656f…`，双安装器 `4677e7f8…` / `64f578ab…`）双变体本机实机链通过：静默安装 EXIT=0、隔离起窗（noreg PID 10564 / default PID 21536，`/api/health` 200、KB 检索 200）、九项 v1.1 功能冒烟 9/9（CDP 驱动真实安装实例，PDF 产物 190,608 B）、卸载零残留；用户库 `%LOCALAPPDATA%\XuanJiZi\bazi_data.db` 5,009,408 B / `758BAB6A…` 全程不变；`D:\XuanJiZi-Releases\20261215r142\` 8 件逐件复算一致，e716 `pending_user_copy` 状态收口。
+- **裁定**：`R-P11-1` 保持 open（本机验证不覆盖干净 Windows），仅按 registry 追加 progress；`R-P11-4`、`R-77`、`R-97`、签名维持 open；不得据此宣称 r142 对外发布。验证脚本 step6 首版 `ArgumentList` 缺陷属验证工具问题非产品缺陷。
+- **执行 / 禁止范围**：隔离 LOCALAPPDATA 驱动，不改产品源码、不改门禁判据、不动已签收 `origin/lead-w18-20261208`、不删用户预存 `.env`；本批未提交未推送。
+- **台账**：e717 / round 419（entries 711→712，水位线 `712/e717`）。
+
+## Round 420（e718）R-97 行为级回归结案、R-77 随包 OFL 字体入源码（待重建）
+
+- R-97：`tests/test_r97_empty_four_pillars_e2e.py` 实跑 2 passed（隔离临时库，空/缺字段 four_pillars 断言空态且零 pageerror），置 resolved。
+- R-77：`assets/fonts/` 置入 Noto Sans SC 实例化改名 XuanJiZi Sans 的标题/正文静态字重与 OFL 1.1 许可（含修改声明）；`tests/test_report_to_pdf_v11.py` 18 passed，样例 PDF 仅嵌 XuanJiZiSans；r142 载荷未含，保持 open 待下次具名重建核验。
+- 未重建、未提交、未推送。入口：`2026-12-15-r77-fonts-and-r97-regression.md`。

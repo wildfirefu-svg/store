@@ -5839,6 +5839,22 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 351 批（e718，2026-12-15）— R-97 行为级回归实跑通过并结案；R-77 随包 OFL 字体置入（待下次重建关闭）
+
+- R-97 置 resolved：`tests/test_r97_empty_four_pillars_e2e.py` 实跑 **2 passed**（4.83 s，隔离临时库，空/缺字段 `four_pillars` 触发空态且零 pageerror；证据 `evidence/e718-raw/r97-e2e.log`）。
+- R-77 进度：`assets/fonts/` 置入由 `NotoSansSC-VF.ttf` 实例化的 `xuanjizi-body.ttf`（`a0252564…`，10,596,520 B）与 `xuanjizi-header.ttf`（`705ef0f1…`，10,586,036 B），改名 XuanJiZi Sans；`LICENSE-NotoSansSC.txt`（OFL 1.1 + 版权与修改声明）；`tests/test_report_to_pdf_v11.py` **18 passed**，样例 PDF 仅嵌入 `/MPDFAA+XuanJiZiSans`/`XuanJiZiSansBold`，无 SimHei/SimKai。
+- 边界：r142 载荷构建时未含字体，尚未重新构建；R-77 保持 open，`clear_when` 的「重建后核对字体资源」待下次具名构建。未提交、未推送。
+- 台账：e718 / round 420；残留 123 / open 23；水位线 713/e718。
+
+## 第 350 批（e717，2026-12-15）— r142 本机实机安装验证：noreg/default 双变体装→起窗→冒烟→卸载零残留
+
+- **授权与流程**：用户指令复刻 e704/e708 既定流程（静默安装 + 隔离 LOCALAPPDATA 起窗 + API/CDP 冒烟 + 零残留四查）。安装器先复制到 `C:\dsh_tmp\r142-{noreg,default}\` 并 `Unblock-File`（沿 G: 盘直跑 rc=1 的既有经验），复制件 SHA 复核一致（default `4677e7f8…` 45,018,119 B / noreg `64f578ab…` 45,018,112 B）。
+- **noreg 链**：静默安装 EXIT=0（Inno 日志 264,600 B 随批登记）；隔离起窗 PID 10564 / HWND 17566912 / 标题「玄机子 · 八字命理分析」，仅监听 127.0.0.1:8000，`/api/health` 200；九项 v1.1 功能冒烟 9/9 ALL_PASS（CDP 9335 驱动真实安装实例，含「停止生成」中断、边界警示条真实渲染、真/平太阳时、「古籍原句」、PDF 产物 190,608 B）；`/api/kb/search?q=财运` 200 非空；卸载 EXIT=0，目录/开始菜单/桌面/进程零残留（注册表仅剩当时仍在位的 r141 default 键，随后由 default 链前置步骤卸载，非 noreg 残留）。
+- **default 链**：前置卸载既有 r141 default 安装（EXIT=0，目录仅剩预存 `.env` 377 B 用户文件保留）；r142 静默安装 EXIT=0，EXE `c2c8656f…` 与 dist 逐字节一致、DEF_FILES=710、SQLite 副产物 0、HKCU 键字段齐全（DisplayName=玄机子 0.1.0-20261215r142）、开始菜单两个 1,298 B 快捷方式；隔离起窗 PID 21536、health 200、KB 检索 200、隔离 LA 目录物化；卸载 EXIT=0，目录仅剩预存 `.env`，注册表/快捷方式/进程零残留。
+- **用户数据保护**：`%LOCALAPPDATA%\XuanJiZi\bazi_data.db` 全程未动，5,009,408 B / `758BAB6AE4B7A2FA80A70C1B8384A6F22697749D3943E3D2F73EEB143E6DB055` 基线与终核一致。
+- **D: 外备收口**：`D:\XuanJiZi-Releases\20261215r142\` 8 件逐件复算一致，e716 暂存回执的 `pending_user_copy` 被实际复制取代，各滚动文档表述同步更新。
+- **边界（如实）**：本验证仅覆盖本机；`R-P11-1`（干净 Windows）保持 open 仅追加 progress；`R-P11-4`、`R-77`（OFL 字体）、`R-97`、代码签名未覆盖；验证脚本 step6 首版 PowerShell `ArgumentList` 拼接缺陷导致一次运行失败，属验证脚本问题非产品缺陷，已修复重跑。本批未提交未推送。
+- **证据与台账**：`evidence/e717-raw/`（install-noreg.log 264,600 B、install-default.log 288,776 B、api-report.pdf 190,608 B、real-machine-verification.txt）；裁定 `2026-12-15-r142-real-machine-verification.md`；e717 / round 419（entries 711→712，水位线 `712/e717`）。
 ## 第 349 批（e716，2026-12-15）— 具名授权重建 v1.1（20261215r142）：保全 r141、双安装器与身份清单 v13 落盘
 
 - **授权与修复前置**：`static/js/api.js` 修复（`cancelReader()` 捕获 `ctrl.abort()` 后 `reader.cancel()` 异步拒绝，消除 `unhandledrejection`）按用户授权提交为 `9d356322`（`ruff check .`、`tests/test_frontend_assets.py` 3 passed、`verify_smoke.py` verified）；按用户确认启动 v1.1 打包 `20261215r142`（暂不放 OFL 字体按系统字体兜底，`R-77` open），具名授权文件 `2026-12-15-build-authorization-20261215r142.md`。
