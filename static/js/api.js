@@ -52,11 +52,21 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
         if (options && typeof options.onAbort === 'function') options.onAbort();
     }
 
+    function cancelReader() {
+        if (!reader) return;
+        try {
+            var pending = reader.cancel();
+            // ctrl.abort() 之后 cancel() 可能以 "BodyStreamBuffer was aborted" 拒绝，
+            // try/catch 抓不到 Promise 拒绝，必须显式吞掉避免 unhandledrejection
+            if (pending && typeof pending.catch === 'function') pending.catch(function() {});
+        } catch(e) {}
+    }
+
     function abort() {
         if (aborted) return;
         aborted = true;
         try { ctrl.abort(); } catch(e) {}
-        if (reader) { try { reader.cancel(); } catch(e) {} }
+        cancelReader();
         notifyAbort();
     }
 
@@ -80,7 +90,7 @@ export function apiChatStream(chartId, message, onReplyDelta, onReportDelta, onT
                 gotContent = true;
                 onDone(data);
                 aborted = true;
-                if (reader) { try { reader.cancel(); } catch(e) {} }
+                cancelReader();
             }
         } catch(e) {}
     }
