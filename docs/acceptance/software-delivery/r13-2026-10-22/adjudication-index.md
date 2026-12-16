@@ -3392,3 +3392,7 @@ r137 双变体完成安装→起窗→空四柱复现→PDF 原生另存为→�
 ## r143 本机实机安装验证（2026-12-16，e720）
 
 - [2026-12-16-r143-real-machine-verification.md](2026-12-16-r143-real-machine-verification.md)：r143 双变体完成静默安装→隔离起窗→九项 v1.1 冒烟（9/9）→随包字体真实 PDF 嵌入（仅 XuanJiZiSans / XuanJiZiSansBold）→卸载零残留；用户库 5,009,408 B / `758BAB6A…` 全程不变；R-P11-1 保持 open 仅追加 progress。台账 e720 / round 422。
+
+## r144 具名重建（2026-12-16，e721）
+
+- [2026-12-16-r144-rebuild-icons.md](2026-12-16-r144-rebuild-icons.md)：r144 具名重建纳入应用图标（`static/icons/xuanjizi.ico`、`static/icons/icon-192.png`），载荷 `32310571…` / 712 文件 / 149,221,542 B，双安装器 `59f051a7…` / `1e7c1ddd…`；身份清单 v15（8,025 文件 / `1181df04…`）；外备 `20261216r144` 7 件逐件复算一致。台账 e721 / round 423。

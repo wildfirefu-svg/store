@@ -15,8 +15,8 @@
       "bytes": 163369
     },
     "app.spec": {
-      "sha256": "42a92833f666e0367df3d5f17d26572f6c4d8cf67670198dcafdfa81cd5ecfef",
-      "bytes": 4238
+      "sha256": "1eb7b222bf247b73fabdaf1d383c61182bcf0d4f647516caa703163ea21e15d3",
+      "bytes": 4261
     },
     "archive_contract.py": {
       "sha256": "7185df849a731bfeb8e3ecdb0c8ee331c3a7e652907c40616c11c392e8aef901",
@@ -75,8 +75,8 @@
       "bytes": 798
     },
     "desktop_app.py": {
-      "sha256": "2189ddeddaa4a396c2d983d6756ddc5a5c64768bfc87167c7239996a7a81d930",
-      "bytes": 5514
+      "sha256": "51baef999665bd55f5b7dfc13a662100b9c1997df60081664d313035bcbe2f7b",
+      "bytes": 5644
     },
     "hybrid_retrieval.py": {
       "sha256": "f69524240cfc803e68aa67388fab78fd352b8845571e951f0b280b906c85e4d1",
@@ -195,12 +195,12 @@
       "bytes": 1034102
     },
     "templates/card.html": {
-      "sha256": "17797739dbc8e9b8ff85cf2c483802a0dda6c05250230827cdbecfa8f12811c6",
-      "bytes": 13620
+      "sha256": "ffbfd893fee048ba5efe49990d376cac4ea6ec58d5543cb34402cc8fc93451f7",
+      "bytes": 13801
     },
     "templates/index.html": {
-      "sha256": "a11ac7353577684da7d0f2fe6b6d9f3b787b4bfad866c09086718d7b559d8905",
-      "bytes": 18255
+      "sha256": "4e76ffe06d8ccb2e72a79204fb7b6a133e9a9688f8cca2efbee2964e7836bb18",
+      "bytes": 18436
     },
     "templates/test_minimal.html": {
       "sha256": "f2bd2adeb31264de1f757655dd4a39a0af9d68dc8f022a88292c946427f9e6cf",
@@ -216,5 +216,5 @@
     }
   },
   "file_count": 53,
-  "identity_sha256": "e4c733a1f9ec588e97ce7a75032e005e4c7a864a687221324a85554f9dd10efc"
+  "identity_sha256": "d56e42fb2cf6d142d7fa4ae7be494c2d80f822693dcaaddcc2643109c7218020"
 }

@@ -34,8 +34,8 @@ python scripts/check_gate_state_requirements.py --clone-report <电池 --json-ou
 | 项 | 位置 | 复核 |
 | --- | --- | --- |
 | 台账与证据完整性 | 工作区 `docs/acceptance/software-delivery/r13-2026-10-22/evidence-index.json`、`evidence/` | `check_ledger_consistency.py`（条目哈希、残留引用、缺件登记） |
-| 现行候选身份 | `dist/XuanJiZi/XuanJiZi.exe`、`dist/installer/XuanJiZi-Setup-0.1.0-20261216r143*.exe`（`dist/payload-inventory.json`、`release-manifest.json`、`evidence/e719-raw/identity-manifest-v14.json` 同轮切换；外备 7 件与 SHA256SUMS.txt 已复制至 `D:\XuanJiZi-Releases\20261216r143\` 并逐件复算一致） | `check_installer_identity.py`、`verify_release_manifest.py`、`check_identity_manifest.py` |
-| 保全与作废候选 | `dist/preserved/r126…/`、`r131…/`、`r132…/`、`r133…/`、`r134…/`、`r135…/`、`r136…/`、`r137…/`、`r138…/`、`r139…/`、`r140…/`、`r141…/`（含已签收 v1.0 基线 r141 整套保全） | `check_preserved_payloads.py`（整套保全，逐份 sha256） |
+| 现行候选身份 | `dist/XuanJiZi/XuanJiZi.exe`、`dist/installer/XuanJiZi-Setup-0.1.0-20261216r144*.exe`（`dist/payload-inventory.json`、`release-manifest.json`、`evidence/e721-raw/identity-manifest-v15.json` 同轮切换；外备 7 件与 SHA256SUMS.txt 已复制至 `D:\XuanJiZi-Releases\20261216r144\` 并逐件复算一致） | `check_installer_identity.py`、`verify_release_manifest.py`、`check_identity_manifest.py` |
+| 保全与作废候选 | `dist/preserved/r126…/`、`r131…/`、`r132…/`、`r133…/`、`r134…/`、`r135…/`、`r136…/`、`r137…/`、`r138…/`、`r139…/`、`r140…/`、`r141…/`（含已签收 v1.0 基线 r141 整套保全）、`r142-20261215/`、`r143-20261216/` | `check_preserved_payloads.py`（整套保全，逐份 sha256） |
 | 已丢失且不可恢复 | r126 双安装器、r128/r130 全部产物、r131 标准变体等 8 件 | `absent_artifacts`（`registered_by=e692`），挂 R-86 方案 C；交付方外部备份副本**不在本机**，本机不持其证据 |
 
 ## 4. 与 R-74 的关系

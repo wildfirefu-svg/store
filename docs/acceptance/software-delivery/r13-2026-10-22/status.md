@@ -5839,6 +5839,18 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 354 批（e721，2026-12-16）— 具名授权重建 r144：应用图标入载荷，R-77 字体沿用
+
+- **触发 / 授权**：用户 m12604「交推送 r143 + 本轮图标并重建 r144」；授权文档 `2026-12-16-build-authorization-20261216r144.md`。
+- **保全**：r143 载荷整套保全至 `dist/preserved/r143-20261216/`（710 文件 / 149,043,995 B，ok=true，副本 exe `30697e5e…` 与当前 dist 逐字节一致）。
+- **构建**：HEAD `f793b482`、工作树 0 脏；preflight PASS 0 issue；PyInstaller 载荷 **712 文件 / 149,221,542 B**，exe `32310571faec3cba13700a2f3421080a151a87d4817e44a251794ae2b59defec` / 17,229,204 B，相对 r143 新增 2 个应用图标文件（`static/icons/xuanjizi.ico`、`static/icons/icon-192.png`）；R-91 `--verify-after` PASS；载荷内 `*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- **双安装器**：default `59f051a7…` / 54,701,567 B、noreg `1e7c1ddd…` / 54,701,565 B（每变体一次 iscc，freshness_ok=true）。
+- **身份重绑**：payload-inventory 712 文件 / `7a08e5d2…`；source-identity 53 文件 / `d56e42fb…`；release-manifest 切 r144（revision_history 追加 `e721-r144`）；身份清单 v15（8,025 文件 / tree `1181df04…`），`scripts/check_identity_manifest.py` 切 v15。
+- **单门**：verify_release_manifest ALL PASS 0/0、check_payload_freshness、check_source_identity、check_payload_modules、check_installer_identity、check_identity_manifest 全 PASS。
+- **外备**：`D:\XuanJiZi-Releases\20261216r144\` 7 件 + `SHA256SUMS.txt`（684 B / `20479ccc…`）逐件复算 7/7 一致。
+- **台账**：e721 / round 423；entries 715→716，水位线 716/e721；残留 123 / open 22 不变；电池 61 pass / 2 known-fail。
+- **未做**：r144 尚未实机安装验证；未签名；R-P11-1/R-P11-4 仍 open；本批未提交（提交/推送未获授权）。
+
 ## 第 353 批（e720，2026-12-16）— r143 本机实机安装验证：双变体安装→起窗→九项冒烟→字体 PDF 嵌入→卸载零残留
 
 - 授权：用户 m12380「做 r143 实机安装验证……双变体……按既定流程跑 noreg/default 双变体装→起窗→冒烟→卸载零残留」。本批**未提交未推送**（e719 批仍未提交）。

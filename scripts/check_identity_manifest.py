@@ -47,7 +47,9 @@ SCHEMA = "xuanjizi.identity/1"
 # 2026-12-16（e719）：r142 载荷不含 OFL 字体，按用户 m12017 具名授权重建 20261216r143 纳入
 # assets/fonts/xuanjizi-{body,header}.ttf 与 LICENSE-NotoSansSC.txt（关闭 R-77），
 # v13 冻结留档，现行记录改为 v14。
-MANIFEST = ROOT / "evidence/e719-raw/identity-manifest-v14.json"
+# 2026-12-16（e721）：r143 载荷不含应用图标，按用户 m12604 具名授权重建 20261216r144 纳入 static/icons 图标，
+# v14 冻结留档，现行记录改为 v15。
+MANIFEST = ROOT / "evidence/e721-raw/identity-manifest-v15.json"
 
 
 def _load(name: str, rel: str):
