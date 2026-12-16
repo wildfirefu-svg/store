@@ -127,7 +127,7 @@ exe = EXE(
     upx=True,
     upx_exclude=[],
     console=False,
-    icon=None,
+    icon='static/icons/xuanjizi.ico',
 )
 
 coll = COLLECT(

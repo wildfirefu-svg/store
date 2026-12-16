@@ -47,6 +47,7 @@ Compression=lzma2
 #endif
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\static\icons\xuanjizi.ico
 UninstallDisplayIcon={app}\XuanJiZi.exe
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

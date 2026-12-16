@@ -164,7 +164,8 @@ def main():
         js_api=desktop_api,
     )
     desktop_api._bind(window)
-    webview.start(debug=False)
+    icon_path = os.path.join(BASE_PATH, "static", "icons", "xuanjizi.ico")
+    webview.start(debug=False, icon=icon_path if os.path.isfile(icon_path) else None)
 
 
 if __name__ == "__main__":

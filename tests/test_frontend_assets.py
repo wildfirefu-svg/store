@@ -37,3 +37,31 @@ def test_local_echarts_bundle_exists_and_looks_like_echarts():
     text = path.read_text(encoding="utf-8", errors="ignore")
     assert "echarts" in text[:5000].lower()
     assert path.stat().st_size > 100_000
+
+
+def test_app_icon_assets_are_valid_and_multi_size():
+    from PIL import Image
+
+    ico_path = Path("static/icons/xuanjizi.ico")
+    png_path = Path("static/icons/icon-192.png")
+    assert ico_path.is_file()
+    assert png_path.is_file()
+
+    with Image.open(ico_path) as im:
+        sizes = im.ico.sizes()
+        assert {(16, 16), (32, 32), (256, 256)} <= sizes
+
+    with Image.open(png_path) as im:
+        assert im.size == (192, 192)
+        assert im.mode == "RGBA"
+
+
+def test_app_icon_is_wired_into_html_spec_iss_and_desktop():
+    for page in ("templates/index.html", "templates/card.html", "static/clients.html"):
+        html = Path(page).read_text(encoding="utf-8")
+        assert "/static/icons/xuanjizi.ico" in html, f"{page} 缺少 .ico favicon"
+        assert "/static/icons/icon-192.png" in html, f"{page} 缺少 192px PNG favicon"
+
+    assert "icon='static/icons/xuanjizi.ico'" in Path("app.spec").read_text(encoding="utf-8")
+    assert r"SetupIconFile=..\static\icons\xuanjizi.ico" in Path("installer/xuanjizi.iss").read_text(encoding="utf-8")
+    assert "xuanjizi.ico" in Path("desktop_app.py").read_text(encoding="utf-8")
