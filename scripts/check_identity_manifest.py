@@ -44,7 +44,10 @@ SCHEMA = "xuanjizi.identity/1"
 # 2026-12-15（e716）：r141（v1.0 路线 A 签收基线）在 feat/v1.1-enhancements 分支合入 v1.1
 # 九项升级、R-26/R-20/R-18、Q2 范围收窄及 api.js 取消拒绝修复，按用户确认重建 20261215r142
 # （系统字体兜底，R-77 open），v12 冻结留档，现行记录改为 v13。
-MANIFEST = ROOT / "evidence/e716-raw/identity-manifest-v13.json"
+# 2026-12-16（e719）：r142 载荷不含 OFL 字体，按用户 m12017 具名授权重建 20261216r143 纳入
+# assets/fonts/xuanjizi-{body,header}.ttf 与 LICENSE-NotoSansSC.txt（关闭 R-77），
+# v13 冻结留档，现行记录改为 v14。
+MANIFEST = ROOT / "evidence/e719-raw/identity-manifest-v14.json"
 
 
 def _load(name: str, rel: str):

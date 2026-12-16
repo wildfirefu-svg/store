@@ -3384,3 +3384,11 @@ r137 双变体完成安装→起窗→空四柱复现→PDF 原生另存为→�
 ## R-97 结案与 R-77 随包 OFL 字体（2026-12-15，e718）
 
 - [2026-12-15-r77-fonts-and-r97-regression.md](2026-12-15-r77-fonts-and-r97-regression.md)：R-97 行为级回归 `tests/test_r97_empty_four_pillars_e2e.py` 2 passed 并置 resolved；R-77 在 `assets/fonts/` 置入 XuanJiZi Sans（Noto Sans SC 实例化、OFL 1.1）与回归 18 passed，r142 载荷未含待下次具名重建。台账 e718 / round 420。
+
+## r143 具名重建与 R-77 结案（2026-12-16，e719）
+
+- [2026-12-16-r143-rebuild-fonts.md](2026-12-16-r143-rebuild-fonts.md)：r143 具名重建纳入两份 OFL 随包字体（XuanJiZi Sans）与许可，载荷 `30697e5e…` / 710 文件 / 149,043,995 B，双安装器 `c2c60332…` / `6271dd50…`；R-77 置 resolved；外备 `20261216r143` 7 件逐件复算一致。台账 e719 / round 421。
+
+## r143 本机实机安装验证（2026-12-16，e720）
+
+- [2026-12-16-r143-real-machine-verification.md](2026-12-16-r143-real-machine-verification.md)：r143 双变体完成静默安装→隔离起窗→九项 v1.1 冒烟（9/9）→随包字体真实 PDF 嵌入（仅 XuanJiZiSans / XuanJiZiSansBold）→卸载零残留；用户库 5,009,408 B / `758BAB6A…` 全程不变；R-P11-1 保持 open 仅追加 progress。台账 e720 / round 422。

@@ -5839,6 +5839,25 @@ R-76 的草案也做了。问题很具体：案例检索的稠密分支构造 `S
 
 台账 entries 659、水位线 659/e664。
 
+## 第 353 批（e720，2026-12-16）— r143 本机实机安装验证：双变体安装→起窗→九项冒烟→字体 PDF 嵌入→卸载零残留
+
+- 授权：用户 m12380「做 r143 实机安装验证……双变体……按既定流程跑 noreg/default 双变体装→起窗→冒烟→卸载零残留」。本批**未提交未推送**（e719 批仍未提交）。
+- 物件与保护：noreg `XuanJiZi-Setup-0.1.0-20261216r143-noreg.exe` `6271dd50…` / 54,378,957 B；default `c2c60332…` / 54,378,956 B；复制到 `C:\dsh_tmp\r143-{noreg,default}\` + `Unblock-File` 后静默执行（G: 直跑 rc=1 的既有经验）。全程隔离 `LOCALAPPDATA`（`.tmp/r143-verify/la-noreg`、`la-default`）；真实用户库 `%LOCALAPPDATA%\XuanJiZi\bazi_data.db` 跑前跑后 5,009,408 B / `758BAB6E…` 不变。
+- noreg 链：安装 EXIT=0，712 文件 / 153,667,494 B（710 载荷 + `unins000.exe` 4,465,142 B + `unins000.dat` 158,357 B），exe `30697e5e…` 与 dist 逐字节一致，SQLite 副产物 0，字体 4 件哈希一致；起窗 PID 15912 / HWND 1837372 / 标题「玄机子 · 八字命理分析」，仅监听 127.0.0.1:8000，health 200，CDP 9336 连通；九项 v1.1 冒烟 ALL_PASS（2028-02-04 15:28 边界盘 `solar_term_forecast` 警示条、乌鲁木齐真平太阳时对比 identical=False、空 `four_pillars={}` 空态「命盘四柱数据待生成」零错误、PDF 作业 195,876 B / 6 页 BaseFont 仅 `/MPDFAA+XuanJiZiSans` 与 `/MPDFAA+XuanJiZiSansBold` 无 SimHei/SimKai）；卸载 EXIT=0，目录/开始菜单/注册表/进程/桌面启动项全零。
+- default 链：前置默认目录仅预存 `.env`（377 B，非安装器产物，保留）且 HKCU 键不存在；静默安装 EXIT=0，713 文件 / 153,716,401 B，HKCU DisplayName=玄机子 0.1.0-20261216r143，开始菜单 2 lnk（1,298 B）；隔离起窗 PID 23372、health 200、kb search 200；按 `UninstallString` 去引号卸载 EXIT=0，仅剩预存 `.env`，零残留。
+- 证据与台账：裁定 `2026-12-16-r143-real-machine-verification.md`；`evidence/e720-raw/`（step1–step6 日志、real-machine-verification.txt、api-report.pdf 195,876 B、两张截图、battery-e720.{json,log}、evidence-manifest.json、revise/refresh 收据）。e720 / round 422，entries 714→715，水位线 715/e720；残留 123 / open 22（R-P11-1 追加 progress，R-77 追加实机字体复核 progress）。
+- 边界与未做：仅本机 WIN-EEP6N48S43B 双变体闭环；未覆盖干净 Windows / 普通用户（R-P11-1 保持 open）、代码签名（signed=false）、「应用和功能」卸载入口（R-P11-4）、多用户与升级路径；不得据此宣称已对外公开发布。
+
+## 第 352 批（e719，2026-12-16）— 具名授权重建 r143：两份 OFL 随包字体入载荷，R-77 结案
+
+- 授权：用户 m12017「以具名授权重建 r143 载荷并纳入两份字体，关闭 R-77」；授权文件 `2026-12-16-build-authorization-20261216r143.md`（5,252 B / `d65f3b2f…`）。本批**未提交未推送**。
+- 保全与构建：先整套保全 r142 至 `dist/preserved/r142-20261215/`（707 文件 / 127,856,640 B，逐件 sha256 校验 `ok=true`）；在 HEAD `300715d2`、工作树 0 脏下 preflight PASS（0 issue）、PyInstaller 载荷 **710 文件 / 149,043,995 B**（exe `30697e5e1d6c4204c343161476daf2d3db4b8d1cacb3643e828dfe7fa9075a92` / 17,191,699 B；相对 r142 保全副本新增 `_internal/assets/fonts/xuanjizi-body.ttf`、`xuanjizi-header.ttf`、`LICENSE-NotoSansSC.txt` 三件）、构后 `--verify-after` 源码指纹 PASS（HEAD `300715d2` 未变）、载荷内 `*.db-shm`/`*.db-wal`/`*.db-journal` 计数 0。
+- 双安装器：加 `XuanJiZi-Setup-0.1.0-20261216r143.exe` `c2c60332ebf1971c9b92ba9ca8da65fda8cfa17b1250749f57c04d5997589a40` / 54,378,956 B；`XuanJiZi-Setup-0.1.0-20261216r143-noreg.exe` `6271dd506bc819474508f9f2ebbb6fd662e793bc6a806d618092cb80c206830f` / 54,378,957 B（`manifest-20261216r143{,-noreg}.json` 落 `dist/installer/`）。
+- 身份重绑：`dist/payload-inventory.json` 710 文件 / `b2047dd147c1edc461a5600cd9c97c4a0ee091857f84430d18bee91de84f48a2`；`release-manifest.json` 57,831 B / `d7f6d89b…`（revision_history 追加 `e719-r143`）；`source-identity.json` 53 文件 / `e4c733a1…`；身份清单 v14 `evidence/e719-raw/identity-manifest-v14.json`（8,017 文件 / tree `21e2fd5f271252d0658ff6a6176ad1c1a31501b65e3942ed0d30788136c09e07`），`scripts/check_identity_manifest.py` MANIFEST 切 v14。
+- 单门与 R-77：`verify_release_manifest.py` ALL PASS（0 failure / 0 warning）、`check_payload_freshness`、`check_source_identity`、`check_payload_modules`、`check_installer_identity`、`check_identity_manifest`、SSE 收据（`evidence/e719-raw/sse-stream.json`）全 PASS；R-77 置 resolved（r143 载荷含两份 OFL 字体与 LICENSE，`tests/test_report_to_pdf_v11.py` 18 passed，PDF 只嵌 XuanJiZiSans）；残留 123 / open 23→22。
+- 外备与证据：`D:\XuanJiZi-Releases\20261216r143\` 7 件 + `SHA256SUMS.txt`（684 B / `74ed2c4d…`）逐件复算 7/7 一致；证据 `evidence/e719-raw/{preflight-r143.json,pyinstaller-r143.log,installer-r143.log,identity-manifest-v14.json,sse-stream.json,evidence-manifest.json,battery-e719.json,battery-e719.log}`。
+- 边界与未做：r143 尚未实机安装验证（r142 的实机链见 e717）；未签名；R-P11-1（干净 Windows）、R-P11-4（HKCU 入口）、W-18 受信渠道二选一与代码签名仍 open；本批未提交未推送。
+
 ## 第 351 批（e718，2026-12-15）— R-97 行为级回归实跑通过并结案；R-77 随包 OFL 字体置入（待下次重建关闭）
 
 - R-97 置 resolved：`tests/test_r97_empty_four_pillars_e2e.py` 实跑 **2 passed**（4.83 s，隔离临时库，空/缺字段 `four_pillars` 触发空态且零 pageerror；证据 `evidence/e718-raw/r97-e2e.log`）。

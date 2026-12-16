@@ -4847,3 +4847,21 @@ r136 上那条 `Cannot read properties of undefined (reading 'cang_gan')` 的修
 - R-97：`tests/test_r97_empty_four_pillars_e2e.py` 实跑 2 passed（隔离临时库，空/缺字段 four_pillars 断言空态且零 pageerror），置 resolved。
 - R-77：`assets/fonts/` 置入 Noto Sans SC 实例化改名 XuanJiZi Sans 的标题/正文静态字重与 OFL 1.1 许可（含修改声明）；`tests/test_report_to_pdf_v11.py` 18 passed，样例 PDF 仅嵌 XuanJiZiSans；r142 载荷未含，保持 open 待下次具名重建核验。
 - 未重建、未提交、未推送。入口：`2026-12-15-r77-fonts-and-r97-regression.md`。
+
+
+## Round 421（e719，2026-12-16）r143 具名重建：两份 OFL 随包字体入载荷，R-77 结案
+
+- **日期 / 来源**：2026-12-16，用户 m12017「以具名授权重建 r143 载荷并纳入两份字体，关闭 R-77」；授权文件 `2026-12-16-build-authorization-20261216r143.md`。
+- **结论与标的**：先整套保全 r142 至 `dist/preserved/r142-20261215/`（707 文件 / 127,856,640 B），在 HEAD `300715d2`、工作树 0 脏下重建 r143：载荷 `30697e5e…` / 17,191,699 B / 710 文件 / 149,043,995 B（相对 r142 新增 `_internal/assets/fonts/xuanjizi-body.ttf`、`xuanjizi-header.ttf`、`LICENSE-NotoSansSC.txt`）、双安装器 `c2c60332…` / 54,378,956 B 与 `6271dd50…` / 54,378,957 B；`verify_release_manifest.py` ALL PASS（0 failure / 0 warning）、载荷内 SQLite 副产物 0、`check_payload_freshness` / `check_source_identity` / `check_payload_modules` / `check_installer_identity` / `check_identity_manifest` 全 PASS；身份清单切 v14（8,017 文件 / tree `21e2fd5f…`）；`dist/payload-inventory.json` 710 文件 / `b2047dd1…`；`release-manifest.json` 57,831 B / `d7f6d89b…`（revision_history 追加 `e719-r143`）；`source-identity.json` 53 文件 / `e4c733a1…`。
+- **裁定**：R-77 置 resolved（resolved_by `["e719"]`）——r143 载荷已含两份 OFL 1.1 随包字体（XuanJiZi Sans，由系统安装的 Noto Sans SC VF 实例化改名、保留 OFL 版权与修改声明）及许可文件；`tests/test_report_to_pdf_v11.py` 18 passed，PDF 只嵌 `XuanJiZiSans`。r143 尚未实机安装验证；不改门禁判据、不伪造身份。
+- **外备 / 执行边界**：`D:\XuanJiZi-Releases\20261216r143\` 7 件 + `SHA256SUMS.txt`（684 B / `74ed2c4d…`）逐件复算 7/7 一致；不改已签收 v1.0 基线（r141）与受保护数据；不动 `origin/lead-w18-20261208`；本批**未提交未推送**。
+- **台账**：e719 / round 421（entries 713→714，残留 123 / open 23→22，水位线 `714/e719`）。入口：`2026-12-16-r143-rebuild-fonts.md`。
+
+
+## Round 422（e720，2026-12-16）r143 本机实机安装验证：本机闭环，不构成干净 Windows 验收
+
+- **日期 / 来源**：2026-12-16，用户 m12380 指令；按 e717 既定流程复刻。
+- **结论与标的**：r143 双变体（noreg `6271dd50…` / 54,378,957 B 与 default `c2c60332…` / 54,378,956 B）静默安装→隔离起窗→九项 v1.1 冒烟→卸载零残留全通过；noreg 安装目录 712 文件 / 153,667,494 B、default 713 文件 / 153,716,401 B（含预存 `.env` 377 B）；exe `30697e5e…` / 17,191,699 B 与 dist 一致；随包字体 4 件哈希一致；真实安装载荷 PDF 195,876 B / 6 页仅嵌 `/MPDFAA+XuanJiZiSans` 与 `XuanJiZiSansBold`，无 SimHei/SimKai；真实用户库 5,009,408 B / `758BAB6A…` 全程不变。
+- **裁定**：本机（WIN-EEP6N48S43B）r143 双变体实机链通过；R-P11-1（干净 Windows）保持 open 仅追加 progress；R-77 已于 e719 结案，本批补实机载荷 PDF 字体嵌入复核。不改门禁判据、不改产品源码。
+- **执行边界**：不动用户预存 `.env`、不碰受保护数据、不动 `origin/lead-w18-20261208`；本批**未提交未推送**。
+- **台账**：e720 / round 422（entries 714→715，水位线 `715/e720`；残留 123 / open 22 不变）。入口：`2026-12-16-r143-real-machine-verification.md`。

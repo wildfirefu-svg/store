@@ -8,10 +8,10 @@
 
 - entries: 以 evidence-index.json 为准（逐轮登记会增加，不在本块固定）
 - residues_total: 123
-- residues_open: 23
+- residues_open: 22
 - latest_fullsuite: e323 = 3216 passed / 4 failed
-- delivery_build: 20261215r142
-- delivery_payload: c2c8656f…
+- delivery_build: 20261216r143
+- delivery_payload: 30697e5e…
 
 历史行中的条目数、残余条数、Q7 基线运行名（如 run_q 3150）与 Q2「111 位命主 < 200」等表述，均为当时快照，
 不得作为当前依据；Q2 的现行口径见 `quality-gates.md` Q2 行与 e349/e350/e352 系列证据。
